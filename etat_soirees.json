@@ -33,5 +33,12 @@
     "maj": "2026-12-02T17:45:40Z",
     "matchs": 0,
     "termines": 0
+  },
+  "2026-12-03": {
+    "statut": "aucun_match",
+    "notifie": false,
+    "maj": "2026-12-03T21:43:41Z",
+    "matchs": 0,
+    "termines": 0
   }
 }
