@@ -40,5 +40,12 @@
     "maj": "2026-12-04T11:11:39Z",
     "matchs": 0,
     "termines": 0
+  },
+  "2026-12-08": {
+    "statut": "complet",
+    "notifie": false,
+    "maj": "2026-12-08T22:18:50Z",
+    "matchs": 9,
+    "termines": 9
   }
 }
