@@ -1,5 +1,48 @@
 [
  {
+  "date": "2026-12-09",
+  "statut": "complet",
+  "matchs": 9,
+  "termines": 9,
+  "competitions": {
+   "ucl": {
+    "matchs": 9,
+    "stage": "league",
+    "tour": "J6"
+   }
+  },
+  "francais": [
+   {
+    "comp": "ucl",
+    "match_id": "2049658",
+    "home": "Stuttgart",
+    "away": "Lille",
+    "home_fr": false,
+    "away_fr": true,
+    "score": "0-1",
+    "statut": "Terminé"
+   },
+   {
+    "comp": "ucl",
+    "match_id": "2049660",
+    "home": "Lens",
+    "away": "Bodø/Glimt",
+    "home_fr": true,
+    "away_fr": false,
+    "score": "4-0",
+    "statut": "Terminé"
+   }
+  ],
+  "resumes": {
+   "gemini": 2,
+   "deterministe": 0,
+   "a_rattraper": 0
+  },
+  "reconstituee": false,
+  "maj": "2026-12-09T22:21:43Z",
+  "fichier": "soirees/2026-12-09.json"
+ },
+ {
   "date": "2026-12-08",
   "statut": "complet",
   "matchs": 9,
