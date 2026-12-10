@@ -1,5 +1,73 @@
 [
  {
+  "date": "2026-12-10",
+  "statut": "complet",
+  "matchs": 36,
+  "termines": 36,
+  "competitions": {
+   "uel": {
+    "matchs": 18,
+    "stage": "league",
+    "tour": "J6"
+   },
+   "uecl": {
+    "matchs": 18,
+    "stage": "league",
+    "tour": "J5"
+   }
+  },
+  "francais": [
+   {
+    "comp": "uel",
+    "match_id": "2050153",
+    "home": "Marseille",
+    "away": "Celta",
+    "home_fr": true,
+    "away_fr": false,
+    "score": "1-1",
+    "statut": "Terminé"
+   },
+   {
+    "comp": "uel",
+    "match_id": "2050155",
+    "home": "Rennes",
+    "away": "GNK Dinamo",
+    "home_fr": true,
+    "away_fr": false,
+    "score": "2-1",
+    "statut": "Terminé"
+   },
+   {
+    "comp": "uel",
+    "match_id": "2050150",
+    "home": "Lyon",
+    "away": "Union SG",
+    "home_fr": true,
+    "away_fr": false,
+    "score": "2-2",
+    "statut": "Terminé"
+   },
+   {
+    "comp": "uecl",
+    "match_id": "2050383",
+    "home": "Brighton",
+    "away": "Monaco",
+    "home_fr": false,
+    "away_fr": true,
+    "score": "2-2",
+    "statut": "Terminé"
+   }
+  ],
+  "resumes": {
+   "gemini": 4,
+   "deterministe": 0,
+   "a_rattraper": 0
+  },
+  "reconstituee": false,
+  "maj": "2026-12-10T22:22:31Z",
+  "fichier": "soirees/2026-12-10.json"
+ },
+ {
   "date": "2026-12-09",
   "statut": "complet",
   "matchs": 9,
