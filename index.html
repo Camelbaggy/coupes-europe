@@ -8,6 +8,8 @@
   <style>
     :root {
       --app-h: 100vh;
+      --bnav-h: 58px;   /* hauteur de la barre de navigation du bas (comme le cyclisme) */
+      --nav-bg: var(--bg-card); --nav-line: var(--border); --nav-tx: var(--text-muted); --nav-accent: var(--accent-ucl);
       --sheet-gap: calc(10px + env(safe-area-inset-top, 0px));
       --bg-main: #0b0f17;
       --bg-card: #151c28;
@@ -72,7 +74,7 @@
       background-color: var(--bg-main);
       color: var(--text-main);
       line-height: 1.45;
-      padding-bottom: 48px;
+      padding-bottom: calc(var(--bnav-h) + env(safe-area-inset-bottom, 0px) + 12px);   /* jamais de contenu masqué par la barre du bas */
       overflow-x: hidden;
     }
 
@@ -120,62 +122,6 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
-    .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 10px 4px;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn.active[data-comp="ucl"] {
-      color: var(--accent-ucl);
-      border-bottom-color: var(--accent-ucl);
-    }
-    .tab-btn.active[data-comp="uel"] {
-      color: var(--accent-uel);
-      border-bottom-color: var(--accent-uel);
-    }
-    .tab-btn.active[data-comp="uecl"] {
-      color: var(--accent-uecl);
-      border-bottom-color: var(--accent-uecl);
-    }
-    .tab-btn.active { color: var(--tab-accent, var(--accent-ucl)); border-bottom-color: var(--tab-accent, var(--accent-ucl)); }
-    .tabs-bar.n5 { grid-template-columns: repeat(5, 1fr); gap: 2px; }
-    .tabs-bar.n5 .tab-btn { font-size: 0.74rem; padding: 10px 1px; }
-    .tabs-bar.n6 { grid-template-columns: repeat(6, 1fr); gap: 1px; }
-    .tabs-bar.n6 .tab-btn { font-size: 0.7rem; padding: 10px 0; letter-spacing: -0.01em; }
-    .tabs-bar.n7 { grid-template-columns: repeat(7, 1fr); gap: 0; }
-    .tabs-bar.n7 .tab-btn { font-size: 0.58rem; padding: 10px 0; letter-spacing: -0.02em; }
-    .tab-ligue { display: flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1.1; white-space: nowrap; }
-    .tab-ligue .flag { width: 18px; height: 13px; border-radius: 2px; }
-    .tab-btn:not(.active) .tab-ligue .flag { opacity: 0.75; }
-    .tabs-bar[hidden] { display: none; }
-    .acc-rac { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr; gap: 6px; margin: 4px 0 14px; }
-    .acc-rac button { min-height: 40px; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--border-color, rgba(255,255,255,0.1)); background: var(--bg-card);
-      color: var(--text-main); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .acc-rac button:active { background: var(--bg-elevated); }
-    .acc-rac button:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
-    .tab-car { font-size: 0.8em; margin-left: 2px; opacity: 0.8; }
-    #pays-pop { position: fixed; z-index: 100001; background: var(--bg-elevated); border: 1px solid var(--border-color, rgba(255,255,255,0.12)); border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.45); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
-    #pays-pop[hidden] { display: none; }
-    .pays-pop-l { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: none; border-radius: 8px; background: transparent;
-      color: var(--text-main, #e2e8f0); font: inherit; font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; border-left: 3px solid transparent; }
-    .pays-pop-l .flag { width: 20px; height: 14px; border-radius: 2px; }
-    .pays-pop-l span { flex: 1; }
-    .pays-pop-l.on { color: var(--tab-accent); border-left-color: var(--tab-accent); background: rgba(255,255,255,0.05); }
-    .pays-pop-l:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: -2px; }
     header.accueil { padding-bottom: 12px; }
     header.accueil .header-top { margin-bottom: 0; }
     .home-btn { background: none; border: none; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; min-height: 36px; }
@@ -187,37 +133,47 @@
     .sport-lien { display: none; margin-left: 4px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--text-main); font-size: 0.78rem; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 32px; align-items: center; }
     header.accueil .sport-lien { display: inline-flex; }
     .sport-lien:hover { background: var(--bg-card-hover); }
-    /* Menu latéral des compétitions (tiroir depuis la gauche, sections déroulantes) */
-    .menu-btn { flex: none; width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border); border-radius: 10px; color: var(--text-main); cursor: pointer; }
-    .menu-btn:hover { background: var(--bg-card-hover); }
-    .menu-btn:focus-visible, .menu-sec-h:focus-visible, .menu-ligne:focus-visible, .menu-close:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
-    .menu-backdrop { position: fixed; top: 0; left: 0; right: 0; height: var(--app-h); z-index: 56; display: none; background: rgba(0, 0, 0, 0.6); }
-    .menu-backdrop.open { display: block; }
-    .menu-panel { position: absolute; top: 0; left: 0; bottom: 0; width: min(86vw, 340px); display: flex; flex-direction: column; background: var(--bg-elevated); border-right: 1px solid var(--border); box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45); animation: menuIn 0.2s ease-out; padding-top: env(safe-area-inset-top, 0px); }
-    @keyframes menuIn { from { transform: translateX(-100%); } to { transform: none; } }
-    @media (prefers-reduced-motion: reduce) { .menu-panel { animation: none; } }
-    .menu-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 8px 10px 16px; border-bottom: 1px solid var(--border); }
-    .menu-head b { font-size: 1rem; }
-    .menu-close { width: 40px; height: 40px; background: none; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; border-radius: 8px; }
-    .menu-corps { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
-    .menu-sec-h { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; background: none; border: none; border-bottom: 1px solid var(--border); color: var(--text-main); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
-    .menu-sec-h .n { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
-    .menu-sec-h .chev { color: var(--text-muted); transition: transform 0.15s; display: inline-block; }
-    .menu-sec-h[aria-expanded="true"] .chev { transform: rotate(90deg); }
-    @media (prefers-reduced-motion: reduce) { .menu-sec-h .chev { transition: none; } }
-    .menu-sec-c[hidden] { display: none; }
-    /* Sous-menu d'un pays (plusieurs compétitions : championnats et coupes nationales) */
-    .menu-pays-h { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px 8px 13px; background: var(--bg-card); border: none; border-left: 3px solid transparent; border-bottom: 1px solid var(--border); color: var(--text-main); font: inherit; font-weight: 700; font-size: 0.9rem; text-align: left; cursor: pointer; }
-    .menu-pays-h:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
-    .menu-pays-h .chev { color: var(--text-muted); transition: transform 0.15s; display: inline-block; }
-    .menu-pays-h[aria-expanded="true"] .chev { transform: rotate(90deg); }
-    .menu-pays-h .n { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
-    .menu-pays-h .live-badge { position: relative; font-style: normal; font-size: 0.62rem; font-weight: 700; color: #fff; background: #dc2626; border-radius: 999px; padding: 2px 7px 2px 16px; line-height: 1.4; }
-    .menu-pays-h .live-badge::before { content: ''; position: absolute; left: 6px; top: 50%; margin-top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse-direct 1.4s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) { .menu-pays-h .chev { transition: none; } .menu-pays-h .live-badge::before { animation: none; } }
-    .menu-pays-h .live-badge { margin-left: auto; }
-    .menu-pays-h .live-badge + .n { margin-left: 8px; }
-    .menu-pays-c[hidden] { display: none; }
+    /* Barre de navigation du bas : MÊME design que le dashboard cyclisme (courses-cyclistes, .bnav) ; jetons adaptés aux couleurs de cette page */
+    .bnav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--nav-bg); border-top: 1px solid var(--nav-line); padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--bnav-h); padding: 6px 2px;
+      font-size: .68rem; font-weight: 600; color: var(--nav-tx); text-decoration: none; }
+    .bnav a svg { width: 24px; height: 24px; }
+    .bnav a.on { color: var(--nav-accent); }
+    .bnav a:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: -2px; }
+    /* Feuille d'une compétition (même tiroir que les fiches : .club-backdrop / .club-sheet) */
+    .comp-head { touch-action: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 6px 16px; border-bottom: 3px solid var(--c-accent, var(--accent-ucl)); background: var(--bg-elevated); }
+    .comp-head b { font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .comp-x { flex: none; width: 44px; height: 44px; background: none; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; border-radius: 8px; }
+    .comp-x:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    /* Page Compétitions : sections repliables, étoile des favoris à droite de chaque ligne */
+    .comp-page h1 { font-size: 1.15rem; margin: 4px 0 12px; }
+    .comp-sec { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+    .comp-sec-head { display: flex; align-items: center; }
+    .comp-sec-h { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; background: none; border: none; color: var(--text-main); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+    .comp-sec-h .n { margin-left: auto; font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+    .comp-sec-h .chev { color: var(--text-muted); transition: transform 0.15s; display: inline-block; }
+    .comp-sec-h[aria-expanded="true"] .chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: reduce) { .comp-sec-h .chev { transition: none; } }
+    .comp-sec-head .info-btn { flex: none; margin-right: 6px; }
+    .comp-sec-h:focus-visible, .fav-reorg:focus-visible, .star:focus-visible, .fav-mv:focus-visible, .menu-ligne:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    .fav-reorg { flex: none; min-height: 44px; padding: 0 14px; background: none; border: none; color: var(--accent-ucl); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .comp-sec-c { border-top: 1px solid var(--border); }
+    .comp-sec-c[hidden] { display: none; }
+    .comp-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
+    .comp-row:last-child { border-bottom: none; }
+    .comp-row .menu-ligne { flex: 1; min-width: 0; width: auto; border-bottom: none; }
+    .comp-row .menu-ligne .ms { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .star, .fav-mv { flex: none; width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; background: none; border: none; color: var(--text-muted); cursor: pointer; font: inherit; font-size: 1.15rem; }
+    .star svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+    .star.on { color: var(--or); }
+    .star.on svg { fill: currentColor; }
+    .fav-mv { color: var(--text-main); }
+    .fav-mv:disabled { color: var(--text-muted); opacity: 0.35; cursor: default; }
+    .bientot { text-align: center; padding: 48px 16px; color: var(--text-muted); }
+    .bientot b { display: block; color: var(--text-main); font-size: 1.05rem; margin-bottom: 6px; }
     /* Éditions passées d'une coupe nationale : un tour par bloc repliable */
     .hn-tour { border-bottom: 1px solid var(--border); }
     .hn-tour > summary { list-style: none; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 48px; padding: 8px 12px; cursor: pointer; }
@@ -227,7 +183,6 @@
     .hn-tour .tour-d { font-size: 0.74rem; color: var(--text-muted); }
     .hn-tour[open] > summary .tour-t { color: var(--tab-accent, var(--text-main)); }
     .hn-liste { padding: 0 0 8px; }
-    .menu-pays-c .menu-ligne { padding-left: 28px; }
     .menu-ligne { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 16px 9px 13px; background: none; border: none; border-left: 3px solid var(--c-accent, var(--accent-ucl)); border-bottom: 1px solid var(--border); color: var(--text-main); font: inherit; text-align: left; cursor: pointer; min-height: 52px; }
     .menu-ligne:hover { background: var(--bg-card-hover); }
     .menu-ligne[aria-current="true"] { background: var(--bg-card); box-shadow: inset 0 0 0 1px var(--c-accent, var(--accent-ucl)); }
@@ -276,11 +231,7 @@
     .pm-plus:hover { background: var(--bg-card-hover); }
     .pm-plus:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
     #next-section .acc-jour { margin: 0 2px 8px; }
-    .tab-btn.live::after { content: ''; position: absolute; width: 6px; height: 6px; border-radius: 50%; animation: pulse-direct 1.4s ease-in-out infinite; }
-    .tab-btn { position: relative; }
-    .tab-btn.live::after { top: 5px; right: 4px; width: 7px; height: 7px; background: #ef4444; }
     @keyframes pulse-direct { 50% { opacity: 0.35; } }
-    @media (prefers-reduced-motion: reduce) { .tab-btn.live::after { animation: none; } }
     .acc-bloc-h:focus-visible, .acc-m:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
     .acc-note { color: var(--text-muted); font-size: 0.8rem; padding: 4px 2px 12px; }
 
@@ -366,12 +317,12 @@
     .br-d { font-size: 0.66rem; color: var(--text-muted); padding: 2px 0 1px; }
     #bracket-section { margin-top: 18px; }
     .modal-round { text-align: center; font-size: 0.74rem; color: var(--text-muted); margin: 6px 0 2px; }
-    main.loading { opacity: 0.45; pointer-events: none; transition: opacity 0.15s ease; }
+    .comp-body.loading, main.loading { opacity: 0.45; pointer-events: none; transition: opacity 0.15s ease; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
 
     /* CONTENEUR PRINCIPAL */
     main {
-      min-height: calc(var(--app-h) - 150px); /* zone de glissement entre coupes : toute la hauteur visible */
+      min-height: calc(var(--app-h) - 150px);
       max-width: 680px;
       margin: 0 auto;
       padding: 16px;
@@ -1284,36 +1235,77 @@
     .hi-m .sc { font-weight: 800; white-space: nowrap; text-align: right; }
     .hi-m .sc small, .hi-m .sc .hi-st { display: block; font-size: 0.64rem; font-weight: 600; color: var(--text-muted); }
     .hi-m .hi-st { font-weight: 600; }
-    #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100001; background: var(--bg-elevated); color: var(--text-main);
+    #toast { position: fixed; left: 50%; bottom: calc(var(--bnav-h) + env(safe-area-inset-bottom, 0px) + 12px); transform: translateX(-50%); z-index: 100001; background: var(--bg-elevated); color: var(--text-main);
       border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 0.82rem; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
       max-width: calc(100vw - 32px); }
   </style>
 </head>
 <body>
 
-  <header id="app-header">
+  <header id="app-header" class="accueil">
     <div class="header-top">
       <div class="app-title">
-        <button type="button" class="menu-btn" id="menu-btn" aria-label="Compétitions" aria-expanded="false" aria-controls="menu-modal" aria-haspopup="dialog" onclick="openMenu()">
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 4.5h14M2 9h14M2 13.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
-        </button>
         <button type="button" class="home-btn" id="home-btn" onclick="goAccueil()" aria-label="Accueil">
-          <span class="back" aria-hidden="true">‹</span><span>⚽ Football</span><span class="espace-t" id="espace-titre"></span>
+          <span>⚽ Football</span>
         </button>
         <a class="sport-lien" id="lien-cyclisme" href="https://camelbaggy.github.io/courses-cyclistes/" aria-label="Dashboard cyclisme">🚴 Cyclisme</a>
       </div>
       <span class="badge-live" id="last-updated-badge">Chargement…</span>
     </div>
-    <nav class="tabs-bar" id="tabs-bar">
-      <button class="tab-btn active" data-comp="ucl" onclick="switchCompetition('ucl')">Ligue des Champions</button>
-      <button class="tab-btn" data-comp="uel" onclick="switchCompetition('uel')">Ligue Europa</button>
-      <button class="tab-btn" data-comp="uecl" onclick="switchCompetition('uecl')">Ligue Conférence</button>
-    </nav>
   </header>
 
   <main id="main-zone">
     <!-- ACCUEIL : derniers résultats en date + une tuile par compétition (coupes et championnats) -->
     <div id="accueil" hidden></div>
+    <!-- PAGES DE LA BARRE DU BAS : Compétitions, Équipes, Joueurs -->
+    <div id="page-aux" hidden></div>
+  </main>
+
+  <nav class="bnav" id="bnav" aria-label="Navigation principale"><a href="./" data-nav="matchs" onclick="return navBas(event, 'matchs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.5 2.5-1.3 4.1H9.8l-1.3-4.1z"/><path d="M12 3v4.6M15.5 10.1l4.4-1.4M14.2 14.2l2.7 3.7M9.8 14.2l-2.7 3.7M8.5 10.1L4.1 8.7"/></svg><span>Matchs</span></a><a href="?p=competitions" data-nav="competitions" onclick="return navBas(event, 'competitions')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.8H4.6c0 3 1.2 4.7 3.6 5.2M16 5.8h3.4c0 3-1.2 4.7-3.6 5.2"/><path d="M12 13v4M9.5 17h5v3.5h-5zM8 20.5h8"/></svg><span>Compétitions</span></a><a href="?p=equipes" data-nav="equipes" onclick="return navBas(event, 'equipes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.1"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.2" cy="9.2" r="2.4"/><path d="M17.2 14.2c2.4.3 4.3 2.4 4.3 5.3"/></svg><span>Équipes</span></a><a href="?p=joueurs" data-nav="joueurs" onclick="return navBas(event, 'joueurs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.8" r="3.9"/><path d="M4.2 21c0-4.3 3.5-7.6 7.8-7.6s7.8 3.3 7.8 7.6"/></svg><span>Joueurs</span></a></nav>
+
+  <!-- 3. TIROIR MODAL : FICHE DE MATCH -->
+  <div class="modal-backdrop" id="match-modal" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-sheet" id="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div class="modal-close-row">
+          <span class="section-sub" id="modal-comp-label">Fiche de match</span>
+          <button class="btn-close" onclick="closeMatchModal()">✕</button>
+        </div>
+        <div class="fr-scoreline" style="margin-bottom:0">
+          <div class="team-name home" id="modal-home-name"></div>
+          <div class="score-box" id="modal-score"></div>
+          <div class="team-name away" id="modal-away-name"></div>
+        </div>
+        <div class="modal-round" id="modal-round" hidden></div>
+        <div class="duo-bar" aria-hidden="true"><i class="home"></i><i class="away"></i></div>
+      </div>
+
+      <div class="modal-subtabs">
+        <button class="subtab-btn active" data-view="events" onclick="switchModalView('events')">Déroulé</button>
+        <button class="subtab-btn" data-view="lineups" onclick="switchModalView('lineups')">Compos</button>
+        <button class="subtab-btn" data-view="stats" onclick="switchModalView('stats')">Stats</button>
+      </div>
+
+      <div class="modal-body" id="modal-body-content"></div>
+    </div>
+  </div>
+
+  <!-- FICHE JOUEUR (au-dessus de la fiche de match) -->
+  <div class="player-backdrop" id="player-modal" onclick="if (event.target.id === 'player-modal') closePlayer()">
+    <div class="player-sheet" id="player-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="player-body" id="player-body"></div>
+    </div>
+  </div>
+
+
+  <!-- FEUILLE D'UNE COMPÉTITION : la page d'une compétition s'ouvre par-dessus la vue d'origine (Matchs ou Compétitions) ; glisser vers le bas pour fermer -->
+  <div class="club-backdrop" id="comp-modal" onclick="if (event.target.id === 'comp-modal') closeComp()">
+    <div class="club-sheet" id="comp-sheet" role="dialog" aria-modal="true" aria-labelledby="comp-titre">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="comp-head" id="comp-head"><b id="comp-titre"></b><button type="button" class="comp-x" id="comp-x" onclick="closeComp()" aria-label="Fermer">✕</button></div>
+      <div class="club-body comp-body" id="comp-body">
     <div id="comp-view">
     <!-- Championnats : « Cette saison » / « Saisons passées » (vue dédiée, ?vue=histo&saison=…) -->
     <div class="ligue-nav" id="ligue-nav" role="tablist" aria-label="Période" hidden>
@@ -1385,50 +1377,7 @@
       <div id="hist-container" class="standings-card"></div>
     </section>
     </div>
-  </main>
-
-  <!-- 3. TIROIR MODAL : FICHE DE MATCH -->
-  <div class="modal-backdrop" id="match-modal" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-sheet" id="modal-sheet">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="modal-header">
-        <div class="modal-close-row">
-          <span class="section-sub" id="modal-comp-label">Fiche de match</span>
-          <button class="btn-close" onclick="closeMatchModal()">✕</button>
-        </div>
-        <div class="fr-scoreline" style="margin-bottom:0">
-          <div class="team-name home" id="modal-home-name"></div>
-          <div class="score-box" id="modal-score"></div>
-          <div class="team-name away" id="modal-away-name"></div>
-        </div>
-        <div class="modal-round" id="modal-round" hidden></div>
-        <div class="duo-bar" aria-hidden="true"><i class="home"></i><i class="away"></i></div>
       </div>
-
-      <div class="modal-subtabs">
-        <button class="subtab-btn active" data-view="events" onclick="switchModalView('events')">Déroulé</button>
-        <button class="subtab-btn" data-view="lineups" onclick="switchModalView('lineups')">Compos</button>
-        <button class="subtab-btn" data-view="stats" onclick="switchModalView('stats')">Stats</button>
-      </div>
-
-      <div class="modal-body" id="modal-body-content"></div>
-    </div>
-  </div>
-
-  <!-- FICHE JOUEUR (au-dessus de la fiche de match) -->
-  <div class="player-backdrop" id="player-modal" onclick="if (event.target.id === 'player-modal') closePlayer()">
-    <div class="player-sheet" id="player-sheet">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="player-body" id="player-body"></div>
-    </div>
-  </div>
-
-
-  <!-- MENU LATÉRAL DES COMPÉTITIONS (tiroir de gauche, sections déroulantes) -->
-  <div class="menu-backdrop" id="menu-modal" onclick="if (event.target.id === 'menu-modal') closeMenu()">
-    <div class="menu-panel" id="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menu-titre">
-      <div class="menu-head"><b id="menu-titre">Compétitions</b><button type="button" class="menu-close" id="menu-close" onclick="closeMenu()" aria-label="Fermer le menu">✕</button></div>
-      <div class="menu-corps" id="menu-corps"></div>
     </div>
   </div>
 
@@ -1578,22 +1527,17 @@
     const COUPES_KEYS = [...COMP_KEYS, ...CLUB_MONDE];
     const estIntl = (k) => INTL_KEYS.includes(k);
     const estSelection = (k) => SEL_KEYS.includes(k);
-    // Libellés courts des onglets (5 onglets de clubs à 390 px)
-    const TAB_COURT = { cdmc: 'CdM clubs', ci: 'Intercont.' };
-    const tabTexte = (k) => TAB_COURT[k] || COMP_FULL[k];
     // Championnats nationaux : données du dépôt Camelbaggy/donnees-football (GitHub Pages) ; ?donnees=<url ou dossier> pour un essai local
     // Championnats majeurs (notifiés) et autres championnats (décision du 26/11/2026 : collectés et affichés de la même façon, sans
     // notification ni place dans les « Derniers résultats » de l'accueil)
     // Coupes nationales (Coupe de France `cdf`, Trophée des champions `tdc`, décision du 11/12/2026) : traitées comme des championnats pour les données
     // (donnees-football, ESPN, flux réduit, pas de focus clubs français) mais sans journées ni classement : tours = `tour` des matchs, éditions =
-    // coupes/index.json. Rangées avec les championnats majeurs (accueil, prochains matchs, direct) ; dans le menu : sous le pays (PAYS).
+    // coupes/index.json. Rangées avec les championnats majeurs (accueil, prochains matchs, direct) .
     const NAT_KEYS = ['cdf', 'tdc'];
     const LIGUE_CHAMP = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];
     const LIGUE_MAJEURS = [...LIGUE_CHAMP, ...NAT_KEYS];
     const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor'];
     const LIGUE_KEYS = [...LIGUE_MAJEURS, ...LIGUE_AUTRES];
-    const LIGUE_COURT = { fl1: 'Ligue 1', fl2: 'Ligue 2', pl: 'Premier L.', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
-      por: 'Liga', ned: 'Eredivisie', bel: 'Pro League', tur: 'Süper Lig', aut: 'Bundesliga', gre: 'Super L.', nor: 'Eliteserien', cdf: 'Coupe', tdc: 'Trophée' };
     // Drapeau du pays devant le nom de chaque championnat (demande du 26/11/2026 : le pays n'est plus écrit dans le nom) ; drapeaux flagcdn
     const DRAPEAU_LIGUE = { fl1: ['fr', 'France'], fl2: ['fr', 'France'], pl: ['gb-eng', 'Angleterre'], liga: ['es', 'Espagne'], sa: ['it', 'Italie'],
       bl: ['de', 'Allemagne'], por: ['pt', 'Portugal'], ned: ['nl', 'Pays-Bas'], bel: ['be', 'Belgique'], tur: ['tr', 'Turquie'],
@@ -1601,41 +1545,8 @@
     const NOM_LIGUE = { por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League', tur: 'Süper Lig', aut: 'Bundesliga', gre: 'Super League', nor: 'Eliteserien' };
     const drapeauLigue = (k) => DRAPEAU_LIGUE[k] ? `<img class="flag" src="https://flagcdn.com/w40/${DRAPEAU_LIGUE[k][0]}.png" alt="" title="${esc(DRAPEAU_LIGUE[k][1])}" width="18" height="13">` : '';
     const nomLigue = (k) => NOM_LIGUE[k] || COMP_FULL[k];
-    // `keys` = rangée d'onglets de l'espace ; `menu` = lignes du menu latéral si elles diffèrent (les coupes nationales y rejoignent leur pays)
-    const ESPACES = { coupes: { titre: 'Coupes de clubs', keys: COUPES_KEYS }, selections: { titre: 'Sélections nationales', keys: SEL_KEYS },
-      championnats: { titre: 'Championnats majeurs', keys: LIGUE_CHAMP, menu: LIGUE_MAJEURS }, autres: { titre: 'Autres championnats', keys: LIGUE_AUTRES } };
-    // Modèle « pays -> compétitions » du menu latéral : un pays qui a plusieurs compétitions dans une section y devient un sous-menu déroulant
-    // (drapeau, nom) ; ajouter une compétition à un pays = l'ajouter ici (et dans les clés de son espace). Un pays à une seule compétition reste une ligne simple.
-    const PAYS = [
-      { id: 'fr', nom: 'France', drapeau: 'fr', comps: ['fl1', 'fl2', 'cdf', 'tdc'] },
-      { id: 'en', nom: 'Angleterre', drapeau: 'gb-eng', comps: ['pl'] },
-      { id: 'es', nom: 'Espagne', drapeau: 'es', comps: ['liga'] },
-      { id: 'it', nom: 'Italie', drapeau: 'it', comps: ['sa'] },
-      { id: 'de', nom: 'Allemagne', drapeau: 'de', comps: ['bl'] },
-    ];
-    const paysDe = (k) => PAYS.find(p => p.comps.includes(k)) || null;
-    // Entrées du menu d'un espace, dans l'ordre : ligne simple, ou sous-menu de pays (placé à la première de ses compétitions de l'espace)
-    function menuEntrees(keys) {
-      const vus = new Set(), out = [];
-      keys.forEach(k => {
-        const p = paysDe(k), comps = p ? p.comps.filter(c => keys.includes(c)) : [];
-        if (comps.length < 2) { out.push({ k }); return; }
-        if (vus.has(p.id)) return;
-        vus.add(p.id); out.push({ pays: p, comps });
-      });
-      return out;
-    }
-    // Onglets affichés sur la page de la compétition : les coupes nationales montrent les compétitions de leur pays, le reste sa rangée habituelle
-    // Un pays qui a plusieurs compétitions dans la rangée n'y occupe qu'UN onglet déroulant (France : Ligue 1, Ligue 2, Coupe de France,
-    // Trophée des champions, demande du 11/12/2026) : l'onglet porte la compétition affichée si elle est de ce pays, sinon la première.
-    const ongletsPays = (k) => {
-      const esp = ESPACES[estNat(k) ? 'championnats' : espaceDe(k)], keys = esp.menu || esp.keys;
-      return menuEntrees(keys).map(e => e.pays ? { k: e.comps.includes(k) ? k : e.comps[0], pays: e.pays, comps: e.comps } : { k: e.k });
-    };
-    const ongletsDe = (k) => ongletsPays(k).map(o => o.k);
     const estNat = (k) => NAT_KEYS.includes(k);
     const estLigue = (k) => LIGUE_KEYS.includes(k);
-    const espaceDe = (k) => estSelection(k) ? 'selections' : LIGUE_AUTRES.includes(k) ? 'autres' : estLigue(k) ? 'championnats' : 'coupes';
     const DONNEES = (() => {
       const v = new URLSearchParams(location.search).get('donnees');
       const b = v || 'https://camelbaggy.github.io/donnees-football/';
@@ -2200,10 +2111,8 @@
     });
 
 
-    // ===== MENU LATÉRAL DES COMPÉTITIONS : tiroir de gauche, une section déroulante par espace =====
-    const MENU_CLE = 'menu-sections-ouvertes';
-    const menuEtat = () => { try { const v = JSON.parse(localStorage.getItem(MENU_CLE)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
-    function menuMemoriser(id, ouvert) { try { const e = menuEtat(); e[id] = ouvert; localStorage.setItem(MENU_CLE, JSON.stringify(e)); } catch (e) { /* stockage indisponible : le menu marche sans mémoire */ } }
+    // ===== PAGE COMPÉTITIONS (barre du bas) : sections repliables, favoris (étoile) réordonnables =====
+    // Remplace le menu latéral (11/12/2026). Une compétition s'ouvre dans une FEUILLE (#comp-modal, voir plus bas), au-dessus de la page d'où on l'ouvre.
     const menuPret = (k) => estLigue(k) ? !!ligueIndex[k] : estIntl(k) ? !!toursByComp[k] : true;
     function menuSousTitre(k) {
       if (!menuPret(k)) return '<span class="ms">…</span>';
@@ -2211,100 +2120,131 @@
       return t ? `<span class="ms"><span class="tt">${esc(t.titre)}</span> · ${esc(tourSousTitre(t))}</span>`
         : `<span class="ms">${estLigue(k) || estIntl(k) ? 'Données bientôt disponibles' : 'Aucune soirée conservée'}</span>`;
     }
-    function menuLigne(k, cur) {
-      return `<button type="button" class="menu-ligne" data-k="${k}" style="--c-accent: var(--accent-${k})"${cur === k ? ' aria-current="true"' : ''} onclick="menuAller('${k}')"><b>${estLigue(k) ? drapeauLigue(k) + ' ' : ''}${esc(estLigue(k) ? nomLigue(k) : COMP_FULL[k])}</b>${menuSousTitre(k)}</button>`;
+    // Ordre des championnats : coefficient UEFA des pays (clubs/coefficients_pays.json, écrit par clubs.py d'après comp.uefa.com). Repli si le
+    // fichier est absent ou incomplet : classement UEFA des associations RELEVÉ LE 11/12/2026 (source UEFA, comp.uefa.com/v2/coefficients, saison 2027).
+    const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR' };
+    const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, NOR: 14, AUT: 17 };
+    const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : toujours en bas, dans cet ordre
+    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci'];
+    const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
+    let coefPays = null;   // {rangs, maj, source: 'fichier' | 'repli'}
+    async function chargerCoefficients() {
+      if (coefPays) return;
+      const f = await fetchJson('clubs/coefficients_pays.json');
+      const rangs = {};
+      if (f && Array.isArray(f.pays)) f.pays.forEach(p => { if (p && typeof p.code === 'string' && Number.isInteger(p.rang)) rangs[p.code] = p.rang; });
+      const complet = Object.values(PAYS_UEFA).every(c => c in rangs);   // jamais un mélange fichier / repli
+      coefPays = complet ? { rangs, maj: f.maj || '', source: 'fichier' } : { rangs: RANG_UEFA_REPLI, maj: '', source: 'repli' };
     }
-    // Sous-menu d'un pays : ouvert par défaut (et toujours quand la compétition affichée en fait partie), état mémorisé sous `pays-<id>`
-    function menuPaysHtml(p, comps, cur, st) {
-      const id = 'pays-' + p.id, ouvert = comps.includes(cur) ? true : id in st ? !!st[id] : true;
-      return `<div class="menu-pays"><button type="button" class="menu-pays-h" id="menu-p-${id}" data-pays="${id}" data-comps="${comps.join(',')}" aria-expanded="${ouvert}" aria-controls="menu-pc-${id}" onclick="menuPaysBascule('${id}')"><span class="chev" aria-hidden="true">›</span><img class="flag" src="https://flagcdn.com/w40/${esc(p.drapeau)}.png" alt="" width="18" height="13"><span>${esc(p.nom)}</span><span class="n">${comps.length}</span></button>
-        <div class="menu-pays-c" id="menu-pc-${id}" role="group" aria-labelledby="menu-p-${id}"${ouvert ? '' : ' hidden'}>${comps.map(k => menuLigne(k, cur)).join('')}</div></div>`;
+    function ordreChampionnats() {
+      const cp = coefPays || { rangs: RANG_UEFA_REPLI };
+      const hauts = Object.keys(PAYS_UEFA).sort((a, b) => cp.rangs[PAYS_UEFA[a]] - cp.rangs[PAYS_UEFA[b]]);
+      return [...hauts, ...CHAMP_BAS];
     }
-    function renderMenu() {
-      const cur = vue === 'accueil' ? null : currentComp, esp = cur ? espaceDe(cur) : null, st = menuEtat();
-      document.getElementById('menu-corps').innerHTML = Object.entries(ESPACES).map(([id, e]) => {
-        const ouvert = id === esp ? true : id in st ? !!st[id] : (!esp && id === 'coupes'), cles = e.menu || e.keys;
-        return `<div class="menu-sec"><button type="button" class="menu-sec-h" id="menu-h-${id}" data-sec="${id}" aria-expanded="${ouvert}" aria-controls="menu-c-${id}" onclick="menuBascule('${id}')"><span class="chev" aria-hidden="true">›</span><span>${esc(e.titre)}</span><span class="n">${cles.length}</span></button>
-          <div class="menu-sec-c" id="menu-c-${id}" role="group" aria-labelledby="menu-h-${id}"${ouvert ? '' : ' hidden'}>${menuEntrees(cles).map(x => x.pays ? menuPaysHtml(x.pays, x.comps, cur, st) : menuLigne(x.k, cur)).join('')}</div></div>`;
-      }).join('');
+    function infoChampionnats() {
+      const cp = coefPays || { source: 'repli' };
+      const quand = cp.source === 'fichier' && cp.maj ? 'mis à jour le ' + new Date(cp.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : 'relevé le 11 décembre 2026';
+      return `<p>Classés par coefficient UEFA des pays (source UEFA, ${esc(quand)}).</p><p>Ligue 2, Coupe de France et Trophée des champions sont en bas.</p>`;
+    }
+    // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
+    const FAV_CLE = 'favoris-competitions', SEC_CLE = 'competitions-sections-ouvertes';
+    let favoris = [], favEdition = false;
+    function lireFavoris() {
+      try {
+        const v = JSON.parse(localStorage.getItem(FAV_CLE));
+        return Array.isArray(v) ? [...new Set(v.filter(k => TOUTES_COMPETITIONS.includes(k)))] : [];
+      } catch (e) { return favoris; }
+    }
+    function ecrireFavoris() { try { localStorage.setItem(FAV_CLE, JSON.stringify(favoris)); } catch (e) { /* stockage indisponible : copie en mémoire seulement */ } }
+    const sectionsEtat = () => { try { const v = JSON.parse(localStorage.getItem(SEC_CLE)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+    const ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+    const nomCompetition = (k) => estLigue(k) ? nomLigue(k) : COMP_FULL[k];
+    function compLigneHtml(k, fav) {
+      const edit = fav && favEdition, i = favoris.indexOf(k), estFav = i >= 0, nom = nomCompetition(k);
+      const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${k}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + nom + (sens < 0 ? ' d\'un rang' : ' d\'un rang'))}"${off ? ' disabled' : ''} onclick="favDeplacer('${k}', ${sens})">${signe}</button>`;
+      return `<div class="comp-row"><button type="button" class="menu-ligne" data-k="${k}" style="--c-accent: var(--accent-${k})" onclick="competitionAller('${k}')"><b>${estLigue(k) ? drapeauLigue(k) + ' ' : ''}${esc(nom)}</b>${menuSousTitre(k)}</button>`
+        + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favoris.length - 1) : '')
+        + `<button type="button" class="star${estFav ? ' on' : ''}" data-star="${k}" aria-pressed="${estFav}" aria-label="${esc(estFav ? 'Retirer ' + nom + ' des favoris' : 'Ajouter ' + nom + ' aux favoris')}" onclick="favBascule('${k}')">${ETOILE}</button></div>`;
+    }
+    function compSectionHtml(id, titre, cles, extra) {
+      const ouvert = sectionsEtat()[id] !== false;
+      return `<section class="comp-sec" data-sec="${id}"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="cs-h-${id}" aria-expanded="${ouvert}" aria-controls="cs-c-${id}" onclick="compSecBascule('${id}')"><span class="chev" aria-hidden="true">›</span><span>${esc(titre)}</span><span class="n">${cles.length}</span></button>${extra || ''}</div>
+        <div class="comp-sec-c" id="cs-c-${id}" role="group" aria-labelledby="cs-h-${id}"${ouvert ? '' : ' hidden'}>${cles.map(k => compLigneHtml(k, id === 'favoris')).join('')}</div></section>`;
+    }
+    function renderCompetitions() {
+      if (favoris.length < 2) favEdition = false;
+      const reorg = favoris.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEdition}" onclick="favEditer()">${favEdition ? 'Terminé' : 'Réorganiser'}</button>` : '';
+      document.getElementById('page-aux').innerHTML = `<div class="comp-page"><h1>Compétitions</h1>`
+        + (favoris.length ? compSectionHtml('favoris', 'Favoris', favoris, reorg) : '')
+        + compSectionHtml('clubs', 'Internationaux clubs', CLUBS_INTL_KEYS)
+        + compSectionHtml('championnats', 'Championnats', ordreChampionnats(), infoBtn(infoChampionnats(), 'Ordre des championnats'))
+        + compSectionHtml('nations', 'Internationaux nations', SEL_KEYS) + '</div>';
       marquerDirect();
     }
-    function menuPaysBascule(id) {
-      const h = document.getElementById('menu-p-' + id), c = document.getElementById('menu-pc-' + id);
+    function compSecBascule(id) {
+      const h = document.getElementById('cs-h-' + id), c = document.getElementById('cs-c-' + id);
       const ouvert = h.getAttribute('aria-expanded') !== 'true';
       h.setAttribute('aria-expanded', String(ouvert)); c.hidden = !ouvert;
-      menuMemoriser(id, ouvert);
-      marquerDirect();
+      try { const e = sectionsEtat(); e[id] = ouvert; localStorage.setItem(SEC_CLE, JSON.stringify(e)); } catch (e) { /* stockage indisponible */ }
     }
-    function menuBascule(id) {
-      const h = document.getElementById('menu-h-' + id), c = document.getElementById('menu-c-' + id);
-      const ouvert = h.getAttribute('aria-expanded') !== 'true';
-      h.setAttribute('aria-expanded', String(ouvert)); c.hidden = !ouvert;
-      menuMemoriser(id, ouvert);
+    function favBascule(k) {
+      const sec = document.activeElement && document.activeElement.closest ? (document.activeElement.closest('.comp-sec') || {}).dataset : null;
+      const i = favoris.indexOf(k);
+      if (i >= 0) favoris.splice(i, 1); else favoris.push(k);
+      ecrireFavoris(); renderCompetitions();
+      const dans = sec && sec.sec && document.querySelector(`#cs-c-${sec.sec} .star[data-star="${k}"]`);
+      (dans || document.querySelector(`.star[data-star="${k}"]`)).focus({ preventScroll: true });
     }
-    let menuChargement = null;
-    function menuCharger() {   // index manquants (page de compétition ouverte directement) : sans bloquer, sous-titres mis à jour en place
-      if (menuChargement) return menuChargement;
-      menuChargement = Promise.all([...LIGUE_KEYS.map(k => loadLigueIndex(k).catch(() => null)), ...INTL_KEYS.map(k => chargerIntl(k, false).catch(() => null))])
-        .then(() => { menuChargement = null; document.querySelectorAll('#menu-corps .menu-ligne').forEach(b => { const m = b.querySelector('.ms'); if (m) m.outerHTML = menuSousTitre(b.dataset.k); }); });
-      return menuChargement;
+    function favEditer() {
+      favEdition = !favEdition;
+      if (favEdition) { const h = document.getElementById('cs-h-favoris'); if (h && h.getAttribute('aria-expanded') !== 'true') compSecBascule('favoris'); }
+      renderCompetitions();
+      const b = document.querySelector('.fav-reorg'); if (b) b.focus({ preventScroll: true });
     }
-    function openMenu() {
-      closeInfo();
-      const modal = document.getElementById('menu-modal');
-      if (modal.classList.contains('open')) return;
-      renderMenu();
-      modal.classList.add('open'); bringToFront(modal); syncBodyLock();
-      document.getElementById('menu-btn').setAttribute('aria-expanded', 'true');
-      const cible = document.querySelector('#menu-corps .menu-ligne[aria-current="true"]') || document.querySelector('#menu-corps .menu-sec-h');
-      if (cible) { cible.focus({ preventScroll: true }); cible.scrollIntoView({ block: 'center' }); }
-      if (!LIGUE_KEYS.every(menuPret) || !INTL_KEYS.every(menuPret)) menuCharger();
+    function favDeplacer(k, sens) {
+      const i = favoris.indexOf(k), j = i + sens;
+      if (i < 0 || j < 0 || j >= favoris.length) return;
+      [favoris[i], favoris[j]] = [favoris[j], favoris[i]];
+      ecrireFavoris(); renderCompetitions();
+      const b = document.querySelector(`.fav-mv[data-k="${k}"][data-sens="${sens}"]:not(:disabled)`) || document.querySelector(`.fav-mv[data-k="${k}"]:not(:disabled)`);
+      if (b) b.focus({ preventScroll: true });
     }
-    function closeMenu() {
-      const modal = document.getElementById('menu-modal');
-      if (!modal.classList.contains('open')) return;
-      modal.classList.remove('open'); syncBodyLock();
-      const b = document.getElementById('menu-btn'); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true });
+    function competitionAller(k) {
+      const t = defaultTour(k);
+      entrer(k, t ? t.id : null);
     }
-    function menuAller(k) {
-      const meme = vue !== 'accueil' && k === currentComp, t = meme ? null : defaultTour(k);
-      closeMenu();
-      if (!meme) entrer(k, t ? t.id : null, vue !== 'accueil');   // depuis une page de compétition : l'historique garde un seul niveau (le bouton maison revient à l'accueil)
+    let sousTitresChargement = null;
+    function completerSousTitres() {   // index manquants : sans bloquer, sous-titres mis à jour en place
+      if (sousTitresChargement) return sousTitresChargement;
+      sousTitresChargement = Promise.all([...LIGUE_KEYS.map(k => loadLigueIndex(k).catch(() => null)), ...INTL_KEYS.map(k => chargerIntl(k, false).catch(() => null))])
+        .then(() => { sousTitresChargement = null; document.querySelectorAll('.comp-page .menu-ligne').forEach(b => { const m = b.querySelector('.ms'); if (m) m.outerHTML = menuSousTitre(b.dataset.k); }); marquerDirect(); });
+      return sousTitresChargement;
     }
-    (() => {
-      const modal = document.getElementById('menu-modal');
-      modal.addEventListener('keydown', (e) => {   // Tab piégé dans le panneau
-        if (e.key !== 'Tab') return;
-        const f = [...document.querySelectorAll('#menu-panel button')].filter(x => x.offsetParent !== null), a = document.activeElement;
-        if (!f.length) return;
-        if (e.shiftKey && (a === f[0] || !f.includes(a))) { e.preventDefault(); f[f.length - 1].focus(); }
-        else if (!e.shiftKey && (a === f[f.length - 1] || !f.includes(a))) { e.preventDefault(); f[0].focus(); }
-      });
-      let dep = null;   // glissement vers la gauche : |dx| > 60 px et |dx| > 1,5 |dy| ; jugé en fin de geste, le défilement vertical n'est jamais gêné
-      const panel = document.getElementById('menu-panel');
-      panel.addEventListener('touchstart', (e) => { const t = e.touches[0]; dep = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
-      panel.addEventListener('touchcancel', () => { dep = null; }, { passive: true });
-      panel.addEventListener('touchend', (e) => {
-        if (!dep) return;
-        const t = e.changedTouches[0], dx = t.clientX - dep.x, dy = t.clientY - dep.y; dep = null;
-        if (dx < -60 && Math.abs(dx) > 1.5 * Math.abs(dy)) closeMenu();
-      }, { passive: true });
-    })();
+    async function afficherCompetitions() {
+      ++tourToken;
+      afficherVue('competitions');
+      favoris = lireFavoris();
+      await chargerCoefficients();
+      if (vue !== 'competitions') return;
+      renderCompetitions();
+      directDemarrer();
+      if (!LIGUE_KEYS.every(menuPret) || !INTL_KEYS.every(menuPret)) completerSousTitres();
+    }
 
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
-      return { c: p.get('c'), tour: p.get('tour'), vue: p.get('vue'), saison: p.get('saison'), edition: p.get('edition'),
+      return { c: p.get('c'), p: p.get('p'), tour: p.get('tour'), vue: p.get('vue'), saison: p.get('saison'), edition: p.get('edition'),
         soiree: [p.get('soiree'), h].find(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v)) || null };
     }
     function syncUrl() {
       const u = new URL(location.href), id = tourChoice[currentComp];
-      if (vue === 'accueil') {
-        ['c', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      if (vue === 'accueil' && !feuilleOuverte()) {
+        ['c', 'p', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
         try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
         return;
       }
-      u.searchParams.delete('soiree'); u.searchParams.set('c', currentComp);
+      u.searchParams.delete('soiree'); u.searchParams.delete('p'); u.searchParams.set('c', currentComp);
       if (id) u.searchParams.set('tour', id); else u.searchParams.delete('tour');
       const intlC = estIntl(currentComp) || estNat(currentComp), histo = (estLigue(currentComp) || intlC) && vueLigue === 'histo';
       if (histo) {
@@ -2320,7 +2260,7 @@
     // Affiche la coupe `compKey` pour le tour `id` (défaut : le plus récent joué) ; `slide` = animation du glissement entre coupes
     async function showTour(compKey, id, slide) {
       const token = ++tourToken;
-      const main = document.getElementById('main-zone');
+      const main = document.getElementById('comp-body');
       currentComp = compKey;
       afficherVue('comp');
       if (estLigue(compKey) && !ligueIndex[compKey]) {
@@ -2376,6 +2316,14 @@
     // Aiguillage : sans paramètre = accueil ; ?c=<coupe|championnat>[&tour=] ; ?soiree= (ancien lien) = la coupe de cette soirée
     async function route() {
       const u = urlParams();
+      const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs') ? u.p : 'accueil';
+      if (!u.c && !u.soiree) {   // une page de la barre du bas (la feuille d'une compétition éventuellement ouverte se ferme)
+        if (vue === base) { fermerFeuilleComp(); return; }   // retour arrière depuis une feuille : la page dessous est conservée (défilement compris)
+        if (base === 'competitions') await afficherCompetitions(); else if (base === 'accueil') await afficherAccueil(); else afficherBientot(base);
+        return;
+      }
+      // une compétition : feuille par-dessus la page d'origine ; ouverture directe par URL = page Compétitions dessous
+      if (!vue) afficherCompetitions();
       if (estLigue(u.c)) {
         vueLigue = u.vue === 'histo' ? 'histo' : 'saison';
         if (estNat(u.c)) { if (u.edition && EDITION_OK.test(u.edition)) histNatChoix[u.c] = u.edition; }   // coupe nationale : éditions passées
@@ -2387,7 +2335,6 @@
         if (u.edition) histIntlChoix[u.c] = u.edition;
         await showTour(u.c, u.tour); return;
       }
-      if (!u.c && !u.soiree) { await afficherAccueil(); return; }
       await ouvrirCoupes(u);
     }
     window.addEventListener('popstate', () => { closeInfo(); route(); });
@@ -2424,51 +2371,94 @@
       updateBadge({ last_updated: latest.last_updated, reconstituee: latest.reconstituee });
       const has = (k) => ((latest.competitions || {})[k] || {}).matches && latest.competitions[k].matches.length > 0;
       if (!has(currentComp)) { const k = COMP_KEYS.find(has); if (k) currentComp = k; }
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.comp === currentComp));
       renderCompetition(currentComp);
     }
 
 
     // ---------- Vues : accueil / compétition (une seule application ; les liens ?c=… et ?soiree= restent valables) ----------
-    let vue = 'comp';
-    function renderTabs(k) {
-      const bar = document.getElementById('tabs-bar'), ongl = ongletsPays(k), keys = ongl.map(o => o.k);
-      closePaysPop();
-      bar.classList.toggle('n5', keys.length === 5 || keys.length === 4);
-      bar.classList.toggle('n6', keys.length === 6);
-      bar.classList.toggle('n7', keys.length >= 7);
-      bar.innerHTML = ongl.map(({ k, pays, comps }) => pays ? `<button class="tab-btn tab-pays ${k === currentComp ? 'active' : ''}" data-comp="${k}" data-comps="${comps.join(',')}" style="--tab-accent: var(--accent-${k})" onclick="openPaysPop(this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(pays.nom + ' : ' + nomLigue(k) + ', choisir une compétition')}"><span class="tab-ligue">${drapeauLigue(k)}<span>${esc(LIGUE_COURT[k])}<span class="tab-car" aria-hidden="true">▾</span></span></span></button>` : `<button class="tab-btn ${k === currentComp ? 'active' : ''}" data-comp="${k}" style="--tab-accent: var(--accent-${k})" onclick="switchCompetition('${k}')" aria-label="${esc(estLigue(k) ? nomLigue(k) + ' (' + DRAPEAU_LIGUE[k][1] + ')' : COMP_FULL[k])}">${estLigue(k) ? `<span class="tab-ligue">${drapeauLigue(k)}<span>${esc(LIGUE_COURT[k])}</span></span>` : esc(tabTexte(k))}</button>`).join('');
-      marquerDirect();
-    }
+    // Vue de FOND (la page de la barre du bas) : accueil (Matchs), competitions, equipes, joueurs. La page d'une compétition n'est PAS une vue de fond :
+    // c'est une feuille (#comp-modal) ouverte par-dessus, `afficherVue('comp')` l'ouvre sans toucher à la vue de fond.
+    let vue = null;
+    const VUES_AUX = { competitions: 'Compétitions', equipes: 'Équipes', joueurs: 'Joueurs' };
+    const feuilleOuverte = () => document.getElementById('comp-modal').classList.contains('open');
     function afficherVue(v) {
+      if (v === 'comp') {
+        const k = currentComp, m = document.getElementById('comp-modal');
+        document.getElementById('comp-head').style.setProperty('--c-accent', `var(--accent-${k})`);
+        document.getElementById('comp-titre').innerHTML = (estLigue(k) ? drapeauLigue(k) + ' ' : '') + esc(nomCompetition(k));
+        if (!m.classList.contains('open')) {
+          m.classList.add('open'); bringToFront(m); syncBodyLock();
+          document.getElementById('comp-body').scrollTop = 0;
+        }
+        document.title = COMP_FULL[k] + ' · Football';
+        return;
+      }
       vue = v;
       const acc = v === 'accueil';
+      if (feuilleOuverte()) { document.getElementById('comp-modal').classList.remove('open'); syncBodyLock(); }
       document.getElementById('accueil').hidden = !acc;
-      document.getElementById('comp-view').hidden = acc;
-      document.getElementById('tabs-bar').hidden = acc;
-      document.getElementById('app-header').classList.toggle('accueil', acc);
-      document.getElementById('home-btn').setAttribute('aria-label', acc ? 'Accueil' : 'Retour à l\'accueil');
-      document.getElementById('espace-titre').textContent = acc ? '' : '· ' + (estNat(currentComp) ? paysDe(currentComp).nom : ({ coupes: 'Coupes de clubs', selections: 'Sélections' }[espaceDe(currentComp)] || 'Championnats'));
-      if (!acc) { renderTabs(currentComp); noterDerniere(currentComp); }
-      document.title = acc ? 'Football · Coupes d\'Europe et championnats' : COMP_FULL[currentComp] + ' · Football';
+      document.getElementById('page-aux').hidden = acc;
+      document.title = acc ? 'Football · Coupes d\'Europe et championnats' : VUES_AUX[v] + ' · Football';
+      majBarre();
+    }
+    // Barre du bas : l'entrée active est celle de la vue d'ORIGINE (la feuille d'une compétition ne la change pas)
+    function majBarre() {
+      const actif = vue === 'accueil' ? 'matchs' : vue;
+      document.querySelectorAll('#bnav a').forEach(a => { const on = a.dataset.nav === actif; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    }
+    // Un toucher sur la barre : Matchs / Compétitions / Équipes / Joueurs (nouvelle entrée d'historique ; déjà sur la page = haut de page)
+    function navBas(e, p) {
+      if (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) return true;
+      if (e) e.preventDefault();
+      allerPage(p);
+      return false;
+    }
+    function allerPage(p) {
+      closeInfo();
+      if (feuilleOuverte()) closeComp();
+      if (vue === (p === 'matchs' ? 'accueil' : p) && !feuilleOuverte()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      const u = new URL(location.href);
+      ['c', 'p', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      if (p !== 'matchs') u.searchParams.set('p', p);
+      try { history.pushState({ nav: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
+      route();
+    }
+    function afficherBientot(p) {
+      ++tourToken; ++directEtat.jeton; clearTimeout(directEtat.minuterie);
+      afficherVue(p);
+      document.getElementById('page-aux').innerHTML = `<div class="bientot"><b>${esc(VUES_AUX[p])}</b>Bientôt disponible.</div>`;
+      window.scrollTo(0, 0);
+    }
+    // Fermeture de la feuille (✕, glissement vers le bas, fond, Échap) : retour arrière si la feuille a sa propre entrée d'historique (popstate -> route la ferme),
+    // sinon (ouverture directe par URL) l'URL de la page de fond remplace celle de la compétition.
+    function closeComp() {
+      if (!feuilleOuverte()) return;
+      closeInfo();
+      if (history.state && history.state.feuille) { history.back(); return; }
+      const u = new URL(location.href);
+      ['c', 'tour', 'soiree', 'vue', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      if (vue in VUES_AUX) u.searchParams.set('p', vue);
+      try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
+      fermerFeuilleComp();
+    }
+    function fermerFeuilleComp() {
+      const m = document.getElementById('comp-modal');
+      if (m.classList.contains('open')) { ++tourToken; m.classList.remove('open'); syncBodyLock(); }
+      document.title = vue === 'accueil' ? 'Football · Coupes d\'Europe et championnats' : (VUES_AUX[vue] || 'Football') + ' · Football';
+      directDemarrer();
     }
     // Entrer dans une compétition depuis l'accueil : nouvelle entrée d'historique (le retour du téléphone revient à l'accueil)
     function entrer(k, tourId, remplacer) {
       closeInfo();
       const u = new URL(location.href);
-      ['soiree', 'tour', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x));
+      ['soiree', 'tour', 'vue', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x));
       u.searchParams.set('c', k); u.hash = '';
       vueLigue = 'saison';
       if (tourId) u.searchParams.set('tour', tourId);
-      try { if (remplacer) history.replaceState(history.state, '', u); else history.pushState({ depuisAccueil: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
+      try { if (remplacer) history.replaceState(history.state, '', u); else history.pushState({ depuisAccueil: 1, feuille: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
       showTour(k, tourId);
     }
-    function goAccueil() {
-      closeInfo();
-      if (vue === 'accueil') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      if (history.state && history.state.depuisAccueil) { history.back(); return; }
-      afficherAccueil();
-    }
+    function goAccueil() { closeInfo(); allerPage('matchs'); }
 
     // Dernière date jouée (au moins un match terminé) d'une compétition, et le tour qui la contient
     function derniereDate(k) {
@@ -2500,23 +2490,6 @@
       if (d) openMatchModal(matchId, d, k);
     }
 
-    // Raccourcis de l'accueil vers les sections (demande du 11/12/2026) : un toucher ouvre la dernière compétition consultée de la section
-    // (localStorage `derniere-comp`, try/catch), sinon la principale ; la rangée d'onglets de la page permet ensuite de changer. Le menu latéral reste inchangé.
-    const RACCOURCIS = [['coupes', 'Coupes', 'ucl'], ['selections', 'Nations', null], ['championnats', 'Championnats', 'fl1'], ['autres', 'Autres', 'por']];
-    function lireDernieres() { try { const o = JSON.parse(localStorage.getItem('derniere-comp') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
-    function noterDerniere(k) {
-      const esp = estNat(k) ? 'championnats' : espaceDe(k);
-      try { const o = lireDernieres(); o[esp] = k; localStorage.setItem('derniere-comp', JSON.stringify(o)); } catch (e) { /* stockage indisponible */ }
-    }
-    function cibleRaccourci(esp, defaut) {
-      const d = lireDernieres()[esp], ks = esp === 'championnats' ? ESPACES.championnats.menu : ESPACES[esp].keys;
-      if (d && ks.includes(d)) return d;
-      if (defaut) return defaut;
-      return ks.map(k => [k, derniereDate(k) || '']).sort((a, b) => b[1].localeCompare(a[1]))[0][0];   // sélections : la plus récemment jouée
-    }
-    const raccourcisHtml = () => `<nav class="acc-rac" aria-label="Sections">${RACCOURCIS.map(([esp, lib, def]) =>
-      `<button type="button" data-esp="${esp}" onclick="menuAller(cibleRaccourci('${esp}', ${def ? `'${def}'` : 'null'}))">${esc(lib)}</button>`).join('')}</nav>`;
-
     async function afficherAccueil() {
       ++tourToken;
       afficherVue('accueil');
@@ -2528,7 +2501,7 @@
       const toutes = [...COMP_KEYS, ...LIGUE_MAJEURS, ...INTL_KEYS];   // derniers résultats : coupes, championnats majeurs et compétitions internationales
       const dates = Object.fromEntries(toutes.map(k => [k, derniereDate(k)]));
       const jour = Object.values(dates).filter(Boolean).sort().pop() || null;
-      let html = raccourcisHtml() + '<div id="direct-accueil"></div>';
+      let html = '<div id="direct-accueil"></div>';
       if (jour) {
         const ks = toutes.filter(k => dates[k] === jour);
         const datas = await Promise.all(ks.map(k => donneesDuJour(k, jour)));
@@ -2555,51 +2528,6 @@
       directDemarrer();
     }
 
-    // Liste déroulante de l'onglet d'un pays : compétitions du pays, la courante cochée ; fermée par un choix, un toucher ailleurs ou Échap
-    let paysPopBtn = null;
-    function closePaysPop() {
-      const pop = document.getElementById('pays-pop');
-      if (pop) pop.hidden = true;
-      if (paysPopBtn) { paysPopBtn.setAttribute('aria-expanded', 'false'); paysPopBtn = null; }
-    }
-    function openPaysPop(btn) {
-      closeInfo();
-      if (paysPopBtn === btn) { closePaysPop(); return; }
-      closePaysPop();
-      let pop = document.getElementById('pays-pop');
-      if (!pop) { pop = document.createElement('div'); pop.id = 'pays-pop'; pop.setAttribute('role', 'menu'); document.body.appendChild(pop); }
-      const comps = btn.dataset.comps.split(','), live = directEtat.live || {};
-      pop.innerHTML = comps.map(c => `<button type="button" role="menuitemradio" aria-checked="${c === currentComp}" class="pays-pop-l ${c === currentComp ? 'on' : ''}" style="--tab-accent: var(--accent-${c})" onclick="choisirPaysPop('${c}')">${drapeauLigue(c)}<span>${esc(COMP_FULL[c] || nomLigue(c))}</span>${live[c] ? `<i class="live-badge">En direct · ${live[c]}</i>` : ''}</button>`).join('');
-      pop.hidden = false;
-      const r = btn.getBoundingClientRect(), w = Math.min(260, window.innerWidth - 16);
-      pop.style.width = w + 'px';
-      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
-      pop.style.top = (r.bottom + 4) + 'px';
-      paysPopBtn = btn; paysPopY = window.scrollY; btn.setAttribute('aria-expanded', 'true');
-      (pop.querySelector('.on') || pop.querySelector('button')).focus({ preventScroll: true });
-    }
-    function choisirPaysPop(c) {
-      closePaysPop();
-      if (c !== currentComp) switchCompetition(c);
-    }
-    document.addEventListener('click', e => {
-      if (paysPopBtn && !e.target.closest('#pays-pop') && !e.target.closest('.tab-pays')) closePaysPop();
-    }, true);
-    window.addEventListener('resize', () => closePaysPop());
-    let paysPopY = 0;   // un défilement réel (> 24 px) ferme la liste ; pas le recalage du navigateur au moment du toucher
-    window.addEventListener('scroll', () => { if (paysPopBtn && Math.abs(window.scrollY - paysPopY) > 24) closePaysPop(); }, { passive: true });
-
-    function switchCompetition(compKey, slide) {
-      closeInfo();
-      if (!soireeIndex && !estLigue(compKey) && !estIntl(compKey)) {   // sans index : data.json seul
-        currentComp = compKey;
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.comp === compKey));
-        renderCompetition(compKey);
-        if (slide) slideIn(document.getElementById('main-zone'), slide);
-        return;
-      }
-      showTour(compKey, tourChoice[compKey], slide);   // chaque coupe garde son tour choisi
-    }
 
     function getZoneLabel(zone, rank) {
       if (!rank) return 'Classement n.d.';
@@ -2697,8 +2625,8 @@
     }
     function prochainClic(el) {
       const k = el.dataset.k, id = el.dataset.tour || null;
-      if (vue === 'accueil') { entrer(k, id); return; }
-      if (id) { showTour(k, id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (!feuilleOuverte()) { entrer(k, id); return; }
+      if (id) { showTour(k, id); document.getElementById('comp-body').scrollTo({ top: 0, behavior: 'smooth' }); }
     }
     const PM_INFO = '<p>Matchs du jour s\'il en reste à jouer, sinon du prochain jour programmé (heure de Paris), d\'après le calendrier officiel (UEFA, FIFA ou ESPN) : dates et heures peuvent encore changer. Équipes françaises en premier, puis par heure. Toucher un match ouvre sa journée.</p>';
     function prochainsAccueil() {
@@ -3168,18 +3096,22 @@
       const tour = async () => {
         if (jeton !== directEtat.jeton) return;
         if (document.hidden) { directEtat.minuterie = setTimeout(tour, 60000); return; }
-        const accueil = vue === 'accueil';
-        // interrogées : toutes les tuiles de l'accueil, ou toute la rangée d'onglets (pastilles) ; bloc détaillé : coupes + majeurs / compétition affichée
-        const cles = (accueil ? [...COUPES_KEYS, ...SEL_KEYS, ...LIGUE_MAJEURS, ...LIGUE_AUTRES] : ongletsDe(currentComp)).filter(k => SLUG_ESPN[k]);
+        const accueil = vue === 'accueil', feuille = feuilleOuverte();
+        // interrogées : toutes les compétitions (accueil, page Compétitions : pastilles), sinon la seule compétition de la feuille ; blocs détaillés : accueil (coupes + majeurs) et feuille (sa compétition)
+        const cles = (vue === 'accueil' || vue in VUES_AUX ? [...COUPES_KEYS, ...SEL_KEYS, ...LIGUE_MAJEURS, ...LIGUE_AUTRES] : [currentComp]).filter(k => SLUG_ESPN[k]);
         const res = await Promise.all(cles.map(directTableau));
         if (jeton !== directEtat.jeton) return;
         const listes = Object.fromEntries(cles.map((k, i) => [k, res[i] || []]));
         directEtat.live = Object.fromEntries(cles.map(k => [k, listes[k].filter(x => x.state === 'in').length]));
         marquerDirect();
-        const montres = accueil ? [...COUPES_KEYS, ...SEL_KEYS, ...LIGUE_MAJEURS] : [currentComp];
-        const html = directHtml(Object.fromEntries(montres.filter(k => listes[k]).map(k => [k, listes[k]])), accueil);
-        const cible = document.getElementById(accueil ? 'direct-accueil' : 'direct-section');
-        if (cible) { cible.innerHTML = html; if (!accueil) cible.hidden = !html; }
+        const bloc = (montres, id, haut) => {
+          const cible = document.getElementById(id);
+          if (!cible) return;
+          const html = directHtml(Object.fromEntries(montres.filter(k => listes[k]).map(k => [k, listes[k]])), haut);
+          cible.innerHTML = html; if (!haut) cible.hidden = !html;
+        };
+        if (accueil) bloc([...COUPES_KEYS, ...SEL_KEYS, ...LIGUE_MAJEURS], 'direct-accueil', true);
+        if (feuille) bloc([currentComp], 'direct-section', false);
         const maintenant = Date.now();
         const actif = Object.values(listes).flat().some(x => x.state === 'in' ||
           (x.state === 'pre' && new Date(x.date).getTime() - maintenant < 20 * 60000 && new Date(x.date).getTime() > maintenant - 60 * 60000));
@@ -3198,18 +3130,6 @@
         if (!b) { b = document.createElement('i'); b.className = 'live-badge'; t.prepend(b); }
         b.textContent = `En direct · ${n}`;
         t.setAttribute('aria-label', `${t.querySelector('b').textContent.trim()} : ${n} match${n > 1 ? 's' : ''} en direct`);
-      });
-      document.querySelectorAll('.menu-pays-h[data-comps]').forEach(t => {   // sous-menu replié : total des matchs en direct de ses compétitions
-        const n = t.getAttribute('aria-expanded') === 'true' ? 0 : t.dataset.comps.split(',').reduce((s, k) => s + (live[k] || 0), 0);
-        let b = t.querySelector('.live-badge');
-        if (!n) { if (b) b.remove(); return; }
-        if (!b) { b = document.createElement('i'); b.className = 'live-badge'; t.querySelector('.n').before(b); }
-        b.textContent = `En direct · ${n}`;
-      });
-      document.querySelectorAll('.tab-btn[data-comp]').forEach(t => {
-        const n = (t.dataset.comps ? t.dataset.comps.split(',') : [t.dataset.comp]).reduce((s, c) => s + (live[c] || 0), 0);
-        t.classList.toggle('live', n > 0);
-        t.title = n ? `${n} match${n > 1 ? 's' : ''} en direct` : '';
       });
     }
 
@@ -3397,7 +3317,7 @@
       majVueLigue(currentComp);
       renderHistLigue(currentComp);
       syncUrl();
-      window.scrollTo({ top: 0 });
+      document.getElementById('comp-body').scrollTo({ top: 0 });
     }
     async function renderHistLigue(k) {
       const sec = document.getElementById('hist-section');
@@ -4307,6 +4227,7 @@
     attachSheetDrag(document.getElementById('tour-sheet'), document.getElementById('tour-list'), '.sheet-handle, .tour-head', () => closeTourMenu());
     attachSheetDrag(document.getElementById('nation-sheet'), document.getElementById('nation-body'), '.sheet-handle, .club-head', () => closeNation());
     attachSheetDrag(document.getElementById('club-sheet'), document.getElementById('club-body'), '.sheet-handle, .club-head', () => closeClub());
+    attachSheetDrag(document.getElementById('comp-sheet'), document.getElementById('comp-body'), '.sheet-handle, .comp-head', () => closeComp());
 
     // ---------- Glissement horizontal entre onglets : COMPOSANT UNIQUE ----------
     // slideIn(el, 'slide-l' | 'slide-r') : transition d'arrivée du nouveau contenu (désactivée si prefers-reduced-motion).
@@ -4354,19 +4275,13 @@
       stop: () => document.getElementById('modal-sheet'),
       tabs: () => MODAL_VIEWS, current: () => currentModalView, go: switchModalView,
     });
-    attachTabSwipe({   // accueil : LDC / LE / LC (la zone s'arrête là où commence une feuille ouverte : elles sont hors de <main>)
-      zone: () => document.getElementById('main-zone'),
-      stop: () => document.body,
-      tabs: () => vue === 'comp' ? ongletsDe(currentComp) : [], current: () => currentComp, go: switchCompetition,
-    });
-
     // ---------- Empilement des feuilles : la dernière ouverte est au-dessus (fiche de match, de club, de joueur) ----------
     // Chaque feuille (backdrop) reçoit un z-index croissant à l'ouverture : une fiche club ouverte depuis un match est au-dessus
     // du match, un match ouvert depuis une fiche club au-dessus du club, un joueur au-dessus de ce qui l'ouvre. La fermeture
     // (bouton, glissement vers le bas, fond, Échap) ne ferme que la feuille du dessus.
     let zTop = 100;
     function bringToFront(el) { el.style.zIndex = String(++zTop); }
-    const SHEET_IDS = ['match-modal', 'club-modal', 'nation-modal', 'player-modal', 'tour-modal', 'menu-modal'];
+    const SHEET_IDS = ['match-modal', 'club-modal', 'nation-modal', 'player-modal', 'tour-modal', 'comp-modal'];
     function syncBodyLock() {
       document.body.style.overflow = SHEET_IDS.some(id => document.getElementById(id).classList.contains('open')) ? 'hidden' : '';
     }
@@ -4374,7 +4289,7 @@
       const ouvertes = SHEET_IDS.map(id => document.getElementById(id)).filter(el => el.classList.contains('open'));
       if (!ouvertes.length) return;
       const haut = ouvertes.reduce((a, b) => Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a);
-      if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'menu-modal') closeMenu(); else closeMatchModal();
+      if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else closeMatchModal();
     }
     let toastTimer = null;
     function toast(msg) {
@@ -5590,7 +5505,6 @@
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (infoOpenBtn) { closeInfo(); return; }
-      if (paysPopBtn) { const b = paysPopBtn; closePaysPop(); b.focus(); return; }
       closeTopSheet();
     });
     initDashboard();

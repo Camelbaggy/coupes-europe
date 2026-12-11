@@ -2,7 +2,7 @@
 // Usage : node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf [donnees/]
 // Le serveur sert le dépôt + /donnees/ (python tools/serveur_essai.py 8801 [cache] : Pages de donnees-football, coupes/ comprises) ;
 // le troisième argument est la valeur de ?donnees= (par défaut « donnees/ »).
-// Contrôles : sous-menu « France » du menu latéral (4 lignes, repli, état mémorisé, stockage corrompu), pages ?c=cdf / ?c=tdc (onglets du pays,
+// Contrôles : coupes nationales en bas de la section Championnats de la page Compétitions, feuilles ?c=cdf / ?c=tdc (
 // menu des tours du plus récent au plus ancien, tours à venir, résultats, pas de classement ni de focus, fiche de match en flux réduit),
 // barre « Cette édition | Éditions passées » (Trophée seulement), accueil (derniers résultats), direct (ESPN simulé : bloc, pastilles, pas d'appel
 // à l'API core pour le momentum), 0 débordement horizontal, 0 erreur console (hors 404).
@@ -28,68 +28,25 @@ const { chromium, devices } = require('playwright');
   const page = await nouvelle();
   const debord = () => page.evaluate(() => document.documentElement.scrollWidth - 390);
   const aller = async (qs, sel) => { await page.goto(`${base}/?${qs}${qs ? '&' : ''}${q}`); await page.waitForSelector(sel, { timeout: 25000 }); await page.waitForTimeout(700); };
-  const ouvert = () => page.evaluate(() => document.getElementById('menu-modal').classList.contains('open'));
-  const ouvrirMenu = async () => { await page.click('#menu-btn'); await page.waitForSelector('#menu-modal.open'); await page.waitForTimeout(350); };
   const texte = (sel) => page.$eval(sel, e => e.textContent.replace(/\s+/g, ' ').trim());
 
-  // 1. Sous-menu « France » du menu latéral
-  await aller('', '#accueil .pm-liste');
-  await ouvrirMenu();
-  await page.click('#menu-h-championnats');
-  ok(await page.isVisible('#menu-p-pays-fr'), 'section « Championnats majeurs » : sous-menu « France » présent');
-  ok(/France/.test(await texte('#menu-p-pays-fr')) && await page.getAttribute('#menu-p-pays-fr', 'aria-expanded') === 'true', 'sous-menu France ouvert par défaut : ' + await texte('#menu-p-pays-fr'));
-  ok(await page.$$eval('#menu-p-pays-fr img.flag', i => i.length === 1 && /\/fr\.png$/.test(i[0].src)), 'drapeau français devant « France »');
-  ok(await page.getAttribute('#menu-p-pays-fr', 'aria-controls') === 'menu-pc-pays-fr' && await page.getAttribute('#menu-pc-pays-fr', 'role') === 'group', 'aria-controls / role=group');
-  const lignesFr = await page.$$eval('#menu-pc-pays-fr .menu-ligne', e => e.map(x => x.dataset.k));
-  ok(lignesFr.join(',') === 'fl1,fl2,cdf,tdc', '4 lignes dans France : ' + lignesFr.join(','));
-  const simples = await page.$$eval('#menu-c-championnats > .menu-ligne', e => e.map(x => x.dataset.k));
-  ok(simples.join(',') === 'pl,liga,sa,bl', 'autres championnats majeurs = lignes simples : ' + simples.join(','));
-  const sousCdf = await texte('#menu-corps .menu-ligne[data-k="cdf"]');
+  // 1. Page Compétitions : les coupes nationales sont au bas des championnats
+  await aller('p=competitions', '.comp-page .menu-ligne');
+  const champ = await page.$$eval('#cs-c-championnats .menu-ligne', e => e.map(x => x.dataset.k));
+  ok(champ.slice(-3).join(',') === 'fl2,cdf,tdc', 'Championnats : Ligue 2, Coupe de France, Trophée des champions en bas : ' + champ.join(','));
+  const sousCdf = await texte('.menu-ligne[data-k="cdf"]');
   ok(/Coupe de France/.test(sousCdf) && /tour|finale/i.test(sousCdf), 'ligne Coupe de France : ' + sousCdf);
-  const sousTdc = await texte('#menu-corps .menu-ligne[data-k="tdc"]');
+  const sousTdc = await texte('.menu-ligne[data-k="tdc"]');
   ok(/Trophée des champions/.test(sousTdc) && /Finale/.test(sousTdc), 'ligne Trophée des champions : ' + sousTdc);
-  ok(await debord() <= 0, 'menu : pas de débordement horizontal');
-  await page.screenshot({ path: `${out}/01-menu-france.png` });
-  // Repli / dépli, état mémorisé
-  await page.click('#menu-p-pays-fr');
-  ok(await page.getAttribute('#menu-p-pays-fr', 'aria-expanded') === 'false' && !(await page.isVisible('#menu-corps .menu-ligne[data-k="cdf"]')), 'France repliée : lignes masquées');
-  await page.screenshot({ path: `${out}/02-menu-france-replie.png` });
-  await page.reload(); await page.waitForSelector('#accueil .pm-liste', { timeout: 25000 }); await ouvrirMenu();
-  ok(await page.getAttribute('#menu-p-pays-fr', 'aria-expanded') === 'false', 'état replié mémorisé après rechargement');
-  await page.click('#menu-p-pays-fr');
-  ok(await page.getAttribute('#menu-p-pays-fr', 'aria-expanded') === 'true' && await page.isVisible('#menu-corps .menu-ligne[data-k="cdf"]'), 'France redépliée');
-  await page.evaluate(() => localStorage.setItem('menu-sections-ouvertes', '{pas du json'));
-  await page.reload(); await page.waitForSelector('#accueil .pm-liste', { timeout: 25000 }); await ouvrirMenu();
-  await page.click('#menu-h-championnats');
-  ok(await page.getAttribute('#menu-p-pays-fr', 'aria-expanded') === 'true', 'stockage corrompu : France ouverte par défaut');
-  await page.evaluate(() => localStorage.removeItem('menu-sections-ouvertes'));
-  // Navigation : Tab piégé, clic sur la ligne
-  await page.focus('#menu-p-pays-fr');
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
-  ok(await page.evaluate(() => document.getElementById('menu-panel').contains(document.activeElement)), 'focus clavier dans le panneau (sous-menu compris)');
-  await page.click('#menu-corps .menu-ligne[data-k="cdf"]');
+  ok(await debord() <= 0, 'page Compétitions : pas de débordement horizontal');
+  await page.screenshot({ path: `${out}/01-competitions.png` });
+  await page.click('.menu-ligne[data-k="cdf"]');
   await page.waitForSelector('#comp-view:not([hidden]) .match-tile', { timeout: 25000 });
-  ok(new URL(page.url()).searchParams.get('c') === 'cdf' && !(await ouvert()), 'clic Coupe de France -> ?c=cdf, menu fermé');
+  ok(new URL(page.url()).searchParams.get('c') === 'cdf' && await page.evaluate(() => feuilleOuverte()), 'clic Coupe de France -> ?c=cdf, feuille ouverte');
 
   // 2. Page Coupe de France
   await page.waitForTimeout(600);
-  const onglets = await page.$$eval('#tabs-bar .tab-btn', b => b.map(x => `${x.dataset.comp}${x.classList.contains('active') ? '*' : ''}`).join(','));
-  ok(onglets === 'cdf*,pl,liga,sa,bl', 'onglet France déroulant (Coupe active) + 4 championnats : ' + onglets);
-  ok(await page.$eval('#tabs-bar .tab-pays', e => e.dataset.comps) === 'fl1,fl2,cdf,tdc', 'onglet France : 4 compétitions');
-  await page.click('#tabs-bar .tab-pays'); await page.waitForTimeout(200);
-  const choix = await page.$$eval('#pays-pop .pays-pop-l', b => b.map(x => x.textContent.trim() + (x.getAttribute('aria-checked') === 'true' ? '*' : '')).join(' | '));
-  ok(/Ligue 1 \| Ligue 2 \| Coupe de France\* \| Trophée des champions/.test(choix) && await page.getAttribute('#tabs-bar .tab-pays', 'aria-expanded') === 'true', 'liste déroulante : ' + choix);
-  await page.screenshot({ path: `${out}/03b-onglet-france.png` });
-  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
-  ok(await page.isHidden('#pays-pop') && await page.getAttribute('#tabs-bar .tab-pays', 'aria-expanded') === 'false', 'Échap ferme la liste');
-  await page.click('#tabs-bar .tab-pays'); await page.click('#pays-pop .pays-pop-l:nth-child(2)');
-  await page.waitForFunction(() => currentComp === 'fl2', null, { timeout: 25000 });
-  ok(await page.$eval('#tabs-bar .tab-pays', e => e.dataset.comp === 'fl2' && e.classList.contains('active')), 'choix Ligue 2 : onglet France = Ligue 2');
-  await page.waitForSelector('#comp-view:not([hidden]) .match-tile', { timeout: 25000 }); await page.waitForTimeout(800);
-  await page.click('#tabs-bar .tab-pays'); await page.click('#pays-pop .pays-pop-l:nth-child(3)');
-  await page.waitForFunction(() => currentComp === 'cdf', null, { timeout: 25000 });
-  await page.waitForSelector('#comp-view:not([hidden]) .match-tile', { timeout: 25000 }); await page.waitForTimeout(400);
-  ok(/France/.test(await texte('#espace-titre')), 'en-tête : ' + await texte('#espace-titre'));
+  ok(/Coupe de France/.test(await texte('#comp-titre')), 'en-tête de la feuille : ' + await texte('#comp-titre'));
   const tourTitre = await texte('#tour-btn .tour-t');
   ok(/tour|finale/i.test(tourTitre), 'tour par défaut : ' + tourTitre + ' · ' + await texte('#tour-btn .tour-d'));
   ok((await page.$$('#matches-grid-container .match-tile')).length > 5, 'résultats : ' + (await page.$$('#matches-grid-container .match-tile')).length + ' matchs');
@@ -149,7 +106,7 @@ const { chromium, devices } = require('playwright');
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   // 3. Page Trophée des champions
   await aller('c=tdc', '#comp-view:not([hidden]) .match-tile');
-  ok(await page.$$eval('#tabs-bar .tab-btn.active', b => b.length === 1 && b[0].dataset.comp === 'tdc' && b[0].classList.contains('tab-pays')), 'onglet France actif sur le Trophée');
+  ok(/Trophée des champions/.test(await texte('#comp-titre')), 'feuille Trophée : ' + await texte('#comp-titre'));
   ok(/Finale/.test(await texte('#tour-btn .tour-t')), 'tdc : tour « Finale » (' + await texte('#tour-btn .tour-d') + ')');
   ok((await page.$$('#matches-grid-container .match-tile')).length === 1, 'tdc : un match dans l\'édition courante');
   ok(await page.isHidden('#standings-section') && await page.isHidden('#focus-section'), 'tdc : ni classement ni focus');
@@ -218,18 +175,13 @@ const { chromium, devices } = require('playwright');
   await dir.goto(`${base}/?${q}`); await dir.waitForSelector('#direct-accueil .acc-m', { timeout: 25000 });
   const ligneDirect = await dir.$eval('#direct-accueil', e => e.textContent.replace(/\s+/g, ' ').trim());
   ok(/Coupe de France/.test(ligneDirect) && /Alpha/.test(ligneDirect) && /Beta/.test(ligneDirect) && /En direct · 1 match/.test(ligneDirect), 'accueil : bloc « En direct » (' + ligneDirect.slice(0, 110) + ')');
-  await dir.click('#menu-btn'); await dir.waitForSelector('#menu-modal.open'); await dir.waitForTimeout(350);
-  await dir.click('#menu-h-championnats');
-  const pastille = await dir.$eval('#menu-corps .menu-ligne[data-k="cdf"] .live-badge', e => e.textContent).catch(() => '');
-  ok(pastille === 'En direct · 1', 'menu : pastille sur la ligne Coupe de France (' + pastille + ')');
-  ok(await dir.$('#menu-corps .menu-ligne[data-k="tdc"] .live-badge') === null && await dir.$('#menu-p-pays-fr .live-badge') === null, 'menu : pas de pastille ailleurs ; sous-menu ouvert : pas de pastille sur l\'en-tête');
-  await dir.click('#menu-p-pays-fr');
-  const pastillePays = await dir.$eval('#menu-p-pays-fr .live-badge', e => e.textContent).catch(() => '');
-  ok(pastillePays === 'En direct · 1', 'sous-menu France replié : total des matchs en direct (' + pastillePays + ')');
-  await dir.screenshot({ path: `${out}/14-menu-direct.png` });
-  await dir.click('#menu-p-pays-fr'); await dir.click('#menu-corps .menu-ligne[data-k="cdf"]');
+  await dir.goto(`${base}/?p=competitions&${q}`); await dir.waitForSelector('.comp-page .menu-ligne', { timeout: 25000 }); await dir.waitForTimeout(900);
+  const pastille = await dir.$eval('.menu-ligne[data-k="cdf"] .live-badge', e => e.textContent).catch(() => '');
+  ok(pastille === 'En direct · 1', 'page Compétitions : pastille sur la ligne Coupe de France (' + pastille + ')');
+  ok(await dir.$('.menu-ligne[data-k="tdc"] .live-badge') === null, 'pas de pastille ailleurs');
+  await dir.screenshot({ path: `${out}/14-competitions-direct.png` });
+  await dir.click('.menu-ligne[data-k="cdf"]');
   await dir.waitForSelector('#direct-section .acc-m', { timeout: 25000 });
-  ok(await dir.$eval('#tabs-bar .tab-pays', e => e.classList.contains('live')), 'onglet France : point rouge en direct');
   await dir.screenshot({ path: `${out}/15-cdf-direct.png` });
   const mom = await dir.evaluate(async () => {
     const n = { home_team: { espn_id: '111' }, away_team: { espn_id: '222' }, finished: false };

@@ -55,7 +55,7 @@ python run_ligues.py --date J --donnees DIR --etat      # + etat_championnats.js
 python coupes_nationales.py --date 2026-11-15 --donnees /tmp/donnees [--coupes cdf,tdc] [--etat]   # Coupe de France / Trophée des champions : UN jour -> coupes/ (+ programme, + etat_coupes_nationales.json avec --etat)
 python coupes_nationales.py --reconstituer --donnees DIR [--budget-min 40] [--du AAAA-MM-JJ]   # jours passés sans fichier (jamais d'état ni de notification)
 python coupes_nationales.py --test                       # coupes nationales (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*)
-node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf donnees/   # Playwright 390 x 844 : sous-menu France, pages cdf / tdc, éditions passées, direct simulé (serveur : python tools/serveur_essai.py 8801)
+node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf donnees/   # Playwright 390 x 844 : coupes nationales sur la page Compétitions, feuilles cdf / tdc, éditions passées, direct simulé (serveur : python tools/serveur_essai.py 8801)
 python internationales.py --test && python run_internationales.py --test   # compétitions internationales (sans réseau)
 python internationales.py --comp cdm --edition 2026 --liste             # liste d'une édition (UEFA / FIFA), sans écriture
 python run_internationales.py --comp euro --edition 2024 --date 2024-06-17 --donnees /tmp/donnees   # un jour -> internationales/
@@ -318,6 +318,9 @@ couleurs = étape 4 (§ Couleurs des équipes) ; 5 alias Wikidata validés. Règ
   `openMatchModal(id, data, compKey)` (la soirée affichée en arrière-plan ne change pas). **Effectif** par poste (inscrits avec numéro ou minutes seulement, le reste compté dans
   l'info-bulle) ; un joueur ouvre la fiche complète (`openPlayer(pid, match)`) s'il figure dans la soirée chargée, sinon une fiche RÉDUITE bâtie sur `clubs/<id>.json` (sans note :
   elle se calcule match par match). `dateEnToutesLettres` : « Soirée du 2026-11-04 » devient « Soirée du mercredi 4 novembre » à l'affichage (libellés enregistrés inchangés).
+- **Coefficients UEFA des pays** (`clubs/coefficients_pays.json` `{source: "UEFA", maj, saison, pays: [{code, nom, rang, points}]}`, écrit par `clubs.mettre_a_jour` -> `mettre_a_jour_coefficients`,
+  donc à chaque passage de soirée et par `clubs.yml`) : `comp.uefa.com/v2/coefficients?coefficientRange=OVERALL&coefficientType=MEN_ASSOCIATION&seasonYear=<année de fin>` (`pagesize=60`, 55 pays) ; jamais bloquant, réponse illisible,
+  incomplète (< 40 pays) ou à rangs en double = fichier précédent conservé, réécrit seulement si le contenu change (hors `maj`). Le navigateur ne peut pas lire cette API (CORS) : la page lit le fichier publié (tri des championnats de la page Compétitions). Fixture : `tools/fixtures/coefficients_pays.json`.
 - **Poids mesuré** : voir la section « Mesures » de `docs/etude_fiches_clubs.md` (étape 3).
 - **Premier lancement après fusion** : `gh workflow run clubs.yml --ref main` seulement si `clubs/` n'a pas été commité (il l'est avec cette étape ; le cron du lundi suit).
 
@@ -383,7 +386,7 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   « un club une fois par journée » ; jamais de journée devinée.
 - `run_ligues.py` : un jour (heure de Paris) par championnat, sans recollecter un match déjà complet ; classement officiel seulement tant
   qu'aucun match postérieur n'a commencé. Essai réel : commit `[test-ligues]` sur une branche `ccr-*` (`test_ligues.yml`).
-- **Interface** (étude § 12) : une seule application ; sans paramètre = ACCUEIL (`afficherAccueil` : en direct, derniers résultats, prochains matchs ; plus de tuiles depuis le 26/11/2026 : les compétitions sont dans le MENU LATÉRAL, ci-dessous) ;
+- **Interface** (étude § 12) : une seule application ; sans paramètre = ACCUEIL (`afficherAccueil` : en direct, derniers résultats, prochains matchs ; plus de tuiles depuis le 26/11/2026 : les compétitions sont dans la page Compétitions, § Navigation) ;
   `?c=ucl|uel|uecl` / `?soiree=` = coupes (inchangé) ; `?c=fl1|pl|liga|sa|bl&tour=jN` = championnat (mêmes composants, `LIGUE_KEYS`,
   `buildToursLigue`, `loadJourLigue`, `DONNEES` = Pages de donnees-football ou `?donnees=`). `entrer` (pushState) / `goAccueil` / `route`
   (popstate). En championnat : logo du club à la place du drapeau (`flag()` / `logoEspn`), pas de focus ni de surlignage français, légende des zones ESPN (`legendeLigue`), sources « ESPN (Opta) »
@@ -598,11 +601,7 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   (`chargerCoupesNat`, `editionsNat`) ; l'édition courante (`saisonDe[k]`) = `defaut`, jamais une chaîne qui ne ressemble pas à une édition (`EDITION_OK`). **Tours** (`toursNatDe` / `buildToursNat`) = `par_tour` de
   l'index (id = slug du libellé : `7e-tour`, `32es-de-finale`), groupe « Tours », du plus récent au plus ancien (`TOURS_NAT` = miroir de `coupes_nationales.TOURS` en cas d'égalité de date) ; matchs d'un jour
   sans tour connu (`matchs` > somme de `par_tour`) = « Autres matchs » ; `loadTour` garde les matchs dont `tour_court || tour_slug` = le tour ; tours à venir = `programme.json` (même `ajouterAvenir` que les coupes
-  d'Europe : tour + stade, `stage: "knockout"`). `natSansDrapeau` : un club sans logo ESPN n'a aucune image (le drapeau « fr » des fichiers n'est pas un repli). **Onglets** (demande du 11/12/2026) : dans la rangée des
-  championnats majeurs, un pays à plusieurs compétitions n'a qu'UN onglet déroulant (`ongletsPays` sur `menuEntrees(ESPACES.championnats.menu)` : France = Ligue 1, Ligue 2,
-  Coupe, Trophée ; libellé = compétition affichée + ▾, `.tab-pays`, `data-comps`) ; un toucher ouvre `#pays-pop` (`openPaysPop` / `choisirPaysPop` / `closePaysPop`,
-  `role=menu`, fermé par un choix, un toucher ailleurs, Échap ou un défilement de plus de 24 px) ; point rouge du direct = somme des compétitions du pays ; même rangée
-  (France, Premier L., Liga, Serie A, Bundesliga) sur Ligue 1, Ligue 2, Coupe et Trophée. **Éditions** : barre `#intl-nav` « Cette édition | Éditions passées » SEULEMENT s'il y a plusieurs éditions
+  d'Europe : tour + stade, `stage: "knockout"`). `natSansDrapeau` : un club sans logo ESPN n'a aucune image (le drapeau « fr » des fichiers n'est pas un repli). **Onglets** : supprimés le 11/12/2026 (page Compétitions + feuille, § Navigation) ; la Coupe de France et le Trophée sont en bas de la section Championnats. **Éditions** : barre `#intl-nav` « Cette édition | Éditions passées » SEULEMENT s'il y a plusieurs éditions
   (Trophée : 2026 et 2025) ; « Éditions passées » = `renderHistNat` (liste déroulante des éditions passées, un `<details>` par tour, matchs chargés à l'ouverture par `jourNatEd`, fiche via `ouvrirMatchNat`) ;
   URL `?c=tdc&vue=histo&edition=2025` (`histNatChoix`), ignorée pour une coupe à une seule édition. **Fiche de match en flux réduit** : tour + tirs au but sous le score (`#modal-round`), stade / tirs au but / spectateurs
   toujours affichés ; sans déroulé : « ESPN ne publie pas le déroulé de ce match » ; `buts_incomplets` avec un déroulé partiel : note « liste incomplète » ; Compos « indisponibles », Stats : message de flux réduit.
@@ -618,7 +617,7 @@ mise à jour) : `site.web.api.espn.com/.../<slug>/scoreboard?dates=AAAAMMJJ` (jo
 `SLUG_ESPN` (coupes : `uefa.champions` / `uefa.europa` / `uefa.europa.conf` ; championnats : slugs de `ligues.py`) ; `directDemarrer` (appelé
 par `afficherAccueil` et `renderCompetition`) : accueil = coupes + championnats majeurs, compétition = elle seule ; toutes les 60 s s'il y a un
 match en cours ou à moins de 20 min de son coup d'envoi, sinon 5 min, jamais page cachée. Bloc `#direct-accueil` / `#direct-section` : matchs
-en cours + terminés depuis moins de 165 min après le coup d'envoi (`directVisible`), « Terminé · provisoire ». Pastilles (`marquerDirect`, `directEtat.live` = matchs en cours par compétition) : « En direct · N » sur les lignes du menu latéral (`.menu-ligne[data-k]`) et point rouge sur les onglets (`.tab-btn.live`) ; l'accueil interroge aussi `LIGUE_AUTRES`, une compétition toute sa rangée d'onglets, mais le bloc détaillé reste coupes + majeurs / compétition affichée. `ouvrirDirect(k, id)` :
+en cours + terminés depuis moins de 165 min après le coup d'envoi (`directVisible`), « Terminé · provisoire ». Pastilles (`marquerDirect`, `directEtat.live` = matchs en cours par compétition) : « En direct · N » sur les lignes de la page Compétitions (`.menu-ligne[data-k]`) ; l'accueil et la page Compétitions interrogent toutes les compétitions, une feuille ouverte la sienne seule, mais le bloc détaillé reste coupes + majeurs / compétition affichée. `ouvrirDirect(k, id)` :
 `directVersMatch` convertit le résumé ESPN au format des fiches (déroulé depuis `keyEvents` : buts / penalty / csc, cartons, remplacements
 [entrant, sortant] ; compos placées par `placerDirect` = port JS de `ligues.placer` ; `stats.all` depuis `boxscore` via `STATS_DIRECT`) et
 l'ouvre dans `openMatchModal` ; rafraîchie toutes les 30 s tant qu'elle est ouverte (rendu refait seulement si quelque chose a changé, défilement
@@ -654,26 +653,28 @@ et le classement actuel, sans focus ni résultats. Une journée en partie jouée
 - Page : `ajouterAvenir(k, matchs)` (fin de `buildTours` / `buildToursLigue`), `t.futur` / `t.avenir`, `loadTour` d'un tour futur = classement
   du dernier tour joué, `renderProgramme` (`#prog-section`), `#results-section` masquée pour un tour futur ; URL `?c=uel&tour=j6`.
 
-## Menu latéral des compétitions (26/11/2026)
+## Navigation : barre du bas, page Compétitions et feuille de compétition (11/12/2026)
 
-Demande du propriétaire : l'accueil ne montre plus que « En direct », « Derniers résultats » et « Prochains matchs » ; toutes les compétitions sont dans
-un tiroir à gauche (`#menu-btn` ☰ dans l'en-tête, accueil ET pages de compétition ; `#menu-modal` / `#menu-panel`, `role=dialog`, dans `SHEET_IDS` :
-Échap / fond / ✕ / glissement vers la gauche, focus piégé puis rendu au bouton, verrou de défilement). Sections déroulantes = `ESPACES` (Coupes de clubs,
-Sélections nationales, Championnats majeurs, Autres championnats) ; ligne = drapeau de ligue, nom, tour par défaut + dates, accent, `data-k` (pastille
-direct). État des sections dans `localStorage` `menu-sections-ouvertes` (try/catch) ; défaut : Coupes de clubs sur l'accueil, section de la compétition
-affichée (surlignée `aria-current`) ailleurs. Depuis une page de compétition, `entrer(k, tour, true)` remplace l'entrée d'historique (le bouton maison
-revient à l'accueil). Fonctions : `openMenu`, `closeMenu`, `renderMenu`, `menuBascule`, `menuLigne`, `menuSousTitre`, `menuAller`, `menuCharger`.
-Essai : `node tools/test_menu_ui.js <url> <dossier>`.
-**Raccourcis de l'accueil** (demande du 11/12/2026) : rangée `.acc-rac` de 4 boutons en tête de l'accueil (Coupes · Nations · Championnats · Autres,
-`RACCOURCIS`, `raccourcisHtml`) ; un toucher ouvre la DERNIÈRE compétition consultée de la section (`noterDerniere` dans `afficherVue`, localStorage
-`derniere-comp` `{espace: clé}`, try/catch ; une coupe nationale compte pour « Championnats »), sinon la principale (LDC, Ligue 1, Liga Portugal ; Nations : la
-plus récemment jouée), via `menuAller` / `cibleRaccourci`. Le menu latéral n'est pas modifié.
-**Sous-menus de pays (11/12/2026)** : `PAYS` = `[{id, nom, drapeau, comps[]}]` (France : `fl1`, `fl2`, `cdf`, `tdc` ; Angleterre, Espagne, Italie, Allemagne : une seule compétition pour l'instant). `menuEntrees(keys)` range les clés
-d'une section : un pays qui a au moins 2 compétitions dans la section devient un sous-menu déroulant (`menuPaysHtml` : bouton `.menu-pays-h` drapeau + nom + nombre, `aria-expanded` / `aria-controls`, groupe `role=group`), placé
-à la première de ses compétitions ; sinon ligne simple. Ajouter une compétition à un pays = l'ajouter dans `PAYS[...].comps` et dans les clés de la section (`ESPACES.championnats.menu` ; `keys` = rangée d'onglets,
-qui peut différer : les coupes nationales n'ont pas leur place dans les 6 onglets de championnats). Sous-menu ouvert PAR DÉFAUT (et toujours quand la compétition affichée en fait partie) ; état dans le même
-`localStorage` `menu-sections-ouvertes` sous `pays-<id>` (`menuPaysBascule`, try/catch). Pastille `En direct · N` sur chaque ligne (`data-k`) ; sous-menu REPLIÉ : total des matchs en direct de ses compétitions sur l'en-tête (`marquerDirect`).
-Essai : `node tools/test_coupes_nationales_ui.js` (menu France, pages `cdf` / `tdc`).
+Demande du propriétaire : menu inférieur identique à celui du dashboard des courses cyclistes (les deux seront réunis dans une même app), menu latéral supprimé.
+- **Barre du bas** `<nav class="bnav" id="bnav">` : copie du `.bnav` de courses-cyclistes (fixe, grille 4 colonnes, `--bnav-h` 58 px + `safe-area-inset-bottom`, icônes SVG 24 px trait 1,9, libellé 0,68 rem 600 ;
+  jetons `--nav-bg` / `--nav-line` / `--nav-tx` / `--nav-accent` définis sur `:root`), visible à toutes les largeurs, 4 entrées : Matchs (`./`), Compétitions (`?p=competitions`), Équipes (`?p=equipes`),
+  Joueurs (`?p=joueurs`) ; Équipes et Joueurs = page « Bientôt disponible » (`afficherBientot`). `body` a un `padding-bottom` qui dégage la barre ; les feuilles (match, club, joueur, tours, compétition) passent AU-DESSUS.
+  `vue` = vue de fond (`accueil` / `competitions` / `equipes` / `joueurs`), `afficherVue`, `majBarre`, `navBas`, `allerPage` (pushState `{nav:1}`). Onglet actif = celui de la VUE DE FOND (une compétition ouverte depuis Compétitions garde Compétitions actif).
+- **Matchs** = l'accueil inchangé (en direct, derniers résultats, prochains matchs), sans rangée de raccourcis (supprimée).
+- **Page Compétitions** (`afficherCompetitions`, `renderCompetitions`) : sections repliables (`aria-expanded`, état dans `localStorage` `competitions-sections-ouvertes`, try/catch) dans l'ordre Favoris (seulement s'il y en a),
+  Internationaux clubs (ucl, uel, uecl, cdmc, ci), Championnats, Internationaux nations (cdm, euro, ldn). Ligne (`compLigneHtml`) = drapeau / logo, nom, sous-titre (`menuSousTitre` : tour + dates), pastille « En direct · N »
+  (`marquerDirect`, `.menu-ligne[data-k]`) et, à droite, étoile (`.star`, 44 px, `aria-pressed`, SVG vide / pleine jaune) ; toucher la ligne ouvre la compétition (`competitionAller`), l'étoile ne navigue pas.
+  **Favoris** : `localStorage` `favoris-competitions` (tableau ordonné de clés, valeurs inconnues et doublons ignorés, try/catch : `lireFavoris` / `ecrireFavoris` / `favBascule`) ; « Réorganiser » (en-tête de Favoris, si >= 2) passe en mode
+  édition : boutons ↑ / ↓ (44 px, désactivés aux extrémités, `aria-label` explicites), « Terminé », ordre enregistré à chaque déplacement, focus gardé (`favEditer`, `favDeplacer`).
+  **Championnats triés par coefficient UEFA des pays** (`ordreChampionnats`) : rang lu dans `clubs/coefficients_pays.json` (`chargerCoefficients`, utilisé seulement si les 12 pays de `PAYS_UEFA` y figurent), sinon repli `RANG_UEFA_REPLI`
+  (relevé UEFA du 11/12/2026) ; puis, toujours en bas, `CHAMP_BAS` = Ligue 2, Coupe de France, Trophée des champions. Les championnats « autres » (por, ned…) sont dans la même section. Info-bulle `infoChampionnats`.
+- **Feuille de compétition** (les onglets de compétitions ont disparu : plus de `#tabs-bar`, de `#pays-pop`, de glissement horizontal entre compétitions) : `#comp-modal` / `#comp-sheet`, pleine hauteur comme les autres feuilles
+  (`attachSheetDrag`, poignée, fond, ✕, Échap = `closeTopSheet`, `bringToFront`, `syncBodyLock`, dans `SHEET_IDS`), en-tête = drapeau / logo + nom complet (`nomCompetition`) ; `#comp-view` (barre Cette saison / Saisons passées, menu des tours,
+  direct, résultats, programme, classement, prochains matchs, cartes françaises) vit dans `#comp-body`. Ouverte depuis Compétitions ou depuis l'accueil (« Voir tout ») : `entrer(k, tour)` (pushState `{feuille:1}`) ; fermée par ✕ / glissement /
+  Échap / retour arrière (`closeComp` : `history.back()` si l'entrée est la nôtre, sinon URL de la vue de fond ; `fermerFeuilleComp`) ; la vue de fond et son défilement sont conservés. `?c=…` / `?soiree=` restent partageables : ouverture
+  directe = page Compétitions + feuille par-dessus (`route`). Les feuilles match / club / joueur / tours ouvertes depuis la feuille passent au-dessus et la fermeture de l'une ne ferme pas l'autre.
+- **Essai** : `node tools/test_navigation_ui.js <url> <dossier> [donnees/] [url du cyclisme]` (Playwright 390 x 844 tactile : barre, comparaison de mesures avec celle du cyclisme, page Compétitions, favoris, ordre, feuille, retour arrière,
+  stockage corrompu ; serveur `python tools/serveur_essai.py 8801 [cache]` + éventuellement `python -m http.server 8802` dans courses-cyclistes avec `?data=tools/fixtures/data`).
 
 ## Prochains matchs (accueil et onglet de compétition, 26/11/2026)
 
@@ -798,7 +799,7 @@ Chromium/Playwright préinstallé et un `data.json` de test servi en local.
   `tourCache`) : matchs par soirée puis heure (`_soiree` posé sur chaque match / carte, sans doublon de `match_id`), intertitres de date `.date-sep` si le tour a plusieurs
   soirées (`_multi`), cartes des clubs français = celles de ces soirées, classement / `standings_source` / `standings_at` = ceux de la soirée la plus récente du tour. `appData` n'est
   plus une soirée mais une vue `{competitions: {clé: fusion}}` : `openMatchModal`, `openPlayerFromClub` etc. continuent de lire `appData.competitions[clé]`. Chaque coupe garde son
-  tour (`tourChoice`) quand on change d'onglet ou qu'on glisse (`switchCompetition`). Badge d'en-tête « Reconstituée » + info-bulle discrète (`RECONSTITUEE_INFO`, à côté du bouton)
+  tour (`tourChoice`) quand on rouvre la compétition. Badge d'en-tête « Reconstituée » + info-bulle discrète (`RECONSTITUEE_INFO`, à côté du bouton)
   si au moins une soirée du tour est reconstituée. URL partageable : `?c=ucl&tour=j5` (`syncUrl`, `replaceState`) ; l'ancien `?soiree=AAAA-MM-JJ` (ou `#soiree=` / `#AAAA-MM-JJ`)
   reste lu : il ouvre la coupe (`c` si la soirée la joue, sinon la première) et le tour de cette soirée ; tour inconnu = défaut ; pas d'index (404) = `data.json` seul, sans menu.
 - **Classement** (`renderCompetition`) : `standings_source` `officiel` (ou absent) = tableau + légende des zones comme avant ; `calcule` = titre « Classement
@@ -806,7 +807,7 @@ Chromium/Playwright préinstallé et un `data.json` de test servi en local.
   ex æquo ; `absent` = section masquée. Sans `zone`, la pastille de rang des cartes est neutre (`rank-pill none`, rang seul). Badge d'en-tête « Reconstituée »
   (voir ci-dessus).
 - **Glissement entre onglets : composant UNIQUE `attachTabSwipe({zone, stop, tabs, current, go})` + `slideIn(el, 'slide-l' | 'slide-r')`**, utilisé par l'accueil
-  (zone `#main-zone`, onglets LDC / LE / LC, `switchCompetition(clé, slide)`) et par la fiche de match (`#modal-body-content`, Déroulé / Compos / Stats,
+  (ancien usage `#main-zone` supprimé le 11/12/2026) et par la fiche de match (`#modal-body-content`, Déroulé / Compos / Stats,
   `switchModalView`). Toute nouvelle feuille à onglets (fiche club) l'appelle avec sa zone, sa liste d'onglets et sa fonction de changement. Règles communes :
   seuil 56 px, |dx| >= 1,5 |dy| (le défilement vertical n'est jamais gêné : écoute en fin de geste, aucun `preventDefault`), pas de boucle aux extrémités, ignoré sur
   un élément défilant en X, `data-noswipe` et les champs de saisie (le menu des tours est dans la zone mais son bouton ne gêne pas : un toucher n'est pas un geste ; sa feuille est hors de `<main>`), `touchcancel` annule, `prefers-reduced-motion`

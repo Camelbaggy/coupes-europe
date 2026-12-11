@@ -52,7 +52,7 @@ const path = require('path');
   });
 
   await page.goto(`${base}/?c=ucl`);
-  await page.waitForSelector('#tour-btn, .tab-btn', { timeout: 20000 });
+  await page.waitForSelector('#tour-btn', { timeout: 20000 });
   await page.waitForTimeout(1200);
   await page.evaluate(() => ouvrirDirect('ucl', '401915367'));
   await page.waitForSelector('#match-modal.open', { timeout: 10000 });

@@ -110,6 +110,15 @@ puis autres continents et amicaux.
 - Décisions : historique de la D2 (36/87 saisons lisibles : chercher une autre source ?), historique des classements des secondaires,
   formules à poules finales (Belgique, Autriche, Grèce) avant le printemps.
 
+## Navigation par barre du bas (11/12/2026, branche `navigation-bas`, non poussée)
+
+- Barre du bas (copie du `.bnav` du cyclisme), page Compétitions (sections, favoris étoilés réorganisables, championnats triés par coefficient UEFA),
+  feuille de compétition qui remplace les onglets ; menu latéral, raccourcis de l'accueil et onglets (dont l'onglet France déroulant) supprimés.
+  Équipes et Joueurs : « Bientôt disponible ». Détail : CLAUDE.md § Navigation.
+- `clubs.py` écrit `clubs/coefficients_pays.json` (généré par `clubs.yml` / passage de soirée : lancer `gh workflow run clubs.yml --ref main` après fusion ; d'ici là la page
+  utilise le repli codé du 11/12/2026). Essai : `tools/test_navigation_ui.js` (remplace `test_menu_ui.js`) ; `test_coupes_nationales_ui.js` adapté.
+- À vérifier : rendu réel sur téléphone (barre sous les feuilles, geste de retour), fichier de coefficients une fois généré, fusion avec l'app du cyclisme.
+
 ## Décisions du propriétaire à retenir
 
 - Une seule notification commune par jour (toutes compétitions jouées), après vérification de la page ; alerte distincte en cas d'échec.

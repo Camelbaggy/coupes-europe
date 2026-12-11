@@ -835,6 +835,51 @@ def rafraichir_wiki(fiches: Dict[str, Dict[str, Any]], maintenant: str, alias: D
 
 
 # ------------------------------------------------------------------------------
+# Coefficients UEFA des pays (ordre des championnats de la page « Compétitions »)
+# ------------------------------------------------------------------------------
+COEFFICIENTS = "coefficients_pays.json"
+COEFFICIENTS_MIN = 40   # l'UEFA classe 55 associations : en dessous, la réponse est jugée incomplète
+
+
+def url_coefficients(saison: int) -> str:
+    return ("https://comp.uefa.com/v2/coefficients?coefficientRange=OVERALL&coefficientType=MEN_ASSOCIATION&language=FR"
+            f"&page=1&pagesize=60&seasonYear={saison}")
+
+
+def extraire_coefficients(rep: Any) -> List[Dict[str, Any]]:
+    """Classement UEFA des associations (`data.members[]`) -> [{code, nom, rang, points}] trié par rang. Entrée illisible,
+    sans code / rang / points lisibles, ou moins de COEFFICIENTS_MIN pays : liste vide (le fichier précédent est alors gardé)."""
+    membres = ((rep or {}).get("data") or {}).get("members") if isinstance(rep, dict) else None
+    out: List[Dict[str, Any]] = []
+    for m in membres or []:
+        mb, cl = (m or {}).get("member") or {}, (m or {}).get("overallRanking") or {}
+        code, rang, pts = mb.get("countryCode"), cl.get("position"), cl.get("totalValue")
+        if not code or not isinstance(rang, int) or isinstance(rang, bool) or not isinstance(pts, (int, float)) or isinstance(pts, bool):
+            continue
+        out.append({"code": code, "nom": mb.get("countryName") or mb.get("displayName") or code, "rang": rang, "points": round(float(pts), 3)})
+    out.sort(key=lambda x: x["rang"])
+    if len({x["code"] for x in out}) != len(out) or len({x["rang"] for x in out}) != len(out):
+        return []   # doublons : réponse incohérente, jamais devinée
+    return out if len(out) >= COEFFICIENTS_MIN else []
+
+
+def mettre_a_jour_coefficients(saison: int, dossier: str = DOSSIER, maintenant: Optional[str] = None) -> bool:
+    """Écrit clubs/coefficients_pays.json. Jamais bloquant : réponse illisible ou incomplète = fichier précédent conservé.
+    Vrai si le fichier a été (ré)écrit."""
+    try:
+        pays = extraire_coefficients(fetch_json(url_coefficients(saison)))
+        if not pays:
+            print("[WARN] coefficients UEFA des pays illisibles ou incomplets : fichier précédent conservé")
+            return False
+        ecrit = ecrire(os.path.join(dossier, COEFFICIENTS), {"source": "UEFA", "maj": maintenant or maintenant_iso(), "saison": saison, "pays": pays})
+        print(f"[COEFFICIENTS] {len(pays)} pays (saison {saison}), fichier {'réécrit' if ecrit else 'inchangé'}")
+        return ecrit
+    except Exception as e:
+        print(f"[WARN] coefficients UEFA non écrits : {type(e).__name__} : {e}")
+        return False
+
+
+# ------------------------------------------------------------------------------
 # Points d'entrée
 # ------------------------------------------------------------------------------
 def maintenant_iso() -> str:
@@ -848,6 +893,7 @@ def mettre_a_jour(ids: Optional[List[str]] = None, saison: Optional[int] = None,
     Renvoie 0 si tout va bien, 1 si la mise à jour a échoué (rien n'est écrit dans ce cas)."""
     saison = saison or uefa.season_year_for(dt.date.today())
     maintenant = maintenant_iso()
+    mettre_a_jour_coefficients(saison, dossier, maintenant)   # jamais bloquant, indépendant des listes de saison
     ctx = Contexte(saison, dossier, dossier_soirees)
     if not ctx.charger(avec_inscrits=complet):
         return 1
@@ -1284,6 +1330,38 @@ def _tests() -> None:
     eu = europe_saison(mu, {"uecl": [{"team": {"id": "40"}, "rank": 3}, {"team": {"id": "50"}, "rank": 30}]})
     assert eu["40"]["statut"] == "en_lice" and eu["50"] == {"comp": "uecl", "parcours": ["uecl"], "statut": "elimine", "sortie": "Phase de ligue"}
     ok += 4
+
+    # --- coefficients UEFA des pays (fixture réelle allégée)
+    import tempfile
+    global COEFFICIENTS_MIN
+    rep = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "coefficients_pays.json"), encoding="utf-8"))
+    check(extraire_coefficients(rep) == [], "fixture allégée (< 40 pays) = jugée incomplète")
+    ancien_min, COEFFICIENTS_MIN = COEFFICIENTS_MIN, 5
+    try:
+        pays = extraire_coefficients(rep)
+        check([p["code"] for p in pays[:3]] == ["ENG", "ITA", "ESP"] and pays[0]["rang"] == 1 and pays[0]["points"] == 109.463, "coefficients : tri par rang, valeurs de la source")
+        rangs = {p["code"]: p["rang"] for p in pays}
+        check(rangs.get("FRA") == 5 and rangs.get("AUT") == 17 and rangs.get("NOR") == 14, "coefficients : FRA 5, NOR 14, AUT 17")
+        mauvais = json.loads(json.dumps(rep))
+        mauvais["data"]["members"][1]["overallRanking"]["position"] = 1
+        check(extraire_coefficients(mauvais) == [], "coefficients : rangs en double = réponse écartée")
+        check(extraire_coefficients(None) == [] and extraire_coefficients({"data": {}}) == [], "coefficients : réponse illisible = vide")
+        with tempfile.TemporaryDirectory() as tmp:
+            orig = globals()["fetch_json"]
+            try:
+                globals()["fetch_json"] = lambda url, *a, **k: rep
+                check(mettre_a_jour_coefficients(2027, tmp, "2026-12-11T10:00:00Z") is True, "coefficients : écrit")
+                f = lire(os.path.join(tmp, COEFFICIENTS))
+                check(f["source"] == "UEFA" and f["saison"] == 2027 and len(f["pays"]) == len(pays), "coefficients : contenu du fichier")
+                check(mettre_a_jour_coefficients(2027, tmp, "2026-12-12T10:00:00Z") is False and lire(os.path.join(tmp, COEFFICIENTS))["maj"] == "2026-12-11T10:00:00Z",
+                      "coefficients : contenu identique = fichier non réécrit (maj inchangée)")
+                globals()["fetch_json"] = lambda url, *a, **k: None
+                check(mettre_a_jour_coefficients(2027, tmp) is False and len(lire(os.path.join(tmp, COEFFICIENTS))["pays"]) == len(pays),
+                      "coefficients : panne = fichier précédent conservé")
+            finally:
+                globals()["fetch_json"] = orig
+    finally:
+        COEFFICIENTS_MIN = ancien_min
     print(f"[OK] clubs.py : {ok} contrôles")
 
 
