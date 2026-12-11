@@ -150,6 +150,15 @@
     .comp-x:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     /* Page Compétitions : sections repliables, étoile des favoris à droite de chaque ligne */
     .comp-page h1 { font-size: 1.15rem; margin: 4px 0 12px; }
+    .comp-rech { position: relative; display: flex; align-items: center; margin: 0 0 14px; }
+    .comp-rech svg { position: absolute; left: 12px; width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
+    .comp-rech input { width: 100%; min-height: 44px; padding: 10px 44px 10px 40px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: var(--bg-card);
+      color: var(--text-main); font: inherit; font-size: 1rem; -webkit-appearance: none; appearance: none; }
+    .comp-rech input::-webkit-search-cancel-button { display: none; }
+    .comp-rech input:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 1px; }
+    .comp-rech button { position: absolute; right: 2px; width: 44px; height: 44px; border: none; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer; }
+    .comp-row[hidden], .comp-sec[hidden] { display: none; }
+    .logo-comp { width: 22px; height: 22px; object-fit: contain; vertical-align: middle; flex: none; border-radius: 5px; }
     .comp-sec { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
     .comp-sec-head { display: flex; align-items: center; }
     .comp-sec-h { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 14px; background: none; border: none; color: var(--text-main); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
@@ -2164,10 +2173,48 @@
     const sectionsEtat = () => { try { const v = JSON.parse(localStorage.getItem(SEC_CLE)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
     const ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.2l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
     const nomCompetition = (k) => estLigue(k) ? nomLigue(k) : COMP_FULL[k];
+    // Logos des compétitions internationales (les compétitions nationales gardent le drapeau du pays) : liens des logos publiés par l'API ESPN
+    // (`leagues[0].logos`, variante « dark », relevés le 11/12/2026) ; Coupe intercontinentale absente d'ESPN : image de l'édition dans l'API FIFA
+    // (`PictureUrl` de la saison 292989, accord du 26/11/2026). Rien n'est copié dans le dépôt ; image en échec = masquée.
+    const ESPN_LOGO = (id) => `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/${id}.png&w=64&h=64`;
+    const LOGO_COMP = { ucl: ESPN_LOGO(2), uel: ESPN_LOGO(2310), uecl: ESPN_LOGO(20296), cdmc: ESPN_LOGO(1932), cdm: ESPN_LOGO(4), euro: ESPN_LOGO(74),
+      ldn: ESPN_LOGO(2395), ci: 'https://api.fifa.com/api/v3/picture/tournaments-sq-2/292989' };
+    const marqueComp = (k) => estLigue(k) ? drapeauLigue(k) + ' '
+      : LOGO_COMP[k] ? `<img class="logo-comp" src="${LOGO_COMP[k]}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()"> ` : '';
+
+    // Recherche de la page Compétitions : chaque mot saisi (sans accents ni casse) doit commencer un mot du nom, du nom court, du pays ou d'un sigle
+    const SIGLES_COMP = { ucl: 'ldc c1 champions league', uel: 'c3 europa league', uecl: 'c4 conference league', cdmc: 'cdm des clubs club world cup mondial des clubs',
+      ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1', fl2: 'l2', cdf: 'cdf', tdc: 'tdc supercoupe',
+      pl: 'epl', liga: 'laliga', sa: 'calcio', bl: 'bundesliga', ned: 'pays-bas', por: 'liga portugal' };
+    const normRech = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    let rechComp = '';
+    function compCorrespond(k, q) {
+      const mots = normRech([nomCompetition(k), COMP_FULL[k], (DRAPEAU_LIGUE[k] || [])[1], SIGLES_COMP[k]].filter(Boolean).join(' ')).split(' ');
+      return normRech(q).split(' ').filter(Boolean).every(m => mots.some(w => w.startsWith(m)));
+    }
+    function filtrerCompetitions(q) {
+      rechComp = q;
+      const actif = !!normRech(q);
+      let n = 0;
+      document.querySelectorAll('.comp-page .comp-sec').forEach(sec => {
+        let vis = 0;
+        sec.querySelectorAll('.comp-row').forEach(r => { const ok = !actif || compCorrespond(r.querySelector('.menu-ligne').dataset.k, q); r.hidden = !ok; if (ok) vis++; });
+        if (sec.dataset.sec !== 'favoris') n += vis;
+        sec.hidden = actif && !vis;
+        const c = sec.querySelector('.comp-sec-c'), h = sec.querySelector('.comp-sec-h');
+        c.hidden = actif ? false : h.getAttribute('aria-expanded') !== 'true';   // recherche : sections ouvertes sans toucher à l'état mémorisé
+      });
+      const vide = document.getElementById('comp-rech-vide');
+      if (vide) vide.hidden = !actif || n > 0;
+      const x = document.getElementById('comp-rech-x');
+      if (x) x.hidden = !actif;
+    }
+    function effacerRecherche() { const i = document.getElementById('comp-rech'); i.value = ''; filtrerCompetitions(''); i.focus(); }
+
     function compLigneHtml(k, fav) {
       const edit = fav && favEdition, i = favoris.indexOf(k), estFav = i >= 0, nom = nomCompetition(k);
       const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${k}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + nom + (sens < 0 ? ' d\'un rang' : ' d\'un rang'))}"${off ? ' disabled' : ''} onclick="favDeplacer('${k}', ${sens})">${signe}</button>`;
-      return `<div class="comp-row"><button type="button" class="menu-ligne" data-k="${k}" style="--c-accent: var(--accent-${k})" onclick="competitionAller('${k}')"><b>${estLigue(k) ? drapeauLigue(k) + ' ' : ''}${esc(nom)}</b>${menuSousTitre(k)}</button>`
+      return `<div class="comp-row"><button type="button" class="menu-ligne" data-k="${k}" style="--c-accent: var(--accent-${k})" onclick="competitionAller('${k}')"><b>${marqueComp(k)}${esc(nom)}</b>${menuSousTitre(k)}</button>`
         + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favoris.length - 1) : '')
         + `<button type="button" class="star${estFav ? ' on' : ''}" data-star="${k}" aria-pressed="${estFav}" aria-label="${esc(estFav ? 'Retirer ' + nom + ' des favoris' : 'Ajouter ' + nom + ' aux favoris')}" onclick="favBascule('${k}')">${ETOILE}</button></div>`;
     }
@@ -2180,10 +2227,15 @@
       if (favoris.length < 2) favEdition = false;
       const reorg = favoris.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEdition}" onclick="favEditer()">${favEdition ? 'Terminé' : 'Réorganiser'}</button>` : '';
       document.getElementById('page-aux').innerHTML = `<div class="comp-page"><h1>Compétitions</h1>`
+        + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+        + `<input type="search" id="comp-rech" placeholder="Rechercher une compétition" aria-label="Rechercher une compétition" autocomplete="off" enterkeyhint="search" value="${esc(rechComp)}" oninput="filtrerCompetitions(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRecherche(); }">`
+        + `<button type="button" id="comp-rech-x" aria-label="Effacer la recherche" onclick="effacerRecherche()" hidden>✕</button></div>`
+        + `<div class="empty-state" id="comp-rech-vide" hidden>Aucune compétition ne correspond.</div>`
         + (favoris.length ? compSectionHtml('favoris', 'Favoris', favoris, reorg) : '')
         + compSectionHtml('clubs', 'Internationaux clubs', CLUBS_INTL_KEYS)
         + compSectionHtml('championnats', 'Championnats', ordreChampionnats(), infoBtn(infoChampionnats(), 'Ordre des championnats'))
         + compSectionHtml('nations', 'Internationaux nations', SEL_KEYS) + '</div>';
+      if (rechComp) filtrerCompetitions(rechComp);
       marquerDirect();
     }
     function compSecBascule(id) {
@@ -2391,7 +2443,7 @@
       if (v === 'comp') {
         const k = currentComp, m = document.getElementById('comp-modal');
         document.getElementById('comp-head').style.setProperty('--c-accent', `var(--accent-${k})`);
-        document.getElementById('comp-titre').innerHTML = (estLigue(k) ? drapeauLigue(k) + ' ' : '') + esc(nomCompetition(k));
+        document.getElementById('comp-titre').innerHTML = marqueComp(k) + esc(nomCompetition(k));
         if (!m.classList.contains('open')) {
           m.classList.add('open'); bringToFront(m); syncBodyLock();
           document.getElementById('comp-body').scrollTop = 0;
@@ -2520,7 +2572,7 @@
           const ms = (c.matches || []).slice().sort((a, b) => minutesKickoff(a) - minutesKickoff(b));
           html += `<div class="acc-bloc" style="--c-accent: var(--accent-${k})">
             <button type="button" class="acc-bloc-h" onclick="entrer('${k}', ${t ? `'${esc(t.id)}'` : 'null'})">
-              <span><b>${estLigue(k) ? drapeauLigue(k) + ' ' : ''}${esc(estLigue(k) ? nomLigue(k) : COMP_FULL[k])}</b><small>${esc(t ? t.titre : '')}${t ? ' · ' : ''}${ms.length} match${ms.length > 1 ? 's' : ''}</small></span>
+              <span><b>${marqueComp(k)}${esc(estLigue(k) ? nomLigue(k) : COMP_FULL[k])}</b><small>${esc(t ? t.titre : '')}${t ? ' · ' : ''}${ms.length} match${ms.length > 1 ? 's' : ''}</small></span>
               <span class="go">Voir tout ›</span></button>
             ${ms.map(m => accLigneMatch(m, k, jour)).join('')}</div>`;
         });
