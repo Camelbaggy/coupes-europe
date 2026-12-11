@@ -28,6 +28,8 @@ python tools/inspect_data.py data.json                  # résumé lisible (note
 python run_pipeline.py --reconstituer --dossier-soirees /tmp/soirees --du 2026-11-04 --au 2026-11-04   # reconstitution locale d'une soirée passée (sans Gemini)
 python run_pipeline.py --rattraper-ia --max-cartes 10   # remplace par Gemini des résumés déterministes de la phase de ligue (clé requise)
 python run_pipeline.py --completer-xg [--du … --au …] --dossier-soirees DIR   # ajoute les xG (ESPN / Opta) aux soirées existantes (reprenable ; tester sur une COPIE de soirees/ ET lancer depuis le dossier de cette copie : le data.json du dossier COURANT est suivi)
+python tools/test_momentum_parite.py                    # momentum EN DIRECT : parité Python / JS (bloc MOMENTUM d'index.html exécuté avec Node, actions ESPN réelles de tools/fixtures/momentum/, écart <= 1e-6)
+node tools/test_momentum_ui.js http://localhost:8771 /tmp/caps_momentum   # Playwright 390 x 844 : fiche en direct simulée (ESPN intercepté), graphique, actualisation, flux réduit (servir la racine du dépôt)
 python espn.py --test                                   # xG : rapprochement strict, valeurs, panne, incohérence (réponses ESPN réelles allégées : tools/fixtures/espn/)
 node tools/test_accueil_ui.js http://localhost:8767 /tmp/caps donnees/   # Playwright 390 x 844 : accueil, championnats, anciens liens des coupes (servir index.html + soirees/ + clubs/ + data.json + donnees/championnats/)
 node tools/test_xg_ui.js http://localhost:8766 /tmp/xg  # Playwright 390 x 844 de l'onglet Stats avec / sans xG (servir un dossier index.html + data.json avec xG)
@@ -548,9 +550,19 @@ en cours + terminés depuis moins de 165 min après le coup d'envoi (`directVisi
 `directVersMatch` convertit le résumé ESPN au format des fiches (déroulé depuis `keyEvents` : buts / penalty / csc, cartons, remplacements
 [entrant, sortant] ; compos placées par `placerDirect` = port JS de `ligues.placer` ; `stats.all` depuis `boxscore` via `STATS_DIRECT`) et
 l'ouvre dans `openMatchModal` ; rafraîchie toutes les 30 s tant qu'elle est ouverte (rendu refait seulement si quelque chose a changé, défilement
-gardé). `m.direct` : bandeau « En direct (ESPN) · provisoire », pas de momentum ni de note ni de résumé (calculés après le match par la collecte
-habituelle, qui remplace tout). Rien n'est enregistré. Étape suivante prévue : momentum en direct (actions Opta d'ESPN, port JS de
-`uefa.compute_momentum` avec test de parité Python / JS).
+gardé). `m.direct` : bandeau « En direct (ESPN) · provisoire », momentum en direct (voir plus bas), pas de note ni de résumé (calculés après le match par la collecte
+habituelle, qui remplace tout). Rien n'est enregistré.
+**Momentum en direct (étape 2, livrée le 11/12/2026)** : `m.direct` affiche maintenant le graphique de la fiche (`momentumHtml` / `bindMomentum` inchangés ; info-bulle
+« provisoire, calculé en direct sur les actions ESPN (Opta), recalculé après le match »). Bloc `// ===== MOMENTUM : début / fin =====` d'`index.html` = port JS FIDÈLE de
+`uefa.compute_momentum` et de la conversion des actions Opta de `ligues.lire_actions` (`TYPES`, BOX_ENTRY, faute -> coup franc adverse, « Own Goal » = équipe bénéficiaire, SAVE
+crédité à l'adversaire, arrondi `round` de Python) ; **toute modification des deux côtés** : `python tools/test_momentum_parite.py` compare actions et points (écart 0 mesuré sur 10 cas :
+match complet, 60 % et 25 % du flux, prolongation, équipes inversées) et vérifie que `FLUX_REDUIT_CLES` (JS) = `ligues.flux_reduit`. **Source des actions** : le résumé
+(`site.web.api.espn.com`) n'en donne que ~100 (`commentary`) ; les ~1 400 actions Opta ne viennent que de l'API core `sports.core.api.espn.com/v2/sports/soccer/leagues/<slug>/events/<id>/competitions/<id>/plays`
+(`ESPN_CORE`), dont l'en-tête CORS « access-control-allow-origin: * » a été vérifié le 11/12/2026 (même flux pour les coupes d'Europe : 1 398 actions sur Arsenal-Real Madrid).
+Le CDN la met en cache ~5 min : paramètre `t` (change toutes les 30 s). `playsDirect` : 1er appel `limit=1000` (~2 Mo), puis seulement la fin (pages de 100 avec recouvrement, `id` de l'action = clé),
+relecture complète toutes les 10 actualisations ; erreur = graphique précédent gardé. `momentumTronquer` retire les minutes pas encore jouées (le calcul de Python remplit toute la mi-temps) ;
+les dernières minutes, lissées sur moins d'actions, peuvent bouger. **Flux réduit** : `FLUX_REDUIT_CLES` (fl2, bel, tur, aut, gre, nor) = message explicite sans appel core ; ailleurs `momentumFluxReduit` (match
+terminé : < 500 actions ; en cours : plus de 20 min jouées et < 3 actions par minute). Pas de stats par mi-temps ni de note en direct (inchangé). Fixtures : `tools/fixtures_momentum.py`.
 
 ## Programme des matchs à venir (menu des journées, 26/11/2026)
 

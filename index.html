@@ -2721,12 +2721,17 @@
     // elle-même les tableaux du jour (toutes les 60 s s'il y a un match en cours ou imminent, sinon toutes les 5 min, page visible
     // seulement) et la fiche ouverte (30 s). Données PROVISOIRES, marquées comme telles : la collecte habituelle (UEFA pour les coupes,
     // ESPN complet pour les championnats) les remplace après le match. En direct : score, minute, buts, cartons, remplacements, compos,
-    // stats d'équipe ; ni note ni résumé ni momentum (calculés après le match). Rien n'est enregistré.
+    // stats d'équipe, momentum (calculé ICI sur les actions Opta de l'API core d'ESPN, bloc MOMENTUM) ; ni note ni résumé (calculés après
+    // le match). Rien n'est enregistré.
     // site.web.api.espn.com (et non site.api.espn.com : ce dernier répond « Access Denied » à certains navigateurs, constaté le 26/11/2026)
     const ESPN_WEB = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer';
     const SLUG_ESPN = { ucl: 'uefa.champions', uel: 'uefa.europa', uecl: 'uefa.europa.conf', fl1: 'fra.1', fl2: 'fra.2', pl: 'eng.1', liga: 'esp.1',
       sa: 'ita.1', bl: 'ger.1', por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1',
       cdm: 'fifa.world', euro: 'uefa.euro', ldn: 'uefa.nations', cdmc: 'fifa.cwc', ci: 'fifa.intercontinental_cup' };
+    // Actions Opta complètes (~1 400-1 900 par match) : seulement l'API core d'ESPN (le résumé n'en donne que ~100). En-tête CORS « * » vérifié
+    // le 11/12/2026 (OPTIONS inutile : requête simple). Championnats à flux d'actions réduit (= ligues.py `flux: reduit`) : pas de momentum.
+    const ESPN_CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
+    const FLUX_REDUIT_CLES = new Set(['fl2', 'bel', 'tur', 'aut', 'gre', 'nor']);
     const DIRECT_APRES_FIN_MIN = 165;   // un match terminé reste dans le bloc jusqu'à 165 min après son coup d'envoi
     const directEtat = { live: {}, minuterie: null, jeton: 0, fiche: null, ficheMinuterie: null };
     const jourParisCompact = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).replace(/-/g, '');
@@ -3030,7 +3035,7 @@
       return { match_id: 'direct-' + id, espn_id: String(id), direct: true, source: 'ESPN (direct)', finished: !!ty.completed,
         status: ty.state === 'in' ? (ty.name === 'STATUS_HALFTIME' ? 'Mi-temps' : 'En direct · ' + (st.displayClock || '')) : ty.completed ? 'Terminé · provisoire' : 'À venir',
         kickoff: h.date ? new Date(h.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '',
-        venue, home_team: home, away_team: away, events, goals: [], momentum: [], lineups: Object.keys(lineups).length ? lineups : null, players: {},
+        venue, home_team: home, away_team: away, events, goals: [], momentum: [], momentum_etat: 'attente', lineups: Object.keys(lineups).length ? lineups : null, players: {},
         stats: { all, '1st': [], '2nd': [] } };
     }
     async function lireDirect(k, id) {
@@ -3039,28 +3044,75 @@
         return r.ok ? directVersMatch(k, await r.json(), id) : null;
       } catch (e) { return null; }
     }
+    // Actions Opta du match en direct (API core d'ESPN). Premier appel : tout (limit 1000, ~2 requêtes, ~2 Mo) ; ensuite seulement la fin (pages de 100,
+    // avec recouvrement), les actions étant triées par période puis horloge ; tout relire toutes les 10 actualisations (sécurité : action corrigée,
+    // insérée ou retirée). `t` change toutes les 30 s : le CDN d'ESPN garde ces réponses ~5 min sinon. Retourne la liste, ou null si ESPN ne répond pas.
+    async function playsDirect(k, id, etat) {
+      const base = `${ESPN_CORE}/${SLUG_ESPN[k]}/events/${id}/competitions/${id}/plays`;
+      const t = Math.floor(Date.now() / 30000);
+      const complet = etat.items.size === 0 || etat.tours % 10 === 0;
+      const recus = new Map(complet ? [] : etat.items);
+      let page = complet ? 1 : Math.max(1, Math.floor(etat.items.size / 100));
+      try {
+        for (let garde = 0; garde < 30; garde++) {
+          const r = await fetch(`${base}?limit=${complet ? 1000 : 100}&page=${page}&t=${t}`, { cache: 'no-store' });
+          if (!r.ok) return null;
+          const d = await r.json();
+          (d.items || []).forEach(p => recus.set(String(p.id), p));
+          if (!complet && page === 1 && Number(d.count) < etat.items.size) { etat.items.clear(); etat.tours = 0; return playsDirect(k, id, etat); }
+          if (page >= (Number(d.pageCount) || 1)) break;
+          page++;
+        }
+      } catch (e) { return null; }
+      etat.items = recus;
+      etat.tours++;
+      return Array.from(recus.values());
+    }
+    // Remplit n.momentum / n.momentum_etat (attente | vide | reduit | ok) du match converti ; `prec` = match affiché (gardé si ESPN ne répond pas)
+    async function momentumDirect(k, id, n, etat, prec) {
+      const avant = prec && { momentum: prec.momentum, momentum_etat: prec.momentum_etat };   // prec peut être n lui-même
+      n.momentum = [];
+      if (FLUX_REDUIT_CLES.has(k)) { n.momentum_etat = 'reduit'; return; }
+      const plays = await playsDirect(k, id, etat);
+      if (!plays) { n.momentum = (avant && avant.momentum) || []; n.momentum_etat = (avant && avant.momentum_etat) || 'attente'; return; }
+      const minuteMax = plays.reduce((mx, p) => Math.max(mx, (Number((p.clock || {}).value) || 0) / 60), 0);
+      if (plays.length && momentumFluxReduit(plays.length, minuteMax, n.finished)) { n.momentum_etat = 'reduit'; return; }
+      const actions = momentumActions(plays, n.home_team.espn_id, n.away_team.espn_id);
+      n.momentum = momentumTronquer(momentumCalculer(actions), actions);
+      n.momentum_etat = n.momentum.length ? 'ok' : 'vide';
+    }
     async function ouvrirDirect(k, id) {
       closeInfo();
       const m = await lireDirect(k, id);
       if (!m) { toast('Fiche du match en direct indisponible pour le moment.'); return; }
       openMatchModal(m.match_id, { competitions: { [k]: { name: estLigue(k) ? nomLigue(k) : COMP_FULL[k], matches: [m] } } }, k);
       clearInterval(directEtat.ficheMinuterie);
-      directEtat.ficheMinuterie = setInterval(async () => {
-        const ouvert = document.getElementById('match-modal').classList.contains('open');
-        if (!ouvert || !activeMatch || activeMatch.match_id !== m.match_id) { clearInterval(directEtat.ficheMinuterie); return; }
-        if (document.hidden) return;
-        const n = await lireDirect(k, id);
-        if (!n || !activeMatch || activeMatch.match_id !== m.match_id) return;
-        const avant = JSON.stringify([activeMatch.events, activeMatch.lineups, activeMatch.stats, activeMatch.status, activeMatch.home_team.score, activeMatch.away_team.score]);
-        Object.assign(activeMatch, n);
-        if (JSON.stringify([n.events, n.lineups, n.stats, n.status, n.home_team.score, n.away_team.score]) === avant) return;
-        document.getElementById('modal-score').textContent = `${n.home_team.score} - ${n.away_team.score}`;
-        document.getElementById('modal-comp-label').textContent = [estLigue(k) ? nomLigue(k) : COMP_FULL[k], n.kickoff, n.status].filter(Boolean).join(' • ');
-        const body = document.getElementById('modal-body-content'), haut = body.scrollTop;
-        renderModalContent();
-        body.scrollTop = haut;
-        if (n.finished) clearInterval(directEtat.ficheMinuterie);
-      }, 30000);
+      const etat = { items: new Map(), tours: 0 };
+      const actif = () => document.getElementById('match-modal').classList.contains('open') && activeMatch && activeMatch.match_id === m.match_id;
+      let enCours = false;
+      const tick = async (deja) => {
+        if (!actif()) { clearInterval(directEtat.ficheMinuterie); return; }
+        if (document.hidden || enCours) return;
+        enCours = true;
+        try {
+          const n = deja || await lireDirect(k, id);
+          if (!n || !actif()) return;
+          const cles = (x) => JSON.stringify([x.events, x.lineups, x.stats, x.status, x.home_team.score, x.away_team.score, x.momentum, x.momentum_etat]);
+          const avant = cles(activeMatch);   // avant momentumDirect : n peut être activeMatch lui-même (premier passage)
+          await momentumDirect(k, id, n, etat, activeMatch);
+          if (!actif()) return;
+          Object.assign(activeMatch, n);
+          if (cles(n) === avant) return;
+          document.getElementById('modal-score').textContent = `${n.home_team.score} - ${n.away_team.score}`;
+          document.getElementById('modal-comp-label').textContent = [estLigue(k) ? nomLigue(k) : COMP_FULL[k], n.kickoff, n.status].filter(Boolean).join(' • ');
+          const body = document.getElementById('modal-body-content'), haut = body.scrollTop;
+          renderModalContent();
+          body.scrollTop = haut;
+          if (n.finished) clearInterval(directEtat.ficheMinuterie);
+        } finally { enCours = false; }
+      };
+      directEtat.ficheMinuterie = setInterval(() => tick(null), 30000);
+      tick(m);   // momentum dès l'ouverture (la fiche s'affiche d'abord sans graphique)
     }
 
     // ---------- Championnats : classements finaux des saisons passées (historique_classements.py, donnees-football) ----------
@@ -3572,12 +3624,150 @@
       el.style.setProperty('--club-on', c.texte); el.style.setProperty('--club-bord', c.bord || 'transparent');
     }
 
+    // ===== MOMENTUM : début =====
+    // Port JS FIDÈLE de uefa.compute_momentum (poids, crédit à l'adversaire, lissage gaussien période par période, normalisation) et de la
+    // conversion des actions Opta d'ESPN en actions au format UEFA (ligues.lire_actions : TYPES, BOX_ENTRY, faute -> coup franc adverse,
+    // « Own Goal » = équipe bénéficiaire). Fonctions pures, sans DOM. Toute modification se fait des DEUX côtés : `python tools/test_momentum_parite.py`
+    // extrait ce bloc, l'exécute avec Node sur des actions ESPN réelles et le compare au calcul Python (écart <= 1e-6).
+    const MOMENTUM_POIDS = { GOAL: 6.0, SHOT_ON_GOAL: 4.0, SHOT_WIDE: 3.0, SHOT_BLOCKED: 2.5, DANGEROUS_ATTACK: 2.0, CORNER: 2.0, SAVE: 1.5, OFFSIDE: 1.0, FREE_KICK: 0.5, BOX_ENTRY: 2.0 };
+    const MOMENTUM_ADVERSAIRE = new Set(['SAVE']);
+    const MOMENTUM_PHASES_OPTA = { 1: 'FIRST_HALF', 2: 'SECOND_HALF', 3: 'FIRST_EXTRA_TIME', 4: 'SECOND_EXTRA_TIME' };
+    const MOMENTUM_BUTS = new Set(['Goal', 'Goal - Header', 'Goal - Free-kick', 'Goal - Volley', 'Goal - Penalty', 'Penalty - Scored', 'Own Goal']);
+    const MOMENTUM_TYPES_OPTA = new Map(Object.entries({
+      'Shot On Target': 'SHOT_ON_GOAL', 'Penalty - Saved': 'SHOT_ON_GOAL', 'Shot Off Target': 'SHOT_WIDE', 'Shot Hit Woodwork': 'SHOT_WIDE',
+      'Penalty - Missed': 'SHOT_WIDE', 'Shot Blocked': 'SHOT_BLOCKED', 'Save': 'SAVE', 'Corner Awarded': 'CORNER', 'Offside': 'OFFSIDE',
+      'Yellow Card': 'YELLOW_CARD', 'Red Card': 'RED_CARD', 'Substitution': 'SUBSTITUTION', 'Pass': 'PASS', 'Cross': 'CROSS', 'Tackle': 'TACKLE',
+      'Interception': 'INTERCEPTION', 'Clear': 'CLEARANCE', 'Take On': 'TAKE_ON', 'Aerial': 'AERIAL', 'Dispossessed': 'DISPOSSESSED', 'Ball recovery': 'RECOVERY' }));
+    const MOMENTUM_SURFACE_X = 83.0, MOMENTUM_SURFACE_Y = [21.1, 78.9];   // surface de réparation, coordonnées Opta (sens d'attaque de l'équipe)
+    const MOMENTUM_ORDRE_PHASES = ['FIRST_HALF', 'SECOND_HALF', 'FIRST_EXTRA_TIME', 'SECOND_EXTRA_TIME'];
+    const MOMENTUM_SEUIL_FLUX_COMPLET = 500;   // = internationales.SEUIL_FLUX_COMPLET : moins d'actions en fin de match = flux réduit
+    function momentumDansSurface(x, y) {
+      return typeof x === 'number' && typeof y === 'number' && x >= MOMENTUM_SURFACE_X && y >= MOMENTUM_SURFACE_Y[0] && y <= MOMENTUM_SURFACE_Y[1];
+    }
+    function momentumIdRef(obj, cle) {
+      const ref = (obj && typeof obj === 'object' && obj.$ref) || '';
+      const m = new RegExp('/' + cle + '/(\\d+)').exec(ref);
+      return m ? m[1] : '';
+    }
+    // (libellé « 45'+3 », minute de base) depuis l'horloge ESPN (« 45'+3' ») = ligues._minute
+    function momentumMinute(p) {
+      const disp = String(((p.clock || {}).displayValue) || '').replace(/ /g, '');
+      const nums = (disp.match(/\d+/g) || []).map(Number);
+      if (!nums.length) return ['', 0];
+      const base = nums[0], add = nums.length > 1 ? nums[1] : 0;
+      return [add ? `${base}'+${add}` : `${base}'`, base];
+    }
+    // Actions Opta (core API ESPN `plays`) -> actions {minute, phase, type, team} au format de uefa.build_events (= ligues.lire_actions)
+    function momentumActions(plays, homeEspn, awayEspn) {
+      const cote = (tid) => tid === String(homeEspn) ? 'home' : tid === String(awayEspn) ? 'away' : null;
+      const cle = (p) => [Number((p.period || {}).number) || 0, Number((p.clock || {}).value) || 0];
+      const tries = plays.map((p, i) => [cle(p), i]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[1] - b[1]).map(x => plays[x[1]]);
+      const actions = [];
+      for (const p of tries) {
+        const texte = String((p.type || {}).text || '');
+        const [label] = momentumMinute(p);
+        const phase = MOMENTUM_PHASES_OPTA[Number((p.period || {}).number) || 0] || '';
+        const side = cote(momentumIdRef(p.team, 'teams'));
+        if (!phase || !side) continue;
+        const autre = side === 'home' ? 'away' : 'home';
+        if (MOMENTUM_BUTS.has(texte) || (p.scoringPlay && texte.startsWith('Goal'))) {
+          actions.push({ minute: label, phase, type: 'GOAL', team: side });   // l'action ESPN porte l'équipe qui BÉNÉFICIE du but (contre son camp compris)
+          continue;
+        }
+        let t = MOMENTUM_TYPES_OPTA.get(texte) || null;
+        if (texte === 'Foul') {   // l'action ESPN porte l'équipe FAUTIVE ; le coup franc obtenu revient à l'adversaire
+          actions.push({ minute: label, phase, type: 'FOUL', team: side });
+          actions.push({ minute: label, phase, type: 'FREE_KICK', team: autre });
+          continue;
+        }
+        if (t === 'YELLOW_CARD' || t === 'RED_CARD' || texte === 'Second Yellow Card' || texte === 'Yellow Red Card') {
+          t = (t === 'RED_CARD' || texte.includes('Red')) ? 'RED_CARD' : 'YELLOW_CARD';
+        }
+        if ((t === 'PASS' || t === 'CROSS') && momentumDansSurface(p.fieldPosition2X, p.fieldPosition2Y) && !momentumDansSurface(p.fieldPositionX, p.fieldPositionY)) {
+          actions.push({ minute: label, phase, type: 'BOX_ENTRY', team: side });
+        }
+        if (t) actions.push({ minute: label, phase, type: t, team: side });
+      }
+      return actions;
+    }
+    // round() de Python : arrondi au pair le plus proche sur .5 exact (Math.round arrondit toujours vers +infini)
+    function momentumArrondi(x) {
+      let r = Math.round(x);
+      if (Math.abs(x % 1) === 0.5) r = 2 * Math.round(x / 2);
+      return r + 0;
+    }
+    // = uefa.compute_momentum : [{minute, label, phase, home, away, value}], value dans [-100, 100]
+    function momentumCalculer(actions, sigma = 2.0) {
+      const periodes = new Map();
+      for (const act of actions) {
+        const w = MOMENTUM_POIDS[act.type];
+        let side = act.team;
+        if (!w || (side !== 'home' && side !== 'away') || !act.minute) continue;
+        if (MOMENTUM_ADVERSAIRE.has(act.type)) side = side === 'home' ? 'away' : 'home';
+        const nums = (String(act.minute).match(/\d+/g) || []).map(Number);
+        const cle = nums[0] + ',' + (nums.length > 1 ? nums[1] : 0);
+        const ph = act.phase || '';
+        if (!periodes.has(ph)) periodes.set(ph, new Map());
+        const data = periodes.get(ph);
+        if (!data.has(cle)) data.set(cle, [0.0, 0.0]);
+        data.get(cle)[side === 'home' ? 0 : 1] += w;
+      }
+      if (!periodes.size) return [];
+      const points = [];
+      for (const [phase, debut, fin] of [['FIRST_HALF', 1, 45], ['SECOND_HALF', 46, 90], ['FIRST_EXTRA_TIME', 91, 105], ['SECOND_EXTRA_TIME', 106, 120]]) {
+        const data = periodes.get(phase);
+        if (!data) continue;
+        let extra = 0;
+        for (const k of data.keys()) { const [a, b] = k.split(',').map(Number); if (a === fin && b > extra) extra = b; }
+        const cles = [];
+        for (let m = debut; m <= fin; m++) cles.push([m, 0]);
+        for (let i = 1; i <= extra; i++) cles.push([fin, i]);
+        const brut = cles.map(([m, x]) => data.get(m + ',' + x) || [0.0, 0.0]);
+        const diff = brut.map(([h, a]) => h - a);
+        const span = Math.trunc(3 * sigma);
+        const noyau = [];
+        for (let d = -span; d <= span; d++) noyau.push(Math.exp(-(d * d) / (2 * sigma * sigma)));
+        cles.forEach(([m, x], i) => {
+          let acc = 0.0, norm = 0.0;
+          noyau.forEach((kv, j) => {
+            const idx = i + j - span;
+            if (idx >= 0 && idx < diff.length) { acc += diff[idx] * kv; norm += kv; }
+          });
+          points.push({ minute: m, label: x ? `${m}'+${x}` : `${m}'`, phase, home: Math.round(brut[i][0] * 10) / 10, away: Math.round(brut[i][1] * 10) / 10, lisse: acc / norm });
+        });
+      }
+      if (!points.length) return [];
+      const pic = Math.max(...points.map(p => Math.abs(p.lisse))) || 1.0;
+      return points.map(({ lisse, ...p }) => ({ ...p, value: momentumArrondi(100 * lisse / pic) }));
+    }
+    // En direct : on ne montre pas les minutes pas encore jouées (calculées à zéro action). Position = dernière action (phase, minute, temps additionnel).
+    function momentumTronquer(points, actions) {
+      const pos = (ph, m, x) => MOMENTUM_ORDRE_PHASES.indexOf(ph) * 1e6 + m * 1e3 + x;
+      let cur = -1;
+      for (const a of actions) {
+        const nums = (String(a.minute || '').match(/\d+/g) || []).map(Number);
+        if (nums.length) cur = Math.max(cur, pos(a.phase, nums[0], nums.length > 1 ? nums[1] : 0));
+      }
+      return points.filter(p => pos(p.phase, p.minute, (/\+(\d+)/.exec(p.label) || [0, 0])[1] * 1) <= cur);
+    }
+    // Flux Opta complet ? Terminé : au moins MOMENTUM_SEUIL_FLUX_COMPLET actions (~1 400-1 900 mesurées). En cours : un flux complet donne
+    // ~15 actions par minute jouée, un flux réduit (actions clés) moins d'une ; au-delà de 20 min jouées, < 3 par minute = réduit.
+    function momentumFluxReduit(nActions, minuteMax, termine) {
+      return termine ? nActions < MOMENTUM_SEUIL_FLUX_COMPLET : (minuteMax >= 20 && nActions < 3 * minuteMax);
+    }
+    // ===== MOMENTUM : fin =====
+
     // ---------- Momentum (en tête de l'onglet Stats) ----------
     const MO = { W: 300, X0: 5, MID: 66, AMP: 60, BOTTOM: 132 };
     function momentumHtml(m) {
       const pts = m.momentum || [];
       if (pts.length === 0) {
-        if (m.direct) return `<h4 class="st-sec">Momentum</h4><div class="empty-state">En direct, le graphique de pression n'est pas encore disponible : il est calculé à partir des actions du match, après la rencontre.</div>`;
+        if (m.direct) {
+          const msg = m.momentum_etat === 'reduit' ? "ESPN ne publie pas le flux complet d'actions de ce match (actions clés seulement) : pas de graphique de pression en direct."
+            : m.momentum_etat === 'vide' ? "Pas encore assez d'actions pour tracer le graphique de pression."
+            : "Chargement des actions du match : le graphique de pression apparaîtra dès qu'ESPN les publie.";
+          return `<h4 class="st-sec">Momentum</h4><div class="empty-state">${msg}</div>`;
+        }
         if (m.flux === 'reduit') return `<h4 class="st-sec">Momentum</h4><div class="empty-state">ESPN ne publie pour ce match que les actions clés (buts, cartons, remplacements) : pas de graphique de pression, pas de stats par mi-temps, pas de note des joueurs ni de buts attendus (xG). Les statistiques ci-dessous sont celles du match entier.</div>`;
         return `<h4 class="st-sec">Momentum</h4><div class="empty-state">Actions du match indisponibles : pas de graphique de pression pour cette rencontre.</div>`;
       }
@@ -3608,7 +3798,7 @@
                 <text x="${x.toFixed(1)}" y="${y}" font-size="9" text-anchor="middle" dominant-baseline="middle">⚽</text>`;
       }).join('');
       return `
-        <h4 class="st-sec">Momentum ${infoBtn(`<p>⚽ but · MT mi-temps · au-dessus de la ligne : pression de ${esc(m.home_team.short)}, en dessous : ${esc(m.away_team.short)}.</p><p>Indice de pression minute par minute (lissé sur environ 5 min), calculé à partir des actions ${m.source ? 'Opta (ESPN) : buts, tirs, passes et centres vers la surface adverse' : 'officielles UEFA : buts, tirs, attaques dangereuses'}, corners, arrêts adverses, hors-jeu et coups francs obtenus.</p>`, 'Comment lire le momentum')}</h4>
+        <h4 class="st-sec">Momentum ${infoBtn(`<p>⚽ but · MT mi-temps · au-dessus de la ligne : pression de ${esc(m.home_team.short)}, en dessous : ${esc(m.away_team.short)}.</p>${m.direct ? '<p><b>Provisoire</b> : calculé en direct sur les actions ESPN (Opta), recalculé après le match. Les toutes dernières minutes, lissées sur moins d\'actions, peuvent encore bouger.</p>' : ''}<p>Indice de pression minute par minute (lissé sur environ 5 min), calculé à partir des actions ${m.source ? 'Opta (ESPN) : buts, tirs, passes et centres vers la surface adverse' : 'officielles UEFA : buts, tirs, attaques dangereuses'}, corners, arrêts adverses, hors-jeu et coups francs obtenus.</p>`, 'Comment lire le momentum')}</h4>
         <div class="momentum-box">
           <div class="momentum-legend">
             <span style="color:var(--home-ink)">▲ ${esc(m.home_team.short)}</span>
