@@ -151,3 +151,13 @@ puis autres continents et amicaux.
 
 - xG par joueur (ESPN, API core : non exploité).
 - Phase finale (février-mai) : vérifier menu des tours, tableau, finale du samedi.
+
+## 11/12/2026 : statistiques de compétition et équipe type (branche `stats-competition`, non fusionnée)
+
+- `stats_competition.py` : `stats.json` précalculés (classements joueurs / équipes, équipes types par tour terminé) pour coupes d'Europe (`clubs/competitions/`), championnats, internationales, coupes nationales ; branchés (jamais bloquants) dans `clubs.mettre_a_jour`, `run_ligues.collecter` / `reconstituer`,
+  `run_internationales.annexes`, `coupes_nationales.traiter_jour` / `reconstituer`. Section « Statistiques de compétition et équipe type » de CLAUDE.md. À faire côté interface : onglets Aperçu / Statistiques de la fiche de compétition.
+- **Première génération** : les fichiers n'existent qu'après le prochain passage (ou `python stats_competition.py ...` à la main sur une copie) ; pour les coupes d'Europe un passage de `clubs.yml` (dispatch) suffit.
+- `palmares_coupes.py` (nouveau, PAS encore lancé par un workflow) : palmarès de toutes les éditions des coupes d'Europe ; à brancher dans `clubs.yml` (après `clubs.py --historique`, `python palmares_coupes.py --cache`) si le propriétaire valide.
+- **Historique « Général » : existant** : championnats `championnats/historique/<ligue>.json` (classement final de chaque saison, publié tel quel, jamais re-trié ni décompté en titres) ; internationales `internationales/historique/` (`<comp>.json`, `equipes/<code>.json` : vainqueurs, finalistes, hôtes, bilans) ;
+  coupes d'Europe `clubs/historique/<id UEFA>.json` (finales PAR CLUB seulement, 108 clubs) + `palmares_<comp>.json` (nouveau). **Manque** : meilleurs buteurs / records historiques par compétition (aucune source accordée) ; palmarès des coupes nationales avant 2025 (ESPN n'a rien avant) ; titres de championnat comptés (volontairement non calculés).
+

@@ -146,6 +146,11 @@ def annexes(comp: str, edition: int, donnees: str, liste: List[Dict[str, Any]], 
     c["editions"] = sorted(eds, key=lambda e: e["edition"], reverse=True)
     idx["maj"] = _horo(maintenant)
     ecrire_si_change(chemin, idx)
+    try:   # statistiques de l'édition + équipes types (stats.json) : jamais bloquant
+        import stats_competition
+        stats_competition.mettre_a_jour_dossier(dossier, comp, "intl", str(edition), source="UEFA / FIFA + ESPN (Opta)")
+    except Exception as e:
+        print(f"[STATS] {comp} {edition} : erreur {type(e).__name__} : {e}")
 
 
 def a_faire(comp: str, edition: int, donnees: str, liste: List[Dict[str, Any]], maintenant: datetime) -> List[str]:

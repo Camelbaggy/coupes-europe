@@ -446,6 +446,19 @@ def completer_niveaux(donnees: str, cles: List[str], maintenant: Optional[dateti
         print(f"[WARN] niveaux des équipes en erreur : {e}")
 
 
+def stats_coupes(donnees: str, cles: List[str]) -> None:
+    """`coupes/<cle>/<édition>/stats.json` pour chaque édition présente (voir stats_competition.py). Jamais bloquant."""
+    try:
+        import stats_competition
+        for cle in cles:
+            base = os.path.join(donnees, "coupes", cle)
+            for ed in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+                if os.path.isdir(os.path.join(base, ed)):
+                    stats_competition.mettre_a_jour_dossier(os.path.join(base, ed), cle, "nat", ed, source="ESPN")
+    except Exception as e:
+        print(f"[STATS] coupes nationales : erreur {type(e).__name__} : {e}")
+
+
 def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, maintenant: Optional[datetime] = None,
                  avec_programme: bool = True, avec_niveaux: bool = True, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
                  pro: Optional[Dict[str, str]] = None, lecture_pro: Optional[Callable[[str], Dict[str, List[str]]]] = None
@@ -459,6 +472,7 @@ def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, main
         programme_du_jour(donnees, cles, maintenant, scoreboard)
     if avec_niveaux:
         completer_niveaux(donnees, cles, maintenant)
+    stats_coupes(donnees, cles)
     return bilan
 
 
@@ -522,6 +536,7 @@ def reconstituer(donnees: str, cles: List[str], budget_min: float, du: Optional[
     restants = len(todo) - faits
     if faits:
         completer_niveaux(donnees, cles)
+        stats_coupes(donnees, cles)
     print(f"[RECONSTITUTION] {faits} fait(s), {restants} restant(s)")
     sortie = os.environ.get("GITHUB_OUTPUT")
     if sortie:

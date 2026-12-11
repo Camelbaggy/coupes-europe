@@ -822,6 +822,31 @@ contournées (pas d'usurpation d'empreinte TLS, pas de reconstitution d'en-tête
   en dur).
 - Le quota Gemini gratuit s'épuise vite lors de tests répétés : privilégier `[sans-ia]`.
 
+## Statistiques de compétition et équipe type (`stats_competition.py`, 11/12/2026)
+
+Demande du propriétaire : fiche de compétition en 5 onglets (Aperçu, Matchs, Classement, Statistiques, Historique). Le navigateur ne peut pas charger toutes les journées d'une saison :
+UN fichier PRÉCALCULÉ `stats.json` par compétition et par saison (JSON compact, réécrit seulement si le contenu change hors `maj`). Fonctions pures + `python stats_competition.py --test`
+(sans réseau ; fixtures réelles allégées `tools/fixtures/stats_competition/` : L1 J12-J13, LDC J5). **Règle cardinale** : seules des sommes, moyennes et classements des fichiers de jour ; un champ absent reste absent
+(statistiques détaillées `st` : seulement les clés données par la source ; buts / passes / cartons / pénaltys absents = 0 pour un joueur qui a des matchs) ; une catégorie sans donnée n'est pas écrite
+(flux réduit : pas de note, pas d'xG ; Coupe de France : seulement buteurs / passeurs du déroulé).
+- **Fichiers** : coupes d'Europe `clubs/competitions/<ucl|uel|uecl>.json` (depuis `soirees/*.json` de la saison courante, `clubs.stats_coupes` appelée en fin de `clubs.mettre_a_jour`, donc à chaque passage de soirée via
+  `apres_soiree` ET par `clubs.yml`) ; championnats `championnats/<ligue>/<saison>/stats.json` (`run_ligues.stats_saison`, fin de `collecter` ; en reconstitution UNE passe par championnat à la fin) ; internationales
+  `internationales/<comp>/<édition>/stats.json` (fin de `run_internationales.annexes`) ; coupes nationales `coupes/<cle>/<édition>/stats.json` (`coupes_nationales.stats_coupes`, fin de `traiter_jour` et `reconstituer`).
+  Toujours jamais bloquant : exception = journal `[STATS]`, fichier précédent gardé. `publier.sh` des deux dépôts publie déjà ces dossiers.
+- **Schéma** : `{comp, edition, source, version, maj, matchs, derniere_date, equipes, joueurs, classements, tours, equipes_type}`.
+  `equipes` = `{id: {nom, court?, logo?, drapeau?, matchs, v, n, d, bp, bc, cs, moy{clé stats.all: moyenne par match}, tot{somme (hors possession, précision, ppda, vitesse)}, couv{clé: nb de matchs porteurs si < matchs}}}`.
+  `joueurs` = `{id du fichier: {nom, court, club (id d'`equipes`), poste (G/D/M/A, le plus fréquent), matchs, titu, min, buts, pen, passes, note (moyenne des matchs notés, 2 décimales), notes (nb), jaunes, rouges, cs (gardien), st{tirs, tirs_cadres, xg, xgot, xa, passes_cles, passes_reussies, dribbles_reussis, tacles, interceptions, recuperations, arrets, …}}}` ;
+  buts / passes d'après le déroulé (`goals` : buteur, passeur, `pen` ; contre son camp ignoré), à défaut les stats du joueur ; cartons = max(stats du joueur, événements avec `player_id`).
+  `classements` = liste ORDONNÉE par importance `{cle, libelle, unite, ordre, cible: joueurs|equipes, seuil?, tri?: "croissant", lignes: [top 20 {rang (ex æquo partagés), id, nom, club?, valeur, matchs?, min?, …}]}` :
+  joueurs = note (seuil : >= 40 % des matchs de l'équipe ET >= 3 notes, réduit au plus grand nombre de matchs d'une équipe si la compétition est plus courte), buts, passes, buts + passes, xG, xA, tirs cadrés, tirs, passes clés,
+  dribbles, tacles, interceptions, récupérations, arrêts et clean sheets (gardiens), minutes, jaunes, rouges ; équipes = attaque, défense (croissant), clean sheets, possession, xG, tirs, tirs cadrés, passes, précision, corners, pressing (PPDA, croissant), jaunes, fautes.
+  `tours` = `[{id, tour, libelle, matchs, termines, date_debut, date_fin, complet}]` chronologique ; `equipes_type` = `[{tour, id, libelle, date_fin, matchs, formation, note_moyenne, postes, lignes_milieu?, lignes}]`.
+- **Identifiants de tour = ceux de l'interface** : coupes d'Europe `slug(historique.tour_court)` (`j5`, `t3-retour`, `barrages-aller`) ; championnats `j<n>` ; coupes nationales `slug(tour_court)` (`7e-tour`) ; internationales `<édition>-slug(tour_court)`.
+- **Équipe type** (`equipe_type`) : joueurs NOTÉS du tour (>= 10 min), poste = `pos` du fichier (UEFA et ESPN : GOALKEEPER / DEFENDER / MIDFIELDER / FORWARD ; sans poste = exclu), un gardien + 10 joueurs ; formation parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1, 4-2-4 qui
+  MAXIMISE la somme des notes ; départage = ordre de la liste, sauf entre 4-2-3-1 et 4-1-4-1 (mêmes 11 joueurs : coupure des milieux au plus grand écart de profondeur `y` de la composition). Milieux dédoublés par `y` moyen (vue de leur propre but) ; un milieu sans `y` (remplaçant) = une seule ligne
+  (`lignes_milieu: "unique"`). `x` réparti régulièrement dans la ligne, ordre = x moyen de la composition. Une journée n'a d'équipe type que si elle est TERMINÉE : tous ses matchs terminés et collectés, aucun match du tour au programme (`programme.json`), nombre attendu atteint (`journees.json` pour les championnats, 18 pour la phase de ligue à 36 équipes).
+- **Palmarès des coupes d'Europe** : `palmares_coupes.py` (`clubs/historique/palmares_<c1|c2|c3|lc|se|ic>.json`, vainqueur / finaliste de toutes les éditions d'après les finales UEFA, règle de `histoire.resoudre_finale`, jamais deviné) ; voir `docs/AVANCEMENT.md`.
+
 ## Notes des joueurs (`ratings.py`)
 
 Méthode détaillée dans la docstring du module et le README (Ball, Huynh & Varley 2025 + Wolf et al. 2020).

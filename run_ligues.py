@@ -226,7 +226,7 @@ def classement_valable(jour: str, calendrier: Dict[str, str], maintenant: dateti
 
 def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: bool = True,
               maintenant: Optional[datetime] = None, reconstituee: bool = False,
-              forcer_calcul: bool = False) -> Dict[str, Any]:
+              forcer_calcul: bool = False, avec_stats: bool = True) -> Dict[str, Any]:
     maintenant = maintenant or datetime.now(timezone.utc)
     bilan: Dict[str, Any] = {}
     for lg in ligues_demandees:
@@ -325,8 +325,19 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
         bilan[lg] = {"statut": statut, "matchs": len(comptes), "termines": termines, "nouveaux": nouveaux, "ecrit": ecrit}
         print(f"[OK] {ligues.LIGUES[lg]['name']} {jour} : {statut}, {termines}/{len(comptes)} prêt(s), "
               f"{nouveaux} nouveau(x), classement {source}, fichier {'écrit' if ecrit else 'inchangé'}")
+        if avec_stats:
+            stats_saison(lg, dossier)
     print(f"[INFO] {ligues.REQUETES['n']} requête(s) ESPN, {ligues.REQUETES['erreurs']} en erreur")
     return bilan
+
+
+def stats_saison(lg: str, dossier: str) -> None:
+    """Statistiques de la saison + équipes types (`stats.json`, voir stats_competition.py). Jamais bloquant."""
+    try:
+        import stats_competition
+        stats_competition.mettre_a_jour_dossier(dossier, lg, "ligue", os.path.basename(os.path.normpath(dossier)), avec_journees=True)
+    except Exception as e:
+        print(f"[STATS] {lg} : erreur {type(e).__name__} : {e}")
 
 
 def a_reconstituer(donnees: str, ligues_demandees: List[str], maintenant: datetime) -> List[tuple]:
@@ -364,8 +375,12 @@ def reconstituer(donnees: str, ligues_demandees: List[str], budget_min: float) -
         if (datetime.now(timezone.utc) - debut).total_seconds() > budget_min * 60:
             print(f"[RECONSTITUTION] budget de {budget_min} min atteint")
             break
-        collecter(jour, donnees, [lg], True, reconstituee=nouveau, forcer_calcul=not nouveau)
+        collecter(jour, donnees, [lg], True, reconstituee=nouveau, forcer_calcul=not nouveau, avec_stats=False)
         faits += 1
+    if faits:   # une seule passe de statistiques par championnat (pas une par jour reconstitué)
+        for lg in ligues_demandees:
+            annee = saison_de(debut.astimezone(ligues._PARIS).date().isoformat(), lg)
+            stats_saison(lg, os.path.join(donnees, "championnats", lg, libelle_saison(annee, lg)))
     restants = len(todo) - faits
     ecrire_saisons(donnees, ligues_demandees, debut.astimezone(ligues._PARIS).date().isoformat())
     print(f"[RECONSTITUTION] {faits} fait(s), {restants} restant(s)")
