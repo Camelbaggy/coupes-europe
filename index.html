@@ -161,6 +161,16 @@
     .tab-ligue .flag { width: 18px; height: 13px; border-radius: 2px; }
     .tab-btn:not(.active) .tab-ligue .flag { opacity: 0.75; }
     .tabs-bar[hidden] { display: none; }
+    .tab-car { font-size: 0.8em; margin-left: 2px; opacity: 0.8; }
+    #pays-pop { position: fixed; z-index: 100001; background: var(--bg-elevated); border: 1px solid var(--border-color, rgba(255,255,255,0.12)); border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+    #pays-pop[hidden] { display: none; }
+    .pays-pop-l { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: none; border-radius: 8px; background: transparent;
+      color: var(--text-main, #e2e8f0); font: inherit; font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; border-left: 3px solid transparent; }
+    .pays-pop-l .flag { width: 20px; height: 14px; border-radius: 2px; }
+    .pays-pop-l span { flex: 1; }
+    .pays-pop-l.on { color: var(--tab-accent); border-left-color: var(--tab-accent); background: rgba(255,255,255,0.05); }
+    .pays-pop-l:focus-visible { outline: 2px solid var(--tab-accent); outline-offset: -2px; }
     header.accueil { padding-bottom: 12px; }
     header.accueil .header-top { margin-bottom: 0; }
     .home-btn { background: none; border: none; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; min-height: 36px; }
@@ -1611,7 +1621,13 @@
       return out;
     }
     // Onglets affichés sur la page de la compétition : les coupes nationales montrent les compétitions de leur pays, le reste sa rangée habituelle
-    const ongletsDe = (k) => estNat(k) ? paysDe(k).comps : ESPACES[espaceDe(k)].keys;
+    // Un pays qui a plusieurs compétitions dans la rangée n'y occupe qu'UN onglet déroulant (France : Ligue 1, Ligue 2, Coupe de France,
+    // Trophée des champions, demande du 11/12/2026) : l'onglet porte la compétition affichée si elle est de ce pays, sinon la première.
+    const ongletsPays = (k) => {
+      const esp = ESPACES[estNat(k) ? 'championnats' : espaceDe(k)], keys = esp.menu || esp.keys;
+      return menuEntrees(keys).map(e => e.pays ? { k: e.comps.includes(k) ? k : e.comps[0], pays: e.pays, comps: e.comps } : { k: e.k });
+    };
+    const ongletsDe = (k) => ongletsPays(k).map(o => o.k);
     const estNat = (k) => NAT_KEYS.includes(k);
     const estLigue = (k) => LIGUE_KEYS.includes(k);
     const espaceDe = (k) => estSelection(k) ? 'selections' : LIGUE_AUTRES.includes(k) ? 'autres' : estLigue(k) ? 'championnats' : 'coupes';
@@ -2411,11 +2427,12 @@
     // ---------- Vues : accueil / compétition (une seule application ; les liens ?c=… et ?soiree= restent valables) ----------
     let vue = 'comp';
     function renderTabs(k) {
-      const bar = document.getElementById('tabs-bar'), keys = ongletsDe(k);
+      const bar = document.getElementById('tabs-bar'), ongl = ongletsPays(k), keys = ongl.map(o => o.k);
+      closePaysPop();
       bar.classList.toggle('n5', keys.length === 5 || keys.length === 4);
       bar.classList.toggle('n6', keys.length === 6);
       bar.classList.toggle('n7', keys.length >= 7);
-      bar.innerHTML = keys.map(k => `<button class="tab-btn ${k === currentComp ? 'active' : ''}" data-comp="${k}" style="--tab-accent: var(--accent-${k})" onclick="switchCompetition('${k}')" aria-label="${esc(estLigue(k) ? nomLigue(k) + ' (' + DRAPEAU_LIGUE[k][1] + ')' : COMP_FULL[k])}">${estLigue(k) ? `<span class="tab-ligue">${drapeauLigue(k)}<span>${esc(LIGUE_COURT[k])}</span></span>` : esc(tabTexte(k))}</button>`).join('');
+      bar.innerHTML = ongl.map(({ k, pays, comps }) => pays ? `<button class="tab-btn tab-pays ${k === currentComp ? 'active' : ''}" data-comp="${k}" data-comps="${comps.join(',')}" style="--tab-accent: var(--accent-${k})" onclick="openPaysPop(this)" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(pays.nom + ' : ' + nomLigue(k) + ', choisir une compétition')}"><span class="tab-ligue">${drapeauLigue(k)}<span>${esc(LIGUE_COURT[k])}<span class="tab-car" aria-hidden="true">▾</span></span></span></button>` : `<button class="tab-btn ${k === currentComp ? 'active' : ''}" data-comp="${k}" style="--tab-accent: var(--accent-${k})" onclick="switchCompetition('${k}')" aria-label="${esc(estLigue(k) ? nomLigue(k) + ' (' + DRAPEAU_LIGUE[k][1] + ')' : COMP_FULL[k])}">${estLigue(k) ? `<span class="tab-ligue">${drapeauLigue(k)}<span>${esc(LIGUE_COURT[k])}</span></span>` : esc(tabTexte(k))}</button>`).join('');
       marquerDirect();
     }
     function afficherVue(v) {
@@ -2515,6 +2532,40 @@
       if (maj) updateBadge({ last_updated: maj });
       directDemarrer();
     }
+
+    // Liste déroulante de l'onglet d'un pays : compétitions du pays, la courante cochée ; fermée par un choix, un toucher ailleurs ou Échap
+    let paysPopBtn = null;
+    function closePaysPop() {
+      const pop = document.getElementById('pays-pop');
+      if (pop) pop.hidden = true;
+      if (paysPopBtn) { paysPopBtn.setAttribute('aria-expanded', 'false'); paysPopBtn = null; }
+    }
+    function openPaysPop(btn) {
+      closeInfo();
+      if (paysPopBtn === btn) { closePaysPop(); return; }
+      closePaysPop();
+      let pop = document.getElementById('pays-pop');
+      if (!pop) { pop = document.createElement('div'); pop.id = 'pays-pop'; pop.setAttribute('role', 'menu'); document.body.appendChild(pop); }
+      const comps = btn.dataset.comps.split(','), live = directEtat.live || {};
+      pop.innerHTML = comps.map(c => `<button type="button" role="menuitemradio" aria-checked="${c === currentComp}" class="pays-pop-l ${c === currentComp ? 'on' : ''}" style="--tab-accent: var(--accent-${c})" onclick="choisirPaysPop('${c}')">${drapeauLigue(c)}<span>${esc(COMP_FULL[c] || nomLigue(c))}</span>${live[c] ? `<i class="live-badge">En direct · ${live[c]}</i>` : ''}</button>`).join('');
+      pop.hidden = false;
+      const r = btn.getBoundingClientRect(), w = Math.min(260, window.innerWidth - 16);
+      pop.style.width = w + 'px';
+      pop.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+      pop.style.top = (r.bottom + 4) + 'px';
+      paysPopBtn = btn; paysPopY = window.scrollY; btn.setAttribute('aria-expanded', 'true');
+      (pop.querySelector('.on') || pop.querySelector('button')).focus({ preventScroll: true });
+    }
+    function choisirPaysPop(c) {
+      closePaysPop();
+      if (c !== currentComp) switchCompetition(c);
+    }
+    document.addEventListener('click', e => {
+      if (paysPopBtn && !e.target.closest('#pays-pop') && !e.target.closest('.tab-pays')) closePaysPop();
+    }, true);
+    window.addEventListener('resize', () => closePaysPop());
+    let paysPopY = 0;   // un défilement réel (> 24 px) ferme la liste ; pas le recalage du navigateur au moment du toucher
+    window.addEventListener('scroll', () => { if (paysPopBtn && Math.abs(window.scrollY - paysPopY) > 24) closePaysPop(); }, { passive: true });
 
     function switchCompetition(compKey, slide) {
       closeInfo();
@@ -3134,7 +3185,7 @@
         b.textContent = `En direct · ${n}`;
       });
       document.querySelectorAll('.tab-btn[data-comp]').forEach(t => {
-        const n = live[t.dataset.comp] || 0;
+        const n = (t.dataset.comps ? t.dataset.comps.split(',') : [t.dataset.comp]).reduce((s, c) => s + (live[c] || 0), 0);
         t.classList.toggle('live', n > 0);
         t.title = n ? `${n} match${n > 1 ? 's' : ''} en direct` : '';
       });
@@ -5517,6 +5568,7 @@
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
       if (infoOpenBtn) { closeInfo(); return; }
+      if (paysPopBtn) { const b = paysPopBtn; closePaysPop(); b.focus(); return; }
       closeTopSheet();
     });
     initDashboard();

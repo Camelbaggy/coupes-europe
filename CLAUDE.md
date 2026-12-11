@@ -598,8 +598,11 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   (`chargerCoupesNat`, `editionsNat`) ; l'édition courante (`saisonDe[k]`) = `defaut`, jamais une chaîne qui ne ressemble pas à une édition (`EDITION_OK`). **Tours** (`toursNatDe` / `buildToursNat`) = `par_tour` de
   l'index (id = slug du libellé : `7e-tour`, `32es-de-finale`), groupe « Tours », du plus récent au plus ancien (`TOURS_NAT` = miroir de `coupes_nationales.TOURS` en cas d'égalité de date) ; matchs d'un jour
   sans tour connu (`matchs` > somme de `par_tour`) = « Autres matchs » ; `loadTour` garde les matchs dont `tour_court || tour_slug` = le tour ; tours à venir = `programme.json` (même `ajouterAvenir` que les coupes
-  d'Europe : tour + stade, `stage: "knockout"`). `natSansDrapeau` : un club sans logo ESPN n'a aucune image (le drapeau « fr » des fichiers n'est pas un repli). **Onglets** d'une coupe nationale = les compétitions
-  de son pays (`ongletsDe` : Ligue 1, Ligue 2, Coupe, Trophée), pas la rangée des 6 championnats. **Éditions** : barre `#intl-nav` « Cette édition | Éditions passées » SEULEMENT s'il y a plusieurs éditions
+  d'Europe : tour + stade, `stage: "knockout"`). `natSansDrapeau` : un club sans logo ESPN n'a aucune image (le drapeau « fr » des fichiers n'est pas un repli). **Onglets** (demande du 11/12/2026) : dans la rangée des
+  championnats majeurs, un pays à plusieurs compétitions n'a qu'UN onglet déroulant (`ongletsPays` sur `menuEntrees(ESPACES.championnats.menu)` : France = Ligue 1, Ligue 2,
+  Coupe, Trophée ; libellé = compétition affichée + ▾, `.tab-pays`, `data-comps`) ; un toucher ouvre `#pays-pop` (`openPaysPop` / `choisirPaysPop` / `closePaysPop`,
+  `role=menu`, fermé par un choix, un toucher ailleurs, Échap ou un défilement de plus de 24 px) ; point rouge du direct = somme des compétitions du pays ; même rangée
+  (France, Premier L., Liga, Serie A, Bundesliga) sur Ligue 1, Ligue 2, Coupe et Trophée. **Éditions** : barre `#intl-nav` « Cette édition | Éditions passées » SEULEMENT s'il y a plusieurs éditions
   (Trophée : 2026 et 2025) ; « Éditions passées » = `renderHistNat` (liste déroulante des éditions passées, un `<details>` par tour, matchs chargés à l'ouverture par `jourNatEd`, fiche via `ouvrirMatchNat`) ;
   URL `?c=tdc&vue=histo&edition=2025` (`histNatChoix`), ignorée pour une coupe à une seule édition. **Fiche de match en flux réduit** : tour + tirs au but sous le score (`#modal-round`), stade / tirs au but / spectateurs
   toujours affichés ; sans déroulé : « ESPN ne publie pas le déroulé de ce match » ; `buts_incomplets` avec un déroulé partiel : note « liste incomplète » ; Compos « indisponibles », Stats : message de flux réduit.
