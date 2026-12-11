@@ -56,6 +56,10 @@ Coupe de France à partir des quarts, Trophée toujours. Étude et mesures : `do
   page Wikipédia de l'édition (`?action=raw`) ; L1 / L2 d'après l'identifiant ESPN. Appelé en fin de `--etat` et de `--reconstituer` (aucun workflow à modifier) et par `python coupes_nationales.py --niveaux --donnees DIR`
   (complète les fichiers publiés). Mesuré : 196/200 équipes, 4 matchs non rapprochés (gentilés). **À faire après fusion** : relancer une collecte (ou `--niveaux` sur un clone de donnees-football) pour remplir les fichiers
   existants ; vérifier que `publier.sh` de donnees-football commite `coupes/` en entier (`niveaux.json`, `niveaux_lu.json`). À vérifier : nouvelle page Wikipédia des éditions suivantes (titre `Coupe de France de football AAAA-AAAA`).
+- **Racines et score corrigé (11/12/2026, branche `niveaux-gentiles`, non poussée)** : `niveaux_coupes.mots_racine` rapproche gentilés / formes longues / noms tronqués (brest / brestois, bayonne / bayonnais…) : les 4 matchs non
+  rapprochés le sont maintenant (197/200 équipes, 0 non rapproché ; aucun autre rapprochement modifié). `corriger_score` : un match terminé de CdF au nul SANS tirs au but chez ESPN prend le score (ou les tirs au but) de Wikipédia s'il est
+  rapproché par les deux noms ; `score_source: "Wikipédia"` + `score_espn` ; 1 cas réel (Tefana - Thionville 0-0 -> 0-4). `index.html` n'est pas touché : pas de mention du `score_source` à l'affichage (à décider par le propriétaire).
+  À faire après fusion : relancer `python coupes_nationales.py --niveaux --donnees <clone donnees-football>` (ou une collecte) pour réécrire les fichiers publiés.
 - **Reste à faire** : fiches MINIMALES des clubs amateurs (nom, ville, niveau, parcours dans la coupe ; pas d'effectif ni de logo, jamais de Wikidata sans preuve ; `niveau` L1 / L2 déjà posé dans les fichiers) ;
   plafonner les blocs « Derniers résultats » de l'accueil les jours de gros tour (32 matchs au 8e tour).
 

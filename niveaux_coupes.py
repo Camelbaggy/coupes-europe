@@ -42,6 +42,7 @@ GENERIQUES = {"football", "association", "sportive", "sportif", "sportifs", "uni
               "etoile", "jeunesse", "avenir", "entente", "stade", "saint", "sainte", "saints", "des", "les", "sud", "nord", "ouest",
               "est", "omnisports", "culturelle", "municipale", "amicale", "americaine", "section", "foot", "ball"}
 FICHIER_LU = os.path.join("coupes", "niveaux_lu.json")
+ELIMINATION = {"cdf"}      # coupes à élimination directe : un match terminé ne finit jamais sur un nul sans tirs au but
 
 
 # ------------------------------------------------------------------------------
@@ -176,7 +177,7 @@ def lire_score(valeur: str) -> Optional[List[int]]:
 
 
 def analyser(texte: str) -> List[Dict[str, Any]]:
-    """[{date, eq1: [noms], niv1, eq2: [noms], niv2, score}] de chaque rencontre lisible (date ET deux équipes)."""
+    """[{date, eq1: [noms], niv1, eq2: [noms], niv2, score, tab}] de chaque rencontre lisible (date ET deux équipes)."""
     out = []
     for b in blocs_feuilles(texte):
         c = champs(b)
@@ -184,7 +185,7 @@ def analyser(texte: str) -> List[Dict[str, Any]]:
         if not d or not e1 or not e2:
             continue
         out.append({"date": d, "eq1": e1["noms"], "niv1": e1["niveau"], "eq2": e2["noms"], "niv2": e2["niveau"],
-                    "score": lire_score(c.get("score", ""))})
+                    "score": lire_score(c.get("score", "")), "tab": lire_score(c.get("score tab", ""))})
     return out
 
 
@@ -195,9 +196,26 @@ def _mots(noms: List[str]) -> set:
     return espn._words(*noms) - GENERIQUES
 
 
+def mots_racine(a: str, b: str) -> bool:
+    """Deux mots distinctifs normalisés concordent par RACINE (gentilés, formes longues, noms tronqués par ESPN) : l'un est préfixe de
+    l'autre avec au moins 4 lettres (brest / brestois, lyon / lyonnais, chateaubrian / chateaubriant), ou ils partagent un préfixe d'au
+    moins 6 lettres couvrant au moins 80 % du plus court (bayonne / bayonnais). Décision du propriétaire du 11/12/2026."""
+    if a == b:
+        return True
+    court, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    if len(court) >= 4 and long_.startswith(court):
+        return True
+    n = 0
+    while n < len(court) and court[n] == long_[n]:
+        n += 1
+    return n >= 6 and n >= 0.8 * len(court)
+
+
 def concordent(noms_a: List[str], noms_b: List[str]) -> bool:
-    """Un mot distinctif commun (normalisation d'espn.py, moins les mots courants des noms de clubs), ou noms normalisés identiques."""
-    if _mots(noms_a) & _mots(noms_b):
+    """Un mot distinctif commun (normalisation d'espn.py, moins les mots courants des noms de clubs), ou concordant par racine
+    (`mots_racine`), ou noms normalisés identiques."""
+    ma, mb = _mots(noms_a), _mots(noms_b)
+    if ma & mb or any(mots_racine(x, y) for x in ma for y in mb):
         return True
     return bool({espn._norm(n) for n in noms_a if n} & {espn._norm(n) for n in noms_b if n})
 
@@ -259,8 +277,51 @@ def _poser(equipe: Dict[str, Any], niveau: Optional[str], source: str, pro: Dict
     return False
 
 
+def _nul_sans_tab(m: Dict[str, Any]) -> bool:
+    h, a = (m.get("home_team") or {}).get("score"), (m.get("away_team") or {}).get("score")
+    return isinstance(h, int) and isinstance(a, int) and h == a and not m.get("tab") and not m.get("penalties")
+
+
+def corriger_score(m: Dict[str, Any], rencontre: Dict[str, Any], inv: bool, cle: str = "cdf") -> bool:
+    """Coupe à élimination directe : un match TERMINÉ au score nul SANS tirs au but chez ESPN est impossible ; si la rencontre Wikipédia
+    rapprochée par LES DEUX NOMS donne un vainqueur (score non nul, ou nul avec tirs au but lisibles), remplace le score (et les tirs au
+    but). Marque `score_source: "Wikipédia"` + `score_espn` (ancien score) ; le déroulé n'est pas touché. Décision du 11/12/2026.
+    Renvoie vrai si le match a été modifié. Sinon rien (Wikipédia nul sans tirs au but, score illisible, un seul nom concordant)."""
+    if cle not in ELIMINATION or m.get("finished") is not True or m.get("score_source") or not _nul_sans_tab(m):
+        return False
+    ht, at = m["home_team"], m["away_team"]
+    if not (concordent(_noms_espn(ht), rencontre["eq2"] if inv else rencontre["eq1"])
+            and concordent(_noms_espn(at), rencontre["eq1"] if inv else rencontre["eq2"])):
+        return False
+    s = rencontre.get("score")
+    if not s:
+        return False
+    tab = rencontre.get("tab")
+    if inv:
+        s, tab = s[::-1], (tab[::-1] if tab else None)
+    if s[0] == s[1]:
+        if not tab or tab[0] == tab[1]:
+            return False
+    else:
+        tab = None
+    ancien = f"{ht['score']}-{at['score']}"
+    ht["score"], at["score"] = s
+    if tab:
+        m["tab"], m["penalties"] = list(tab), f"{tab[0]}-{tab[1]}"
+    m["score_source"], m["score_espn"] = SOURCE_WIKI, ancien
+    buts = m.get("goals") or []
+    dernier = buts[-1].get("score_after") if buts else "0-0"
+    if dernier == f"{s[0]}-{s[1]}":
+        m.pop("buts_incomplets", None)
+    else:
+        m["buts_incomplets"] = True       # les buts publiés ne retrouvent pas le nouveau score
+    print(f"[NIVEAUX] score corrigé d'après Wikipédia : {ht.get('name')} {s[0]}-{s[1]} {at.get('name')} (ESPN : {ancien}, nul sans tirs au but)")
+    return True
+
+
 def enrichir_matchs(matchs: List[Dict[str, Any]], rencontres: List[Dict[str, Any]], pro: Dict[str, str],
-                    non_rapproches: Optional[List[str]] = None, jour: str = "") -> bool:
+                    non_rapproches: Optional[List[str]] = None, jour: str = "", cle: str = "cdf",
+                    corriges: Optional[List[str]] = None) -> bool:
     """Ajoute `niveau` / `niveau_source` aux équipes des matchs (format fichier de jour ou programme). Renvoie vrai si quelque chose a changé."""
     avant = json.dumps(matchs, sort_keys=True, ensure_ascii=False)
     for m in matchs:
@@ -272,6 +333,8 @@ def enrichir_matchs(matchs: List[Dict[str, Any]], rencontres: List[Dict[str, Any
             n1, n2 = (rencontre["niv2"], rencontre["niv1"]) if inv else (rencontre["niv1"], rencontre["niv2"])
             _poser(ht, n1, SOURCE_WIKI, pro)
             _poser(at, n2, SOURCE_WIKI, pro)
+            if corriger_score(m, rencontre, inv, cle) and corriges is not None:
+                corriges.append(f"{m.get('date') or jour} {ht.get('name')} {ht['score']}-{at['score']} {at.get('name')} (ESPN : {m['score_espn']})")
         else:
             _poser(ht, None, SOURCE_WIKI, pro)
             _poser(at, None, SOURCE_WIKI, pro)
@@ -354,6 +417,7 @@ def _completer_edition(donnees: str, cle: str, ed: str, maintenant: datetime, de
     pro = _pro_publie(donnees) if pro is None else pro
     rencontres = rencontres_edition(donnees, cle, ed, maintenant.date().isoformat(), derniere, lecture)
     non: List[str] = []
+    corriges: List[str] = []
     equipes: Dict[str, bool] = {}
     nb_matchs = 0
     fichiers = [f for f in sorted(os.listdir(dossier)) if re.match(r"^\d{4}-\d{2}-\d{2}\.json$", f)] if os.path.isdir(dossier) else []
@@ -371,18 +435,21 @@ def _completer_edition(donnees: str, cle: str, ed: str, maintenant: datetime, de
         if not matchs:
             continue
         # sans lecture de la page : seuls L1 / L2 d'ESPN (identifiant) et les niveaux déjà écrits comptent
-        enrichir_matchs(matchs, rencontres or [], pro, non if rencontres else None, jour)
+        enrichir_matchs(matchs, rencontres or [], pro, non if rencontres else None, jour, cle, corriges)
         nb_matchs += len(matchs)
         for m in matchs:
             for t in (m["home_team"], m["away_team"]):
                 equipes[str(t.get("espn_id") or t.get("name"))] = equipes.get(str(t.get("espn_id") or t.get("name")), False) or bool(t.get("niveau"))
         _ecrire(chemin, data)
     renseignees = sum(1 for v in equipes.values() if v)
-    print(f"[NIVEAUX] {cle} {ed} : {renseignees}/{len(equipes)} équipes renseignées, {len(non)} matchs non rapprochés")
+    print(f"[NIVEAUX] {cle} {ed} : {renseignees}/{len(equipes)} équipes renseignées, {len(non)} matchs non rapprochés, "
+          f"{len(corriges)} score(s) corrigé(s)")
+    for x in corriges:
+        print(f"[NIVEAUX]   score corrigé : {x}")
     for x in non:
         print(f"[NIVEAUX]   non rapproché : {x}")
     return {"equipes": len(equipes), "renseignees": renseignees, "matchs": nb_matchs, "non_rapproches": non,
-            "rencontres": len(rencontres or [])}
+            "rencontres": len(rencontres or []), "corriges": corriges}
 
 
 # ------------------------------------------------------------------------------
@@ -410,7 +477,8 @@ def _test() -> None:
     assert (b["niv1"], b["niv2"], b["score"]) == ("R1", "R1", [0, 1])               # lien [[Championnat de Guadeloupe|R1]], vainqueur en gras
     assert b["eq2"] == ["Siroco Les Abymes", "Association sportive et culturelle Siroco Les Abymes"]
     t = par[("2026-11-14", "AS Tefana")]
-    assert t["niv1"] is None and t["niv2"] == "L3"                                  # « Tahiti » n'est pas un niveau
+    assert t["niv1"] is None and t["niv2"] == "L3" and t["score"] == [0, 4] and t["tab"] is None
+    assert par[("2026-11-15", "Stade pontivyen")]["tab"] == [8, 7]                                  # « Tahiti » n'est pas un niveau
     assert par[("2026-11-14", "Le Puy-en-Velay FC")]["niv2"] is None               # « Mayotte »
     assert par[("2026-12-19", "Montpellier HSC")]["niv2"] == "R1" and par[("2026-12-19", "Montpellier HSC")]["score"] is None   # « R1 La Réunion », score vide
     assert lire_date("{{Date|18|12|2026}}") == "2026-12-18" and lire_date("samedi 15 mai 2027") is None and lire_date("{{Date|31|2|2026}}") is None
@@ -419,7 +487,18 @@ def _test() -> None:
     assert concordent(["Sag Cestas"], ["SAG Cestas", "Sport athlétique Gazinet-Cestas"])
     assert concordent(["Siroco Les Abymes"], ["Siroco Les Abymes", "Association sportive et culturelle Siroco Les Abymes"])
     assert not concordent(["FC Nantes"], ["Football Club de Metz"]) and not concordent(["Stade Pontivy"], ["Stade plabennécois"])
-    assert not concordent(["Bayonne"], ["Aviron bayonnais FC"])     # gentilé : douteux = pas de rapprochement
+    # --- racines (11/12/2026) : gentilés, formes longues, noms tronqués par ESPN
+    for a_, b_ in [("brest", "brestois"), ("lyon", "lyonnais"), ("pontivy", "pontivyen"), ("plabennec", "plabennecois"),
+                   ("chateaubrian", "chateaubriant"), ("bayonne", "bayonnais")]:
+        assert mots_racine(a_, b_) and mots_racine(b_, a_), (a_, b_)
+    assert not mots_racine("metz", "metrix") and not mots_racine("rennes", "rennais")      # préfixe commun de 4, court de 6 : pas d'un des deux critères
+    assert not mots_racine("aix", "aixois") and not mots_racine("fcm", "fcmetz")           # mot court (< 4 lettres)
+    assert not mots_racine("bordeaux", "bordelais")                                          # préfixe commun 5 < 6
+    assert not mots_racine("argentan", "argenteuil") and not mots_racine("montpellier", "montlucon") and not mots_racine("chamois", "chamonix")
+    assert not mots_racine("marseille", "marignane") and not mots_racine("lorient", "lorraine")
+    assert concordent(["Brest"], ["Stade brestois 29"]) and concordent(["Lyon"], ["Olympique lyonnais"])
+    assert concordent(["Bayonne"], ["Aviron bayonnais FC"]) and concordent(["Chateaubrian", "Chateaubriant"], ["Voltigeurs de Châteaubriant"])
+    assert not concordent(["Stade Rennais"], ["Stade lavallois"]) and not concordent(["Olympique de Marseille"], ["Olympique lyonnais"])
     # --- rapprochement et écriture dans des copies des fichiers
     pro = esp["pro"]
     jours = copy.deepcopy(esp["jours"])
@@ -432,20 +511,57 @@ def _test() -> None:
     assert niv(jours["2026-11-14"][1], "home_team") == ("L3", "Wikipédia") and "niveau" not in jours["2026-11-14"][1]["away_team"]   # Mayotte : rien
     assert niv(jours["2026-11-15"][0], "away_team") == ("L3", "Wikipédia") and "niveau" not in jours["2026-11-15"][0]["home_team"]   # date wiki à -1 jour ; Tahiti : rien
     assert niv(jours["2026-11-28"][0], "away_team") == ("L2", "ESPN") and niv(jours["2026-11-28"][0], "home_team") == ("N1", "Wikipédia")   # L2 : identifiant ESPN
-    assert all("niveau" not in x for x in (jours["2026-11-15"][1]["home_team"], jours["2026-11-15"][1]["away_team"]))
-    assert non == ["2026-11-15 Stade Pontivy - Plabennec (ESPN)"], non
+    assert niv(jours["2026-11-15"][1], "home_team") == ("R1", "Wikipédia") and niv(jours["2026-11-15"][1], "away_team") == ("R1", "Wikipédia")   # gentilés : racines
+    assert non == [], non
+    assert all("score_source" not in m_ for ms in jours.values() for m_ in ms)           # fixtures sans `finished` : aucun score touché
     prog = copy.deepcopy(esp["programme"])
     non = []
     assert enrichir_matchs(prog, r, pro, non)
     assert niv(prog[0], "away_team") == ("R1", "Wikipédia") and niv(prog[0], "home_team") == ("L2", "Wikipédia")
-    assert niv(prog[1], "away_team") == ("L1", "ESPN") and "niveau" not in prog[1]["home_team"] and len(non) == 1   # Bayonne / « bayonnais » : non rapproché
+    assert niv(prog[1], "away_team") == ("L1", "ESPN") and niv(prog[1], "home_team") == ("N1", "Wikipédia") and non == []   # Bayonne / « bayonnais » : racine
     assert not enrichir_matchs(prog, r, pro)                          # idempotent
+    # --- correction du score (élimination directe, match terminé, nul SANS tirs au but chez ESPN)
+    def cas(j, i, **kw):
+        m_ = copy.deepcopy(jours_esp[j][i])
+        m_.update({"finished": True, **kw})
+        return m_
+    jours_esp = esp["jours"]
+    tef = cas("2026-11-15", 0)                               # Tefana - Thionville : ESPN 0-0, Wikipédia 0-4 (équipe 1 = domicile)
+    assert enrichir_matchs([tef], r, pro, None, "2026-11-15")
+    assert (tef["home_team"]["score"], tef["away_team"]["score"]) == (0, 4) and tef["score_source"] == "Wikipédia" and tef["score_espn"] == "0-0"
+    assert tef["buts_incomplets"] is True and "tab" not in tef and tef["finished"]          # aucun but publié pour 4 buts
+    assert not enrichir_matchs([tef], r, pro, None, "2026-11-15") and tef["score_espn"] == "0-0"   # idempotent : plus un nul
+    inv_ = cas("2026-11-15", 0)                              # domicile / extérieur inversés chez ESPN : aligné par les noms
+    inv_["home_team"], inv_["away_team"] = inv_["away_team"], inv_["home_team"]
+    enrichir_matchs([inv_], r, pro, None, "2026-11-15")
+    assert (inv_["home_team"]["name"], inv_["home_team"]["score"], inv_["away_team"]["score"]) == ("Thionville", 4, 0)
+    pen = cas("2026-11-15", 1)                               # Pontivy - Plabennec : Wikipédia 0-0, tab 8-7 = nul AVEC tirs au but : repris
+    enrichir_matchs([pen], r, pro, None, "2026-11-15")
+    assert pen["tab"] == [8, 7] and pen["penalties"] == "8-7" and pen["home_team"]["score"] == 0 and pen["score_source"] == "Wikipédia"
+    avec = cas("2026-11-15", 1, tab=[8, 7], penalties="8-7")                 # ESPN a déjà ses tirs au but : intact
+    enrichir_matchs([avec], r, pro, None, "2026-11-15")
+    assert "score_source" not in avec
+    # refusée : un seul nom concorde (score nul identique pas de secours ici), Wikipédia nul sans tirs au but, match non terminé, programme
+    un_nom = cas("2026-11-15", 0)
+    un_nom["home_team"]["name"] = un_nom["home_team"]["official_name"] = "Autre"
+    assert corriger_score(un_nom, next(x for x in r if x["eq1"][0] == "AS Tefana"), False) is False and "score_source" not in un_nom
+    nul_wiki = dict(next(x for x in r if x["eq1"][0] == "AS Tefana"), score=[1, 1], tab=None)
+    assert corriger_score(cas("2026-11-15", 0), nul_wiki, False) is False
+    assert corriger_score(cas("2026-11-15", 0), dict(nul_wiki, tab=[3, 3]), False) is False       # tirs au but égaux = illisible
+    assert corriger_score(cas("2026-11-15", 0), dict(nul_wiki, score=None), False) is False
+    assert corriger_score(cas("2026-11-15", 0, finished=False), next(x for x in r if x["eq1"][0] == "AS Tefana"), False) is False
+    assert corriger_score(cas("2026-11-15", 0), next(x for x in r if x["eq1"][0] == "AS Tefana"), False, "tdc") is False   # pas une élimination listée
+    gagne = cas("2026-11-14", 0)                             # ESPN non nul : jamais touché
+    assert corriger_score(gagne, r[0], False) is False
+    ok_buts = cas("2026-11-15", 0, goals=[{"score_after": "0-4"}], buts_incomplets=True)
+    corriger_score(ok_buts, next(x for x in r if x["eq1"][0] == "AS Tefana"), False)
+    assert "buts_incomplets" not in ok_buts                  # buts publiés = nouveau score : cohérent
     # un niveau déjà écrit n'est jamais effacé (page illisible, match non rapproché)
     enrichir_matchs(prog, [], {}, None)
     assert niv(prog[0], "away_team") == ("R1", "Wikipédia")
     # un nom concordant + score identique suffit (l'autre nom diffère) ; sans score, un seul nom ne suffit pas
     faible = {"date": "2026-11-14", "home_team": {"name": "Cestas", "official_name": "Sag Cestas", "score": 0},
-              "away_team": {"name": "Bayonne", "official_name": "Bayonne", "score": 1}}
+              "away_team": {"name": "Hendaye", "official_name": "Hendaye", "score": 1}}
     assert rapprocher(faible, r) is not None
     faible["away_team"]["score"] = 3
     assert rapprocher(faible, r) is None
@@ -471,7 +587,7 @@ def _test() -> None:
     u = timezone.utc
     b1 = completer(d, ["cdf"], datetime(2026, 12, 11, 8, tzinfo=u), lecture)["cdf"]["2026-27"]
     assert lectures == ["Coupe de France de football 2026-2027"]
-    assert (b1["equipes"], b1["renseignees"], len(b1["non_rapproches"])) == (7, 6, 1), b1   # Diables Noirs (Mayotte) : aucun niveau
+    assert (b1["equipes"], b1["renseignees"], len(b1["non_rapproches"])) == (7, 6, 0), b1   # Diables Noirs (Mayotte) : aucun niveau ; Bayonne - Angers rapproché par racine
     j = _lire_json(os.path.join(ed, "2026-11-14.json"))["competitions"]["cdf"]["matches"][0]
     assert j["home_team"]["niveau"] == "N2" and j["away_team"]["niveau_source"] == "Wikipédia"
     mtime = os.path.getmtime(os.path.join(ed, "2026-11-14.json"))
