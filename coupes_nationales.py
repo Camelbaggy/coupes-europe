@@ -36,6 +36,7 @@ import os
 import re
 import tempfile
 import time
+import sys
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
@@ -433,26 +434,43 @@ def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, main
     return bilan
 
 
+def scoreboard_mois(cle: str, mois: str) -> Tuple[list, str]:
+    """Événements ESPN d'une coupe pour un mois entier (AAAA-MM) : `dates=AAAAMM` (vérifié le 11/12/2026, une requête au lieu de 30)."""
+    data, statut = ligues._get(f"{ligues.SITE}/{ligues.LIGUES[cle]['slug']}/scoreboard?dates={mois.replace('-', '')}&limit=500")
+    if statut != "ok":
+        return [], statut
+    return data.get("events") or [], "ok"
+
+
+def _mois_entre(debut: date, fin: date) -> List[str]:
+    out, a, m = [], debut.year, debut.month
+    while (a, m) <= (fin.year, fin.month):
+        out.append(f"{a:04d}-{m:02d}")
+        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
+    return out
+
+
 def a_reconstituer(donnees: str, cles: List[str], maintenant: datetime, du: Optional[str] = None,
                    scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None) -> List[Tuple[str, str]]:
     """[(jour, coupe)] : jours (heure de Paris) antérieurs à aujourd'hui avec au moins un match terminé, sans fichier publié, du plus
-    récent au plus ancien. Un scoreboard ESPN par jour depuis le début de la saison (`du` ; Trophée : DEBUT_RECONSTITUTION)."""
-    scoreboard = scoreboard or ligues.scoreboard
+    récent au plus ancien. Un scoreboard ESPN par MOIS depuis le début de la saison (`du` ; Trophée : DEBUT_RECONSTITUTION) ; un mois
+    illisible est simplement sauté (repris au passage suivant)."""
+    scoreboard = scoreboard or scoreboard_mois
     auj = maintenant.astimezone(_PARIS).date()
     out: List[Tuple[str, str]] = []
     for cle in cles:
         enregistrer([cle])
         debut = date.fromisoformat(du or DEBUT_RECONSTITUTION.get(cle) or f"{ligues.saison_de(auj.isoformat())}-08-01")
         jours = set()
-        d = debut
-        while d < auj:
-            evs, st = scoreboard(cle, d.isoformat())
+        for mois in _mois_entre(debut, auj):
+            evs, st = scoreboard(cle, mois)
+            if st != "ok":
+                print(f"[WARN] {cle} {mois} : liste ESPN illisible", file=sys.stderr)
             for ev in evs:
                 if ((ev.get("status") or {}).get("type") or {}).get("completed"):
                     j = ligues._jour_paris(ev.get("date", ""))
-                    if j and j < auj.isoformat():
+                    if j and debut.isoformat() <= j < auj.isoformat():
                         jours.add((j, edition_de(cle, ev, j)))
-            d += timedelta(days=1)
         for j, ed in jours:
             if not os.path.exists(os.path.join(donnees, "coupes", cle, ed, f"{j}.json")):
                 out.append((j, cle))
@@ -634,12 +652,18 @@ def _test() -> None:
             with tempfile.TemporaryDirectory() as d3:
                 def sb_rec(cle: str, j: str) -> Tuple[list, str]:
                     return {("cdf", "2026-11-15"): e7, ("tdc", "2026-01-08"): t25, ("tdc", "2026-08-16"): t26}.get((cle, j), []), "ok"
+                mois_vus = []
+                def sb_mois(cle: str, m: str) -> Tuple[list, str]:
+                    mois_vus.append((cle, m))
+                    return {("cdf", "2026-11"): e7, ("tdc", "2026-01"): t25, ("tdc", "2026-08"): t26}.get((cle, m), []), "ok"
                 auj = datetime(2026, 12, 11, 8, tzinfo=u)
-                todo = a_reconstituer(d3, ["cdf", "tdc"], auj, None, sb_rec)
+                todo = a_reconstituer(d3, ["cdf", "tdc"], auj, None, sb_mois)
+                assert len(mois_vus) == 5 + 17 and ("tdc", "2025-08") in mois_vus and ("cdf", "2026-12") in mois_vus, mois_vus
                 assert todo == [("2026-11-15", "cdf"), ("2026-08-16", "tdc"), ("2026-01-08", "tdc")], todo
                 collecter("tdc", "2026-01-08", d3, auj, True, None, sb_rec)
-                assert a_reconstituer(d3, ["tdc"], auj, None, sb_rec) == [("2026-08-16", "tdc")]
-                assert a_reconstituer(d3, ["cdf"], auj, "2026-11-16", sb_rec) == []
+                assert a_reconstituer(d3, ["tdc"], auj, None, sb_mois) == [("2026-08-16", "tdc")]
+                assert a_reconstituer(d3, ["cdf"], auj, "2026-11-16", sb_mois) == []
+                assert a_reconstituer(d3, ["cdf"], auj, None, lambda c, m: ([], "erreur")) == []
     finally:
         ligues._get = reel
     # --- clubs pros : cache quotidien, panne = cache, jamais par nom ---
