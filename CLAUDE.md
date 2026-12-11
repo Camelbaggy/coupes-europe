@@ -676,6 +676,14 @@ Demande du propriétaire : menu inférieur identique à celui du dashboard des c
 - **Essai** : `node tools/test_navigation_ui.js <url> <dossier> [donnees/] [url du cyclisme]` (Playwright 390 x 844 tactile : barre, comparaison de mesures avec celle du cyclisme, page Compétitions, favoris, ordre, feuille, retour arrière,
   stockage corrompu ; serveur `python tools/serveur_essai.py 8801 [cache]` + éventuellement `python -m http.server 8802` dans courses-cyclistes avec `?data=tools/fixtures/data`).
 
+**Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
+la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
+« dark », redimensionnés par `a.espncdn.com/combiner`) ; la Coupe intercontinentale n'en a pas chez ESPN : image de l'édition 2026 de l'API FIFA (`PictureUrl`, saison
+292989). Rien n'est copié dans le dépôt ; une image en échec est retirée. Recherche en tête de la page Compétitions (`#comp-rech`, `filtrerCompetitions`,
+`compCorrespond`, `SIGLES_COMP`) : chaque mot saisi, sans accents ni casse, doit commencer un mot du nom, du pays ou d'un sigle (LDC, C1, L1…) ; sections ouvertes
+pendant la recherche sans toucher à leur état mémorisé, sections vides masquées, message « Aucune compétition ne correspond », ✕ et Échap effacent ; le filtre
+survit à un changement de favori. Essai : `node tools/test_recherche_competitions_ui.js <url> <dossier> [donnees/]`.
+
 ## Prochains matchs (accueil et onglet de compétition, 26/11/2026)
 
 Demande du propriétaire : section « Prochains matchs » sous « Derniers résultats » (accueil) et sous le classement (onglet de chaque compétition ;

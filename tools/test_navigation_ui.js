@@ -36,6 +36,8 @@ const { chromium, devices } = require('playwright');
     await pause(); ev('touchend', y + dy, true);
   }, [dy, pas, delai]);
   const page = await nouvelle();
+  // ordre « repli » : le fichier publié (clubs/coefficients_pays.json, écrit par le workflow) est masqué pour cette page
+  await page.route('**/clubs/coefficients_pays.json*', r => r.fulfill({ status: 404, body: '' }));
   const aller = async (qs, sel) => { await page.goto(`${base}/?${qs}${qs ? '&' : ''}${q}`); await page.waitForSelector(sel, { timeout: 25000 }); await page.waitForTimeout(700); };
   const debord = () => page.evaluate(() => document.documentElement.scrollWidth - 390);
   const etat = () => page.evaluate(() => ({ vue, feuille: feuilleOuverte(), actif: [...document.querySelectorAll('#bnav a.on')].map(a => a.dataset.nav).join(','), url: location.search.replace(/[?&]donnees=[^&]*/, '').replace(/^&/, '?') }));
