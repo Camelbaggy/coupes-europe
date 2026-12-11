@@ -43,6 +43,7 @@ jobs:
         run: |
           python clubs.py --historique || echo "::warning::Historique européen incomplet : repris au prochain passage (reprenable)"
           python clubs.py --historique --saison-courante || echo "::warning::Saison courante de l'historique incomplète : reprise au prochain passage"
+          python palmares_coupes.py || echo "::warning::Palmarès des coupes d'Europe incomplet : repris au prochain passage"
 
       - name: Publication de clubs/ (si modifié)
         run: bash .github/scripts/publier.sh --clubs
