@@ -2034,6 +2034,11 @@
       return hit;
     }
 
+    // Badge de l'en-tête hors feuille de compétition : dernière mise à jour connue (coupes + championnats majeurs)
+    function majGlobale() {
+      const maj = [soireeIndex && soireeIndex[0] && soireeIndex[0].maj, ...LIGUE_MAJEURS.map(k => ((ligueIndex[k] || [])[0] || {}).maj)].filter(Boolean).sort().pop();
+      if (maj) updateBadge({ last_updated: maj });
+    }
     function updateBadge(meta) {
       const badge = document.getElementById('last-updated-badge');
       if (meta && meta.last_updated) {
@@ -2217,7 +2222,7 @@
     function completerSousTitres() {   // index manquants : sans bloquer, sous-titres mis à jour en place
       if (sousTitresChargement) return sousTitresChargement;
       sousTitresChargement = Promise.all([...LIGUE_KEYS.map(k => loadLigueIndex(k).catch(() => null)), ...INTL_KEYS.map(k => chargerIntl(k, false).catch(() => null))])
-        .then(() => { sousTitresChargement = null; document.querySelectorAll('.comp-page .menu-ligne').forEach(b => { const m = b.querySelector('.ms'); if (m) m.outerHTML = menuSousTitre(b.dataset.k); }); marquerDirect(); });
+        .then(() => { sousTitresChargement = null; document.querySelectorAll('.comp-page .menu-ligne').forEach(b => { const m = b.querySelector('.ms'); if (m) m.outerHTML = menuSousTitre(b.dataset.k); }); marquerDirect(); if (!feuilleOuverte()) majGlobale(); });
       return sousTitresChargement;
     }
     async function afficherCompetitions() {
@@ -2227,6 +2232,7 @@
       await chargerCoefficients();
       if (vue !== 'competitions') return;
       renderCompetitions();
+      majGlobale();
       directDemarrer();
       if (!LIGUE_KEYS.every(menuPret) || !INTL_KEYS.every(menuPret)) completerSousTitres();
     }
@@ -2443,7 +2449,7 @@
     }
     function fermerFeuilleComp() {
       const m = document.getElementById('comp-modal');
-      if (m.classList.contains('open')) { ++tourToken; m.classList.remove('open'); syncBodyLock(); }
+      if (m.classList.contains('open')) { ++tourToken; m.classList.remove('open'); syncBodyLock(); majGlobale(); }
       document.title = vue === 'accueil' ? 'Football · Coupes d\'Europe et championnats' : (VUES_AUX[vue] || 'Football') + ' · Football';
       directDemarrer();
     }
@@ -2523,8 +2529,7 @@
       }
       html += prochainsAccueil();
       box.innerHTML = html;
-      const maj = [soireeIndex && soireeIndex[0] && soireeIndex[0].maj, ...LIGUE_MAJEURS.map(k => (ligueIndex[k][0] || {}).maj)].filter(Boolean).sort().pop();
-      if (maj) updateBadge({ last_updated: maj });
+      majGlobale();
       directDemarrer();
     }
 
