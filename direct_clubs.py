@@ -12,6 +12,10 @@ est suivi. Compétitions (décision du propriétaire du 26/11/2026) :
 - ESPN (scoreboard du jour + `summary` pour les buts) : Coupe du monde des clubs `cdmc` et Coupe intercontinentale `ci` (finale du
   PSG le 16/12/2026), SANS données UEFA : chaque événement ESPN est converti au format UEFA attendu par `Suivi`
   (`espn_vers_uefa`, `buts_espn` ; id `espn-<id>`) ; le club français est identifié par la liste FIFA de l'édition.
+- ESPN, coupes nationales françaises (décision du 11/12/2026) : Trophée des champions `tdc` (toujours) et Coupe de France `cdf` À PARTIR DES
+  QUARTS DE FINALE seulement (`coupes_nationales.TOURS_DIRECT`, lu dans `season.slug` ; ce sont tous des clubs français ; avant, 91 matchs de
+  7e tour dont ~70 amateurs sans aucun événement ESPN). Tous les clubs sont français : `countryCode` = FRA sans liste FIFA
+  (`matchs_cn_jour`, `cn_vers_uefa`).
 Rien n'est inventé : un but dont l'événement n'est pas encore publié part sans buteur au bout de `ATTENTE_BUTEUR_S` ; un score qui
 baisse = « but annulé ».
 
@@ -42,7 +46,8 @@ from netutil import fetch_json, to_number
 COUPES = {"ucl": "Ligue des champions", "uel": "Ligue Europa", "uecl": "Ligue Conférence"}   # API UEFA, ids de uefa.COMPETITION_IDS
 SELECTIONS_UEFA = {"euro": 3, "ldn": 2014, "cdm": 17}      # API UEFA, requête dédiée (uefa.COMPETITION_IDS n'est PAS modifié)
 COMPETITIONS_ESPN = ["cdmc", "ci"]                         # sans données UEFA : ESPN (scoreboard + summary) + liste FIFA
-LIBELLES = {**COUPES, "euro": "Euro", "ldn": "Ligue des nations", "cdm": "Coupe du monde",
+COUPES_NATIONALES = ["cdf", "tdc"]                         # ESPN, tous les clubs sont français ; cdf seulement dès les quarts de finale
+LIBELLES = {**COUPES, "cdf": "Coupe de France", "tdc": "Trophée des champions", "euro": "Euro", "ldn": "Ligue des nations", "cdm": "Coupe du monde",
             "cdmc": "Coupe du monde des clubs", "ci": "Coupe intercontinentale"}   # libellé affiché ET clé du lien `?c=<clé>`
 ATTENTE_BUTEUR_S = 75          # délai max pour attendre l'événement GOAL avant d'envoyer le but sans buteur
 AVANCE_VEILLE_MIN = 20         # le suivi démarre 20 min avant le premier coup d'envoi
@@ -138,6 +143,27 @@ def espn_vers_uefa(comp: str, ev: Dict[str, Any], liste: List[Dict[str, Any]]) -
     return out
 
 
+def cn_vers_uefa(comp: str, ev: Dict[str, Any]) -> Dict[str, Any]:
+    """Événement ESPN d'une coupe nationale française -> format UEFA lu par `Suivi` : comme `espn_vers_uefa`, mais les deux équipes sont
+    françaises (`countryCode` FRA fixe : Coupe de France et Trophée des champions n'opposent que des clubs français)."""
+    import coupes_nationales
+    m = coupes_nationales.match_cn(comp, ev, (ev.get("date") or "")[:10])
+    cs = {c.get("homeAway"): c for c in (ev.get("competitions") or [{}])[0].get("competitors") or []}
+    h, a = m["home_team"], m["away_team"]
+    debut = ev.get("date") or ""
+    out: Dict[str, Any] = {
+        "id": f"espn-{m['espn_id']}", "status": statut_espn(ev),
+        "kickOffTime": {"date": debut[:10], "dateTime": debut},
+        "homeTeam": {"id": h["espn_id"], "internationalName": h["name"], "countryCode": "FRA"},
+        "awayTeam": {"id": a["espn_id"], "internationalName": a["name"], "countryCode": "FRA"},
+        "score": {"total": {"home": h["score"], "away": a["score"]}},
+        "_espn": {"comp": comp, "event": m["espn_id"], "phase": "finale", "tour": m.get("tour_slug") or ""}}
+    th, ta = (cs.get("home") or {}).get("shootoutScore"), (cs.get("away") or {}).get("shootoutScore")
+    if th is not None and ta is not None:
+        out["score"]["penalty"] = {"home": th, "away": ta}
+    return out
+
+
 def buts_depuis_resume(resume: Dict[str, Any], home_id: str, away_id: str) -> List[Dict[str, Any]]:
     """Buts d'un `summary` ESPN (`keyEvents`) au format de `uefa.build_events(...)[1]` : `minute` (« 45'+2 »), `scorer`, `assist`,
     `team` (home / away ; contre son camp : l'équipe qui BÉNÉFICIE du but, comme ESPN), `kind` (pen / csc / ""), `score_after`.
@@ -167,9 +193,14 @@ def buts_depuis_resume(resume: Dict[str, Any], home_id: str, away_id: str) -> Li
 
 def resume_espn(m: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     comp = (m.get("_espn") or {}).get("comp")
-    if comp not in internationales.COMPETITIONS:
+    if comp in COUPES_NATIONALES:
+        import coupes_nationales
+        slug = coupes_nationales.COUPES[comp]["slug"]
+    elif comp in internationales.COMPETITIONS:
+        slug = internationales.COMPETITIONS[comp]["espn"]
+    else:
         return None
-    data, st = ligues._get(f"{ligues.SITE_WEB}/{internationales.COMPETITIONS[comp]['espn']}/summary?event="
+    data, st = ligues._get(f"{ligues.SITE_WEB}/{slug}/summary?event="
                            f"{str(m['id']).replace('espn-', '')}")
     return data if st == "ok" and isinstance(data, dict) else None
 
@@ -414,6 +445,29 @@ def matchs_espn_jour(comp: str, jour: str, maintenant: Optional[datetime] = None
     return [espn_vers_uefa(comp, ev, liste) for ev in evs.values()]
 
 
+def matchs_cn_jour(comp: str, jour: str, maintenant: Optional[datetime] = None, erreurs: Optional[List[str]] = None,
+                   scoreboard: Optional[Callable[[str, str], Any]] = None) -> List[Dict[str, Any]]:
+    """Matchs ESPN d'une coupe nationale française (`COUPES_NATIONALES`) dont le coup d'envoi tombe le jour UTC `jour`, au format UEFA.
+    Même lecture des jours que `matchs_espn_jour` (la veille avant 6 h UTC). Coupe de France : seulement les quarts de finale et au-delà
+    (`TOURS_DIRECT`, d'après `season.slug`) ; Trophée des champions : toujours."""
+    import coupes_nationales
+    coupes_nationales.enregistrer([comp])
+    scoreboard = scoreboard or ligues.scoreboard
+    maintenant = maintenant or datetime.now(timezone.utc)
+    jours = [jour] + ([(datetime.fromisoformat(jour) - timedelta(days=1)).date().isoformat()] if maintenant.hour < 6 else [])
+    evs: Dict[str, Dict[str, Any]] = {}
+    lecture_ok = False
+    for j in jours:
+        liste_ev, st = scoreboard(comp, j)
+        lecture_ok |= st == "ok"
+        for ev in liste_ev:
+            if (ev.get("date") or "")[:10] == jour and (comp == "tdc" or coupes_nationales.slug_tour(ev) in coupes_nationales.TOURS_DIRECT):
+                evs[str(ev.get("id"))] = ev
+    if not lecture_ok and erreurs is not None:
+        erreurs.append(comp)
+    return [cn_vers_uefa(comp, ev) for ev in evs.values()]
+
+
 def matchs_du_jour(jour: str, maintenant: Optional[datetime] = None) -> Optional[Dict[str, List[Dict[str, Any]]]]:
     """{clé de compétition: matchs du jour (UTC) au format UEFA} pour les coupes d'Europe, les sélections (UEFA) et les compétitions
     de clubs du monde (ESPN) ; None si TOUTES les sources sont illisibles."""
@@ -424,6 +478,13 @@ def matchs_du_jour(jour: str, maintenant: Optional[datetime] = None) -> Optional
     for k in COMPETITIONS_ESPN:
         try:
             out[k] = matchs_espn_jour(k, jour, maintenant, erreurs)
+        except Exception as e:   # jamais bloquant pour les autres compétitions
+            print(f"[DIRECT] {k} : lecture ESPN en erreur ({e})")
+            out[k] = []
+            erreurs.append(k)
+    for k in COUPES_NATIONALES:
+        try:
+            out[k] = matchs_cn_jour(k, jour, maintenant, erreurs)
         except Exception as e:   # jamais bloquant pour les autres compétitions
             print(f"[DIRECT] {k} : lecture ESPN en erreur ({e})")
             out[k] = []
@@ -682,6 +743,59 @@ def _tests() -> None:
     prog = {**mc, "status": "UPCOMING"}
     assert a_suivre({"ci": [prog]}, ko_ci - timedelta(minutes=10)) and not a_suivre({"ci": [prog]}, ko_ci - timedelta(minutes=30))
     assert not s.termine({"ci": [prog]}, ko_ci + timedelta(minutes=60)) and s.termine({"ci": [live((3, 0), "FINISHED")]}, ko_ci)
+    # --- coupes nationales françaises (11/12/2026) : fixtures réelles allégées (scoreboards + summaries) ---
+    def fx_cn(nom):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "coupes_nationales", nom), encoding="utf-8") as f:
+            return json.load(f)["events"]
+    ev_fin, ev_qf, ev_32, ev_7 = (fx_cn("scoreboard_cdf_20260522_finale.json"), fx_cn("scoreboard_cdf_20260304_quarts.json"),
+                                  fx_cn("scoreboard_cdf_20251219_32es.json"), fx_cn("scoreboard_cdf_20261115_7e_tour.json"))
+    ev_t26, ev_t25 = fx_cn("scoreboard_tdc_20260816.json"), fx_cn("scoreboard_tdc_20260108.json")
+    mfin = cn_vers_uefa("cdf", ev_fin[0])
+    assert mfin["id"] == "espn-401863529" and mfin["status"] == "FINISHED" and score(mfin) == (3, 1) and francais(mfin)
+    assert (nom(mfin["homeTeam"]), nom(mfin["awayTeam"]), mfin["homeTeam"]["countryCode"], mfin["awayTeam"]["countryCode"]) == ("Lens", "Nice", "FRA", "FRA")
+    assert mfin["_espn"]["comp"] == "cdf" and "penalty" not in mfin["score"]
+    mqf = cn_vers_uefa("cdf", ev_qf[0])
+    assert mqf["score"]["penalty"] == {"home": 5, "away": 6} and score(mqf) == (0, 0), mqf            # Lorient 0-0 Nice, 5-6 aux tirs au but
+    assert cn_vers_uefa("tdc", ev_t25[0])["score"]["penalty"] == {"home": 4, "away": 1}
+    # buts de la finale de la Coupe de France 2025-26 (Lens 3-1 Nice) et du Trophée 2026 (Lens 1-0 PSG) lus dans le résumé ESPN réel
+    bf = buts_depuis_resume(fixture("summary_cdf_401863529.json"), "175", "2502")
+    assert [(b["minute"], b["team"], b["score_after"]) for b in bf] == [("25'", "home", "1-0"), ("42'", "home", "2-0"),
+                                                                       ("45'+3", "away", "2-1"), ("78'", "home", "3-1")], bf
+    bt = buts_depuis_resume(fixture("summary_tdc_401873661.json"), "175", "160")
+    assert [(b["minute"], b["team"], b["score_after"]) for b in bt] == [("32'", "home", "1-0")], bt
+    # Suivi de bout en bout : coup d'envoi, but avec buteur lu dans le résumé, fin ; lien = clé de la coupe nationale
+    def live_cn(sc, st="LIVE"):
+        return {**mfin, "status": st, "score": {"total": {"home": sc[0], "away": sc[1]}}}
+    envn: List[tuple] = []
+    sn2 = Suivi(lambda t, msg, k, p: envn.append((t, msg, k, p)) or True, fetch_resume=lambda m: fixture("summary_cdf_401863529.json"))
+    sn2.passage({"cdf": [live_cn((0, 0))]}, fe, 0)
+    assert envn[-1][:3] == ("🟢 Coup d'envoi : Lens - Nice", "Coupe de France · c'est parti !", "cdf"), envn[-1]
+    sn2.passage({"cdf": [live_cn((1, 0))]}, fe, 10)
+    assert envn[-1][0] == "⚽ But de Lens : Lens 1-0 Nice" and envn[-1][2] == "cdf" and envn[-1][3] == 4 and envn[-1][1].startswith("25'"), envn[-1]
+    sn2.passage({"cdf": [live_cn((3, 1), "FINISHED")]}, fe, 20)
+    assert envn[-1][0] == "🏁 Fin du match : Lens 3-1 Nice", envn[-1]
+    # lecture du jour : Coupe de France seulement dès les quarts (7e tour, 32es : ignorés), Trophée toujours ; veille lue avant 6 h UTC
+    def sbn(comp, j):
+        tables = {("cdf", "2026-11-15"): ev_7, ("cdf", "2025-12-19"): ev_32, ("cdf", "2026-03-04"): ev_qf, ("cdf", "2026-05-22"): ev_fin,
+                  ("tdc", "2026-08-16"): ev_t26}
+        return tables.get((comp, j), []), "ok"
+    erreurs_cn: List[str] = []
+    n12 = lambda y, mo, d: datetime(y, mo, d, 12, 0, tzinfo=timezone.utc)  # noqa: E731
+    assert matchs_cn_jour("cdf", "2026-11-15", n12(2026, 11, 15), erreurs_cn, sbn) == []             # 7e tour : aucune alerte
+    assert matchs_cn_jour("cdf", "2025-12-19", n12(2025, 12, 19), erreurs_cn, sbn) == []             # 32es de finale : aucune alerte
+    assert [m["id"] for m in matchs_cn_jour("cdf", "2026-03-04", n12(2026, 3, 4), erreurs_cn, sbn)] == ["espn-401859838", "espn-401859840"]
+    assert [m["id"] for m in matchs_cn_jour("cdf", "2026-05-22", n12(2026, 5, 22), erreurs_cn, sbn)] == ["espn-401863529"]
+    assert [m["id"] for m in matchs_cn_jour("tdc", "2026-08-16", n12(2026, 8, 16), erreurs_cn, sbn)] == ["espn-401873661"] and not erreurs_cn
+    assert matchs_cn_jour("tdc", "2026-08-17", datetime(2026, 8, 17, 3, tzinfo=timezone.utc), erreurs_cn,
+                          lambda c, j: (ev_t26 if j == "2026-08-16" else [], "ok")) == []              # veille lue, filtre sur le jour UTC
+    matchs_cn_jour("cdf", "2026-05-22", n12(2026, 5, 22), erreurs_cn, lambda c, j: ([], "erreur"))
+    assert erreurs_cn == ["cdf"]                                                                       # scoreboard illisible : signalé
+    # veille : le Trophée est à suivre 20 min avant le coup d'envoi (club français) ; sans résumé ESPN lisible, but sans buteur
+    ko_t = datetime(2026, 8, 16, 18, 45, tzinfo=timezone.utc)
+    mt26 = cn_vers_uefa("tdc", ev_t26[0])
+    assert coup_envoi(mt26) == ko_t and a_suivre({"tdc": [{**mt26, "status": "UPCOMING"}]}, ko_t - timedelta(minutes=10))
+    assert not a_suivre({"tdc": [{**mt26, "status": "UPCOMING"}]}, ko_t - timedelta(minutes=30))
+    assert LIBELLES["cdf"] == "Coupe de France" and LIBELLES["tdc"] == "Trophée des champions"
     print("[TEST] direct_clubs : OK")
 
 

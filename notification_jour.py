@@ -21,6 +21,12 @@ Sources de l'état d'un jour J :
   (la plupart des jours n'ont aucun match international) : limite connue, la veille de donnees-football écrit l'état dès le premier relevé
   d'un jour de match (>= 9 h UTC), bien avant la fin des matchs ; un état illisible (réseau) est traité comme absent.
 
+- coupes nationales (décision du 11/12/2026) : `etat_coupes_nationales.json` (donnees-football, coupes_nationales.py --etat). Le Trophée des
+  champions est TOUJOURS nommé ; la Coupe de France l'est à partir des 32es de finale (tous les clubs pros y entrent) et, aux tours 1 à 8,
+  seulement si un club de Ligue 1 ou de Ligue 2 joue ce jour-là (`pro` : ids ESPN présents dans `fra.1` / `fra.2`, jamais par nom ; `pro`
+  inconnu = nommée). Vérification de la publication : `coupes/<clé>/<édition>/index.json` publié, champ `termines` du jour. Jour sans état
+  = jamais attendu (comme les internationales).
+
 Règle (`decider`, fonction pure) : une compétition JOUÉE le jour J est prête si elle est complète (tous ses matchs terminés,
 reportés exclus) et publiée, ou, restée partielle, à partir de 12 h UTC le lendemain (comme les soirées, soirees.limite_partiel).
 Le push part quand TOUTES les compétitions jouées ce jour-là sont prêtes, une seule fois (`etat_notifications.json`). Tant que
@@ -55,7 +61,10 @@ LIGUES = ["fl1", "fl2", "pl", "liga", "sa", "bl"]
 # Compétitions internationales (ordre du message : coupes d'Europe, clubs du monde, sélections, championnats)
 CLUBS_MONDE = ["cdmc", "ci"]               # rangées avec les coupes d'Europe : toujours nommées quand elles sont jouées
 SELECTIONS = ["cdm", "euro", "ldn"]        # nommées seulement si la France joue ou en phase finale (Euro, Coupe du monde)
-COURT = {"ucl": "LDC", "uel": "Ligue Europa", "uecl": "Ligue Conférence", "fl1": "Ligue 1", "fl2": "Ligue 2", "pl": "Premier League",
+COUPES_NATIONALES = ["cdf", "tdc"]          # Coupe de France, Trophée des champions (après les championnats dans le message)
+TOURS_REGIONAUX = {"first-round", "second-round", "third-round", "fourth-round", "fifth-round", "sixth-round", "seventh-round",
+                   "eighth-round"}   # = coupes_nationales.TOURS_REGIONAUX (contrôlé par --test) : tours 1 à 8 de la Coupe de France
+COURT = {"cdf": "Coupe de France", "tdc": "Trophée des champions", "ucl": "LDC", "uel": "Ligue Europa", "uecl": "Ligue Conférence", "fl1": "Ligue 1", "fl2": "Ligue 2", "pl": "Premier League",
          "liga": "Liga", "sa": "Serie A", "bl": "Bundesliga", "cdm": "Coupe du monde", "euro": "Euro", "ldn": "Ligue des nations",
          "cdmc": "Coupe du monde des clubs", "ci": "Coupe intercontinentale"}
 
@@ -85,8 +94,22 @@ def comps_internationales(e: Optional[Dict[str, Any]]) -> List[Tuple[str, Dict[s
     return out
 
 
+def comps_coupes_nationales(e: Optional[Dict[str, Any]]) -> List[Tuple[str, Dict[str, Any]]]:
+    """[(coupe, entrée d'état)] des coupes nationales NOMMÉES ce jour-là : Trophée des champions toujours ; Coupe de France si un tour
+    est au-delà du 8e (32es et suivants) ou si un club de Ligue 1 / 2 joue (`pro` vrai ou inconnu). Les autres jours : ignorée."""
+    c = (e or {}).get("coupes") or {}
+    out = []
+    for k in COUPES_NATIONALES:
+        l = c.get(k) or {}
+        if (l.get("matchs") or 0) <= 0:
+            continue
+        if k == "tdc" or l.get("pro") is not False or any(t not in TOURS_REGIONAUX for t in l.get("tours") or []):
+            out.append((k, l))
+    return out
+
+
 def titre_message(comps: List[str]) -> str:
-    noms = [COURT[c] for c in COUPES + CLUBS_MONDE + SELECTIONS + LIGUES if c in comps]
+    noms = [COURT[c] for c in COUPES + CLUBS_MONDE + SELECTIONS + LIGUES + COUPES_NATIONALES if c in comps]
     if not noms:
         return "Nouveaux résultats disponibles"
     liste = noms[0] if len(noms) == 1 else ", ".join(noms[:-1]) + " et " + noms[-1]
@@ -98,11 +121,12 @@ def titre_message(comps: List[str]) -> str:
 # ------------------------------------------------------------------------------
 def decider(jour: str, maintenant: dt.datetime, etat_soirees: Dict[str, Any], index_soirees: List[Dict[str, Any]],
             etat_ch: Dict[str, Any], publies: Optional[Dict[str, int]] = None,
-            deja: Optional[Dict[str, Any]] = None, etat_int: Optional[Dict[str, Any]] = None) -> Tuple[str, List[str], str]:
+            deja: Optional[Dict[str, Any]] = None, etat_int: Optional[Dict[str, Any]] = None,
+            etat_cn: Optional[Dict[str, Any]] = None) -> Tuple[str, List[str], str]:
     """(action, compétitions jouées, raison) ; action = « notifier » | « attendre » | « rien ».
     `publies` : {ligue ou compétition internationale: matchs terminés comptés dans l'index PUBLIÉ du jour} (None = vérification
     non faite : ignorée). `deja` : état des notifications ({jour: {notifie: …}}). `etat_int` : etat_internationales.json ;
-    jour absent = aucune compétition internationale (jamais attendue)."""
+    jour absent = aucune compétition internationale (jamais attendue). `etat_cn` : etat_coupes_nationales.json, même principe."""
     if (deja or {}).get(jour, {}).get("notifie"):
         return "rien", [], f"{jour} : déjà notifié"
     partiel_ok = maintenant >= _limite(jour, HEURE_LIMITE_PARTIEL)
@@ -141,6 +165,15 @@ def decider(jour: str, maintenant: dt.datetime, etat_soirees: Dict[str, Any], in
 
     # Compétitions internationales : seulement celles qui sont nommées (France, phases finales, clubs du monde)
     for k, l in comps_internationales((etat_int or {}).get(jour)):
+        comps.append(k)
+        if l.get("statut") == "complet":
+            if publies is not None and (publies.get(k) or 0) < (l.get("termines") or 0):
+                attente.append(f"{COURT[k]} : page publique pas encore à jour")
+        elif not partiel_ok:
+            attente.append(f"{COURT[k]} : {l.get('termines', 0)}/{l.get('matchs')} terminé(s)")
+
+    # Coupes nationales : seulement celles qui sont nommées (voir comps_coupes_nationales)
+    for k, l in comps_coupes_nationales((etat_cn or {}).get(jour)):
         comps.append(k)
         if l.get("statut") == "complet":
             if publies is not None and (publies.get(k) or 0) < (l.get("termines") or 0):
@@ -210,6 +243,17 @@ def publies_internationales(jour: str, etat_int: Dict[str, Any], fetch: Callable
         if not l.get("edition"):
             continue
         idx = fetch(f"{DEPOT_DONNEES}internationales/{k}/{l['edition']}/index.json") or []
+        out[k] = next((int(x.get("termines") or 0) for x in idx if x.get("date") == jour), 0)
+    return out
+
+
+def publies_coupes_nationales(jour: str, etat_cn: Dict[str, Any], fetch: Callable[[str], Any] = fetch_json) -> Dict[str, int]:
+    """Matchs terminés du jour dans l'index PUBLIÉ (GitHub Pages) de chaque coupe nationale nommée ce jour-là."""
+    out: Dict[str, int] = {}
+    for k, l in comps_coupes_nationales((etat_cn or {}).get(jour)):
+        if not l.get("edition"):
+            continue
+        idx = fetch(f"{DEPOT_DONNEES}coupes/{k}/{l['edition']}/index.json") or []
         out[k] = next((int(x.get("termines") or 0) for x in idx if x.get("date") == jour), 0)
     return out
 
@@ -289,8 +333,13 @@ def notifier(jour: str, maintenant: Optional[dt.datetime] = None, fetch: Callabl
     if ei is None:   # fichier absent (avant le premier jour de match) ou panne : jamais attendu, jamais bloquant
         ei = {}
         print("[WARN] etat_internationales.json illisible : compétitions internationales réputées sans état")
-    publies = {**publies_ligues(jour, ech, fetch), **publies_internationales(jour, ei, fetch)}
-    action, comps, raison = decider(jour, maintenant, es, idx, ech, publies, deja, ei)
+    ecn = fetch(RAW_DONNEES + "etat_coupes_nationales.json")
+    if ecn is None:   # absent (avant le premier jour) ou panne : jamais attendu, jamais bloquant
+        ecn = {}
+        print("[WARN] etat_coupes_nationales.json illisible : coupes nationales réputées sans état")
+    publies = {**publies_ligues(jour, ech, fetch), **publies_internationales(jour, ei, fetch),
+               **publies_coupes_nationales(jour, ecn, fetch)}
+    action, comps, raison = decider(jour, maintenant, es, idx, ech, publies, deja, ei, ecn)
     print(f"[NOTIFICATION] {raison}")
     if action != "notifier":
         return 0
@@ -316,9 +365,10 @@ def veille(maintenant: Optional[dt.datetime] = None, fetch: Callable[[str], Any]
         print("[VEILLE-NOTIF] état illisible : rien à faire", file=sys.stderr)
         return []
     ei = fetch(RAW_DONNEES + "etat_internationales.json") or {}
+    ecn = fetch(RAW_DONNEES + "etat_coupes_nationales.json") or {}
     out = []
     for j in jours_candidats(maintenant):
-        action, comps, raison = decider(j, maintenant, es, idx, ech, None, deja, ei)
+        action, comps, raison = decider(j, maintenant, es, idx, ech, None, deja, ei, ecn)
         print(f"[VEILLE-NOTIF] {raison}", file=sys.stderr)   # stdout = les seules dates à notifier
         if action == "notifier":
             out.append(j)
@@ -414,6 +464,43 @@ def _test() -> None:
     assert decider(J, soir, coupe_ok, idx, ch_none, {}, None, {})[0] == "notifier"
     assert decider(J, soir, coupes_none, [], ch_none, {"ldn": 3}, {J: {"notifie": True}},
                    ei(ldn=ic(matchs=3, termines=3, france=True)))[0] == "rien"
+
+    # --- coupes nationales (décision du 11/12/2026) ---
+    def cn(**coupes):
+        return {J: {"statut": "complet", "coupes": coupes}}
+
+    def cc(tours, pro, statut="complet", matchs=5, termines=5, edition="2026-27"):
+        return {"edition": edition, "statut": statut, "matchs": matchs, "termines": termines, "tours": tours, "pro": pro}
+    # 7e tour sans club pro : ignoré (ne bloque ni ne déclenche) ; avec un club de Ligue 2 : nommée
+    assert decider(J, soir, coupes_none, [], ch_none, {}, None, {}, cn(cdf=cc(["seventh-round"], False)))[0] == "rien"
+    a, c, _ = decider(J, soir, coupe_ok, idx, ch_none, {}, None, {}, cn(cdf=cc(["seventh-round"], False, "partiel", 91, 10)))
+    assert a == "notifier" and c == ["ucl"], (a, c)
+    a, c, _ = decider(J, soir, coupes_none, [], ch_none, {"cdf": 5}, None, {}, cn(cdf=cc(["eighth-round"], True)))
+    assert a == "notifier" and c == ["cdf"] and titre_message(c) == "Nouveaux résultats disponibles en Coupe de France"
+    # pro inconnu (None) = nommée ; 32es : toujours, même si `pro` est faux ; mélange de tours : nommée dès qu'un tour est au-delà du 8e
+    assert decider(J, soir, coupes_none, [], ch_none, {"cdf": 5}, None, {}, cn(cdf=cc(["seventh-round"], None)))[0] == "notifier"
+    assert decider(J, soir, coupes_none, [], ch_none, {"cdf": 5}, None, {}, cn(cdf=cc(["round-of-64"], False)))[0] == "notifier"
+    assert decider(J, soir, coupes_none, [], ch_none, {"cdf": 5}, None, {}, cn(cdf=cc(["eighth-round", "round-of-64"], False)))[0] == "notifier"
+    # partiel : attendre le soir, accepté à 12 h UTC le lendemain ; complet pas encore publié : attendre
+    part_cn = cn(cdf=cc(["round-of-64"], True, "partiel", 16, 12))
+    assert decider(J, soir, coupes_none, [], ch_none, {}, None, {}, part_cn)[0] == "attendre"
+    assert decider(J, lendemain, coupes_none, [], ch_none, {}, None, {}, part_cn)[0] == "notifier"
+    assert decider(J, soir, coupes_none, [], ch_none, {"cdf": 3}, None, {}, cn(cdf=cc(["round-of-64"], True)))[0] == "attendre"
+    # Trophée des champions : toujours nommé, avec la Ligue 1 ; ordre du message : Ligue 1 puis coupes nationales
+    a, c, _ = decider(J, soir, coupes_none, [], ch_l1, {"fl1": 1, "tdc": 1}, None, {}, cn(tdc=cc(["2026-french-super-cup"], False, matchs=1, termines=1, edition="2026")))
+    assert a == "notifier" and sorted(c) == ["fl1", "tdc"], (a, c)
+    assert titre_message(["tdc", "fl1", "cdf", "ucl"]) == "Nouveaux résultats disponibles en LDC, Ligue 1, Coupe de France et Trophée des champions"
+    # jour sans état de coupes nationales : jamais attendu
+    assert decider(J, soir, coupe_ok, idx, ch_none, {}, None, {}, {})[0] == "notifier"
+    # publication vérifiée : coupes/<clé>/<édition>/index.json, champ `termines` du jour
+    vus_cn: List[str] = []
+    def f_cn(url: str) -> Any:
+        vus_cn.append(url)
+        return [{"date": J, "termines": 4}, {"date": "2026-11-12", "termines": 9}]
+    assert publies_coupes_nationales(J, cn(cdf=cc(["round-of-64"], True), tdc=cc([], None, edition="2026")), f_cn) == {"cdf": 4, "tdc": 4}
+    assert vus_cn == [DEPOT_DONNEES + "coupes/cdf/2026-27/index.json", DEPOT_DONNEES + "coupes/tdc/2026/index.json"], vus_cn
+    import coupes_nationales as _cn
+    assert TOURS_REGIONAUX == _cn.TOURS_REGIONAUX and COUPES_NATIONALES == list(_cn.COUPES), "constantes à garder alignées"
 
     # publication vérifiée sur l'index publié de l'édition : internationales/<comp>/<édition>/index.json, champ `termines` du jour
     vus: List[str] = []

@@ -17,6 +17,9 @@ Coût : 2 requêtes ESPN (scoreboard) par championnat et par jour examiné, tout
     python veille_ligues.py --une-fois     # un passage (veille_secours.yml)
     python veille_ligues.py --boucle 330   # battement (relance battement.yml à la fin)
     python veille_ligues.py --test
+Quatrième famille, les COUPES NATIONALES (Coupe de France `cdf`, Trophée des champions `tdc`, décision du 11/12/2026) :
+etat_coupes_nationales.json -> collecte_coupes_nationales.yml (env WF_COUPES) ; mêmes règles que les championnats (premier relevé du jour
+>= 9 h UTC, même sans match : il rafraîchit aussi le programme ; puis prêts > termines connus, sous-dictionnaire `coupes`), sans alerte d'échec.
 Environnement : GH_TOKEN (jeton du dépôt de données, actions: write), REPO (Camelbaggy/donnees-football), WF (collecte_championnats.yml).
 Deux familles (ligues.FAMILLES, 26/11/2026) : principaux (etat_championnats.json -> WF) et secondaires (etat_secondaires.json ->
 collecte_secondaires.yml, sans alerte d'échec) ; mêmes règles, passages indépendants.
@@ -41,6 +44,9 @@ HEURE_PREMIER_RELEVE = 9        # UTC : premier relevé d'un jour sans état
 PAUSE_S = 600
 WF_INTERNATIONALES = "collecte_internationales.yml"
 ETAT_INTERNATIONALES = "etat_internationales.json"
+WF_COUPES_NATIONALES = "collecte_coupes_nationales.yml"
+ETAT_COUPES_NATIONALES = "etat_coupes_nationales.json"
+COUPES_NATIONALES = ["cdf", "tdc"]
 API = "https://api.github.com"
 
 try:
@@ -130,6 +136,9 @@ def lancer(repo: str, wf: str, inputs: Dict[str, str]) -> bool:
 
 def matchs_espn(jour: str, lgs: Optional[List[str]] = None) -> Optional[List[Dict[str, Any]]]:
     import ligues
+    if any(k in COUPES_NATIONALES for k in lgs or []):
+        import coupes_nationales
+        coupes_nationales.enregistrer()
     out, vus = [], set()
     veille = (dt.date.fromisoformat(jour) - dt.timedelta(days=1)).isoformat()
     for lg in lgs or ligues.PRINCIPAUX:
@@ -174,6 +183,12 @@ def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> 
             passage_famille(repo, wf if nom == "principaux" else fam["workflow"], fam["etat"], fam["ligues"], maintenant)
         except Exception as e:
             print(f"[VEILLE-LIGUES] {nom} : passage en erreur ({e})")
+    print("[VEILLE-LIGUES] — coupes nationales —")
+    try:
+        passage_famille(repo, os.environ.get("WF_COUPES", WF_COUPES_NATIONALES), ETAT_COUPES_NATIONALES, COUPES_NATIONALES,
+                        maintenant, cle="coupes")
+    except Exception as e:
+        print(f"[VEILLE-LIGUES] coupes nationales : passage en erreur ({e})")
     print("[VEILLE-LIGUES] — internationales —")
     try:
         passage_internationales(repo, os.environ.get("WF_INTER", WF_INTERNATIONALES), maintenant)
@@ -234,15 +249,18 @@ def passage_internationales(repo: str, wf: str, maintenant: Optional[dt.datetime
         return
 
 
-def passage_famille(repo: str, wf: str, fichier_etat: str, lgs: List[str], maintenant: Optional[dt.datetime] = None) -> None:
+def passage_famille(repo: str, wf: str, fichier_etat: str, lgs: List[str], maintenant: Optional[dt.datetime] = None,
+                    cle: str = "ligues", matchs_fn: Optional[Callable[[str, Optional[List[str]]], Optional[List[Dict[str, Any]]]]] = None,
+                    etat: Optional[Dict[str, Any]] = None) -> None:
     maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
-    etat = etat_publie(repo, fichier_etat)
+    if etat is None:
+        etat = etat_publie(repo, fichier_etat)
     if etat is None:
         print(f"[VEILLE-LIGUES] {fichier_etat} illisible : rien à faire")
         return
     for jour in jours_a_examiner(maintenant):
-        ms = matchs_espn(jour, lgs)
-        ok, raison = a_lancer(jour, maintenant, etat, None if ms is None else prets_espn(ms, maintenant))
+        ms = (matchs_fn or matchs_espn)(jour, lgs)
+        ok, raison = a_lancer(jour, maintenant, etat, None if ms is None else prets_espn(ms, maintenant), cle)
         print(f"[VEILLE-LIGUES] {raison}")
         if not ok:
             continue
@@ -333,6 +351,36 @@ def _test() -> None:
     finally:
         lancer_collecte = reel
         R._SANS_MATCH.clear()
+    # --- coupes nationales : même règle, sous-dictionnaire `coupes` de l'état ---
+    J2 = "2026-12-19"
+    soir2 = dt.datetime(2026, 12, 19, 22, 30, tzinfo=u)
+    prets = [{"finished": True, "date_utc": "2026-12-19T19:45Z", "status": "Terminé"},
+             {"finished": True, "date_utc": "2026-12-19T20:00Z", "status": "Terminé"}]
+    e_cn = {J2: {"statut": "partiel", "coupes": {"cdf": {"termines": 1, "matchs": 3}}}}
+    assert a_lancer(J2, soir2, e_cn, prets_espn(prets, soir2), "coupes")[0] is True      # 2 prêts, 1 connu
+    assert a_lancer(J2, soir2, e_cn, prets_espn(prets[:1], soir2), "coupes")[0] is False
+    # un jour sans état : premier relevé dès 9 h UTC même sans match (il rafraîchit le programme)
+    assert a_lancer("2026-12-20", dt.datetime(2026, 12, 20, 10, tzinfo=u), e_cn, 0, "coupes")[0] is True
+    lance2: List[str] = []
+    reel2 = lancer_collecte
+    lancer_collecte = lambda repo, wf, jour, maint: lance2.append(f"{wf}:{jour}") or True   # noqa: E731
+    try:
+        passage_famille("r", WF_COUPES_NATIONALES, ETAT_COUPES_NATIONALES, COUPES_NATIONALES, soir2, "coupes",
+                        lambda j, l: prets if j == J2 else [], e_cn)
+        assert lance2 == [f"{WF_COUPES_NATIONALES}:{J2}"], lance2
+        lance2.clear()
+        passage_famille("r", WF_COUPES_NATIONALES, ETAT_COUPES_NATIONALES, COUPES_NATIONALES, soir2, "coupes",
+                        lambda j, l: prets, {J2: {"statut": "complet", "coupes": {"cdf": {"termines": 2, "matchs": 2}}}})
+        assert lance2 == []
+        passage_famille("r", WF_COUPES_NATIONALES, ETAT_COUPES_NATIONALES, COUPES_NATIONALES, soir2, "coupes", lambda j, l: None, e_cn)
+        assert lance2 == []                                                                # ESPN illisible : rien
+    finally:
+        lancer_collecte = reel2
+    import coupes_nationales
+    coupes_nationales.enregistrer()
+    import ligues
+    assert "cdf" not in ligues.PRINCIPAUX and "cdf" not in ligues.SECONDAIRES
+    assert WF_COUPES_NATIONALES == "collecte_coupes_nationales.yml" and ETAT_COUPES_NATIONALES == coupes_nationales.ETAT
     print("[OK] veille_ligues : tests passés")
 
 

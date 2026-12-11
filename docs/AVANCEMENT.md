@@ -35,6 +35,24 @@ Tout ce qui suit est fusionné sur `main` et en ligne (https://camelbaggy.github
 - 26/11 (améliorations direct & tour du jour) : (1) drapeaux pays obligatoires sur les matchs internationaux/européens en direct (jamais de logo club, logos conservés en championnat, chargement optionnel de `internationales/fiches/clubs/index.json` + résolution renforcée par `espn_id` / nom exact / recoupement sans ambiguïté) ; (2) matchs internationaux impliquant une équipe française remontés en tête du bloc « En direct » (accueil et onglet de compétition) avec `.is-fr` ; (3) `defaultTour` / `defaultTourIntl` ouvrent par défaut la journée ou phase du jour même lorsqu'il y a des matchs programmés ce jour-là (même si > 150 min après coup d'envoi avant collecte) ; (4) masquage immédiat des matchs `Terminé · provisoire` (`directDejaCollecte`) dès que leurs résultats définitifs sont publiés dans le cache ou les index (`soireeIndex`, `ligueIndex`, `intlEds`).
 - 11/12 : **momentum en direct** (étape 2 du suivi en direct) : bloc `MOMENTUM` d'`index.html` (port JS de `uefa.compute_momentum` + conversion des actions Opta de `ligues.lire_actions`), actions lues dans l'API core d'ESPN (CORS « * » vérifié, résumé insuffisant : ~100 actions), flux réduit = message ; parité Python / JS `python tools/test_momentum_parite.py` (écart 0), rendu `node tools/test_momentum_ui.js`. À voir sur un vrai match en cours (cache CDN de l'API core ~5 min contourné par un paramètre `t`, effet réel à confirmer).
 
+## Chantier en cours : Coupe de France et Trophée des champions (11/12/2026, collecte livrée, interface à faire)
+
+Décisions du propriétaire (11/12/2026) : périmètre = Coupe de France dès le 7e tour (ce qu'ESPN publie) + Trophée des champions, flux réduit ;
+notification commune : 7e / 8e tours nommés seulement si un club de L1 / L2 joue, dès les 32es toujours, Trophée toujours ; alertes en direct :
+Coupe de France à partir des quarts, Trophée toujours. Étude et mesures : `docs/etude_coupes_nationales.md` (copie de l'étude ESPN du 11/12).
+- **Livré (code d'ici, workflows dans donnees-football)** : `coupes_nationales.py` (collecte d'un jour -> `coupes/<cle>/<édition>/`, index, programme sur
+  21 jours, état `etat_coupes_nationales.json`, reconstitution), `veille_ligues.py` (4e famille « coupes nationales »), `notification_jour.py`
+  (règle ci-dessus), `direct_clubs.py` (`cdf` dès les quarts, `tdc`), `collecte_coupes_nationales.yml` + `reconstitution_coupes_nationales.yml`.
+  Tests : `python coupes_nationales.py --test && python veille_ligues.py --test && python notification_jour.py --test && python direct_clubs.py --test`.
+- **À faire avant le 18/12 (32es)** : fusionner ici, puis dans donnees-football ; lancer `gh workflow run reconstitution_coupes_nationales.yml --ref main`
+  (donnees-football) ; relancer `battement.yml` (donnees-football) pour qu'il lise la nouvelle veille ; relancer le battement d'ici
+  (`.github/scripts/veille_direct.sh` inchangé : `direct_clubs.py` est lu au démarrage). Vérifier le premier relevé du jour, le programme des 32es
+  et, le 18/12, le comportement ESPN EN DIRECT (non mesuré : aucun match avant).
+- **À faire (interface)** : sous-menu « France » dans Championnats majeurs (Ligue 1, Ligue 2, Coupe de France, Trophée des champions), `SLUG_ESPN` (`cdf`
+  = `fra.coupe_de_france`, `tdc` = `fra.super_cup`), lecture de `coupes/` (menu des tours, cartes, programme, pastille « En direct »), fiches
+  MINIMALES des clubs amateurs (nom, ville, niveau, parcours dans la coupe ; pas d'effectif ni de logo, jamais de Wikidata sans preuve), `niveau`
+  L1 / L2 des équipes déjà posé dans les fichiers.
+
 ## Chantier en cours : compétitions internationales (26/11/2026)
 
 Étude et décisions du propriétaire : `docs/etude_internationales.md` (§ 6-9). Fait et fusionné :

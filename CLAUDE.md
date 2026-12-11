@@ -52,6 +52,9 @@ python notification_jour.py --test && python veille_ligues.py --test && python c
 python direct_clubs.py --test                           # alertes en direct des clubs français (sans réseau) ; --veille : code 0 si un suivi doit tourner
 python notification_jour.py --veille                    # jours prêts à notifier d'après les fichiers PUBLIÉS (lecture seule)
 python run_ligues.py --date J --donnees DIR --etat      # + etat_championnats.json (collecte quotidienne) ; --alerte J --cause X : alerte d'échec
+python coupes_nationales.py --date 2026-11-15 --donnees /tmp/donnees [--coupes cdf,tdc] [--etat]   # Coupe de France / Trophée des champions : UN jour -> coupes/ (+ programme, + etat_coupes_nationales.json avec --etat)
+python coupes_nationales.py --reconstituer --donnees DIR [--budget-min 40] [--du AAAA-MM-JJ]   # jours passés sans fichier (jamais d'état ni de notification)
+python coupes_nationales.py --test                       # coupes nationales (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*)
 python internationales.py --test && python run_internationales.py --test   # compétitions internationales (sans réseau)
 python internationales.py --comp cdm --edition 2026 --liste             # liste d'une édition (UEFA / FIFA), sans écriture
 python run_internationales.py --comp euro --edition 2024 --date 2024-06-17 --donnees /tmp/donnees   # un jour -> internationales/
@@ -131,6 +134,7 @@ index.html  : page unique (CSS + JS inline), lit soirees/index.json + soirees/<d
 | `test_ligues.yml` | push sur `ccr-*` avec `[test-ligues]` | — | rien (championnats d'un jour) |
 | (donnees-football) `collecte_championnats.yml` / `battement.yml` / `veille_secours.yml` | dispatch de la veille des championnats / se relance / cron :37 | `championnats` / `battement` / `veille-secours` | championnats/, etat_championnats.json (dans donnees-football) ; alerte ntfy |
 | (donnees-football) `collecte_internationales.yml` / `reconstitution_internationales.yml` | dispatch de la veille (`date` obligatoire) / dispatch + auto-relance | `internationales` (les deux) | internationales/ (+ internationales/fiches/), etat_internationales.json (dans donnees-football) ; pas d'alerte ntfy |
+| (donnees-football) `collecte_coupes_nationales.yml` / `reconstitution_coupes_nationales.yml` | dispatch de la veille (`date` facultative) / dispatch + auto-relance | `coupes-nationales` (les deux) | coupes/, etat_coupes_nationales.json (dans donnees-football) ; pas d'alerte ntfy |
 | (donnees-football) `historique_internationales.yml` | cron lundi 6 h 23 UTC + dispatch (`comps`, `relire`, `ref`), auto-relance | `internationales` | internationales/historique/ (dans donnees-football) ; ni état ni ntfy |
 
 Secrets / variables : `GEMINI_API_KEY` (facultatif : sans clé, résumés déterministes), `NTFY_TOPIC` (topic ntfy ; absent = simulation),
@@ -558,6 +562,37 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   « Fiches » n'a pas été rejouée). Cause du bug PSG d'origine : `correspondances.json` n'était lu nulle part. Essai : `tools/test_histoire_internationale_ui.js` (+ `tools/serveur_essai.py`).
 - À faire (étude § 5) : résumés (IA pour les nouveaux matchs de la France, déterministes pour les anciens), classements de groupe des éditions passées (à publier côté Python), éliminatoires de
   l'Euro 2028 / Coupe du monde 2030 dès leur publication.
+
+## Coupes nationales : Coupe de France et Trophée des champions (`coupes_nationales.py`, 11/12/2026)
+
+Étude et mesures ESPN : `docs/etude_coupes_nationales.md`. Décisions du propriétaire du 11/12/2026 : Coupe de France (`cdf`, ESPN `fra.coupe_de_france`) à partir du 7e tour
+(rien avant chez ESPN ; la FFF est inaccessible : HTTP 403 anti-robot, aucun contournement) + Trophée des champions (`tdc`, `fra.super_cup`) ; **flux réduit**
+(`flux: "reduit"`, `source: "ESPN"` : ni momentum, ni stats par mi-temps, ni notes, ni xG). Données dans donnees-football (jamais dans ce dépôt).
+- **Mesuré** : 7e / 8e tours 2026-27 = score, statut, tirs au but, stade, heure SEULEMENT (136 matchs sur 137 sans événement, compo ni stat : `buts_incomplets` quand les buts
+  reconstitués ne retrouvent pas le score, jamais de valeur inventée) ; dès les 32es : buts, cartons, remplacements (`plays` clés), compos, stats d'équipe sur ~10 % des matchs.
+  Les 32es de finale (64 équipes) sont `round-of-64` chez ESPN, les 16es `round-of-32`, les 8es `round-of-16`.
+- **Collecte** : `coupes_nationales.collecter(cle, jour, donnees)` ; `cdf` / `tdc` sont enregistrés DANS `ligues.LIGUES` À LA DEMANDE (`enregistrer`, ce processus seulement, comme
+  `int-<comp>`) : `ligues.completer_match` est réutilisé tel quel (404 des stats / plays vides tolérés) sans que `run_ligues`, `fiches_ligues` ou `classement_ligue` (qui itèrent
+  `ligues.LIGUES`) voient ces coupes. Jour = heure de Paris (scoreboard de la veille et du jour) ; match fini depuis < 2 h après le coup d'envoi = `en_attente` ; match complet
+  jamais recollecté (sauf `buts_incomplets` d'un tour détaillé, 48 h). Tour = `season.slug` traduit (`TOURS` : 7e tour, 8e tour, 32es / 16es / 8es de finale, quarts, demi-finales,
+  finale ; Trophée = « Finale ») ; slug inconnu = tour vide, jamais deviné ; `stage: "knockout"`, `phase: "finale"`, `tab: [h, a]` + `penalties` (`shootoutScore`, `STATUS_FINAL_PEN`).
+  `niveau: "L1"` / `"L2"` posé sur une équipe dont l'id ESPN figure dans les classements `fra.1` / `fra.2` de la saison (`coupes/clubs_pro.json`, relus une fois par jour ; jamais par nom ;
+  absent = club hors L1 / L2 OU liste inconnue).
+- **Disposition** : `coupes/<cle>/<édition>/<AAAA-MM-JJ>.json` (une compétition `cle`, `standings_source: "absent"`), `index.json` (`date, matchs, termines, par_tour, tours` (slugs),
+  `pro`), `programme.json` (matchs à venir connus d'ESPN : un scoreboard par jour sur 21 jours, une fois par jour ; tour d'après le slug, vide si inconnu ; programme périmé vidé ;
+  une lecture en erreur ne remplace rien), `coupes/index.json` `{cle: {nom, editions, defaut}}`. **Édition = libellé de la SOURCE** (`season.year` ESPN) : Coupe de France
+  « 2026-27 » ; Trophée « 2025 » pour le match du 8 janvier 2026 (PSG - Marseille 2-2, 4-1 aux t.a.b.), « 2026 » pour celui du 16 août 2026 (Lens 1-0 PSG).
+- **État** `etat_coupes_nationales.json` (racine de donnees-football, 60 jours) : `{J: {statut, coupes: {cle: {edition, statut, matchs, termines, tours, pro}}, maj}}` ; seules les
+  coupes qui ont des matchs y figurent ; un jour sans match est écrit `aucun_match`. **Veille** (`veille_ligues.py`, 4e famille, `WF_COUPES` = `collecte_coupes_nationales.yml`,
+  `passage_famille(..., cle="coupes")`) : premier relevé du jour >= 9 h UTC MÊME SANS MATCH (il rafraîchit le programme : un tirage est ainsi visible le lendemain), puis prêts > termines,
+  15 min d'écart, aucun passage en cours ; pas d'alerte d'échec. **Reconstitution** (`--reconstituer`, `reconstitution_coupes_nationales.yml`, auto-relance, même groupe que la collecte) : jours
+  terminés sans fichier, Coupe de France depuis le 1er août de la saison, Trophée depuis le 1er août 2025 ; `reconstituee: true`, jamais d'état.
+- **Notification commune** (`notification_jour.comps_coupes_nationales`) : Trophée toujours nommé ; Coupe de France nommée si un tour est au-delà du 8e (32es et suivants) ou si un club
+  de L1 / L2 joue (`pro` vrai ou INCONNU) aux tours 1 à 8 ; sinon ignorée (ne bloque ni ne déclenche). Vérification de publication : `coupes/<cle>/<édition>/index.json`. Libellés
+  « Coupe de France », « Trophée des champions », placés après les championnats.
+- **Alertes en direct** (`direct_clubs.py`, `matchs_cn_jour`, `cn_vers_uefa`) : `tdc` toujours, `cdf` à partir des quarts de finale (`coupes_nationales.TOURS_DIRECT`, `season.slug`) ; tous les clubs
+  sont français (`countryCode` FRA fixe, pas de liste FIFA) ; buts lus dans le `summary` ESPN (`buts_depuis_resume`) ; lien `?c=cdf` / `?c=tdc`. Comportement ESPN EN DIRECT non mesuré (aucun match avant le 18/12/2026).
+- **À faire** : interface (sous-menu « France » des championnats majeurs, `SLUG_ESPN`, tours, programme, fiches minimales des clubs amateurs : nom, ville, niveau, parcours).
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
