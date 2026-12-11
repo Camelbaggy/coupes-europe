@@ -967,7 +967,17 @@ def mettre_a_jour(ids: Optional[List[str]] = None, saison: Optional[int] = None,
                 courant["maj"] = maintenant
                 ecrire(chemin_index, courant)
     print(f"[CLUBS] {len(fiches)} club(s) traités, {ecrits} fichier(s) modifié(s) (saison {ctx.saison})")
+    stats_coupes(dossier, dossier_soirees, ctx.saison)
     return 0
+
+
+def stats_coupes(dossier: str, dossier_soirees: str, saison: int) -> None:
+    """Statistiques des coupes d'Europe (`clubs/competitions/<comp>.json`, voir stats_competition.py) : jamais bloquant."""
+    try:
+        import stats_competition
+        stats_competition.mettre_a_jour_coupes(dossier, dossier_soirees, saison)
+    except Exception as e:
+        print(f"[STATS] coupes d'Europe : erreur {type(e).__name__} : {e} (fichiers précédents conservés)")
 
 
 def mettre_a_jour_couleurs(saison: Optional[int] = None, dossier: str = DOSSIER, dossier_soirees: str = "soirees") -> int:
@@ -1127,6 +1137,7 @@ def apres_soiree(data: Dict[str, Any], jour: str, dossier: str = DOSSIER) -> boo
     restent dans `clubs/etat.json` et sont repris au passage suivant. Vrai si tout s'est bien passé."""
     try:
         if not os.path.exists(os.path.join(dossier, INDEX)):
+            stats_coupes(dossier, "soirees", uefa.season_year_for(dt.date.fromisoformat(jour)))
             print("[CLUBS] clubs/index.json absent : fiches de club non mises à jour (premier remplissage : clubs.yml)")
             return True
         etat = lire(os.path.join(dossier, ETAT), {}) or {}
@@ -1140,6 +1151,7 @@ def apres_soiree(data: Dict[str, Any], jour: str, dossier: str = DOSSIER) -> boo
             ecrire(os.path.join(dossier, ETAT), {"a_refaire": []})
             return True
         print(f"[WARN] Fiches de club non mises à jour pour la soirée {jour} : reprise au prochain passage")
+        stats_coupes(dossier, "soirees", saison)
         return False
     except Exception as e:  # jamais bloquant
         print(f"[WARN] Fiches de club : erreur {type(e).__name__} : {e} (reprise au prochain passage)")
