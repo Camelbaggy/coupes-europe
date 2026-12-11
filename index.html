@@ -161,6 +161,11 @@
     .tab-ligue .flag { width: 18px; height: 13px; border-radius: 2px; }
     .tab-btn:not(.active) .tab-ligue .flag { opacity: 0.75; }
     .tabs-bar[hidden] { display: none; }
+    .acc-rac { display: grid; grid-template-columns: 1fr 1fr 1.4fr 1fr; gap: 6px; margin: 4px 0 14px; }
+    .acc-rac button { min-height: 40px; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--border-color, rgba(255,255,255,0.1)); background: var(--bg-card);
+      color: var(--text-main); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .acc-rac button:active { background: var(--bg-elevated); }
+    .acc-rac button:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
     .tab-car { font-size: 0.8em; margin-left: 2px; opacity: 0.8; }
     #pays-pop { position: fixed; z-index: 100001; background: var(--bg-elevated); border: 1px solid var(--border-color, rgba(255,255,255,0.12)); border-radius: 12px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.45); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
@@ -2444,7 +2449,7 @@
       document.getElementById('app-header').classList.toggle('accueil', acc);
       document.getElementById('home-btn').setAttribute('aria-label', acc ? 'Accueil' : 'Retour à l\'accueil');
       document.getElementById('espace-titre').textContent = acc ? '' : '· ' + (estNat(currentComp) ? paysDe(currentComp).nom : ({ coupes: 'Coupes de clubs', selections: 'Sélections' }[espaceDe(currentComp)] || 'Championnats'));
-      if (!acc) renderTabs(currentComp);
+      if (!acc) { renderTabs(currentComp); noterDerniere(currentComp); }
       document.title = acc ? 'Football · Coupes d\'Europe et championnats' : COMP_FULL[currentComp] + ' · Football';
     }
     // Entrer dans une compétition depuis l'accueil : nouvelle entrée d'historique (le retour du téléphone revient à l'accueil)
@@ -2495,6 +2500,23 @@
       if (d) openMatchModal(matchId, d, k);
     }
 
+    // Raccourcis de l'accueil vers les sections (demande du 11/12/2026) : un toucher ouvre la dernière compétition consultée de la section
+    // (localStorage `derniere-comp`, try/catch), sinon la principale ; la rangée d'onglets de la page permet ensuite de changer. Le menu latéral reste inchangé.
+    const RACCOURCIS = [['coupes', 'Coupes', 'ucl'], ['selections', 'Nations', null], ['championnats', 'Championnats', 'fl1'], ['autres', 'Autres', 'por']];
+    function lireDernieres() { try { const o = JSON.parse(localStorage.getItem('derniere-comp') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+    function noterDerniere(k) {
+      const esp = estNat(k) ? 'championnats' : espaceDe(k);
+      try { const o = lireDernieres(); o[esp] = k; localStorage.setItem('derniere-comp', JSON.stringify(o)); } catch (e) { /* stockage indisponible */ }
+    }
+    function cibleRaccourci(esp, defaut) {
+      const d = lireDernieres()[esp], ks = esp === 'championnats' ? ESPACES.championnats.menu : ESPACES[esp].keys;
+      if (d && ks.includes(d)) return d;
+      if (defaut) return defaut;
+      return ks.map(k => [k, derniereDate(k) || '']).sort((a, b) => b[1].localeCompare(a[1]))[0][0];   // sélections : la plus récemment jouée
+    }
+    const raccourcisHtml = () => `<nav class="acc-rac" aria-label="Sections">${RACCOURCIS.map(([esp, lib, def]) =>
+      `<button type="button" data-esp="${esp}" onclick="menuAller(cibleRaccourci('${esp}', ${def ? `'${def}'` : 'null'}))">${esc(lib)}</button>`).join('')}</nav>`;
+
     async function afficherAccueil() {
       ++tourToken;
       afficherVue('accueil');
@@ -2506,7 +2528,7 @@
       const toutes = [...COMP_KEYS, ...LIGUE_MAJEURS, ...INTL_KEYS];   // derniers résultats : coupes, championnats majeurs et compétitions internationales
       const dates = Object.fromEntries(toutes.map(k => [k, derniereDate(k)]));
       const jour = Object.values(dates).filter(Boolean).sort().pop() || null;
-      let html = '<div id="direct-accueil"></div>';
+      let html = raccourcisHtml() + '<div id="direct-accueil"></div>';
       if (jour) {
         const ks = toutes.filter(k => dates[k] === jour);
         const datas = await Promise.all(ks.map(k => donneesDuJour(k, jour)));
