@@ -52,6 +52,10 @@ Coupe de France à partir des quarts, Trophée toujours. Étude et mesures : `do
   pages `?c=cdf` / `?c=tdc` (tours du plus récent au plus ancien, tours à venir depuis `programme.json`, résultats, fiche de match en flux réduit, « Prochains matchs », sans classement ni focus),
   « Cette édition | Éditions passées » (Trophée seulement, 2 éditions), accueil (derniers résultats, prochains matchs) et direct (`SLUG_ESPN`, `FLUX_REDUIT_CLES`). Essai : `node tools/test_coupes_nationales_ui.js`
   (détails dans `CLAUDE.md`, § Coupes nationales et § Menu latéral). Détail non mesuré : le 18/12 (32es), vérifier sur de vrais matchs EN DIRECT les pastilles et la fiche provisoire.
+- **Niveau des équipes (11/12/2026, branche `niveaux-cdf`, non poussée)** : `niveaux_coupes.py` ajoute `niveau` (N2, R3, L1…) + `niveau_source` à chaque équipe des fichiers de jour et du programme, d'après le wikitexte de la
+  page Wikipédia de l'édition (`?action=raw`) ; L1 / L2 d'après l'identifiant ESPN. Appelé en fin de `--etat` et de `--reconstituer` (aucun workflow à modifier) et par `python coupes_nationales.py --niveaux --donnees DIR`
+  (complète les fichiers publiés). Mesuré : 196/200 équipes, 4 matchs non rapprochés (gentilés). **À faire après fusion** : relancer une collecte (ou `--niveaux` sur un clone de donnees-football) pour remplir les fichiers
+  existants ; vérifier que `publier.sh` de donnees-football commite `coupes/` en entier (`niveaux.json`, `niveaux_lu.json`). À vérifier : nouvelle page Wikipédia des éditions suivantes (titre `Coupe de France de football AAAA-AAAA`).
 - **Reste à faire** : fiches MINIMALES des clubs amateurs (nom, ville, niveau, parcours dans la coupe ; pas d'effectif ni de logo, jamais de Wikidata sans preuve ; `niveau` L1 / L2 déjà posé dans les fichiers) ;
   plafonner les blocs « Derniers résultats » de l'accueil les jours de gros tour (32 matchs au 8e tour).
 

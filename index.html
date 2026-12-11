@@ -529,6 +529,8 @@
       font-size: 0.9rem;
       color: var(--text-main);
     }
+    /* Niveau d'une équipe de coupe nationale (N2, R3, L1…) : petit texte atténué après le nom */
+    .niv { color: var(--text-muted); font-size: 0.68rem; font-weight: 500; margin-left: 4px; flex-shrink: 0; white-space: nowrap; }
     .tile-team-name.is-fr {
       font-weight: 700;
       color: var(--french-accent);
@@ -1544,6 +1546,10 @@
     // (donnees-football, ESPN, flux réduit, pas de focus clubs français) mais sans journées ni classement : tours = `tour` des matchs, éditions =
     // coupes/index.json. Rangées avec les championnats majeurs (accueil, prochains matchs, direct) .
     const NAT_KEYS = ['cdf', 'tdc'];
+    // Niveau (ligue) d'une équipe de coupe nationale : champ `niveau` des fichiers (Wikipédia, ou ESPN pour L1 / L2) ; rien s'il est absent.
+    const niv = (t) => t && t.niveau ? `<span class="niv" aria-label="niveau ${esc(t.niveau)}">${esc(t.niveau)}</span>` : '';
+    const NIV_EQ = new Map();   // espn_id -> { niveau, niveau_source } des équipes déjà chargées (bloc « En direct », qui lit ESPN sans niveau)
+    const NIVEAU_INFO = '<p>Niveau de chaque club cette saison (L1, L2, L3, N1 à N3, R1…), d\'après Wikipédia (CC BY-SA) ; L1 / L2 d\'après ESPN.</p>';
     const LIGUE_CHAMP = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];
     const LIGUE_MAJEURS = [...LIGUE_CHAMP, ...NAT_KEYS];
     const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor'];
@@ -1793,7 +1799,10 @@
     // Coupe nationale : ESPN n'a pas de logo fiable pour les clubs amateurs ; sans logo, aucune image (pas de drapeau de remplacement)
     function natSansDrapeau(k, ms) {
       if (!estNat(k)) return;
-      (ms || []).forEach(m => [m.home_team, m.away_team].forEach(t => { if (t && !logoEspn(t)) t.flag = ''; }));
+      (ms || []).forEach(m => [m.home_team, m.away_team].forEach(t => {
+        if (t && !logoEspn(t)) t.flag = '';
+        if (t && t.niveau && t.espn_id) NIV_EQ.set(String(t.espn_id), { niveau: t.niveau, niveau_source: t.niveau_source });
+      }));
     }
     async function loadJourLigue(k, date) {
       const cle = k + '@' + date;
@@ -2561,8 +2570,8 @@
       const fini = m.status !== 'À venir' && m.status !== 'Reporté' && m.status !== 'Annulé';
       const sc = fini ? `<span class="sc">${m.home_team.score} - ${m.away_team.score}</span>` : `<span class="sc av">${esc((m.kickoff || '').slice(-5) || m.status)}</span>`;
       return `<button type="button" class="acc-m" onclick="ouvrirMatchAccueil('${esc(k)}', '${esc(date)}', '${esc(m.match_id)}')">
-        <span class="eq d ${m.home_team.is_french && !estLigue(k) ? 'is-fr' : ''}">${esc(m.home_team.name)} ${flag(m.home_team)}</span>${sc}
-        <span class="eq ${m.away_team.is_french && !estLigue(k) ? 'is-fr' : ''}">${flag(m.away_team)} ${esc(m.away_team.name)}</span></button>`;
+        <span class="eq d ${m.home_team.is_french && !estLigue(k) ? 'is-fr' : ''}">${esc(m.home_team.name)}${niv(m.home_team)} ${flag(m.home_team)}</span>${sc}
+        <span class="eq ${m.away_team.is_french && !estLigue(k) ? 'is-fr' : ''}">${flag(m.away_team)} ${esc(m.away_team.name)}${niv(m.away_team)}</span></button>`;
     };
     async function donneesDuJour(k, date) {
       if (estIntl(k)) { const e = intlEditions(k).find(x => { const E = intlEd(k, x.edition); return E && E.lignes.some(l => l.date === date); }); return e ? loadJourIntl(k, e.edition, date) : null; }
@@ -2628,7 +2637,7 @@
       const ligue = estLigue(k), intl = estIntl(k), maintenant = Date.now();
       document.getElementById('prog-title').textContent = comp._futur ? 'Programme' : intl || estNat(k) ? 'À venir dans ce tour' : 'À venir dans cette journée';
       document.getElementById('prog-sub').innerHTML = infoBtn(`<p>${intl ? 'Calendrier ' + esc((comp._intl || {}).progSource || 'officiel') : ligue ? 'Calendrier ESPN' : 'Calendrier officiel de l\'UEFA'}, relevé régulièrement : dates et heures (heure de Paris) peuvent encore changer.</p>${intl ? '<p>Une équipe encore inconnue est notée « À déterminer » avec le code donné par la source (ex. W4) ; elle apparaît quand le tour précédent est joué.</p>' : ligue ? (JOURNEES_DEDUITES.has(k) ? '<p>Le numéro de journée est déduit du calendrier : chaque club joue une fois par journée, la journée d\'un match est celle dont il partage la date avec tous les autres matchs de ses deux clubs (contrôlé : 0 erreur sur 850 matchs joués des championnats où Wikipédia donne les journées ; un match reporté peut rester sans journée ou, rarement, être mal placé tant qu\'il n\'est pas joué). Sans journée déduite : rangé par semaine.</p>' : '<p>Le numéro de journée vient de Wikipédia ; un match sans journée connue est rangé par semaine.</p>') : '<p>Les affiches des phases à élimination directe n\'apparaissent qu\'après le tirage.</p>'}`, 'Source du programme');
-      const nomEq = (t) => t.a_determiner ? `<i>${esc(t.name || 'À déterminer')}</i>` : equipeLien(t, esc(t.name));
+      const nomEq = (t) => t.a_determiner ? `<i>${esc(t.name || 'À déterminer')}</i>` : equipeLien(t, esc(t.name)) + niv(t);
       const estFr = (t) => !ligue && t.is_french;
       let dernier = null;
       document.getElementById('prog-container').innerHTML = [...ms].sort((a, b) => (a.debut || '').localeCompare(b.debut || '')).map(x => {
@@ -2684,7 +2693,7 @@
     }
     function pmLigne(m, avecComp) {
       const { k, x } = m, ligue = estLigue(k), tour = (toursByComp[k] || []).find(t => (t.avenir || []).some(a => a.id === x.id));
-      const nom = (t) => `<span class="nm">${t.a_determiner ? `<i>${esc(t.name || 'À déterminer')}</i>` : esc(t.name)}</span>`;
+      const nom = (t) => `<span class="nm">${t.a_determiner ? `<i>${esc(t.name || 'À déterminer')}</i>` : esc(t.name) + niv(t)}</span>`;
       const fl = (t) => t.a_determiner ? '' : flag(t);
       const fr = (t) => !ligue && t.is_french ? 'is-fr' : '';
       const lib = avecComp ? [(ligue ? drapeauLigue(k) + ' ' : '') + (ligue ? nomLigue(k) : COMP_FULL[k]), tour ? tour.titre : ''] : [tour ? tour.titre : (x.groupe || '')];
@@ -2884,6 +2893,7 @@
       }
 
       // 2. Grille des matchs
+      document.getElementById('grid-hint').innerHTML = infoBtn(estNat(compKey) ? '<p>Toucher un match pour ouvrir sa fiche détaillée.</p>' + NIVEAU_INFO : 'Toucher un match pour ouvrir sa fiche détaillée.', 'Aide');
       const gridContainer = document.getElementById('matches-grid-container');
       if (!comp.matches || comp.matches.length === 0) {
         gridContainer.innerHTML = `<div class="empty-state">Aucun match sur cette période dans cette compétition.</div>`;
@@ -2896,11 +2906,11 @@
           <div class="match-tile" onclick="openMatchModal('${esc(m.match_id)}')">
             <div class="tile-teams">
               <div class="tile-team-row">
-                <span class="tile-team-name ${estFr(m.home_team) ? 'is-fr' : ''}">${flag(m.home_team)} ${intl ? equipeLien(m.home_team, esc(m.home_team.name)) : esc(m.home_team.name)}</span>
+                <span class="tile-team-name ${estFr(m.home_team) ? 'is-fr' : ''}">${flag(m.home_team)} ${intl ? equipeLien(m.home_team, esc(m.home_team.name)) : esc(m.home_team.name)}${niv(m.home_team)}</span>
                 <span class="tile-team-score">${m.tab ? `<small>(${esc(m.tab[0])})</small>` : ''}${m.status === 'À venir' ? '' : m.home_team.score}</span>
               </div>
               <div class="tile-team-row">
-                <span class="tile-team-name ${estFr(m.away_team) ? 'is-fr' : ''}">${flag(m.away_team)} ${intl ? equipeLien(m.away_team, esc(m.away_team.name)) : esc(m.away_team.name)}</span>
+                <span class="tile-team-name ${estFr(m.away_team) ? 'is-fr' : ''}">${flag(m.away_team)} ${intl ? equipeLien(m.away_team, esc(m.away_team.name)) : esc(m.away_team.name)}${niv(m.away_team)}</span>
                 <span class="tile-team-score">${m.tab ? `<small>(${esc(m.tab[1])})</small>` : ''}${m.status === 'À venir' ? '' : m.away_team.score}</span>
               </div>
             </div>
@@ -2991,6 +3001,7 @@
       const t = (c && c.team) || {};
       const e = { id: 'espn-' + t.id, espn_id: String(t.id || ''), name: String(t.shortDisplayName || t.displayName || t.name || '').trim(),
         short: t.abbreviation || '', logo: t.logo || ((t.logos || [])[0] || {}).href || '', score: Number(c && c.score) || 0 };
+      if (estNat(k)) { const n = NIV_EQ.get(e.espn_id); if (n) { e.niveau = n.niveau; e.niveau_source = n.niveau_source; } }
       return !estLigue(k) ? paysDirect(e, t, k) : e;
     };
     // Compétition non domestique (coupes d'Europe, mondiales de clubs, sélections), bloc « En direct » : drapeaux partout (jamais de logo de club).
@@ -3142,8 +3153,8 @@
       const frA = intl && x.away && x.away.is_french ? ' is-fr' : '';
       const compLab = tagComp ? (COMP_NAMES[x.k] || COMP_FULL[x.k] || '') : '';
       return `<button type="button" class="acc-m" onclick="ouvrirDirect('${esc(x.k)}', '${esc(x.id)}')">
-        <span class="eq d${frH}">${esc(x.home.name)} ${flag(x.home)}</span><span class="sc ${x.state === 'in' ? 'live' : ''}">${x.home.score} - ${x.away.score}</span>
-        <span class="eq${frA}">${flag(x.away)} ${esc(x.away.name)}</span><span class="min ${x.state === 'in' ? '' : 'fin'}">${esc(etat)}</span>${compLab ? `<span class="direct-tag">${esc(compLab)}</span>` : ''}</button>`;
+        <span class="eq d${frH}">${esc(x.home.name)}${niv(x.home)} ${flag(x.home)}</span><span class="sc ${x.state === 'in' ? 'live' : ''}">${x.home.score} - ${x.away.score}</span>
+        <span class="eq${frA}">${flag(x.away)} ${esc(x.away.name)}${niv(x.away)}</span><span class="min ${x.state === 'in' ? '' : 'fin'}">${esc(etat)}</span>${compLab ? `<span class="direct-tag">${esc(compLab)}</span>` : ''}</button>`;
     }
     function directHtml(listes, avecComp) {
       const maintenant = Date.now();
@@ -3479,8 +3490,8 @@
         const tab = (i) => m.tab ? `<small>(${esc(m.tab[i])})</small>` : '';
         return sep + `<div class="match-tile" role="button" tabindex="0" onclick="ouvrirMatchNat('${esc(k)}', '${esc(ed)}', '${esc(date)}', '${esc(m.match_id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="tile-teams">
-            <div class="tile-team-row"><span class="tile-team-name">${flag(m.home_team)} ${esc(m.home_team.name)}</span><span class="tile-team-score">${fini ? tab(0) + esc(m.home_team.score) : ''}</span></div>
-            <div class="tile-team-row"><span class="tile-team-name">${flag(m.away_team)} ${esc(m.away_team.name)}</span><span class="tile-team-score">${fini ? tab(1) + esc(m.away_team.score) : ''}</span></div>
+            <div class="tile-team-row"><span class="tile-team-name">${flag(m.home_team)} ${esc(m.home_team.name)}${niv(m.home_team)}</span><span class="tile-team-score">${fini ? tab(0) + esc(m.home_team.score) : ''}</span></div>
+            <div class="tile-team-row"><span class="tile-team-name">${flag(m.away_team)} ${esc(m.away_team.name)}${niv(m.away_team)}</span><span class="tile-team-score">${fini ? tab(1) + esc(m.away_team.score) : ''}</span></div>
           </div>
           <div class="tile-meta"><div>${esc(m.kickoff || '')}</div><div>${esc(m.status)}</div><div style="margin-top:4px;color:var(--accent-${esc(k)})">Détails ›</div></div></div>`;
       }).join('');
@@ -3611,8 +3622,8 @@
         found.tab ? `tirs au but ${found.tab[0]}-${found.tab[1]}` : ''].filter(Boolean) : [];
       rond.hidden = !lig.length; rond.textContent = lig.join(' · ');
       document.getElementById('modal-comp-label').textContent = meta;
-      document.getElementById('modal-home-name').innerHTML = equipeLien(activeMatch.home_team, `${esc(activeMatch.home_team.name)} ${flag(activeMatch.home_team)}`);
-      document.getElementById('modal-away-name').innerHTML = equipeLien(activeMatch.away_team, `${flag(activeMatch.away_team)} ${esc(activeMatch.away_team.name)}`);
+      document.getElementById('modal-home-name').innerHTML = equipeLien(activeMatch.home_team, `${esc(activeMatch.home_team.name)}${niv(activeMatch.home_team)} ${flag(activeMatch.home_team)}`);
+      document.getElementById('modal-away-name').innerHTML = equipeLien(activeMatch.away_team, `${flag(activeMatch.away_team)} ${esc(activeMatch.away_team.name)}${niv(activeMatch.away_team)}`);
       document.getElementById('modal-score').textContent = `${activeMatch.home_team.score} - ${activeMatch.away_team.score}`;
       coulPoserMatch(document.getElementById('match-modal'), activeMatch);
       document.getElementById('match-modal').classList.add('open');

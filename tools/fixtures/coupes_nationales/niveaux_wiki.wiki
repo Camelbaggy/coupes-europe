@@ -1,0 +1,142 @@
+{{Compétition sportive en cours|sport=football}}
+'''La Coupe de France de football 2026-2027''' (extrait allégé du wikitexte réel lu le 11/12/2026, rencontres choisies pour les tests).
+
+== Matchs ==
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|4|11|2026}}
+| heure = 18h00 [[UTC-04:00|UTC-4]]
+| équipe 1 = [[Sporting Club de Baie Mahault|SC Baie-Mahault]] <small>([[Championnat de Guadeloupe de football|R1]])</small>
+| équipe 2 = '''[[Association sportive et culturelle Siroco Les Abymes|Siroco Les Abymes]] <small>([[Championnat de Guadeloupe de football|R1]])</small>'''
+| score = 0 - 1
+| stade = Stade Fiesque Duchesne, [[Baie-Mahault]]
+| rapport = [https://epreuves.fff.fr/competition/match/81184659-s-c-baie-mahault-siroco-les-abymes Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|14|11|2026}}
+| heure = 18h00 [[UTC−10:00|UTC-10]]
+| équipe 1 = [[Association sportive Tefana|AS Tefana]] <small>([[Championnat de Polynésie française de football|Tahiti]])</small>
+| équipe 2 = '''[[Union sportive Thionville Lusitanos|US Thionville Lusitanos]] <small>(L3)</small>'''
+| score = 0 - 4
+| stade = [[Stade Louis-Ganivet]], [[Faaa]]
+| rapport = [ Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|14|11|2026}}
+| heure = 18h00
+| équipe 1 = [[Sport athlétique Gazinet-Cestas|SAG Cestas]] <small>(N2)</small>
+| équipe 2 = '''[[Aviron bayonnais Football Club|Aviron bayonnais FC]] <small>(N1)</small>'''
+| score = 0 - 1
+| stade = Complexe sportif de Bouzet, [[Cestas]]
+| rapport = [https://epreuves.fff.fr/competition/match/81007403-s-a-g-cestas-aviron-bayonnais Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|15|11|2026}}
+| heure = 14h00
+| équipe 1 = '''[[Stade pontivyen]] <small>(R1)</small>'''
+| équipe 2 = [[Stade plabennécois Football|Stade plabennécois]] <small>(R1)</small>
+| score = 0 - 0
+| score tab = 8 - 7
+| stade = Stade du Faubourg de Verdun, [[Pontivy]]
+| rapport = [https://epreuves.fff.fr/competition/match/81005188-st-pontivyen-st-plabennecois Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|14|11|2026}}
+| heure = 18h00
+| équipe 1 = [[Garde Saint-Ivy Pontivy|GSI Pontivy]] <small>(N1)</small>
+| équipe 2 = '''[[Tour d'Auvergne de Rennes|TA Rennes]] <small>(N2)</small>'''
+| score = 2 - 2
+| score tab = 2 - 3
+| stade = Stade du Faubourg de Verdun, [[Pontivy]]
+| rapport = [https://epreuves.fff.fr/competition/match/81005183-garde-st-ivy-la-tour-d-auvergne-rennes Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|28|11|2026}}
+| heure = 19h00
+| équipe 1 = [[Association sportive Furiani-Agliani|AS Furiani-Agliani]] <small>(N1)</small>
+| équipe 2 = '''[[Association sportive Nancy-Lorraine|AS Nancy-Lorraine]] <small>(L2)</small>'''
+| score = 0 - 2
+| score mi-temps = 0 - 0
+| buts 2 = {{but|68}} [[Nordine Kandil|Kandil]]<br>{{but|84}} [[Zakaria Fdaouch|Fdaouch]]
+| cartons 1 = Thoumin {{yel|57}}<br>Aankour {{yel|90}}
+| cartons 2 = {{yel|83}} [[Logan Ndenbe|Ndenbe]]<br>{{yel|85}} [[Zakaria Fdaouch|Fdaouch]]
+| stade = Stade Dominique Ventimila, [[Bastia]]
+| arbitre = [[Gaël Angoula]]
+| rapport = [https://epreuves.fff.fr/competition/match/81615248-a-s-furiani-agliani-a-s-nancy-lorraine Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|19|12|2026}}
+| heure = 15h30
+| équipe 1 = [[Montpellier Hérault Sport Club|Montpellier HSC]] <small>(L2)</small>
+| équipe 2 = [[La Tamponnaise]] <small>(R1 La Réunion)</small>
+| score = 
+| score mi-temps = 
+| buts 1 = 
+| buts 2 = 
+| cartons 1 = 
+| cartons 2 = 
+| stade = [[Stade de la Mosson]], [[Montpellier]]
+| affluence = 
+| diffuseur = [[BeIn Sports (France)|BeIn Sports]]
+| arbitre = [[Mickaël Leleu]]
+| rapport = [https://epreuves.fff.fr/competition/match/82021219-montpellier-herault-s-c-la-tamponnaise/match Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|18|12|2026}}
+| heure = 20h45
+| équipe 1 = [[Aviron bayonnais Football Club|Aviron bayonnais FC]] <small>(N1)</small>
+| équipe 2 = [[Angers Sporting Club de l'Ouest|Angers SCO]] <small>(L1)</small>
+| score = 
+| score mi-temps = 
+| buts 1 = 
+| buts 2 = 
+| cartons 1 = 
+| cartons 2 = 
+| stade = Stade Didier-Deschamps, [[Bayonne]]
+| affluence = 
+| diffuseur = [[BeIn Sports (France)|BeIn Sports]]
+| arbitre = [[Pierre Gaillouste]]
+| rapport = [https://epreuves.fff.fr/competition/match/82021265-aviron-bayonnais-angers-s-c-o/match Rapport]
+}}
+
+----{{Feuille de match
+| enroulée = oui
+| date = {{Date|14|11|2026}}
+| heure = 14h00
+| équipe 1 = '''[[Le Puy-en-Velay Football Club|Le Puy-en-Velay FC]] <small>(L3)</small>'''
+| équipe 2 = [[Diables noirs de Combani|DN de Combani]] <small>([[Championnat de Mayotte de football|Mayotte]])</small>
+| score = 4 - 0
+| stade = Stade Charles-Massot, [[Espaly-Saint-Marcel]]
+| rapport = [https://epreuves.fff.fr/competition/match/81007394-le-puy-en-velay-f-c-diables-noirs-de-combani Rapport]
+}}
+
+----{{Feuille de match|enroulée = oui
+|date = {{Date|15|11|2026}} | heure = 15h45 [[UTC+04:00|UTC+4]]
+|équipe 1 = [[Saint-Pauloise Football Club|Saint-Pauloise FC]] <small>([[Championnat de La Réunion de football|R1]])</small>
+|équipe 2 = '''[[La Tamponnaise]] <small>([[Championnat de La Réunion de football|R1]])</small>'''
+|score = 1 - 2
+|stade = [[Stade Jean-Ivoula]], [[Saint-Denis (La Réunion)|Saint-Denis]]
+|rapport = [https://epreuves.fff.fr/competition/match/81220090-st-pauloise-f-c-la-tamponnaise/match Rapport]
+}}
+
+----{{Feuille de match
+| date = samedi 15 mai 2027
+| équipe 1 = [[Club A]] <small>(L1)</small>
+| équipe 2 = [[Club B]] <small>(L2)</small>
+| score =
+}}

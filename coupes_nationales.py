@@ -184,7 +184,22 @@ def match_cn(cle: str, ev: Dict[str, Any], jour: str, pro: Optional[Dict[str, st
             n = pro.get(m[side]["espn_id"])
             if n:
                 m[side]["niveau"] = n
+                m[side]["niveau_source"] = SOURCE
     return m
+
+
+def reporter_niveaux(anciens: List[Dict[str, Any]], nouveaux: List[Dict[str, Any]], cle_id: str = "espn_id") -> None:
+    """Reporte `niveau` / `niveau_source` d'une version précédente (même match, même équipe) : une collecte qui refait un match, ou un
+    programme réécrit, n'efface jamais un niveau déjà obtenu (les niveaux Wikipédia sont ajoutés après coup, § niveaux_coupes)."""
+    prec = {str(a.get(cle_id) or a.get("id")): a for a in anciens}
+    for m in nouveaux:
+        a = prec.get(str(m.get(cle_id) or m.get("id")))
+        if not a:
+            continue
+        for side in ("home_team", "away_team"):
+            t, ta = m[side], a.get(side) or {}
+            if not t.get("niveau") and ta.get("niveau") and str(ta.get("espn_id")) == str(t.get("espn_id")):
+                t["niveau"], t["niveau_source"] = ta["niveau"], ta.get("niveau_source") or ("ESPN" if ta["niveau"] in ("L1", "L2") else "Wikipédia")
 
 
 def a_recollecter(m: Dict[str, Any], maintenant: datetime) -> bool:
@@ -247,6 +262,7 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
             print(f"[INFO] {COUPES[cle]['court']} {m['tour_court'] or m['tour_slug']} : {m['home_team']['name']} "
                   f"{m['home_team']['score']}-{m['away_team']['score']} {m['away_team']['name']} : {r}")
         matchs.append(m)
+    reporter_niveaux(anciens, matchs)
     if incomplet and not matchs and precedent:
         print(f"[WARN] {cle} {jour} : ESPN illisible ; fichier précédent conservé")
         return {"statut": "partiel", "matchs": 0, "termines": 0, "edition": edition, "tours": [], "pro": None, "nouveaux": 0,
@@ -355,6 +371,7 @@ def lire_programme(cle: str, donnees: str, maintenant: datetime,
         if not prog["matchs"] and not os.path.exists(chemin):
             continue
         prog.update({"edition": ed, "maj": _horo(maintenant)})
+        reporter_niveaux((_lire(chemin) or {}).get("matchs") or [], prog["matchs"], "id")
         ecrits += ecrire_si_change(chemin, prog)
         print(f"[PROGRAMME] {cle} {ed} : {len(prog['matchs'])} match(s) à venir")
     # programme périmé d'une édition qui n'a plus aucun événement : vidé
@@ -420,8 +437,17 @@ def ecrire_etat(donnees: str, jour: str, bilan: Dict[str, Any], maintenant: date
 # ------------------------------------------------------------------------------
 # Passage (un jour, toutes les coupes) et reconstitution
 # ------------------------------------------------------------------------------
+def completer_niveaux(donnees: str, cles: List[str], maintenant: Optional[datetime] = None) -> None:
+    """Niveau (N2, R3…) des équipes : voir `niveaux_coupes`. Jamais bloquant."""
+    try:
+        import niveaux_coupes
+        niveaux_coupes.completer(donnees, cles, maintenant)
+    except Exception as e:
+        print(f"[WARN] niveaux des équipes en erreur : {e}")
+
+
 def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, maintenant: Optional[datetime] = None,
-                 avec_programme: bool = True, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
+                 avec_programme: bool = True, avec_niveaux: bool = True, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
                  pro: Optional[Dict[str, str]] = None, lecture_pro: Optional[Callable[[str], Dict[str, List[str]]]] = None
                  ) -> Dict[str, Any]:
     maintenant = maintenant or datetime.now(timezone.utc)
@@ -431,6 +457,8 @@ def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, main
     bilan = {cle: collecter(cle, jour, donnees, maintenant, False, pro, scoreboard) for cle in cles}
     if avec_programme:
         programme_du_jour(donnees, cles, maintenant, scoreboard)
+    if avec_niveaux:
+        completer_niveaux(donnees, cles, maintenant)
     return bilan
 
 
@@ -492,6 +520,8 @@ def reconstituer(donnees: str, cles: List[str], budget_min: float, du: Optional[
         collecter(cle, jour, donnees, datetime.now(timezone.utc), True, pro)
         faits += 1
     restants = len(todo) - faits
+    if faits:
+        completer_niveaux(donnees, cles)
     print(f"[RECONSTITUTION] {faits} fait(s), {restants} restant(s)")
     sortie = os.environ.get("GITHUB_OUTPUT")
     if sortie:
@@ -676,6 +706,8 @@ def _test() -> None:
         assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) == r                       # panne : fichier de la veille
         assert clubs_pro(tempfile.mkdtemp(), datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) is None   # ni l'un ni l'autre : inconnu
     assert "cdf" not in ligues.PRINCIPAUX and "cdf" not in ligues.SECONDAIRES
+    import niveaux_coupes
+    niveaux_coupes._test()
     print("[OK] coupes_nationales : tests passés")
 
 
@@ -688,6 +720,7 @@ if __name__ == "__main__":
     ap.add_argument("--coupes", default=",".join(COUPES))
     ap.add_argument("--etat", action="store_true", help="écrire etat_coupes_nationales.json (collecte quotidienne)")
     ap.add_argument("--sans-programme", action="store_true", help="ne pas relire le programme des matchs à venir")
+    ap.add_argument("--niveaux", action="store_true", help="ajouter le niveau (N2, R3…) aux fichiers déjà publiés, sans appeler ESPN")
     ap.add_argument("--reconstituer", action="store_true", help="rejouer les jours passés sans fichier")
     ap.add_argument("--budget-min", type=float, default=40)
     ap.add_argument("--test", action="store_true")
@@ -696,6 +729,10 @@ if __name__ == "__main__":
         _test()
         raise SystemExit(0)
     cles = a.coupes.split(",")
+    if a.niveaux:
+        import niveaux_coupes
+        niveaux_coupes.completer(a.donnees, cles)
+        raise SystemExit(0)
     if a.reconstituer:
         reconstituer(a.donnees, cles, a.budget_min, a.du)
         raise SystemExit(0)

@@ -54,7 +54,8 @@ python notification_jour.py --veille                    # jours prêts à notifi
 python run_ligues.py --date J --donnees DIR --etat      # + etat_championnats.json (collecte quotidienne) ; --alerte J --cause X : alerte d'échec
 python coupes_nationales.py --date 2026-11-15 --donnees /tmp/donnees [--coupes cdf,tdc] [--etat]   # Coupe de France / Trophée des champions : UN jour -> coupes/ (+ programme, + etat_coupes_nationales.json avec --etat)
 python coupes_nationales.py --reconstituer --donnees DIR [--budget-min 40] [--du AAAA-MM-JJ]   # jours passés sans fichier (jamais d'état ni de notification)
-python coupes_nationales.py --test                       # coupes nationales (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*)
+python coupes_nationales.py --niveaux --donnees DIR [--coupes cdf]   # niveau (N2, R3…) des équipes d'après Wikipédia, ajouté aux fichiers DÉJÀ publiés (sans ESPN ; idempotent)
+python coupes_nationales.py --test                       # coupes nationales (+ niveaux_coupes.py --test) (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*)
 node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf donnees/   # Playwright 390 x 844 : coupes nationales sur la page Compétitions, feuilles cdf / tdc, éditions passées, direct simulé (serveur : python tools/serveur_essai.py 8801)
 python internationales.py --test && python run_internationales.py --test   # compétitions internationales (sans réseau)
 python internationales.py --comp cdm --edition 2026 --liste             # liste d'une édition (UEFA / FIFA), sans écriture
@@ -607,6 +608,18 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   toujours affichés ; sans déroulé : « ESPN ne publie pas le déroulé de ce match » ; `buts_incomplets` avec un déroulé partiel : note « liste incomplète » ; Compos « indisponibles », Stats : message de flux réduit.
   **Direct** : `SLUG_ESPN.cdf = 'fra.coupe_de_france'`, `.tdc = 'fra.super_cup'`, les deux dans `FLUX_REDUIT_CLES` (pas d'appel à l'API core ; la parité Python / JS de `tools/test_momentum_parite.py` enregistre
   `cdf` / `tdc` via `coupes_nationales.enregistrer()` avant de comparer). Essai : `node tools/test_coupes_nationales_ui.js <url> <dossier> [donnees/]` (serveur : `python tools/serveur_essai.py 8801`).
+- **Niveau des équipes** (`niveaux_coupes.py`, demande du propriétaire du 11/12/2026 : « N2 » / « R3 », sans la région) : `niveau` + `niveau_source` (`"Wikipédia"` ou `"ESPN"`) sur `home_team` / `away_team` des fichiers de jour
+  ET du `programme.json`. ESPN ne donne pas le niveau : source = wikitexte brut de la page FR de l'édition (`PAGES_NIVEAUX["cdf"]` = « Coupe de France de football 2026-2027 », `fr.wikipedia.org/wiki/<titre>?action=raw` ;
+  l'API `w/api.php` répond souvent HTTP 429), User-Agent du projet, pause 2 s, une lecture par jour et par édition (marqueur `coupes/niveaux_lu.json`, édition la plus récente seulement), rencontres analysées gardées dans
+  `coupes/<cle>/<édition>/niveaux.json` (copie de repli si Wikipédia est en panne). Modèles `{{Feuille de match}}` : date `{{Date|j|m|a}}`, `équipe 1/2` = `[[Article|Libellé]] <small>(N2)</small>`, `score` ; code gardé par le motif strict
+  `^(L[1-3]|N[1-3]|R[1-9]|D[1-9])\b` (« R1 La Réunion » -> R1 ; Tahiti, Super Ligue, Mayotte, un nombre : aucun niveau). Rapprochement avec un match ESPN : même jour (heure de Paris, ±1 jour : matchs ultramarins) ET (les deux noms
+  concordent OU un nom concorde + score identique), UN SEUL candidat (plusieurs = rien) ; concordance = `espn._words` / `_norm` moins `GENERIQUES` (football, association, saint…), nom ESPN comparé au libellé ET au titre d'article.
+  Les gentilés (ESPN « Bayonne » / Wikipédia « Aviron bayonnais ») ne concordent PAS : pas de niveau plutôt qu'un rapprochement douteux. L1 / L2 : identifiant ESPN de `coupes/clubs_pro.json` (prioritaire, `niveau_source: "ESPN"` ; désaccord = `[WARN]`).
+  Un niveau déjà écrit n'est jamais effacé (`coupes_nationales.reporter_niveaux` quand une collecte refait un match ou réécrit le programme ; page illisible = rien ne change). Appel : fin de `traiter_jour` (donc `--etat`) et de `reconstituer` (`completer_niveaux`,
+  jamais bloquant) + `python coupes_nationales.py --niveaux --donnees DIR` ; aucun workflow à changer dans donnees-football (`publier.sh` doit seulement ajouter `coupes/`, déjà le cas pour les fichiers de jour). Journal
+  `[NIVEAUX] cdf 2026-27 : x/y équipes renseignées, z matchs non rapprochés` + liste. Mesuré le 11/12/2026 sur les fichiers publiés : 196/200 équipes (les 4 autres : Tahiti, Nouvelle-Calédonie, Mayotte = pas de niveau ; Plabennec, gentilé),
+  4 matchs non rapprochés (Pontivy - Plabennec, Bayonne - Angers, Châteaubriant - Brest, Lyon - Nancy : gentilés). Interface : `niv(t)` = badge atténué `.niv` après le nom (tuiles de résultats, programme, prochains matchs, accueil, bloc direct via `NIV_EQ`
+  [id ESPN -> niveau des équipes déjà chargées], en-tête de la fiche de match, éditions passées) ; info-bulle de la section Résultats (`NIVEAU_INFO`, crédit CC BY-SA). Tests : `python niveaux_coupes.py --test` (fixtures réelles allégées `niveaux_wiki.wiki` / `niveaux_espn.json`).
 - **À faire** : fiches minimales des clubs amateurs (nom, ville, niveau, parcours : aucune fiche pour l'instant, les noms ne sont pas des liens), blocs « Derniers résultats » très longs les jours de gros tour (32 matchs, non plafonnés).
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
