@@ -664,6 +664,10 @@ direct). État des sections dans `localStorage` `menu-sections-ouvertes` (try/ca
 affichée (surlignée `aria-current`) ailleurs. Depuis une page de compétition, `entrer(k, tour, true)` remplace l'entrée d'historique (le bouton maison
 revient à l'accueil). Fonctions : `openMenu`, `closeMenu`, `renderMenu`, `menuBascule`, `menuLigne`, `menuSousTitre`, `menuAller`, `menuCharger`.
 Essai : `node tools/test_menu_ui.js <url> <dossier>`.
+**Raccourcis de l'accueil** (demande du 11/12/2026) : rangée `.acc-rac` de 4 boutons en tête de l'accueil (Coupes · Nations · Championnats · Autres,
+`RACCOURCIS`, `raccourcisHtml`) ; un toucher ouvre la DERNIÈRE compétition consultée de la section (`noterDerniere` dans `afficherVue`, localStorage
+`derniere-comp` `{espace: clé}`, try/catch ; une coupe nationale compte pour « Championnats »), sinon la principale (LDC, Ligue 1, Liga Portugal ; Nations : la
+plus récemment jouée), via `menuAller` / `cibleRaccourci`. Le menu latéral n'est pas modifié.
 **Sous-menus de pays (11/12/2026)** : `PAYS` = `[{id, nom, drapeau, comps[]}]` (France : `fl1`, `fl2`, `cdf`, `tdc` ; Angleterre, Espagne, Italie, Allemagne : une seule compétition pour l'instant). `menuEntrees(keys)` range les clés
 d'une section : un pays qui a au moins 2 compétitions dans la section devient un sous-menu déroulant (`menuPaysHtml` : bouton `.menu-pays-h` drapeau + nom + nombre, `aria-expanded` / `aria-controls`, groupe `role=group`), placé
 à la première de ses compétitions ; sinon ligne simple. Ajouter une compétition à un pays = l'ajouter dans `PAYS[...].comps` et dans les clés de la section (`ESPACES.championnats.menu` ; `keys` = rangée d'onglets,
