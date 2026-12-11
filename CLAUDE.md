@@ -56,6 +56,7 @@ python coupes_nationales.py --date 2026-11-15 --donnees /tmp/donnees [--coupes c
 python coupes_nationales.py --reconstituer --donnees DIR [--budget-min 40] [--du AAAA-MM-JJ]   # jours passés sans fichier (jamais d'état ni de notification)
 python coupes_nationales.py --niveaux --donnees DIR [--coupes cdf]   # niveau (N2, R3…) des équipes d'après Wikipédia, ajouté aux fichiers DÉJÀ publiés (sans ESPN ; idempotent)
 python coupes_nationales.py --test                       # coupes nationales (+ niveaux_coupes.py --test) (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*)
+node tools/test_matchs_ui.js http://localhost:8803 /tmp/caps_matchs donnees/   # Playwright 390 x 844 : onglet Matchs par jour (horloge fixée, ESPN simulé ; serveur : python tools/serveur_essai.py 8803 [cache])
 node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf donnees/   # Playwright 390 x 844 : coupes nationales sur la page Compétitions, feuilles cdf / tdc, éditions passées, direct simulé (serveur : python tools/serveur_essai.py 8801)
 python internationales.py --test && python run_internationales.py --test   # compétitions internationales (sans réseau)
 python internationales.py --comp cdm --edition 2026 --liste             # liste d'une édition (UEFA / FIFA), sans écriture
@@ -636,7 +637,7 @@ mise à jour) : `site.web.api.espn.com/.../<slug>/scoreboard?dates=AAAAMMJJ` (jo
 « * ». **Ne pas utiliser `site.api.espn.com`** dans la page : il répond « Access Denied » à certains navigateurs (constaté le 26/11/2026).
 `SLUG_ESPN` (coupes : `uefa.champions` / `uefa.europa` / `uefa.europa.conf` ; championnats : slugs de `ligues.py`) ; `directDemarrer` (appelé
 par `afficherAccueil` et `renderCompetition`) : accueil = coupes + championnats majeurs, compétition = elle seule ; toutes les 60 s s'il y a un
-match en cours ou à moins de 20 min de son coup d'envoi, sinon 5 min, jamais page cachée. Bloc `#direct-accueil` / `#direct-section` : matchs
+match en cours ou à moins de 20 min de son coup d'envoi, sinon 5 min, jamais page cachée. Bloc `#direct-section` (feuille de compétition ; l'ancien `#direct-accueil` a disparu le 11/12/2026, l'onglet Matchs lit `directEtat.listes` / `directEtat.pret` via `mjMajDirect`) : matchs
 en cours + terminés depuis moins de 165 min après le coup d'envoi (`directVisible`), « Terminé · provisoire ». Pastilles (`marquerDirect`, `directEtat.live` = matchs en cours par compétition) : « En direct · N » sur les lignes de la page Compétitions (`.menu-ligne[data-k]`) ; l'accueil et la page Compétitions interrogent toutes les compétitions, une feuille ouverte la sienne seule, mais le bloc détaillé reste coupes + majeurs / compétition affichée. `ouvrirDirect(k, id)` :
 `directVersMatch` convertit le résumé ESPN au format des fiches (déroulé depuis `keyEvents` : buts / penalty / csc, cartons, remplacements
 [entrant, sortant] ; compos placées par `placerDirect` = port JS de `ligues.placer` ; `stats.all` depuis `boxscore` via `STATS_DIRECT`) et
@@ -680,7 +681,7 @@ Demande du propriétaire : menu inférieur identique à celui du dashboard des c
   jetons `--nav-bg` / `--nav-line` / `--nav-tx` / `--nav-accent` définis sur `:root`), visible à toutes les largeurs, 4 entrées : Matchs (`./`), Compétitions (`?p=competitions`), Équipes (`?p=equipes`),
   Joueurs (`?p=joueurs`) ; Équipes et Joueurs = page « Bientôt disponible » (`afficherBientot`). `body` a un `padding-bottom` qui dégage la barre ; les feuilles (match, club, joueur, tours, compétition) passent AU-DESSUS.
   `vue` = vue de fond (`accueil` / `competitions` / `equipes` / `joueurs`), `afficherVue`, `majBarre`, `navBas`, `allerPage` (pushState `{nav:1}`). Onglet actif = celui de la VUE DE FOND (une compétition ouverte depuis Compétitions garde Compétitions actif).
-- **Matchs** = l'accueil inchangé (en direct, derniers résultats, prochains matchs), sans rangée de raccourcis (supprimée).
+- **Matchs** = vue par jour (§ Onglet Matchs : navigation par jour, 11/12/2026) ; l'ancien accueil (en direct, derniers résultats, prochains matchs) n'existe plus.
 - **Page Compétitions** (`afficherCompetitions`, `renderCompetitions`) : sections repliables (`aria-expanded`, état dans `localStorage` `competitions-sections-ouvertes`, try/catch) dans l'ordre Favoris (seulement s'il y en a),
   Internationaux clubs (ucl, uel, uecl, cdmc, ci), Championnats, Internationaux nations (cdm, euro, ldn). Ligne (`compLigneHtml`) = drapeau / logo, nom, sous-titre (`menuSousTitre` : tour + dates), pastille « En direct · N »
   (`marquerDirect`, `.menu-ligne[data-k]`) et, à droite, étoile (`.star`, 44 px, `aria-pressed`, SVG vide / pleine jaune) ; toucher la ligne ouvre la compétition (`competitionAller`), l'étoile ne navigue pas.
@@ -704,7 +705,30 @@ la feuille et les blocs de l'accueil ; les compétitions nationales gardent le d
 pendant la recherche sans toucher à leur état mémorisé, sections vides masquées, message « Aucune compétition ne correspond », ✕ et Échap effacent ; le filtre
 survit à un changement de favori. Essai : `node tools/test_recherche_competitions_ui.js <url> <dossier> [donnees/]`.
 
-## Prochains matchs (accueil et onglet de compétition, 26/11/2026)
+## Onglet Matchs : navigation par jour (11/12/2026)
+
+Demande du propriétaire (modèle Sofascore / Fotmob) : l'onglet Matchs (vue `accueil`, `afficherAccueil`) n'est plus qu'une vue PAR JOUR, sans limite dans le passé ni le futur.
+- **Barre collante** `#mj-barre` (sous l'en-tête, `top: var(--hdr-h)` posé par `syncAppHeight`) : pastille rouge cerclée « En direct » `#mj-direct` (bascule `aria-pressed`, nombre de matchs en cours,
+  visible SEULEMENT sur aujourd'hui) + ‹ libellé › : « Aujourd'hui » / « Hier » / « Demain » / « ven. 11 déc. » (année si autre année), `mjLibelle`. Toucher le libellé = `<input type="date">` `#mj-input`
+  (`showPicker()` sinon focus + clic, aucune borne) ; `aria-live="polite"` sur le texte du libellé. Jour = date de Paris (`mjJour`, `jourValide` : aller-retour ISO). URL `?j=AAAA-MM-JJ` (absent = aujourd'hui,
+  `replaceState`, aucune entrée d'historique par jour) ; re-toucher « Matchs » revient à aujourd'hui. Glissement horizontal : `attachTabSwipe` avec trois onglets virtuels (précédent / courant / suivant).
+- **Contenu** (`mjCharger`, `mjSources`, cache `mjCache` par jour, jeton `mjJeton` : un chargement dépassé est ignoré, squelette `.mj-sk` + `aria-busy`) : toutes les compétitions ayant au moins un match ce jour-là
+  (heure de Paris), via les chargeurs existants : coupes d'Europe (`soirees/index.json` + `loadSoiree` ; programme `clubs/programme.json`), championnats majeurs ET secondaires (`loadJourLigue`, `programmeLigue`),
+  internationales (éditions, `loadJourIntl`, programmes), coupes nationales (éditions passées comprises). Jour des coupes d'Europe = date de la SOIRÉE (limite : un match après minuit de Paris reste dans la soirée).
+  Jour sans fichier ni programme : « Aucun match ce jour-là ». Les fichiers du jour ne sont pas rechargés pendant la session (seule la superposition ESPN se rafraîchit).
+- **Sections** `.mj-comp` : une par compétition, ENROULÉES à chaque arrivée sur un jour (`mjOuvert` gardé seulement en restant sur le jour) ; en-tête-bouton `aria-expanded` = `marqueComp`, `nomCompetition`
+  (+ pays pour les homonymes : Bundesliga DE / AT), tour, nombre de matchs, pastille « En direct · N », chevron ; « Voir la compétition › » ouvre la feuille. Ordre `mjOrdre` : favoris, puis ordre de la page Compétitions.
+- **Ligne** `.mj-m` : heure de Paris (à venir : `div`, aucun lien) ou statut / minute ; équipes (`flag()` / logos, `niv`, surlignage français selon les règles existantes), score, tirs au but `(4) 1`. Match terminé d'un fichier :
+  bouton -> `ouvrirMatchAccueil` / `ouvrirMatchNat` / `openMatchIntl` ; match en cours -> `ouvrirDirect`.
+- **Aujourd'hui + EN DIRECT** : `directEtat.listes` (relevé ESPN par compétition) est superposé aux lignes par `mjLignes` : rapprochement par identifiant (`espn-<id>`, `espn_id`) ; coupes d'Europe (UEFA) = deux équipes
+  concordantes + coup d'envoi à ± 30 min, UN SEUL candidat ; sinon le match ESPN est AJOUTÉ à part (jamais deviné). Le filtre « En direct » ne garde que les matchs en cours, sections dépliées, message
+  « Aucun match en cours » sinon ; mémorisé mais appliqué seulement aujourd'hui. L'actualisation du module direct (`directDemarrer` -> `mjMajDirect` -> `mjDessiner`, comparaison du HTML pour éviter le scintillement)
+  garde états dépliés, défilement et focus.
+- Supprimé : `derniereDate`, `accLigneMatch`, ancien `afficherAccueil`, `prochainsAccueil`, `#direct-accueil`, CSS `.acc-bloc*` / `.direct-comp`. `prochainsMatchs` de la feuille et le module direct restent.
+- Essai : `node tools/test_matchs_ui.js <url> <dossier> donnees/` (horloge Playwright fixée au 11/12/2026, ESPN simulé). `test_accueil_ui.js`, `test_internationales_ui.js` (`#menu-btn`) et `test_direct_ui.js`
+  (`#direct-accueil`) étaient périmés ou le sont devenus.
+
+## Prochains matchs (onglet de compétition ; l'accueil n'a plus cette section depuis le 11/12/2026, 26/11/2026)
 
 Demande du propriétaire : section « Prochains matchs » sous « Derniers résultats » (accueil) et sous le classement (onglet de chaque compétition ;
 masquée sur un tour futur, dont le programme est déjà affiché, et en « Saisons passées »). Jour = aujourd'hui (Paris) s'il reste des matchs à jouer,

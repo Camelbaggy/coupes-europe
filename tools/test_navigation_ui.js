@@ -45,7 +45,7 @@ const { chromium, devices } = require('playwright');
   const attente = (ms = 600) => page.waitForTimeout(ms);
 
   // ----- 1. Barre du bas
-  await aller('', '#accueil .pm-liste');
+  await aller('', '#mj-liste .mj-comp');
   const items = await page.$$eval('#bnav a', a => a.map(x => `${x.dataset.nav}:${x.textContent.trim()}`));
   ok(items.join('|') === 'matchs:Matchs|competitions:Compétitions|equipes:Équipes|joueurs:Joueurs', 'barre : 4 entrées (' + items.join(' ') + ')');
   ok((await etat()).actif === 'matchs', 'accueil : Matchs actif');
@@ -220,20 +220,20 @@ const { chromium, devices } = require('playwright');
   }
   await page.keyboard.press('Escape'); await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {}); await attente(300);
 
-  // ----- 8. Feuille depuis Matchs (« Voir tout »)
-  await page.click('#bnav a[data-nav="matchs"]'); await page.waitForSelector('#accueil .acc-bloc-h'); await attente(500);
+  // ----- 8. Feuille depuis Matchs (« Voir la compétition »)
+  await page.click('#bnav a[data-nav="matchs"]'); await page.waitForSelector('#mj-liste .mj-comp'); await attente(500);
   ok((await etat()).vue === 'accueil' && (await etat()).url === '', 'barre -> Matchs : accueil, URL sans paramètre (' + (await etat()).url + ')');
-  await page.evaluate(() => window.scrollTo(0, 150)); await (await page.$('#accueil .acc-bloc-h')).scrollIntoViewIfNeeded(); await attente(200);
+  await page.evaluate(() => window.scrollTo(0, 150)); await (await page.$('#mj-liste .mj-comp-h')).scrollIntoViewIfNeeded(); await page.evaluate(() => document.querySelector('#mj-liste .mj-comp-h').click()); await attente(200);
   const ya = await page.evaluate(() => scrollY);
-  const cle = await page.$eval('#accueil .acc-bloc-h', b => /entrer\('([a-z]+)'/.exec(b.getAttribute('onclick'))[1]);
-  await page.evaluate(() => document.querySelector('#accueil .acc-bloc-h').click()); await page.waitForSelector(OUVERT); await attente(900);
+  const cle = await page.$eval('#mj-liste .mj-comp', b => b.dataset.k);
+  await page.evaluate(() => document.querySelector('#mj-liste .mj-voir').click()); await page.waitForSelector(OUVERT); await attente(900);
   e = await etat();
-  ok(e.feuille && e.vue === 'accueil' && e.actif === 'matchs' && e.url.startsWith('?c=' + cle), `« Voir tout » (${cle}) : feuille par-dessus Matchs, onglet actif = Matchs (${JSON.stringify(e)})`);
+  ok(e.feuille && e.vue === 'accueil' && e.actif === 'matchs' && e.url.startsWith('?c=' + cle), `« Voir la compétition » (${cle}) : feuille par-dessus Matchs, onglet actif = Matchs (${JSON.stringify(e)})`);
   await page.screenshot({ path: `${out}/06-feuille-depuis-matchs.png` });
   await swipeBas(page, 400); await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {}); await attente(500);
   e = await etat();
   ok(!e.feuille && e.vue === 'accueil' && e.url === '' && Math.abs(await page.evaluate(() => scrollY) - ya) <= 2, `glissement : retour à Matchs, URL propre, défilement conservé (${ya})`);
-  await page.evaluate(() => document.querySelector('#accueil .acc-bloc-h').click()); await page.waitForSelector(OUVERT); await attente(500);
+  await page.evaluate(() => document.querySelector('#mj-liste .mj-voir').click()); await page.waitForSelector(OUVERT); await attente(500);
   await page.click('#comp-x'); await page.waitForFunction(() => !feuilleOuverte()); await attente(300);
   ok((await etat()).vue === 'accueil', '✕ depuis une feuille ouverte par Matchs');
 
@@ -249,7 +249,7 @@ const { chromium, devices } = require('playwright');
   await aller('soiree=2026-11-04', OUVERT); ok((await etat()).feuille, 'ancien lien ?soiree= : ouvre la feuille de la coupe');
 
   // ----- 10. Équipes / Joueurs
-  await aller('', '#accueil .pm-liste');
+  await aller('', '#mj-liste .mj-comp');
   await page.click('#bnav a[data-nav="equipes"]'); await attente(400);
   e = await etat();
   ok(e.vue === 'equipes' && e.actif === 'equipes' && e.url === '?p=equipes' && /Bientôt disponible/.test(await page.textContent('#page-aux')), 'Équipes : « Bientôt disponible » (' + JSON.stringify(e) + ')');
@@ -273,7 +273,7 @@ const { chromium, devices } = require('playwright');
     const m1 = await mesure(page), m2 = await mesure(pc2);
     for (const k of ['h', 'bordure', 'fontSize', 'fontWeight', 'gap', 'svg', 'stroke', 'pos']) ok(String(m1[k]) === String(m2[k]), `barre : ${k} identique au cyclisme (${m1[k]} / ${m2[k]})`);
     await pc2.screenshot({ path: `${out}/cyclisme-barre.png`, clip: { x: 0, y: 844 - 80, width: 390, height: 80 } });
-    await aller('', '#accueil .pm-liste');
+    await aller('', '#mj-liste .mj-comp');
     await page.screenshot({ path: `${out}/football-barre.png`, clip: { x: 0, y: 844 - 80, width: 390, height: 80 } });
     const c = await browser.newContext({ viewport: { width: 400, height: 190 } });
     const pg = await c.newPage();
