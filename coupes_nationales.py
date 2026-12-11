@@ -1,0 +1,689 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Coupes nationales françaises : Coupe de France (`cdf`) et Trophée des champions (`tdc`). Décisions du propriétaire du 11/12/2026 :
+Coupe de France à partir du 7e tour (ce qu'ESPN `fra.coupe_de_france` publie ; rien avant), Trophée des champions (`fra.super_cup`) ;
+flux RÉDUIT (`flux: "reduit"`, `source: "ESPN"` : ni momentum, ni stats par mi-temps, ni notes, ni xG).
+
+Mesures ESPN du 11/12/2026 : 7e / 8e tours 2026-27 = score, statut, tirs au but, stade et heure seulement (aucun événement, aucune compo,
+aucune stat sur 136 matchs sur 137) ; à partir des 32es : buts, cartons, remplacements (`plays` clés), compos, stats d'équipe sur ~10 %
+des matchs (télévisés). Un match sans détail porte `buts_incomplets` quand ses buts reconstitués ne retrouvent pas le score : jamais de
+valeur inventée.
+
+Disposition (dossier `--donnees`, dépôt Camelbaggy/donnees-football, servi par GitHub Pages) :
+    coupes/<cle>/<édition>/<AAAA-MM-JJ>.json   matchs du jour (schéma des coupes : une seule compétition `cle`), jour = heure de Paris
+    coupes/<cle>/<édition>/index.json          [{date, matchs, termines, par_tour, tours, pro, maj, fichier}], date décroissante
+    coupes/<cle>/<édition>/programme.json      matchs À VENIR connus d'ESPN (scoreboard jour par jour, PROGRAMME_JOURS jours)
+    coupes/index.json                          {cle: {nom, editions[], defaut}}
+    coupes/clubs_pro.json                      clubs de Ligue 1 / Ligue 2 de la saison (ids ESPN, cache quotidien)
+    etat_coupes_nationales.json                {jour: {statut, coupes: {cle: {edition, statut, matchs, termines, tours, pro}}, maj}}
+`<édition>` = libellé de la SOURCE : `season.year` ESPN (Coupe de France 2026 -> « 2026-27 » ; Trophée des champions : « 2025 » pour le
+match joué le 8 janvier 2026, édition 2025 d'ESPN, et « 2026 » pour celui du 16 août 2026). Tour = `season.slug` ESPN traduit (`TOURS`) ;
+un slug inconnu ne donne aucun libellé (jamais deviné). Les tours futurs ne sont connus qu'après le tirage : jamais devinés.
+
+    python coupes_nationales.py --date 2026-11-15 --donnees ../donnees-football [--coupes cdf,tdc] [--etat]
+    python coupes_nationales.py --reconstituer --donnees DIR [--budget-min 40] [--du AAAA-MM-JJ]   # jours passés sans fichier
+    python coupes_nationales.py --test                                                                # sans réseau (fixtures réelles allégées)
+
+`cdf` et `tdc` sont enregistrés dans `ligues.LIGUES` À LA DEMANDE (`enregistrer`, dans CE processus seulement, comme les clés
+`int-<comp>` des internationales) : `completer_match` est réutilisé tel quel, et les championnats (`ligues.LIGUES` itéré par
+`run_ligues`, `fiches_ligues`, `classement_ligue`) ne voient jamais ces deux coupes.
+"""
+
+import argparse
+import json
+import os
+import re
+import tempfile
+import time
+from datetime import date, datetime, timedelta, timezone
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+import ligues
+
+SOURCE = "ESPN"
+COUPES: Dict[str, Dict[str, str]] = {
+    "cdf": {"slug": "fra.coupe_de_france", "nom": "Coupe de France", "court": "CdF"},
+    "tdc": {"slug": "fra.super_cup", "nom": "Trophée des champions", "court": "TdC"},
+}
+ORDINAUX = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+# season.slug ESPN -> libellé français. Les 32es de finale (64 équipes) sont « round-of-64 » chez ESPN (mesuré sur 2025-26 : 32 matchs).
+TOURS: Dict[str, str] = {f"{o}-round": ("1er tour" if i == 0 else f"{i + 1}e tour") for i, o in enumerate(ORDINAUX)}
+TOURS.update({"round-of-64": "32es de finale", "round-of-32": "16es de finale", "round-of-16": "8es de finale",
+              "quarterfinals": "Quarts de finale", "semifinals": "Demi-finales", "final": "Finale"})
+TOURS_ORDRE = list(TOURS)                               # ordre chronologique des tours
+TOURS_REGIONAUX = {f"{o}-round" for o in ORDINAUX}      # tours 1 à 8 : une majorité de clubs amateurs (règles de notification)
+TOURS_DIRECT = {"quarterfinals", "semifinals", "final"}  # alertes en direct de la Coupe de France : quarts de finale et au-delà
+PROGRAMME_JOURS = 21                                    # horizon du programme (un scoreboard ESPN par jour)
+DELAI_APRES_COUP_MIN = 120                              # un match terminé n'est collecté que 2 h après son coup d'envoi
+GARDE_JOURS = 60
+EXCLUS_COMPTE = ("Reporté", "Annulé", "Arrêté", "Abandonné")
+ETAT = "etat_coupes_nationales.json"
+FORMAT = 1
+DEBUT_RECONSTITUTION = {"tdc": "2025-08-01"}            # le Trophée 2025 s'est joué en janvier 2026 (saison 2025-26)
+FICHIER_PRO = os.path.join("coupes", "clubs_pro.json")
+FICHIER_INDEX = os.path.join("coupes", "index.json")
+FICHIER_PROGRAMME_LU = os.path.join("coupes", "programme_lu.json")
+
+_PARIS = ligues._PARIS
+
+
+def enregistrer(cles: Optional[List[str]] = None) -> None:
+    """Enregistre `cdf` / `tdc` dans `ligues.LIGUES` (flux réduit ; pays France), dans ce processus seulement."""
+    for k in cles or list(COUPES):
+        ligues.LIGUES.setdefault(k, {"slug": COUPES[k]["slug"], "name": COUPES[k]["nom"], "short_name": COUPES[k]["court"],
+                                     "country": "FRA", "country_name": "France", "flux": "reduit"})
+
+
+def slug_tour(ev: Dict[str, Any]) -> str:
+    return ((ev.get("season") or {}).get("slug") or "")
+
+
+def tour_de(cle: str, slug: str) -> str:
+    """Libellé français du tour. Trophée des champions : toujours « Finale » (un seul match, slug `<année>-french-super-cup`) ;
+    slug inconnu d'une coupe : vide (jamais deviné)."""
+    if cle == "tdc":
+        return "Finale"
+    return TOURS.get(slug, "")
+
+
+def rang_tour(slug: str) -> int:
+    return TOURS_ORDRE.index(slug) if slug in TOURS_ORDRE else len(TOURS_ORDRE)
+
+
+def edition_de(cle: str, ev: Dict[str, Any], jour: str) -> str:
+    """Édition d'après la source (`season.year` ESPN) : « 2026-27 » pour la Coupe de France, « 2025 » pour le Trophée ; à défaut,
+    la saison du jour (1er juillet -> 30 juin)."""
+    an = (ev.get("season") or {}).get("year")
+    an = int(an) if isinstance(an, int) or str(an or "").isdigit() else ligues.saison_de(jour)
+    return ligues.libelle_saison(an) if cle == "cdf" else str(an)
+
+
+def _horo(d: datetime) -> str:
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _lire(chemin: str) -> Optional[Any]:
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return None
+
+
+def _sans_horodatage(o: Any) -> Any:
+    if isinstance(o, dict):
+        return {k: _sans_horodatage(v) for k, v in o.items() if k not in ("maj", "last_updated")}
+    if isinstance(o, list):
+        return [_sans_horodatage(x) for x in o]
+    return o
+
+
+def ecrire_si_change(chemin: str, obj: Any) -> bool:
+    ancien = _lire(chemin)
+    if ancien is not None and _sans_horodatage(ancien) == _sans_horodatage(obj):
+        return False
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    tmp = chemin + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, chemin)
+    return True
+
+
+# ------------------------------------------------------------------------------
+# Clubs de Ligue 1 / Ligue 2 (ids ESPN identiques à ceux de la coupe : mesuré le 11/12/2026, 36 clubs)
+# ------------------------------------------------------------------------------
+def clubs_pro(donnees: str, maintenant: datetime, lecture: Optional[Callable[[str], Dict[str, List[str]]]] = None
+              ) -> Optional[Dict[str, str]]:
+    """{id ESPN: niveau « L1 » / « L2 »} de la saison, d'après les classements ESPN de `fra.1` et `fra.2` (une requête chacun, relus
+    une fois par jour) ; en cas de panne, le fichier publié `coupes/clubs_pro.json` ; None si ni l'un ni l'autre. Jamais par nom."""
+    chemin = os.path.join(donnees, FICHIER_PRO)
+    cache = _lire(chemin) or {}
+    auj = maintenant.date().isoformat()
+    if cache and (cache.get("maj") or "")[:10] == auj:
+        return {i: n for n, ids in (("L1", cache.get("fl1") or []), ("L2", cache.get("fl2") or [])) for i in ids}
+    lecture = lecture or ligues.equipes
+    try:
+        l1, l2 = lecture("fl1"), lecture("fl2")
+    except Exception as e:
+        print(f"[WARN] clubs de Ligue 1 / 2 illisibles ({e})")
+        l1 = l2 = {}
+    if len(l1) >= 10 and len(l2) >= 10:
+        nouveau = {"saison": ligues.libelle_saison(ligues.saison_de(maintenant.astimezone(_PARIS).date().isoformat())),
+                   "maj": _horo(maintenant), "fl1": sorted(l1), "fl2": sorted(l2)}
+        ecrire_si_change(chemin, nouveau)
+        return {i: n for n, ids in (("L1", nouveau["fl1"]), ("L2", nouveau["fl2"])) for i in ids}
+    if cache:
+        print("[WARN] clubs de Ligue 1 / 2 : classements ESPN illisibles, fichier du jour précédent utilisé")
+        return {i: n for n, ids in (("L1", cache.get("fl1") or []), ("L2", cache.get("fl2") or [])) for i in ids}
+    return None
+
+
+# ------------------------------------------------------------------------------
+# Match
+# ------------------------------------------------------------------------------
+def match_cn(cle: str, ev: Dict[str, Any], jour: str, pro: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """Événement ESPN -> match au schéma des coupes (base de `ligues.match_de_base`), tour, tirs au but, niveau des clubs pros."""
+    enregistrer([cle])
+    m = ligues.match_de_base(cle, ev)
+    m.pop("ligue", None)
+    slug = slug_tour(ev)
+    tour = tour_de(cle, slug)
+    cs = {c.get("homeAway"): c for c in (ev.get("competitions") or [{}])[0].get("competitors") or []}
+    h, a = (cs.get("home") or {}).get("shootoutScore"), (cs.get("away") or {}).get("shootoutScore")
+    m.update({"stage": "knockout", "phase": "finale", "matchday": "", "tour_court": tour, "tour_slug": slug,
+              "round": {"name": tour, "type": "KNOCKOUT"}, "edition": edition_de(cle, ev, jour),
+              "source": SOURCE, "flux": "reduit", "is_french_match": False})
+    if isinstance(h, int) and isinstance(a, int):
+        m["tab"] = [h, a]
+        m["penalties"] = f"{h}-{a}"
+    if pro:
+        for side in ("home_team", "away_team"):
+            n = pro.get(m[side]["espn_id"])
+            if n:
+                m[side]["niveau"] = n
+    return m
+
+
+def a_recollecter(m: Dict[str, Any], maintenant: datetime) -> bool:
+    """Un match déjà collecté est refait seulement s'il est détaillé (32es et au-delà), que ses buts ne retrouvent pas le score et que
+    son coup d'envoi date de moins de 48 h (ESPN complète parfois les actions après coup). Les tours 1 à 8 n'ont jamais d'actions."""
+    if not m.get("buts_incomplets") or m.get("tour_slug") in TOURS_REGIONAUX:
+        return False
+    coup = ligues._dt(m.get("date_utc", ""))
+    return bool(coup) and maintenant < coup + timedelta(hours=48)
+
+
+def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] = None, reconstituee: bool = False,
+              pro: Optional[Dict[str, str]] = None, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None
+              ) -> Dict[str, Any]:
+    """Un jour (heure de Paris) d'une coupe -> fichier du jour + ligne d'index. Retourne le bilan
+    {statut, matchs, termines, edition, tours, pro, nouveaux, ecrit}. Un match terminé depuis moins de 2 h après son coup d'envoi est
+    `en_attente` ; un match déjà complet n'est jamais recollecté."""
+    maintenant = maintenant or datetime.now(timezone.utc)
+    enregistrer([cle])
+    scoreboard = scoreboard or ligues.scoreboard
+    veille = (date.fromisoformat(jour) - timedelta(days=1)).isoformat()
+    vus: Dict[str, Dict[str, Any]] = {}
+    incomplet = False
+    for j in (veille, jour):
+        evs, st = scoreboard(cle, j)
+        incomplet |= st != "ok"
+        for ev in evs:
+            if ligues._jour_paris(ev.get("date", "")) == jour:
+                vus[str(ev.get("id"))] = ev
+    if not vus:
+        return {"statut": "partiel" if incomplet else "aucun_match", "matchs": 0, "termines": 0, "edition": None, "tours": [],
+                "pro": None, "nouveaux": 0, "ecrit": False}
+    editions = sorted({edition_de(cle, ev, jour) for ev in vus.values()})
+    if len(editions) > 1:   # jamais vu : deux éditions un même jour ; on garde la plus récente et on le signale
+        print(f"[WARN] {cle} {jour} : plusieurs éditions ({editions}), seule la dernière est écrite")
+    edition = editions[-1]
+    dossier = os.path.join(donnees, "coupes", cle, edition)
+    chemin = os.path.join(dossier, f"{jour}.json")
+    precedent = _lire(chemin) or {}
+    anciens = ((precedent.get("competitions") or {}).get(cle) or {}).get("matches") or []
+    deja = {m["espn_id"]: m for m in anciens
+            if m.get("finished") and m.get("flux") and not m.get("detail_manquant") and not m.get("en_attente")
+            and not a_recollecter(m, maintenant)}
+    matchs, nouveaux = [], 0
+    for ev in vus.values():
+        if edition_de(cle, ev, jour) != edition:
+            continue
+        m = match_cn(cle, ev, jour, pro)
+        coup = ligues._dt(m.get("date_utc", ""))
+        if m["espn_id"] in deja:
+            m = deja[m["espn_id"]]
+        elif m["finished"] and coup and maintenant < coup + timedelta(minutes=DELAI_APRES_COUP_MIN):
+            m["en_attente"] = True       # fini depuis trop peu : collecté au passage suivant
+        elif m["finished"]:
+            r = ligues.completer_match(cle, m)
+            nouveaux += 1
+            if r != "ok":
+                m["detail_manquant"] = True
+                incomplet = True
+            print(f"[INFO] {COUPES[cle]['court']} {m['tour_court'] or m['tour_slug']} : {m['home_team']['name']} "
+                  f"{m['home_team']['score']}-{m['away_team']['score']} {m['away_team']['name']} : {r}")
+        matchs.append(m)
+    if incomplet and not matchs and precedent:
+        print(f"[WARN] {cle} {jour} : ESPN illisible ; fichier précédent conservé")
+        return {"statut": "partiel", "matchs": 0, "termines": 0, "edition": edition, "tours": [], "pro": None, "nouveaux": 0,
+                "ecrit": False}
+    comptes = [m for m in matchs if m.get("status") not in EXCLUS_COMPTE]
+    termines = sum(1 for m in comptes if m["finished"] and not m.get("en_attente") and not m.get("detail_manquant"))
+    matchs.sort(key=lambda x: (x.get("date_utc", ""), x["home_team"]["name"]))
+    bloc = {"id": cle, "name": COUPES[cle]["nom"], "short_name": COUPES[cle]["court"], "stage_type": "knockout",
+            "type": "coupe_nationale", "pays": "FRA", "matches": matchs, "standings": [], "standings_source": "absent",
+            "french_clubs_focus": [], "notes": {}, "incomplet": incomplet}
+    sortie = {"format": FORMAT, "last_updated": _horo(maintenant), "target_dates": [jour], "edition": edition,
+              "source": SOURCE, "competitions": {cle: bloc}}
+    if reconstituee or precedent.get("reconstituee"):
+        sortie["reconstituee"] = True
+        sortie["reconstituee_le"] = precedent.get("reconstituee_le") or maintenant.date().isoformat()
+    ecrit = ecrire_si_change(chemin, sortie)
+    tours = sorted({m["tour_slug"] for m in comptes if m.get("tour_slug")}, key=rang_tour)
+    par_tour: Dict[str, int] = {}
+    for m in comptes:
+        t = m.get("tour_court") or m.get("tour_slug") or ""
+        if t:
+            par_tour[t] = par_tour.get(t, 0) + 1
+    avec_pro = None if pro is None else any(t.get("niveau") for m in comptes for t in (m["home_team"], m["away_team"]))
+    ligne = {"date": jour, "matchs": len(comptes), "termines": termines, "incomplet": incomplet, "par_tour": par_tour,
+             "tours": tours, "pro": avec_pro, "maj": _horo(maintenant), "fichier": f"{jour}.json",
+             **({"reconstituee": True} if sortie.get("reconstituee") else {})}
+    chemin_idx = os.path.join(dossier, "index.json")
+    idx = [l for l in (_lire(chemin_idx) or []) if l.get("date") != jour] + [ligne]
+    idx.sort(key=lambda l: l["date"], reverse=True)
+    ecrire_si_change(chemin_idx, idx)
+    ecrire_index_racine(donnees)
+    statut = "aucun_match" if not comptes else "complet" if termines == len(comptes) and not incomplet else "partiel"
+    print(f"[OK] {COUPES[cle]['nom']} {edition} {jour} : {statut}, {termines}/{len(comptes)} prêt(s), {nouveaux} nouveau(x), "
+          f"fichier {'écrit' if ecrit else 'inchangé'}")
+    return {"statut": statut, "matchs": len(comptes), "termines": termines, "edition": edition, "tours": tours,
+            "pro": avec_pro, "nouveaux": nouveaux, "ecrit": ecrit}
+
+
+def ecrire_index_racine(donnees: str) -> None:
+    """coupes/index.json {cle: {nom, editions (la plus récente d'abord), defaut}} d'après les dossiers présents."""
+    out: Dict[str, Any] = {}
+    for cle in COUPES:
+        base = os.path.join(donnees, "coupes", cle)
+        eds = sorted((d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d))), reverse=True) if os.path.isdir(base) else []
+        if eds:
+            out[cle] = {"nom": COUPES[cle]["nom"], "editions": eds, "defaut": eds[0]}
+    if out:
+        ecrire_si_change(os.path.join(donnees, FICHIER_INDEX), out)
+
+
+# ------------------------------------------------------------------------------
+# Programme (matchs à venir connus d'ESPN)
+# ------------------------------------------------------------------------------
+def programme(cle: str, evs: List[Dict[str, Any]], maintenant: datetime) -> Dict[str, Any]:
+    """Matchs À VENIR d'une coupe d'après des événements ESPN : non terminés, programmés après `maintenant` - 3 h, ou reportés ; tour
+    d'après `season.slug` (vide s'il est inconnu : jamais deviné)."""
+    seuil = (maintenant - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")
+    out = []
+    for ev in evs:
+        m = ligues.match_de_base(cle, ev)
+        if m["finished"] or m["status"] in ("Annulé", "Arrêté"):
+            continue
+        if m["status"] != "Reporté" and (m.get("date_utc") or "") < seuil:
+            continue
+        comp = (ev.get("competitions") or [{}])[0]
+        slug = slug_tour(ev)
+        eqs = []
+        for e in (m["home_team"], m["away_team"]):
+            e = dict(e)
+            e.pop("score", None)
+            eqs.append(e)
+        x = {"id": m["match_id"], "debut": m["date_utc"], "date": m["date"], "tour": tour_de(cle, slug), "tour_slug": slug,
+             "stage": "knockout", "home_team": eqs[0], "away_team": eqs[1], "statut": m["status"]}
+        if m.get("venue"):
+            x["stade"] = m["venue"]
+        ville = ((comp.get("venue") or {}).get("address") or {}).get("city")
+        if ville:
+            x["ville"] = ville
+        out.append(x)
+    out.sort(key=lambda x: (x["debut"], x["id"]))
+    return {"cle": cle, "source": SOURCE, "matchs": out}
+
+
+def lire_programme(cle: str, donnees: str, maintenant: datetime,
+                   scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None, jours: int = PROGRAMME_JOURS) -> bool:
+    """Programme d'une coupe : un scoreboard par jour de la veille à `jours` jours après aujourd'hui (les plages `dates=A-B` sont
+    refusées par ESPN) -> `coupes/<cle>/<édition>/programme.json`. Une lecture en erreur ne remplace rien. Jamais bloquant."""
+    enregistrer([cle])
+    scoreboard = scoreboard or ligues.scoreboard
+    auj = maintenant.astimezone(_PARIS).date()
+    evs: Dict[str, Dict[str, Any]] = {}
+    for k in range(-1, jours + 1):
+        liste, st = scoreboard(cle, (auj + timedelta(days=k)).isoformat())
+        if st != "ok":
+            print(f"[WARN] programme {cle} : scoreboard du {(auj + timedelta(days=k)).isoformat()} illisible ; programme inchangé")
+            return False
+        for ev in liste:
+            evs[str(ev.get("id"))] = ev
+    par_ed: Dict[str, List[Dict[str, Any]]] = {}
+    for ev in evs.values():
+        par_ed.setdefault(edition_de(cle, ev, auj.isoformat()), []).append(ev)
+    ecrits = 0
+    for ed, liste in par_ed.items():
+        prog = programme(cle, liste, maintenant)
+        chemin = os.path.join(donnees, "coupes", cle, ed, "programme.json")
+        if not prog["matchs"] and not os.path.exists(chemin):
+            continue
+        prog.update({"edition": ed, "maj": _horo(maintenant)})
+        ecrits += ecrire_si_change(chemin, prog)
+        print(f"[PROGRAMME] {cle} {ed} : {len(prog['matchs'])} match(s) à venir")
+    # programme périmé d'une édition qui n'a plus aucun événement : vidé
+    base = os.path.join(donnees, "coupes", cle)
+    for ed in (os.listdir(base) if os.path.isdir(base) else []):
+        chemin = os.path.join(base, ed, "programme.json")
+        if ed not in par_ed and (_lire(chemin) or {}).get("matchs"):
+            ecrire_si_change(chemin, {"cle": cle, "source": SOURCE, "edition": ed, "maj": _horo(maintenant), "matchs": []})
+    return True
+
+
+def programme_du_jour(donnees: str, cles: List[str], maintenant: datetime,
+                      scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None) -> None:
+    """Programmes relus une fois par jour (UTC) et par coupe (marqueur `coupes/programme_lu.json`)."""
+    chemin = os.path.join(donnees, FICHIER_PROGRAMME_LU)
+    lu = _lire(chemin) or {}
+    auj = maintenant.date().isoformat()
+    for cle in cles:
+        if lu.get(cle) == auj:
+            continue
+        try:
+            if lire_programme(cle, donnees, maintenant, scoreboard):
+                lu[cle] = auj
+        except Exception as e:   # le programme est un complément : rien ne doit arrêter la collecte
+            print(f"[WARN] programme {cle} en erreur : {e}")
+    ecrire_si_change(chemin, lu)
+
+
+# ------------------------------------------------------------------------------
+# État (lu par la veille et par la notification commune du jour)
+# ------------------------------------------------------------------------------
+def statut_jour(coupes: Dict[str, Any]) -> str:
+    st = [c.get("statut") for c in coupes.values()]
+    if any(s == "partiel" for s in st):
+        return "partiel"
+    return "complet" if any(s == "complet" for s in st) else "aucun_match"
+
+
+def ecrire_etat(donnees: str, jour: str, bilan: Dict[str, Any], maintenant: datetime) -> Dict[str, Any]:
+    """etat_coupes_nationales.json : {jour: {statut, coupes: {cle: {edition, statut, matchs, termines, tours, pro}}, maj}} (60 jours).
+    Seules les coupes qui ont des matchs (ou une collecte partielle) y figurent ; `matchs` exclut les reportés / annulés ; `termines` =
+    terminés ET collectés en entier ; `tours` = slugs ESPN des tours joués ; `pro` = un club de Ligue 1 / 2 joue (None si inconnu)."""
+    chemin = os.path.join(donnees, ETAT)
+    etat = _lire(chemin) or {}
+    ancien = etat.get(jour) or {}
+    coupes = dict(ancien.get("coupes") or {})
+    for cle, b in bilan.items():
+        coupes.pop(cle, None)
+        if b.get("matchs") or b.get("statut") == "partiel":
+            coupes[cle] = {"edition": b.get("edition"), "statut": b.get("statut"), "matchs": b.get("matchs", 0),
+                           "termines": b.get("termines", 0), "tours": b.get("tours") or [], "pro": b.get("pro")}
+    etat[jour] = {"statut": statut_jour(coupes), "coupes": coupes, "maj": _horo(maintenant)}
+    limite = (maintenant.date() - timedelta(days=GARDE_JOURS)).isoformat()
+    etat = {j: v for j, v in sorted(etat.items()) if j >= limite}
+    os.makedirs(donnees, exist_ok=True)
+    with open(chemin, "w", encoding="utf-8") as f:
+        json.dump(etat, f, ensure_ascii=False, indent=1)
+    print(f"[ÉTAT] {jour} : {etat[jour]['statut'] if jour in etat else 'hors des ' + str(GARDE_JOURS) + ' jours gardés'} " +
+          ", ".join(f"{k} {v['termines']}/{v['matchs']}" for k, v in coupes.items()))
+    return etat
+
+
+# ------------------------------------------------------------------------------
+# Passage (un jour, toutes les coupes) et reconstitution
+# ------------------------------------------------------------------------------
+def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, maintenant: Optional[datetime] = None,
+                 avec_programme: bool = True, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
+                 pro: Optional[Dict[str, str]] = None, lecture_pro: Optional[Callable[[str], Dict[str, List[str]]]] = None
+                 ) -> Dict[str, Any]:
+    maintenant = maintenant or datetime.now(timezone.utc)
+    cles = cles or list(COUPES)
+    if pro is None:
+        pro = clubs_pro(donnees, maintenant, lecture_pro)
+    bilan = {cle: collecter(cle, jour, donnees, maintenant, False, pro, scoreboard) for cle in cles}
+    if avec_programme:
+        programme_du_jour(donnees, cles, maintenant, scoreboard)
+    return bilan
+
+
+def a_reconstituer(donnees: str, cles: List[str], maintenant: datetime, du: Optional[str] = None,
+                   scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None) -> List[Tuple[str, str]]:
+    """[(jour, coupe)] : jours (heure de Paris) antérieurs à aujourd'hui avec au moins un match terminé, sans fichier publié, du plus
+    récent au plus ancien. Un scoreboard ESPN par jour depuis le début de la saison (`du` ; Trophée : DEBUT_RECONSTITUTION)."""
+    scoreboard = scoreboard or ligues.scoreboard
+    auj = maintenant.astimezone(_PARIS).date()
+    out: List[Tuple[str, str]] = []
+    for cle in cles:
+        enregistrer([cle])
+        debut = date.fromisoformat(du or DEBUT_RECONSTITUTION.get(cle) or f"{ligues.saison_de(auj.isoformat())}-08-01")
+        jours = set()
+        d = debut
+        while d < auj:
+            evs, st = scoreboard(cle, d.isoformat())
+            for ev in evs:
+                if ((ev.get("status") or {}).get("type") or {}).get("completed"):
+                    j = ligues._jour_paris(ev.get("date", ""))
+                    if j and j < auj.isoformat():
+                        jours.add((j, edition_de(cle, ev, j)))
+            d += timedelta(days=1)
+        for j, ed in jours:
+            if not os.path.exists(os.path.join(donnees, "coupes", cle, ed, f"{j}.json")):
+                out.append((j, cle))
+    return sorted(set(out), reverse=True)
+
+
+def reconstituer(donnees: str, cles: List[str], budget_min: float, du: Optional[str] = None) -> Dict[str, int]:
+    """Rejoue les jours passés sans fichier (même collecte, `reconstituee: true`) dans la limite du budget ; jamais d'état du jour ni de
+    notification. Reprenable : un jour déjà écrit n'est plus demandé."""
+    debut = datetime.now(timezone.utc)
+    todo = a_reconstituer(donnees, cles, debut, du)
+    print(f"[RECONSTITUTION] {len(todo)} jour(s) x coupe à reconstituer")
+    pro = clubs_pro(donnees, debut)
+    faits = 0
+    for jour, cle in todo:
+        if (datetime.now(timezone.utc) - debut).total_seconds() > budget_min * 60:
+            print(f"[RECONSTITUTION] budget de {budget_min} min atteint")
+            break
+        collecter(cle, jour, donnees, datetime.now(timezone.utc), True, pro)
+        faits += 1
+    restants = len(todo) - faits
+    print(f"[RECONSTITUTION] {faits} fait(s), {restants} restant(s)")
+    sortie = os.environ.get("GITHUB_OUTPUT")
+    if sortie:
+        with open(sortie, "a", encoding="utf-8") as f:
+            f.write(f"traites={faits}\nrestants={restants}\n")
+    return {"traites": faits, "restants": restants}
+
+
+# ------------------------------------------------------------------------------
+# Tests (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/)
+# ------------------------------------------------------------------------------
+def _fixture(nom: str) -> Dict[str, Any]:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "coupes_nationales", nom),
+              encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _test() -> None:
+    u = timezone.utc
+    # --- tours, éditions ---
+    assert tour_de("cdf", "seventh-round") == "7e tour" and tour_de("cdf", "eighth-round") == "8e tour"
+    assert tour_de("cdf", "round-of-64") == "32es de finale" and tour_de("cdf", "round-of-32") == "16es de finale"
+    assert tour_de("cdf", "round-of-16") == "8es de finale" and tour_de("cdf", "quarterfinals") == "Quarts de finale"
+    assert tour_de("cdf", "semifinals") == "Demi-finales" and tour_de("cdf", "final") == "Finale"
+    assert tour_de("cdf", "first-round") == "1er tour" and tour_de("cdf", "inconnu") == ""
+    assert tour_de("tdc", "2025-french-super-cup") == "Finale"
+    assert rang_tour("seventh-round") < rang_tour("round-of-64") < rang_tour("quarterfinals") < rang_tour("final") < rang_tour("x")
+    assert TOURS_DIRECT <= set(TOURS) and TOURS_REGIONAUX <= set(TOURS)
+    e7 = _fixture("scoreboard_cdf_20261115_7e_tour.json")["events"]
+    e32 = _fixture("scoreboard_cdf_20251219_32es.json")["events"]
+    eq = _fixture("scoreboard_cdf_20260304_quarts.json")["events"]
+    ef = _fixture("scoreboard_cdf_20260522_finale.json")["events"]
+    t25 = _fixture("scoreboard_tdc_20260108.json")["events"]
+    t26 = _fixture("scoreboard_tdc_20260816.json")["events"]
+    assert edition_de("cdf", e7[0], "2026-11-15") == "2026-27" and edition_de("cdf", e32[0], "2025-12-19") == "2025-26"
+    assert edition_de("tdc", t25[0], "2026-01-08") == "2025" and edition_de("tdc", t26[0], "2026-08-16") == "2026"
+    assert edition_de("cdf", {}, "2026-11-15") == "2026-27" and edition_de("cdf", {}, "2027-03-01") == "2026-27"   # repli : la saison du jour
+    # --- un match : tour, tirs au but (ESPN `shootoutScore`), niveau des clubs pros ---
+    pro = {"175": "L1", "2502": "L1"}
+    pen = next(m for m in (match_cn("cdf", ev, "2026-11-15") for ev in e7) if m.get("tab"))
+    assert pen["stage"] == "knockout" and pen["tour_slug"] == "seventh-round" and pen["round"]["name"] == "7e tour" \
+        and pen["tab"] == [1, 3] and pen["penalties"] == "1-3" and pen["flux"] == "reduit" and pen["source"] == "ESPN" \
+        and pen["finished"] and pen["edition"] == "2026-27" and pen["home_team"]["is_french"], pen
+    mf = match_cn("cdf", ef[0], "2026-05-22", pro)
+    assert (mf["home_team"]["name"], mf["home_team"]["score"], mf["away_team"]["name"], mf["away_team"]["score"]) == ("Lens", 3, "Nice", 1)
+    assert mf["home_team"]["niveau"] == "L1" and mf["away_team"]["niveau"] == "L1" and "tab" not in mf and mf["tour_court"] == "Finale"
+    mq = match_cn("cdf", eq[0], "2026-03-04", pro)
+    assert mq["tab"] == [5, 6] and mq["status"] == "Terminé" and mq["tour_court"] == "Quarts de finale" and "niveau" not in mq["home_team"]
+    mt = match_cn("tdc", t25[0], "2026-01-08")
+    assert mt["tab"] == [4, 1] and mt["tour_court"] == "Finale" and mt["edition"] == "2025" and mt["date"] == "2026-01-08"
+    assert mt["home_team"]["official_name"] == "Paris Saint-Germain" and mt["home_team"]["score"] == 2 and mt["away_team"]["score"] == 2
+    assert match_cn("tdc", t26[0], "2026-08-16")["edition"] == "2026"
+
+    # --- collecte d'un jour (réseau simulé : ligues._get) ---
+    scoreboards = {("cdf", "2026-11-15"): e7, ("cdf", "2025-12-19"): e32, ("cdf", "2026-03-04"): eq, ("tdc", "2026-01-08"): t25}
+
+    def sb(cle: str, j: str) -> Tuple[list, str]:
+        return scoreboards.get((cle, j), []), "ok"
+
+    appels: List[str] = []
+
+    def faux_get(url: str) -> Tuple[Optional[Any], str]:
+        appels.append(url)
+        if "/summary?" in url:
+            return {"gameInfo": {"venue": {"fullName": "Stade test"}}, "rosters": []}, "ok"      # 7e tour : aucune compo
+        if "/plays?" in url:
+            return {"items": [], "pageCount": 0}, "ok"
+        if "/statistics" in url:
+            return None, "absent"
+        if "/roster" in url:
+            return None, "absent"
+        return None, "erreur"
+
+    reel = ligues._get
+    ligues._get = faux_get
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            soir = datetime(2026, 11, 15, 22, 0, tzinfo=u)
+            b = collecter("cdf", "2026-11-15", d, soir, False, {"134085": "L2"}, sb)
+            assert (b["statut"], b["matchs"], b["termines"], b["edition"], b["tours"], b["pro"]) == \
+                ("complet", 6, 6, "2026-27", ["seventh-round"], True), b
+            f = _lire(os.path.join(d, "coupes", "cdf", "2026-27", "2026-11-15.json"))
+            ms = f["competitions"]["cdf"]["matches"]
+            assert len(ms) == 6 and all(m["flux"] == "reduit" and m["source"] == "ESPN" and m["momentum"] == [] for m in ms)
+            assert all(m["stats"] == {"all": [], "1st": [], "2nd": []} and m["players"] == {} for m in ms)
+            assert sum(1 for m in ms if m.get("tab")) == 2 and f["competitions"]["cdf"]["standings_source"] == "absent"
+            idx = _lire(os.path.join(d, "coupes", "cdf", "2026-27", "index.json"))
+            assert idx[0]["par_tour"] == {"7e tour": 6} and idx[0]["pro"] is True and idx[0]["termines"] == 6
+            assert _lire(os.path.join(d, "coupes", "index.json")) == {"cdf": {"nom": "Coupe de France", "editions": ["2026-27"],
+                                                                              "defaut": "2026-27"}}
+            n = len(appels)
+            # un match complet n'est jamais recollecté
+            b2 = collecter("cdf", "2026-11-15", d, soir, False, None, sb)
+            assert len(appels) == n and b2["nouveaux"] == 0 and b2["ecrit"] is False and b2["pro"] is None
+            # fini depuis moins de 2 h : en attente, jour partiel
+            tot = datetime(2026, 11, 15, 14, 30, tzinfo=u)
+            with tempfile.TemporaryDirectory() as d2:
+                b3 = collecter("cdf", "2026-11-15", d2, tot, False, None, sb)
+                assert b3["statut"] == "partiel" and b3["termines"] < b3["matchs"] and b3["matchs"] == 6, b3
+                ms3 = _lire(os.path.join(d2, "coupes", "cdf", "2026-27", "2026-11-15.json"))["competitions"]["cdf"]["matches"]
+                assert any(m.get("en_attente") for m in ms3)
+            # jour sans match / scoreboard illisible
+            assert collecter("cdf", "2026-11-16", d, soir, False, None, sb)["statut"] == "aucun_match"
+            assert collecter("cdf", "2026-11-16", d, soir, False, None, lambda c, j: ([], "erreur"))["statut"] == "partiel"
+            # Trophée : édition de la source, tirs au but, 1 match
+            bt = collecter("tdc", "2026-01-08", d, datetime(2026, 1, 9, 6, 0, tzinfo=u), False, None, sb)
+            assert (bt["statut"], bt["edition"], bt["matchs"], bt["tours"]) == ("complet", "2025", 1, ["2025-french-super-cup"]), bt
+            assert _lire(os.path.join(d, "coupes", "index.json"))["tdc"]["editions"] == ["2025"]
+            # reconstituée : marque posée
+            collecter("cdf", "2025-12-19", d, datetime(2026, 2, 1, tzinfo=u), True, None, sb)
+            assert _lire(os.path.join(d, "coupes", "cdf", "2025-26", "2025-12-19.json"))["reconstituee"] is True
+            assert _lire(os.path.join(d, "coupes", "index.json"))["cdf"]["editions"] == ["2026-27", "2025-26"]
+
+            # --- état : coupes avec matchs seulement, 60 jours, fusion d'une coupe à la fois ---
+            e = ecrire_etat(d, "2026-11-15", {"cdf": b, "tdc": {"statut": "aucun_match", "matchs": 0, "termines": 0}}, soir)
+            assert e["2026-11-15"]["coupes"] == {"cdf": {"edition": "2026-27", "statut": "complet", "matchs": 6, "termines": 6,
+                                                         "tours": ["seventh-round"], "pro": True}} and e["2026-11-15"]["statut"] == "complet"
+            e = ecrire_etat(d, "2026-11-15", {"tdc": {"statut": "partiel", "matchs": 1, "termines": 0, "edition": "2026", "tours": []}}, soir)
+            assert sorted(e["2026-11-15"]["coupes"]) == ["cdf", "tdc"] and e["2026-11-15"]["statut"] == "partiel"
+            e = ecrire_etat(d, "2026-11-16", {}, soir)
+            assert e["2026-11-16"] == {"statut": "aucun_match", "coupes": {}, "maj": "2026-11-15T22:00:00Z"}
+            e = ecrire_etat(d, "2026-12-20", {}, datetime(2026, 12, 20, tzinfo=u))
+            assert "2026-11-15" in e
+            e = ecrire_etat(d, "2027-02-02", {}, datetime(2027, 2, 2, tzinfo=u))
+            assert "2026-11-15" not in e
+
+            # --- programme : matchs à venir, jamais de tour deviné ---
+            futur = {**e32[0], "id": "999", "date": "2026-12-19T19:45Z",
+                     "status": {"type": {"name": "STATUS_SCHEDULED", "state": "pre", "completed": False}}}
+            futur["competitions"] = [{**e32[0]["competitions"][0], "status": {"type": {"name": "STATUS_SCHEDULED", "state": "pre",
+                                                                                      "completed": False}}}]
+            futur["season"] = {"year": 2026, "slug": "round-of-64"}
+            inconnu = {**futur, "id": "998", "season": {"year": 2026, "slug": "tour-qui-n-existe-pas"}}
+            termine = {**e7[0], "id": "997"}
+            pj = programme("cdf", [futur, inconnu, termine], datetime(2026, 12, 11, 12, tzinfo=u))
+            assert [(x["id"], x["tour"], x["date"]) for x in pj["matchs"]] == [("espn-998", "", "2026-12-19"), ("espn-999", "32es de finale", "2026-12-19")] \
+                or [x["id"] for x in pj["matchs"]] == ["espn-998", "espn-999"], pj
+            assert all("score" not in x["home_team"] and x["stage"] == "knockout" for x in pj["matchs"])
+            vus: List[str] = []
+
+            def sb_prog(cle: str, j: str) -> Tuple[list, str]:
+                vus.append(j)
+                return ([futur] if j == "2026-12-19" else []), "ok"
+            now = datetime(2026, 12, 11, 12, tzinfo=u)
+            programme_du_jour(d, ["cdf"], now, sb_prog)
+            assert len(vus) == PROGRAMME_JOURS + 2 and vus[0] == "2026-12-10"
+            p = _lire(os.path.join(d, "coupes", "cdf", "2026-27", "programme.json"))
+            assert p["edition"] == "2026-27" and [x["id"] for x in p["matchs"]] == ["espn-999"] and p["matchs"][0]["tour"] == "32es de finale"
+            vus.clear()
+            programme_du_jour(d, ["cdf"], now, sb_prog)
+            assert vus == []                                          # une lecture par jour et par coupe
+            programme_du_jour(d, ["cdf"], now + timedelta(days=1), lambda c, j: ([], "erreur"))
+            assert len(_lire(os.path.join(d, "coupes", "cdf", "2026-27", "programme.json"))["matchs"]) == 1   # lecture en erreur : rien ne change
+            programme_du_jour(d, ["cdf"], now + timedelta(days=2), lambda c, j: ([], "ok"))
+            assert _lire(os.path.join(d, "coupes", "cdf", "2026-27", "programme.json"))["matchs"] == []    # plus rien d'annoncé : vidé
+
+            # --- reconstitution : jours terminés sans fichier (Trophée depuis le 1er août 2025) ---
+            with tempfile.TemporaryDirectory() as d3:
+                def sb_rec(cle: str, j: str) -> Tuple[list, str]:
+                    return {("cdf", "2026-11-15"): e7, ("tdc", "2026-01-08"): t25, ("tdc", "2026-08-16"): t26}.get((cle, j), []), "ok"
+                auj = datetime(2026, 12, 11, 8, tzinfo=u)
+                todo = a_reconstituer(d3, ["cdf", "tdc"], auj, None, sb_rec)
+                assert todo == [("2026-11-15", "cdf"), ("2026-08-16", "tdc"), ("2026-01-08", "tdc")], todo
+                collecter("tdc", "2026-01-08", d3, auj, True, None, sb_rec)
+                assert a_reconstituer(d3, ["tdc"], auj, None, sb_rec) == [("2026-08-16", "tdc")]
+                assert a_reconstituer(d3, ["cdf"], auj, "2026-11-16", sb_rec) == []
+    finally:
+        ligues._get = reel
+    # --- clubs pros : cache quotidien, panne = cache, jamais par nom ---
+    with tempfile.TemporaryDirectory() as d:
+        l1 = {str(i): ["x"] for i in range(18)}
+        l2 = {str(100 + i): ["y"] for i in range(18)}
+        r = clubs_pro(d, datetime(2026, 12, 11, 8, tzinfo=u), lambda lg: l1 if lg == "fl1" else l2)
+        assert r["0"] == "L1" and r["100"] == "L2" and len(r) == 36
+        assert clubs_pro(d, datetime(2026, 12, 11, 20, tzinfo=u), lambda lg: 1 / 0) == r                    # relu le même jour : aucune requête
+        assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) == r                       # panne : fichier de la veille
+        assert clubs_pro(tempfile.mkdtemp(), datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) is None   # ni l'un ni l'autre : inconnu
+    assert "cdf" not in ligues.PRINCIPAUX and "cdf" not in ligues.SECONDAIRES
+    print("[OK] coupes_nationales : tests passés")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="Coupe de France et Trophée des champions : collecte d'un jour -> dépôt de données")
+    ap.add_argument("--date", help="AAAA-MM-JJ (jour de Paris ; défaut : aujourd'hui, heure UTC)")
+    ap.add_argument("--du", help="première date d'une plage (avec --au) ; avec --reconstituer : début du balayage")
+    ap.add_argument("--au")
+    ap.add_argument("--donnees", default="../donnees-football")
+    ap.add_argument("--coupes", default=",".join(COUPES))
+    ap.add_argument("--etat", action="store_true", help="écrire etat_coupes_nationales.json (collecte quotidienne)")
+    ap.add_argument("--sans-programme", action="store_true", help="ne pas relire le programme des matchs à venir")
+    ap.add_argument("--reconstituer", action="store_true", help="rejouer les jours passés sans fichier")
+    ap.add_argument("--budget-min", type=float, default=40)
+    ap.add_argument("--test", action="store_true")
+    a = ap.parse_args()
+    if a.test:
+        _test()
+        raise SystemExit(0)
+    cles = a.coupes.split(",")
+    if a.reconstituer:
+        reconstituer(a.donnees, cles, a.budget_min, a.du)
+        raise SystemExit(0)
+    if a.du and a.au:
+        d, fin = date.fromisoformat(a.du), date.fromisoformat(a.au)
+        jours = []
+        while d <= fin:
+            jours.append(d.isoformat())
+            d += timedelta(days=1)
+    else:
+        jours = [a.date or datetime.now(timezone.utc).date().isoformat()]
+    for j in jours:
+        b = traiter_jour(j, a.donnees, cles, avec_programme=not a.sans_programme)
+        if a.etat:
+            ecrire_etat(a.donnees, j, b, datetime.now(timezone.utc))
