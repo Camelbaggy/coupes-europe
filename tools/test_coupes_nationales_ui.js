@@ -75,6 +75,18 @@ const { chromium, devices } = require('playwright');
   ok(new URL(page.url()).searchParams.get('tour') === '7e-tour', 'URL ?tour=7e-tour');
   ok((await page.$$('#matches-grid-container .match-tile')).length > 50, '7e tour : ' + (await page.$$('#matches-grid-container .match-tile')).length + ' matchs');
   await page.screenshot({ path: `${out}/05-cdf-7e-tour.png` });
+  // Niveau des équipes (N2, R3, L1…) : petit badge atténué après le nom, d'après Wikipédia / ESPN (rien si absent)
+  const niveaux = await page.$$eval('#matches-grid-container .tile-team-name .niv', e => e.map(x => x.textContent.trim()));
+  ok(niveaux.length > 50, 'niveau : ' + niveaux.length + ' badges dans les résultats du 7e tour');
+  ok(niveaux.every(n => /^(L[1-3]|N[1-3]|R[1-9]|D[1-9])$/.test(n)), 'niveau : codes seuls (' + [...new Set(niveaux)].sort().join(' ') + ')');
+  const couleurNiv = await page.$eval('#matches-grid-container .niv', e => { const c = getComputedStyle(e), n = getComputedStyle(e.parentElement); return { c: c.color, n: n.color, taille: parseFloat(c.fontSize), tn: parseFloat(n.fontSize) }; });
+  ok(couleurNiv.c !== couleurNiv.n && couleurNiv.taille < couleurNiv.tn, 'niveau : texte atténué et plus petit que le nom (' + JSON.stringify(couleurNiv) + ')');
+  ok(await page.$$eval('#matches-grid-container .match-tile', t => t.every(x => x.scrollWidth <= x.clientWidth + 1)), 'niveau : aucune tuile ne déborde');
+  await page.click('#grid-hint .info-btn'); await page.waitForTimeout(200);
+  ok(/Wikipédia \(CC BY-SA\)/.test(await texte('#info-pop')) && /L1 \/ L2 d'après ESPN/.test(await texte('#info-pop')), 'niveau : info-bulle de la section Résultats : ' + (await texte('#info-pop')).slice(0, 160));
+  await page.screenshot({ path: `${out}/05b-cdf-niveaux-info.png` });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+  ok(await debord() <= 0, 'niveau : pas de débordement horizontal');
   // Un tour à venir (programme)
   const futur = tours.find(t => /à venir$/.test(t.t));
   if (futur) {
@@ -83,6 +95,9 @@ const { chromium, devices } = require('playwright');
     await page.waitForSelector('#prog-section:not([hidden]) .match-tile.prog', { timeout: 15000 });
     ok(await page.isHidden('#results-section'), 'tour à venir : programme sans résultats (' + futur.t + ')');
     ok(/Programme/.test(await texte('#prog-title')), 'tour à venir : section « Programme »');
+    const nivProg = await page.$$eval('#prog-container .tile-team-name .niv', e => e.map(x => x.textContent.trim()));
+    ok(nivProg.length > 0 && nivProg.every(n => /^(L[1-3]|N[1-3]|R[1-9]|D[1-9])$/.test(n)), 'niveau : badges dans le programme (' + nivProg.length + ')');
+    ok(await debord() <= 0, 'niveau : programme sans débordement');
     await page.screenshot({ path: `${out}/06-cdf-avenir.png` });
     await page.click('#tour-btn'); await page.waitForSelector('#tour-modal.open'); await page.waitForTimeout(250);
     await page.click('#tour-list .tour-opt[data-id="8e-tour"]'); await page.waitForTimeout(700);
@@ -97,6 +112,8 @@ const { chromium, devices } = require('playwright');
   ok(/ESPN ne publie pas le déroulé/.test(deroule) && /ESPN ne publie pas le détail des buts/.test(await texte('#modal-body-content')) === false, 'Déroulé d\'un match sans détail : ' + deroule.slice(0, 140));
   ok(/Tirs au but : 4-3/.test(deroule) && /Stade/.test(deroule), 'Déroulé : stade et tirs au but affichés malgré l\'absence de détail');
   await page.screenshot({ path: `${out}/07-cdf-match-deroule.png` });
+  const nivEntete = await page.$$eval('#modal-home-name .niv, #modal-away-name .niv', e => e.map(x => x.textContent.trim()));
+  ok(nivEntete.length >= 1 && nivEntete.every(n => /^(L[1-3]|N[1-3]|R[1-9]|D[1-9])$/.test(n)), 'niveau : en-tête de la fiche de match (' + nivEntete.join(', ') + ')');
   await page.click('#match-modal .subtab-btn[data-view="lineups"]'); await page.waitForTimeout(300);
   ok(await page.$('#modal-body-content .pitch-container') !== null || /indisponibles/.test(await texte('#modal-body-content')), 'Compos : terrain ou « indisponibles »');
   await page.click('#match-modal .subtab-btn[data-view="stats"]'); await page.waitForTimeout(400);

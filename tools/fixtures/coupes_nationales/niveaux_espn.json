@@ -1,0 +1,190 @@
+{
+ "jours": {
+  "2026-11-04": [
+   {
+    "match_id": "espn-134140134141",
+    "date": "2026-11-04",
+    "home_team": {
+     "id": "espn-134140",
+     "espn_id": "134140",
+     "name": "SCMahault",
+     "official_name": "Sporting Club Baie-Mahault",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    },
+    "away_team": {
+     "id": "espn-134141",
+     "espn_id": "134141",
+     "name": "Abymes",
+     "official_name": "Siroco Les Abymes",
+     "country": "FRA",
+     "is_french": true,
+     "score": 1
+    }
+   }
+  ],
+  "2026-11-14": [
+   {
+    "match_id": "espn-1340827733",
+    "date": "2026-11-14",
+    "home_team": {
+     "id": "espn-134082",
+     "espn_id": "134082",
+     "name": "Cestas",
+     "official_name": "Sag Cestas",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    },
+    "away_team": {
+     "id": "espn-7733",
+     "espn_id": "7733",
+     "name": "Bayonne",
+     "official_name": "Bayonne",
+     "country": "FRA",
+     "is_french": true,
+     "score": 1
+    }
+   },
+   {
+    "match_id": "espn-1890621804",
+    "date": "2026-11-14",
+    "home_team": {
+     "id": "espn-18906",
+     "espn_id": "18906",
+     "name": "Le Puy",
+     "official_name": "Le Puy",
+     "country": "FRA",
+     "is_french": true,
+     "score": 4
+    },
+    "away_team": {
+     "id": "espn-21804",
+     "espn_id": "21804",
+     "name": "Diables Noirs",
+     "official_name": "Diables Noirs",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    }
+   }
+  ],
+  "2026-11-15": [
+   {
+    "match_id": "espn-13407610683",
+    "date": "2026-11-15",
+    "home_team": {
+     "id": "espn-134076",
+     "espn_id": "134076",
+     "name": "Tefana",
+     "official_name": "AS Tefana",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    },
+    "away_team": {
+     "id": "espn-10683",
+     "espn_id": "10683",
+     "name": "Thionville",
+     "official_name": "Thionville",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    }
+   },
+   {
+    "match_id": "espn-1939010693",
+    "date": "2026-11-15",
+    "home_team": {
+     "id": "espn-19390",
+     "espn_id": "19390",
+     "name": "Stade Pontivy",
+     "official_name": "Stade Pontivy",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    },
+    "away_team": {
+     "id": "espn-10693",
+     "espn_id": "10693",
+     "name": "Plabennec",
+     "official_name": "Plabennec",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    }
+   }
+  ],
+  "2026-11-28": [
+   {
+    "match_id": "espn-1341193267",
+    "date": "2026-11-28",
+    "home_team": {
+     "id": "espn-134119",
+     "espn_id": "134119",
+     "name": "Furiani",
+     "official_name": "Furiani-Agliani",
+     "country": "FRA",
+     "is_french": true,
+     "score": 0
+    },
+    "away_team": {
+     "id": "espn-3267",
+     "espn_id": "3267",
+     "name": "Nancy",
+     "official_name": "AS Nancy Lorraine",
+     "country": "FRA",
+     "is_french": true,
+     "score": 2
+    }
+   }
+  ]
+ },
+ "programme": [
+  {
+   "id": "espn-1",
+   "date": "2026-12-19",
+   "home_team": {
+    "id": "espn-274",
+    "espn_id": "274",
+    "name": "Montpellier",
+    "official_name": "Montpellier",
+    "country": "FRA",
+    "is_french": true
+   },
+   "away_team": {
+    "id": "espn-21769",
+    "espn_id": "21769",
+    "name": "La Tamponnaise",
+    "official_name": "La Tamponnaise",
+    "country": "FRA",
+    "is_french": true
+   }
+  },
+  {
+   "id": "espn-2",
+   "date": "2026-12-18",
+   "home_team": {
+    "id": "espn-7733",
+    "espn_id": "7733",
+    "name": "Bayonne",
+    "official_name": "Bayonne",
+    "country": "FRA",
+    "is_french": true
+   },
+   "away_team": {
+    "id": "espn-7868",
+    "espn_id": "7868",
+    "name": "Angers",
+    "official_name": "Angers",
+    "country": "FRA",
+    "is_french": true
+   }
+  }
+ ],
+ "pro": {
+  "3267": "L2",
+  "7868": "L1"
+ }
+}
