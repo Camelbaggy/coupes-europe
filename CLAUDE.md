@@ -60,6 +60,8 @@ python run_internationales.py --date 2026-11-15 --donnees /tmp/donnees --etat   
 python veille_ligues.py --test                           # veille des championnats ET des compétitions internationales (sans réseau)
 python fiches_internationales.py --test                 # fiches de nations / clubs du monde / joueurs internationaux (sans réseau ; fixtures réelles : tools/fixtures/fiches_internationales/)
 python fiches_internationales.py --donnees DIR [--coupes DIR] [--budget-joueurs 6] [--sans-wiki]   # internationales/fiches/ d'après les fichiers de jour de DIR (reprenable)
+node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : Éditions passées (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international réduit, PSG -> fiche fusionnée
+python tools/serveur_essai.py 8795 [cache]             # serveur d'essai : le dépôt + /donnees/ = Pages de donnees-football (cache disque) ; `?donnees=donnees/`
 python histoire_internationale.py --test               # historique des compétitions internationales : finales / poule finale / hôte / bilans sur 19 fixtures réelles (sans réseau)
 python histoire_internationale.py --donnees DIR [--comps cdm,euro,ldn,cdmc,ci] [--budget-min 45] [--cache DIR] [--relire]   # résultats de TOUTES les éditions -> DIR/internationales/historique/ (reprenable, ~77 requêtes, ~1 min) ; --derives : equipes/ + index.json seuls (sans réseau)
 ```
@@ -535,8 +537,27 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   `encyclo_joueurs.relier`) ; liens vers les fiches de club / de championnat par id identique seulement. Budget : 60 % joueurs, 40 % sélections et clubs ; 429 Wikimedia =
   `Retry-After` puis suite au passage suivant. Mesuré le 26/11/2026 (6 éditions, 1 007 matchs) : 86 nations (86 rapprochées, 0 ambiguë), 22 clubs créés + 12
   correspondances, 4 040 fiches de joueur, 425 fusions prouvées, 0 ambiguë ; 19 Mo bruts (joueurs 15,6 Mo / 2,1 Mo gzip).
-- À faire (étude § 5) : résumés (IA pour les nouveaux matchs de la France, déterministes pour les anciens), interface de l'historique et des fiches (fiches de sélection,
-  onglet Histoire des équipes nationales : lecture de `internationales/historique/`), éliminatoires de l'Euro 2028 / Coupe du monde 2030 dès leur publication.
+- **Interface de l'historique et des fiches (11/12/2026, bloc `INTERNATIONALES` d'`index.html`)** : la page ne fait que lire `internationales/historique/` et `internationales/fiches/`
+  (`fcJson`, cache par chemin ; `loadIntlRef` charge l'index des sélections, `historique/index.json` et `clubs/correspondances.json` avec l'index des clubs).
+  (A) **Éditions passées** : barre `#intl-nav` « Cette édition | Éditions passées » (mêmes `vueLigue` / `majVueLigue` / `choisirVueLigue` / `renderHistLigue` que les championnats) ;
+  `renderHistIntl` -> `histIntlHtml` : choix de l'édition (`?c=cdm&vue=histo&edition=1998`, `histIntlChoix`), palmarès repliable (vainqueur, finaliste, score de la ou des finales
+  « Brésil 0-3 France », « 1-1, rejoué 2-0 », hôtes, drapeaux d'époque par `flag()`, « ? non déterminé » tel quel, lignée « … puis … » sans fusion), phase finale (tableau statique `.bracket`
+  quand tous les tours sont reconnus par `rangTour`, sinon liste par tour), groupes (LISTE de matchs : les classements de groupe des éditions passées ne sont PAS publiés,
+  la page n'en recalcule jamais ; info-bulle), poule finale de 1950 (table publiée), éliminatoires rendus à l'ouverture (`histQToggle`). (B) **Fiche de nation** : `#nation-modal` /
+  `#nation-sheet` (mêmes classes `club-*`, `attachSheetDrag`, `attachTabSwipe`, `bringToFront`, dans `SHEET_IDS`), `openNation(code)`, onglets Aperçu (forme, prochain match, bilan, confédération /
+  fédération / stade Wikidata, extrait Wikipédia CC BY-SA), Matchs (`matchsIntlHtml` : groupés par compétition / édition, score cliquable -> `openMatchIntl` si le fichier de jour existe), Stats (`statsIntlHtml` :
+  `couverture` en « (sur N m.) » + info-bulle), Effectif (calculé, `openJoueurIntl`), Histoire (`nationHistoireHtml` : palmarès, bilans phase finale / éliminatoires, meilleur parcours, lignée) ; une
+  équipe sans fiche (RFA, URSS…) n'a que l'onglet Histoire. (C) **Joueur international** : `openJoueurIntl(id)` lit le fichier `joueurs/<NN>.json` (`NN = crc32(id) mod 64`, `crc32` en JS = zlib),
+  sinon l'`alias` de `joueurs/index.json` (1,1 Mo, chargé seulement dans ce cas) ; fiche réduite dans `#player-sheet` (équipes, club seulement si `liens` prouvés par identifiant, cumuls, matchs, photo
+  Commons avec crédit via `encJoueur`) ; `lienJoueurIntl` ajoute « Fiche internationale du joueur » sur les fiches de match / de club quand le MÊME identifiant a une fiche. (D) **Regroupement des
+  fiches d'équipes** : `equipeLien(t, html)` selon `ctxComp` (compétition du match affiché) : sélection -> `nationLink(code)` ; club du monde -> `cibleClub(t)` = fiche FUSIONNÉE d'après
+  `correspondances.json` (ids de fiche publiés, jamais un nom), sinon fiche `clubs/<id>.json` du club du monde (`hasClub` inclut `source: 'intl'`, `loadClub` / `adapterClubIntl`) ; id `fifa-<n>`
+  d'un programme ou d'un historique relié à l'id ESPN SEULEMENT par une paire prouvée (`fifa_id` des correspondances, de l'index des clubs ou d'un match qui porte les deux : `noterPaire`,
+  `fifaEspn`). Les matchs de CdM des clubs / Coupe intercontinentale s'ajoutent à l'onglet Matchs de la fiche principale (`enrichirClubIntl` : `matchs` de la correspondance, sinon résultats seuls de
+  `historique/equipes/fifa-<id>.json`). `fiches_internationales.py` publie `fifa_id`, `espn_id` et `matchs` dans chaque correspondance (la page retombe sur l'historique tant que la passe
+  « Fiches » n'a pas été rejouée). Cause du bug PSG d'origine : `correspondances.json` n'était lu nulle part. Essai : `tools/test_histoire_internationale_ui.js` (+ `tools/serveur_essai.py`).
+- À faire (étude § 5) : résumés (IA pour les nouveaux matchs de la France, déterministes pour les anciens), classements de groupe des éditions passées (à publier côté Python), éliminatoires de
+  l'Euro 2028 / Coupe du monde 2030 dès leur publication.
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
