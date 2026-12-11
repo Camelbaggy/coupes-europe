@@ -85,7 +85,7 @@ const { chromium, devices } = require('playwright');
   await tuile.click();
   await page.waitForSelector('#match-modal.open');
   ok(/Phase de groupes/.test(await page.textContent('#modal-round')) && /Groupe I/.test(await page.textContent('#modal-round')), 'en-tête de fiche : ' + await page.textContent('#modal-round'));
-  ok(!(await page.$('#match-modal .club-link')), 'aucun lien de club pour une sélection');
+  ok(!(await page.$('#match-modal .club-link[onclick*="openClub"]')) && !!(await page.$('#match-modal .club-link[onclick*="openNation"]')), 'sélection : lien vers la fiche de nation (jamais vers une fiche de club)');
   ok(((await page.textContent('#modal-body-content')).match(/'/g) || []).length > 3, 'déroulé affiché');
   await page.click('[data-view="stats"]'); await page.waitForTimeout(300);
   const st = await page.textContent('#modal-body-content');

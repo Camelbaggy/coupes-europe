@@ -1160,6 +1160,18 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
 
     # --- clubs du monde
     corr = correspondre_clubs(ident_clb, index_champ, index_uefa)
+    # Un club qui a déjà une fiche (championnat / UEFA) garde SA fiche : on y rattache ses identifiants FIFA / ESPN (lus sur l'équipe du match, donc
+    # prouvés) et ses matchs de compétitions mondiales, que la page ajoute à l'onglet Matchs de la fiche principale. Les programmes FIFA ne
+    # portent que `fifa-<id>` : sans `fifa_id` ici, la page ne pourrait pas relier ces clubs.
+    for tid, c in corr.items():
+        e = ident_clb.get(tid) or {}
+        for k in ("fifa_id", "espn_id"):
+            if e.get(k):
+                c[k] = e[k]
+        lg = [x for x in (ligne_match(m, tid) for m in clb.get(tid, [])) if x]
+        lg.sort(key=lambda x: (x["jour"], x["match_id"]))
+        if lg:
+            c["matchs"] = lg
     nouveaux = {tid: e for tid, e in ident_clb.items() if tid not in corr}
     anc_clb = {tid: _lire(os.path.join(base, "clubs", f"{tid}.json")) or {} for tid in nouveaux}
     wd_clb: Dict[str, Dict[str, Any]] = {}
@@ -1227,7 +1239,8 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
         vues_clb[tid] = f
         index_clb.append({k: v for k, v in {"id": tid, "nom": e["nom"], "nom_court": e["nom_court"], "pays": f.get("pays"), "code_pays": f.get("code_pays"),
                                             "drapeau": f.get("drapeau"), "francais": f["francais"], "logos": f.get("logos"),
-                                            "competitions": f["competitions"], "fichier": f"{DOSSIER}/clubs/{tid}.json", "couleurs": coul}.items()
+                                            "competitions": f["competitions"], "fichier": f"{DOSSIER}/clubs/{tid}.json", "couleurs": coul,
+                                            "fifa_id": f.get("fifa_id"), "espn_id": f.get("espn_id")}.items()
                           if v not in (None, "")})
 
     # --- écriture
@@ -1607,6 +1620,8 @@ def _test() -> None:
         assert barrios["naissance"] == "2003-06-15" and barrios["total"]["buts"] == 2 and barrios["equipes"][0]["type"] == "club"
         # clubs du monde : Atlético = correspondance (aucune fiche créée), Seattle = fiche créée
         cc = _lire(os.path.join(base, "clubs", "correspondances.json"))["correspondances"]
+        assert cc["espn-1068"].get("espn_id") == "1068" and isinstance(cc["espn-1068"].get("matchs"), list) and cc["espn-1068"]["matchs"], "correspondance : ids FIFA / ESPN et matchs rattachés"
+        assert all(x["comp"] and x["edition"] and x["jour"] and x["adversaire"]["id"] for x in cc["espn-1068"]["matchs"])
         assert set(cc) == {"espn-1068"} and os.path.exists(os.path.join(base, "clubs", "espn-9726.json")) and not os.path.exists(os.path.join(base, "clubs", "espn-1068.json"))
         sea = _lire(os.path.join(base, "clubs", "espn-9726.json"))
         assert sea["matchs"][0]["pour"] == 1 and sea["matchs"][0]["contre"] == 3 and sea["matchs"][0]["resultat"] == "D" and "wikidata" in sea

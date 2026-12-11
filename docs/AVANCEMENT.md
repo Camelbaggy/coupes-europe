@@ -1,6 +1,6 @@
 # Avancement du projet Coupes d'Europe + championnats (point de reprise)
 
-Dernière mise à jour : 26 novembre 2026 (7 h 15 UTC). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
+Dernière mise à jour : 11 décembre 2026 (interface de l'historique et des fiches internationales : voir plus bas). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
@@ -52,6 +52,17 @@ même : `python direct_clubs.py --veille` vers 15 h 40 UTC) ; Ligue des nations 
 matchs de la France, déterministes pour les anciens), fiches de sélection et historique (FIFA depuis 1930, UEFA depuis 1960), classement
 d'un groupe à une date passée, alerte ntfy d'échec de la collecte internationale, éliminatoires Euro 2028 / CdM 2030 quand l'UEFA les publie,
 puis autres continents et amicaux.
+
+- **11/12/2026 : interface de l'historique et des fiches internationales** (branche locale, pas encore poussée). (A) Barre « Cette édition | Éditions passées »
+  (`#intl-nav`, même mécanique que `#ligue-nav`) dans cdm / euro / ldn / cdmc / ci : `?c=cdm&vue=histo&edition=1998`, palmarès repliable (vainqueur, finaliste, score
+  de la finale, hôte, drapeaux d'époque, « ? non déterminé », lignée), puis tableau final / liste par tour, groupes (matchs seulement), éliminatoires (rendus à l'ouverture),
+  poule finale de 1950. (B) Fiche de nation `#nation-sheet` (5 onglets, `openNation(code)`). (C) Fiche réduite de joueur international (`openJoueurIntl`, shard crc32 + `alias`).
+  (D) Regroupement des fiches de club : cause du bug « PSG de la Coupe intercontinentale non relié » = `correspondances.json` jamais lu par la page, clubs `source: 'intl'`
+  exclus de `hasClub` et illisibles par `loadClub`, ids `fifa-<n>` des programmes inconnus de l'index ; corrigé (`cibleClub`, `loadClub` des clubs du monde, `enrichirClubIntl`) ;
+  `fiches_internationales.py` publie désormais `fifa_id` / `espn_id` et les `matchs` de chaque correspondance. Test : `tools/test_histoire_internationale_ui.js`.
+  À vérifier après la prochaine passe « Fiches » de donnees-football : `correspondances.json` avec `fifa_id` / `matchs` (sinon la page retombe sur l'historique, résultats seuls) ;
+  classements de groupes des éditions passées NON publiés (rien n'est recalculé dans la page) ; `tools/test_accueil_ui.js` et `tools/test_histoire_ui.js` échouent déjà sans ces
+  changements avec les données du jour (première tuile de championnat sans fiche ouvrable / sélecteur `.hi-pal`), à reprendre séparément.
 
 ## À vérifier à la reprise
 
