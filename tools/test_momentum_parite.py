@@ -145,6 +145,8 @@ def main() -> int:
     src = open(os.path.join(RACINE, "index.html"), encoding="utf-8").read()
     m = re.search(r"const FLUX_REDUIT_CLES = new Set\(\[(.*?)\]\)", src)
     cles_js = set(re.findall(r"'(\w+)'", m.group(1))) if m else set()
+    import coupes_nationales  # noqa: E402  (cdf / tdc : enregistrés dans ligues.LIGUES à la demande, flux réduit)
+    coupes_nationales.enregistrer()
     cles_py = {k for k in ligues.LIGUES if ligues.flux_reduit(k)}
     if cles_js != cles_py:
         erreurs.append(f"FLUX_REDUIT_CLES (JS) {sorted(cles_js)} != ligues.flux_reduit {sorted(cles_py)}")
