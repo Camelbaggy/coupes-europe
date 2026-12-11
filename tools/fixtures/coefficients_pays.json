@@ -1,0 +1,144 @@
+{
+ "data": {
+  "members": [
+   {
+    "member": {
+     "countryCode": "ENG",
+     "countryName": "Angleterre"
+    },
+    "overallRanking": {
+     "position": 1,
+     "totalValue": 109.463,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "ITA",
+     "countryName": "Italie"
+    },
+    "overallRanking": {
+     "position": 2,
+     "totalValue": 94.874,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "ESP",
+     "countryName": "Espagne"
+    },
+    "overallRanking": {
+     "position": 3,
+     "totalValue": 89.368,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "GER",
+     "countryName": "Allemagne"
+    },
+    "overallRanking": {
+     "position": 4,
+     "totalValue": 87.545,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "FRA",
+     "countryName": "France"
+    },
+    "overallRanking": {
+     "position": 5,
+     "totalValue": 74.867,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "POR",
+     "countryName": "Portugal"
+    },
+    "overallRanking": {
+     "position": 6,
+     "totalValue": 71.15,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "BEL",
+     "countryName": "Belgique"
+    },
+    "overallRanking": {
+     "position": 7,
+     "totalValue": 66.25,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "NED",
+     "countryName": "Pays-Bas"
+    },
+    "overallRanking": {
+     "position": 8,
+     "totalValue": 58.229,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "TUR",
+     "countryName": "Turquie"
+    },
+    "overallRanking": {
+     "position": 9,
+     "totalValue": 55.475,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "GRE",
+     "countryName": "Grèce"
+    },
+    "overallRanking": {
+     "position": 10,
+     "totalValue": 48.012,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "NOR",
+     "countryName": "Norvège"
+    },
+    "overallRanking": {
+     "position": 14,
+     "totalValue": 42.612,
+     "targetSeasonYear": 2027
+    }
+   },
+   {
+    "member": {
+     "countryCode": "AUT",
+     "countryName": "Autriche"
+    },
+    "overallRanking": {
+     "position": 17,
+     "totalValue": 30.65,
+     "targetSeasonYear": 2027
+    }
+   }
+  ]
+ },
+ "meta": {
+  "collection": {
+   "totalElements": "55"
+  }
+ },
+ "_note": "Réponse réelle de comp.uefa.com/v2/coefficients (11/12/2026), allégée à 12 pays."
+}
