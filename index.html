@@ -204,14 +204,7 @@
     @media (prefers-reduced-motion: reduce) { .menu-ligne .live-badge::before { animation: none; } }
     .sport-lien:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
 
-    /* Accueil : derniers résultats + tuiles des compétitions */
-    #accueil h2.acc-h { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 4px 0 10px; font-weight: 700; }
     .acc-jour { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
-    .acc-bloc { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--c-accent, var(--accent-ucl)); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
-    .acc-bloc-h { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; background: none; border: none; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
-    .acc-bloc-h b { font-size: 0.95rem; }
-    .acc-bloc-h small { color: var(--text-muted); font-size: 0.75rem; display: block; font-weight: 500; }
-    .acc-bloc-h .go { color: var(--c-accent, var(--accent-ucl)); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
     .acc-m { width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 9px 14px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; cursor: pointer; min-height: 44px; }
     .acc-m:hover { background: var(--bg-card-hover); }
     /* En direct */
@@ -221,7 +214,6 @@
     @keyframes direct-pulse { 50% { opacity: 0.25; } }
     @media (prefers-reduced-motion: reduce) { .direct-h .pt { animation: none; } }
     .direct-h small { color: var(--text-muted); font-weight: 500; font-size: 0.72rem; margin-left: auto; }
-    .direct-comp { font-size: 0.72rem; color: var(--text-muted); padding: 6px 14px 0; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
     .acc-m .sc.live { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
     .acc-m .min { grid-column: 1 / -1; font-size: 0.68rem; color: #fca5a5; text-align: center; margin-top: -4px; font-weight: 700; }
     .acc-m .min.fin { color: var(--text-muted); }
@@ -230,8 +222,7 @@
     .acc-m .sc { font-weight: 800; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border-radius: 8px; padding: 2px 10px; min-width: 52px; text-align: center; }
     .acc-m .sc.av { font-weight: 600; color: var(--text-muted); font-size: 0.8rem; }
     .acc-m .is-fr { color: var(--french-accent); font-weight: 700; }
-    .acc-m .direct-tag { grid-column: 1 / -1; font-size: 0.68rem; color: var(--text-muted); text-align: center; margin-top: -2px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    /* Prochains matchs (accueil et onglet de compétition) : lignes .acc-m, étiquette de compétition en dessous */
+    /* Prochains matchs (onglet de compétition) : lignes .acc-m, étiquette de compétition en dessous */
     .acc-m .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .acc-m .pm-c { grid-column: 1 / -1; font-size: 0.68rem; color: var(--c-accent, var(--text-muted)); text-align: center; margin-top: -3px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .acc-m.pm .sc.av { color: var(--text-main); }
@@ -242,7 +233,56 @@
     .pm-plus:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
     #next-section .acc-jour { margin: 0 2px 8px; }
     @keyframes pulse-direct { 50% { opacity: 0.35; } }
-    .acc-bloc-h:focus-visible, .acc-m:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
+
+    /* Onglet Matchs : navigation par jour (barre collante : pastille « En direct » + ‹ date ›), une section repliable par compétition */
+    .mj-barre { position: sticky; top: var(--hdr-h, 52px); z-index: 20; margin: -16px -16px 12px; padding: 10px 16px; background: var(--bg-main); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+    .mj-direct { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 2px solid #ef4444; background: rgba(239, 68, 68, 0.1); color: #fecaca; font: inherit; font-size: 0.85rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .mj-direct .pt { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; animation: direct-pulse 1.6s ease-in-out infinite; }
+    .mj-direct .n { background: #ef4444; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 0.72rem; line-height: 1.55; }
+    .mj-direct .n:empty { display: none; }
+    .mj-direct[aria-pressed="true"] { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .mj-direct[aria-pressed="true"] .pt { background: #fff; }
+    .mj-direct[aria-pressed="true"] .n { background: #fff; color: #b91c1c; }
+    .mj-date { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; }
+    .mj-fl { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; border-radius: 50%; color: var(--text-main); cursor: pointer; }
+    .mj-lib { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; background: none; border: none; color: var(--text-main); font: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .mj-lib svg { color: var(--text-muted); flex: none; }
+    .mj-fl:hover, .mj-lib:hover { background: var(--bg-card-hover); }
+    .mj-fl:focus-visible, .mj-lib:focus-visible, .mj-direct:focus-visible, .mj-comp-h:focus-visible, .mj-m:focus-visible, .mj-voir:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    .mj-input { position: absolute; left: 44px; right: 44px; top: 0; width: calc(100% - 88px); height: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+    .mj-comp { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--c-accent, var(--accent-ucl)); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .mj-comp > h2 { font: inherit; margin: 0; }
+    .mj-comp-h { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; background: none; border: none; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
+    .mj-marque { flex: none; display: inline-flex; align-items: center; min-width: 22px; }
+    .mj-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .mj-txt b { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mj-txt small { color: var(--text-muted); font-size: 0.72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mj-n { flex: none; color: var(--text-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+    .mj-comp-h .live-badge { position: relative; flex: none; font-style: normal; font-size: 0.62rem; font-weight: 700; color: #fff; background: #dc2626; border-radius: 999px; padding: 2px 7px 2px 16px; line-height: 1.4; white-space: nowrap; }
+    .mj-comp-h .live-badge::before { content: ''; position: absolute; left: 6px; top: 50%; margin-top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse-direct 1.4s ease-in-out infinite; }
+    .mj-chev { flex: none; width: 14px; height: 9px; color: var(--text-muted); transition: transform 0.15s ease; }
+    .mj-comp-h[aria-expanded="true"] .mj-chev { transform: rotate(180deg); }
+    .mj-m { width: 100%; display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 12px; min-height: 56px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; text-align: left; }
+    button.mj-m { cursor: pointer; }
+    button.mj-m:hover { background: var(--bg-card-hover); }
+    .mj-h { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+    .mj-h.live { color: #fca5a5; font-weight: 800; }
+    .mj-eqs, .mj-scs { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .mj-eq { display: flex; align-items: center; gap: 6px; height: 20px; min-width: 0; font-size: 0.88rem; }
+    .mj-eq.is-fr { color: var(--french-accent); font-weight: 700; }
+    .mj-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mj-scs { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+    .mj-sc { height: 20px; line-height: 20px; }
+    .mj-sc small { color: var(--text-muted); font-weight: 600; margin-right: 4px; font-size: 0.72rem; }
+    .mj-m.live .mj-sc { color: #fca5a5; }
+    .mj-m.report .mj-h, .mj-m.annule .mj-h { color: var(--zone-playoff); }
+    .mj-voir { width: 100%; min-height: 44px; border: none; border-top: 1px solid var(--border); background: none; color: var(--c-accent, var(--accent-ucl)); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .mj-voir:hover { background: var(--bg-card-hover); }
+    .mj-sk { display: flex; flex-direction: column; gap: 10px; }
+    .mj-sk i { display: block; height: 76px; border-radius: 14px; background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: mj-sk 1.3s linear infinite; }
+    @keyframes mj-sk { to { background-position: -200% 0; } }
+    @media (prefers-reduced-motion: reduce) { .mj-direct .pt, .mj-comp-h .live-badge::before { animation: none; } .mj-sk i { animation: none; } .mj-chev { transition: none; } }
+    .acc-m:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
     .acc-note { color: var(--text-muted); font-size: 0.8rem; padding: 4px 2px 12px; }
 
     /* Menu des journées / tours (propre à chaque coupe) : bouton en tête du contenu + feuille du bas */
@@ -1471,6 +1511,8 @@
     function syncAppHeight() {
       const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
       if (h) document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+      const e = document.getElementById('app-header');
+      if (e && e.offsetHeight) document.documentElement.style.setProperty('--hdr-h', e.offsetHeight + 'px');   // barre de jour collante de l'onglet Matchs
     }
     syncAppHeight();
     window.addEventListener('resize', syncAppHeight);
@@ -2326,13 +2368,14 @@
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
-      return { c: p.get('c'), p: p.get('p'), tour: p.get('tour'), vue: p.get('vue'), saison: p.get('saison'), edition: p.get('edition'),
+      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), tour: p.get('tour'), vue: p.get('vue'), saison: p.get('saison'), edition: p.get('edition'),
         soiree: [p.get('soiree'), h].find(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v)) || null };
     }
     function syncUrl() {
       const u = new URL(location.href), id = tourChoice[currentComp];
       if (vue === 'accueil' && !feuilleOuverte()) {
         ['c', 'p', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+        if (mjJourSel) u.searchParams.set('j', mjJourSel); else u.searchParams.delete('j');   // onglet Matchs : ?j=AAAA-MM-JJ (absent = aujourd'hui)
         try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
         return;
       }
@@ -2508,9 +2551,12 @@
     function allerPage(p) {
       closeInfo();
       if (feuilleOuverte()) closeComp();
-      if (vue === (p === 'matchs' ? 'accueil' : p) && !feuilleOuverte()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (vue === (p === 'matchs' ? 'accueil' : p) && !feuilleOuverte()) {
+        if (p === 'matchs' && mjJourSel) mjAller(jourParis());   // re-toucher « Matchs » depuis un autre jour : retour à aujourd'hui
+        window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+      }
       const u = new URL(location.href);
-      ['c', 'p', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      ['c', 'p', 'j', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
       if (p !== 'matchs') u.searchParams.set('p', p);
       try { history.pushState({ nav: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
       route();
@@ -2552,27 +2598,11 @@
     }
     function goAccueil() { closeInfo(); allerPage('matchs'); }
 
-    // Dernière date jouée (au moins un match terminé) d'une compétition, et le tour qui la contient
-    function derniereDate(k) {
-      if (estIntl(k)) {   // édition la plus récente qui a des matchs terminés (parmi les éditions lues)
-        for (const e of intlEditions(k)) { const E = intlEd(k, e.edition), l = E && E.lignes.find(x => (x.termines || 0) > 0); if (l) return l.date; }
-        return null;
-      }
-      if (estLigue(k)) { const l = (ligueIndex[k] || []).find(x => (x.termines || 0) > 0); return l ? l.date : null; }
-      const l = (soireeIndex || []).find(x => x.competitions && x.competitions[k] && (x.termines || 0) > 0);
-      return l ? l.date : null;
-    }
+    // Tour de la compétition qui contient une date (fiche « Voir la compétition »)
     function tourDeDate(k, date) {
       const ts = (toursByComp[k] || []).filter(t => t.dates.includes(date));
       return ts.sort((a, b) => b.matchs - a.matchs)[0] || null;
     }
-    const accLigneMatch = (m, k, date) => {
-      const fini = m.status !== 'À venir' && m.status !== 'Reporté' && m.status !== 'Annulé';
-      const sc = fini ? `<span class="sc">${m.home_team.score} - ${m.away_team.score}</span>` : `<span class="sc av">${esc((m.kickoff || '').slice(-5) || m.status)}</span>`;
-      return `<button type="button" class="acc-m" onclick="ouvrirMatchAccueil('${esc(k)}', '${esc(date)}', '${esc(m.match_id)}')">
-        <span class="eq d ${m.home_team.is_french && !estLigue(k) ? 'is-fr' : ''}">${esc(m.home_team.name)}${niv(m.home_team)} ${flag(m.home_team)}</span>${sc}
-        <span class="eq ${m.away_team.is_french && !estLigue(k) ? 'is-fr' : ''}">${flag(m.away_team)} ${esc(m.away_team.name)}${niv(m.away_team)}</span></button>`;
-    };
     async function donneesDuJour(k, date) {
       if (estIntl(k)) { const e = intlEditions(k).find(x => { const E = intlEd(k, x.edition); return E && E.lignes.some(l => l.date === date); }); return e ? loadJourIntl(k, e.edition, date) : null; }
       return estLigue(k) ? loadJourLigue(k, date) : loadSoiree(date);
@@ -2582,41 +2612,347 @@
       if (d) openMatchModal(matchId, d, k);
     }
 
+    // ===================== ONGLET MATCHS : navigation par jour (11/12/2026) =====================
+    // Modèle Sofascore / Fotmob : un jour à la fois (Aujourd'hui, Hier, Demain, sinon la date), flèches, glissement horizontal, sélecteur de date natif,
+    // aucune borne. Toutes les compétitions qui ont AU MOINS un match ce jour-là (heure de Paris), une section repliable par compétition (enroulée par
+    // défaut). Aujourd'hui : les matchs en cours (module EN DIRECT, ESPN) sont superposés à la liste et le filtre « En direct » ne garde qu'eux.
+    // Données = celles des feuilles de compétition (index + fichiers de jour + programmes), aucune nouvelle source ; rien n'est deviné.
+    let mjJourSel = null;           // jour choisi (AAAA-MM-JJ, heure de Paris) ; null = aujourd'hui (suit le changement de jour)
+    let mjFiltreDirect = false;     // filtre « En direct » (seulement sur le jour d'aujourd'hui)
+    const mjOuvert = new Map();     // clé de compétition -> section dépliée (choix explicite, seulement tant qu'on reste sur ce jour)
+    const mjCache = new Map();      // jour -> contenu chargé
+    let mjJeton = 0, mjDonnees = null, mjPret = null, mjHtml = null;
+    const mjJour = () => mjJourSel || jourParis();
+    const jourValide = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T12:00:00Z')) && new Date(s + 'T12:00:00Z').toISOString().slice(0, 10) === s;
+    const ajouterJours = (iso, n) => { const t = Date.parse(iso + 'T12:00:00Z') + n * 86400000; const r = isNaN(t) ? '' : new Date(t).toISOString().slice(0, 10); return jourValide(r) ? r : ''; };
+    // « Aujourd'hui », « Hier », « Demain », sinon « ven. 11 déc. » (année ajoutée si ce n'est pas l'année en cours)
+    function mjLibelle(jour) {
+      const auj = jourParis();
+      if (jour === auj) return 'Aujourd\'hui';
+      if (jour === ajouterJours(auj, -1)) return 'Hier';
+      if (jour === ajouterJours(auj, 1)) return 'Demain';
+      const base = new Date(jour + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      return jour.slice(0, 4) === auj.slice(0, 4) ? base : base + ' ' + jour.slice(0, 4);
+    }
+    // Index nécessaires pour savoir quelles compétitions jouent un jour donné (une seule fois) : championnats / coupes nationales (index + programme),
+    // internationales (TOUTES les éditions : un jour passé peut être de l'Euro 2024), éditions passées des coupes nationales (Trophée 2025)
+    async function mjEditionsNat(k) {
+      await loadLigueIndex(k);
+      await Promise.all(editionsNat(k).filter(e => e !== saisonDe[k]).map(async ed => {
+        const cle = k + '|' + ed;
+        if (histNatIdx.has(cle)) return;
+        const idx = await fetchJson(`${DONNEES}coupes/${k}/${ed}/index.json`);
+        if (Array.isArray(idx)) histNatIdx.set(cle, idx.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(l.date)).sort((a, b) => b.date.localeCompare(a.date)));
+      }));
+    }
+    function mjPreparer() {
+      if (!mjPret) mjPret = Promise.all([...LIGUE_KEYS.filter(k => !estNat(k)).map(k => loadLigueIndex(k).catch(() => null)),
+        ...NAT_KEYS.map(k => mjEditionsNat(k).catch(() => null)), ...INTL_KEYS.map(k => chargerIntl(k, true).catch(() => null))]);
+      return mjPret;
+    }
+    // Ordre des sections : favoris (dans l'ordre des favoris), puis l'ordre de la page Compétitions
+    const mjOrdre = () => [...new Set([...lireFavoris(), ...CLUBS_INTL_KEYS, ...ordreChampionnats(), ...SEL_KEYS])];
+    const mjJourDe = (x) => x.debut ? new Date(x.debut).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }) : (x.date || '');
+    // Fichiers de jour d'une compétition pour ce jour : { ligne (index), ed (édition), lire() }
+    function mjSources(k, jour) {
+      const out = [];
+      if (COMP_KEYS.includes(k)) {
+        const row = (soireeIndex || []).find(l => l.date === jour && l.competitions && l.competitions[k]);
+        if (row) out.push({ ligne: row.competitions[k], ed: '', lire: () => loadSoiree(jour) });
+      } else if (estNat(k)) {
+        let ligne = (ligueIndex[k] || []).find(l => l.date === jour), ed = saisonDe[k];
+        if (!ligne) {   // édition passée (Trophée des champions 2025)
+          for (const e of editionsNat(k).filter(x => x !== saisonDe[k])) {
+            const l = (histNatIdx.get(k + '|' + e) || []).find(x => x.date === jour);
+            if (l) { ligne = l; ed = e; break; }
+          }
+        }
+        if (ligne) out.push({ ligne, ed, lire: () => jourNatEd(k, ed, jour) });
+      } else if (estLigue(k)) {
+        const ligne = (ligueIndex[k] || []).find(l => l.date === jour);
+        if (ligne) out.push({ ligne, ed: '', lire: () => loadJourLigue(k, jour) });
+      } else if (estIntl(k)) {
+        intlEditions(k).forEach(e => {
+          const E = intlEd(k, e.edition), ligne = E && E.lignes.find(l => l.date === jour);
+          if (ligne) out.push({ ligne, ed: String(e.edition), lire: () => loadJourIntl(k, e.edition, jour) });
+        });
+      }
+      return out;
+    }
+    // Tour affiché dans l'en-tête de la section (« Journée 14 », « 8e tour », « Phase de ligue · J6 »…) : vide s'il est inconnu
+    function mjTourTexte(k, sources, progs) {
+      const noms = [];
+      sources.forEach(s => {
+        const l = s.ligne || {};
+        if (COMP_KEYS.includes(k)) { if (l.tour) noms.push(tourTitre({ tour: l.tour, groupe: groupeDe({ stage: l.stage || '', tour: l.tour }) })); }
+        else if (estNat(k) || estIntl(k)) noms.push(...Object.keys(l.par_tour || {}));
+        else {
+          const js = Object.keys(l.par_journee || {}).length ? Object.keys(l.par_journee) : (l.journees || []).map(String);
+          js.sort((a, b) => a - b).forEach(n => noms.push('Journée ' + n));
+        }
+      });
+      if (!noms.length) progs.forEach(x => {
+        if (COMP_KEYS.includes(k)) { if (x.tour) noms.push(tourTitre({ tour: x.tour, groupe: groupeDe({ stage: x.stage || '', tour: x.tour }) })); }
+        else if (estNat(k) || estIntl(k)) { if (x.tour_court || x.tour) noms.push(x.tour_court || x.tour); }
+        else if (x.journee) noms.push('Journée ' + x.journee);
+      });
+      const u = [...new Set(noms.filter(Boolean))];
+      return u.length > 2 ? u.slice(0, 2).join(' · ') + ' …' : u.join(' · ');
+    }
+    // Minutes depuis minuit du jour affiché d'après « 11/12 20:45 » (après minuit = au-delà de 1 440) ; sert au tri des matchs d'une section
+    function mjMinutes(jour, texte) {
+      const r = /(\d{2})\/(\d{2}) (\d{2}):(\d{2})\s*$/.exec(texte || '');
+      if (!r) return 0;
+      let dj = (Date.UTC(2001, Number(r[2]) - 1, Number(r[1])) - Date.UTC(2001, Number(jour.slice(5, 7)) - 1, Number(jour.slice(8, 10)))) / 86400000;
+      if (dj < -180) dj += 365; else if (dj > 180) dj -= 365;
+      return dj * 1440 + Number(r[3]) * 60 + Number(r[4]);
+    }
+    const mjHeureTexte = (iso) => { const h = heureParis(iso); return /^\d\d:\d\d$/.test(h) ? h : ''; };
+    const mjMinHeure = (h) => /^\d\d:\d\d$/.test(h || '') ? Number(h.slice(0, 2)) * 60 + Number(h.slice(3)) : 0;
+    const mjFini = (it) => Boolean(it && it.fichier && (it.m.finished === true || it.m.status === 'Terminé'));
+    function mjTab(m) {   // tirs au but : `tab` [d, e] (coupes nationales, internationales) ou `penalties` « 4-3 »
+      if (Array.isArray(m.tab) && m.tab.length === 2) return m.tab;
+      const r = /^\s*(\d+)\s*[-–]\s*(\d+)\s*$/.exec(m.penalties || '');
+      return r ? [r[1], r[2]] : null;
+    }
+    // Contenu d'un jour : une entrée par compétition qui a au moins un match (fichier de jour et / ou programme), dans l'ordre des sections
+    async function mjCharger(jour) {
+      await Promise.all([chargerCoefficients(), mjPreparer()]);
+      let erreurs = 0;
+      const groupes = await Promise.all(mjOrdre().map(async k => {
+        const sources = mjSources(k, jour);
+        const datas = await Promise.all(sources.map(s => Promise.resolve().then(s.lire).catch(() => null)));
+        const items = [], ids = new Set(), paires = new Set();
+        datas.forEach((d, i) => {
+          if (!d) { erreurs++; return; }
+          (((d.competitions || {})[k] || {}).matches || []).forEach((m, j) => {
+            ids.add(String(m.match_id)); paires.add(normNom(m.home_team && m.home_team.name) + '|' + normNom(m.away_team && m.away_team.name));
+            items.push({ k, m, fichier: true, ed: sources[i].ed, date: jour, cle: mjMinutes(jour, m.kickoff), ordre: j });
+          });
+        });
+        // matchs du programme pas (encore) dans le fichier du jour
+        const progs = programmeDe(k).filter(x => mjJourDe(x) === jour);
+        progs.forEach((x, j) => {
+          if (ids.has(String(x.id)) || paires.has(normNom(x.home_team && x.home_team.name) + '|' + normNom(x.away_team && x.away_team.name))) return;
+          items.push({ k, m: x, fichier: false, ed: '', date: jour, cle: mjMinHeure(mjHeureTexte(x.debut)), ordre: 1000 + j });
+        });
+        return { k, items, tour: mjTourTexte(k, sources, progs) };
+      }));
+      return { jour, groupes, erreurs };
+    }
+
+    // Même match ? par identifiant (fichiers de championnat : `espn-<id>`, `espn_id`), sinon les DEUX équipes concordent (nom ou mot distinctif commun)
+    // ET le coup d'envoi est à moins de 30 min (heure de Paris) ; l'appelant n'accepte qu'UN SEUL candidat
+    function mjEquipeConcorde(t, e) {
+      if (!t || !e || t.a_determiner) return false;
+      const noms = [t.name, t.official_name].filter(Boolean), b = normNom(e.name);
+      if (b && noms.map(normNom).includes(b)) return true;
+      const mots = (n) => [...motsNom(n)].filter(w => !MOTS_VIDES_CLUB.has(w)), wb = mots(e.name);
+      return wb.length > 0 && noms.some(n => mots(n).some(w => wb.includes(w)));
+    }
+    function mjMemeMatch(it, x) {
+      const m = it.m;
+      if ((m.espn_id && String(m.espn_id) === String(x.id)) || (m.xg_espn_id && String(m.xg_espn_id) === String(x.id)) || String(it.fichier ? m.match_id : m.id) === 'espn-' + x.id) return true;
+      if (!mjEquipeConcorde(m.home_team, x.home) || !mjEquipeConcorde(m.away_team, x.away)) return false;
+      const he = mjHeureTexte(x.date), hi = it.fichier ? (/\d{2}:\d{2}\s*$/.exec(m.kickoff || '') || [''])[0].trim() : mjHeureTexte(m.debut);
+      if (!he || !hi) return true;
+      return Math.abs((Number(he.slice(0, 2)) * 60 + Number(he.slice(3))) - (Number(hi.slice(0, 2)) * 60 + Number(hi.slice(3)))) <= 30;
+    }
+    // Lignes affichées d'une compétition : fichier + programme encore visible, avec l'état EN DIRECT d'ESPN superposé (aujourd'hui seulement)
+    function mjLignes(g, auj) {
+      const rows = g.items.filter(it => it.fichier || progVisibles([it.m]).length).map(it => ({ it, live: null, cle: it.cle, ordre: it.ordre }));
+      if (auj) {
+        const maintenant = Date.now();
+        ((directEtat.listes || {})[g.k] || []).forEach(x => {
+          if (!directVisible(x, maintenant)) return;
+          const c = rows.filter(r => r.it && !r.live && mjMemeMatch(r.it, x));
+          if (c.length === 1) { if (x.state === 'in' || !mjFini(c[0].it)) c[0].live = x; }
+          else rows.push({ it: null, live: x, cle: mjMinHeure(mjHeureTexte(x.date)), ordre: 2000 });   // pas de candidat unique : ajouté à part, jamais deviné
+        });
+      }
+      return rows.sort((a, b) => a.cle - b.cle || a.ordre - b.ordre);
+    }
+    function mjEquipeHtml(t, k) {
+      if (t.a_determiner) return `<span class="mj-eq"><span class="mj-nm"><i>${esc(t.name || 'À déterminer')}</i></span></span>`;
+      return `<span class="mj-eq${!estLigue(k) && t.is_french ? ' is-fr' : ''}">${flag(t)}<span class="mj-nm">${esc(t.name)}</span>${niv(t)}</span>`;
+    }
+    function mjLigneHtml(r, k, jour) {
+      const it = r.it, x = r.live, m = it && it.m;
+      const H = it ? m.home_team : x.home, A = it ? m.away_team : x.away;
+      let etat, label, sh = '', sa = '', tab = null, clic = null;
+      if (x) {   // match en cours (ou terminé provisoire) d'après ESPN
+        etat = x.state === 'in' ? 'live' : 'prov';
+        label = x.state === 'in' ? (x.mitemps ? 'MT' : (x.minute || 'En direct')) : 'Terminé';
+        sh = x.home.score; sa = x.away.score; clic = { t: 'direct', id: x.id };
+      } else if (mjFini(it)) {
+        etat = 'fini'; label = 'Terminé'; sh = H.score; sa = A.score; tab = mjTab(m); clic = { t: 'fichier', id: m.match_id, ed: it.ed };
+      } else {
+        const st = String(m.status || m.statut || '');
+        etat = /report/i.test(st) ? 'report' : /annul/i.test(st) ? 'annule' : 'avenir';
+        label = etat === 'report' ? 'Reporté' : etat === 'annule' ? 'Annulé'
+          : (it.fichier ? (/(\d{2}:\d{2})\s*$/.exec(m.kickoff || '') || [])[1] : mjHeureTexte(m.debut || m.date_utc)) || '—';
+      }
+      const nom = (t) => t.a_determiner ? (t.name || 'À déterminer') : t.name;
+      const resume = `${nom(H)}${sh !== '' ? ' ' + sh + ' - ' + sa + ' ' : ' contre '}${nom(A)}, ${label}${etat === 'live' ? ' en direct' : etat === 'prov' ? ' (provisoire)' : ''}`;
+      const sc = (v, i) => `<span class="mj-sc">${tab ? `<small>(${esc(tab[i])})</small>` : ''}${esc(v)}</span>`;
+      const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k)}${mjEquipeHtml(A, k)}</span>`
+        + `<span class="mj-scs">${sh !== '' ? sc(sh, 0) + sc(sa, 1) : ''}</span>`;
+      if (!clic) return `<div class="mj-m ${etat}">${corps}</div>`;
+      return `<button type="button" class="mj-m ${etat}" aria-label="${esc(resume)}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}</button>`;
+    }
+    const CHEVRON_MJ = '<svg class="mj-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function mjSectionHtml(g, rows, jour, filtre) {
+      const k = g.k, ouvert = mjOuvert.has(k) ? mjOuvert.get(k) : filtre;
+      const nLive = rows.filter(r => r.live && r.live.state === 'in').length;
+      // deux championnats de même nom (Bundesliga d'Allemagne et d'Autriche) : le pays précède le tour
+      const homonyme = estLigue(k) && Object.keys(DRAPEAU_LIGUE).some(o => o !== k && nomLigue(o) === nomLigue(k));
+      const sous = [homonyme ? (DRAPEAU_LIGUE[k] || [])[1] : '', g.tour].filter(Boolean).join(' · ');
+      return `<section class="mj-comp" style="--c-accent: var(--accent-${esc(k)})" data-k="${esc(k)}">
+        <h2><button type="button" class="mj-comp-h" data-k="${esc(k)}" aria-expanded="${ouvert}" aria-controls="mj-c-${esc(k)}" onclick="mjBascule('${esc(k)}')">
+          <span class="mj-marque">${marqueComp(k)}</span><span class="mj-txt"><b>${esc(nomCompetition(k))}</b>${sous ? `<small>${esc(sous)}</small>` : ''}</span>
+          ${nLive ? `<i class="live-badge">En direct · ${nLive}</i>` : ''}<span class="mj-n" aria-label="${rows.length} match${rows.length > 1 ? 's' : ''}">${rows.length}</span>${CHEVRON_MJ}</button></h2>
+        <div id="mj-c-${esc(k)}" role="group" aria-label="${esc(COMP_FULL[k] || nomCompetition(k))}"${ouvert ? '' : ' hidden'}>${rows.map(r => mjLigneHtml(r, k, jour)).join('')}
+          <button type="button" class="mj-voir" onclick="mjVoir('${esc(k)}')">Voir la compétition ›</button></div></section>`;
+    }
+    // Pastille « En direct » (jour d'aujourd'hui seulement) et libellé de la date ; la valeur du sélecteur natif suit le jour affiché
+    function mjMajBarre() {
+      const jour = mjJour(), auj = jour === jourParis();
+      const p = document.getElementById('mj-direct');
+      if (!p) return;
+      const n = Object.values(directEtat.live || {}).reduce((t, v) => t + (v || 0), 0);
+      p.hidden = !auj;
+      p.setAttribute('aria-pressed', String(mjFiltreDirect));
+      p.querySelector('.n').textContent = n ? String(n) : '';
+      p.setAttribute('aria-label', 'En direct' + (n ? ` : ${n} match${n > 1 ? 's' : ''} en cours` : '') + (mjFiltreDirect ? ', filtre actif' : ''));
+      document.getElementById('mj-lib-t').textContent = mjLibelle(jour);
+      document.getElementById('mj-lib').setAttribute('aria-label', 'Choisir une date. Jour affiché : ' + jourLong(jour));
+      document.getElementById('mj-input').value = jour;
+    }
+    function mjDessiner() {
+      const d = mjDonnees, liste = document.getElementById('mj-liste');
+      if (!d || !liste || vue !== 'accueil' || d.jour !== mjJour()) return;
+      const auj = d.jour === jourParis(), filtre = auj && mjFiltreDirect;
+      mjMajBarre();
+      let html;
+      if (filtre && !directEtat.pret) html = '<div class="empty-state" role="status">Chargement des matchs en direct…</div>';
+      else {
+        const ordre = mjOrdre(), blocs = [];
+        d.groupes.slice().sort((a, b) => ordre.indexOf(a.k) - ordre.indexOf(b.k)).forEach(g => {
+          const rows = mjLignes(g, auj).filter(r => !filtre || (r.live && r.live.state === 'in'));
+          if (rows.length) blocs.push(mjSectionHtml(g, rows, d.jour, filtre));
+        });
+        html = (d.erreurs ? '<div class="acc-note" role="status">Certaines données du jour n\'ont pas pu être chargées.</div>' : '')
+          + (blocs.join('') || `<div class="empty-state" role="status">${filtre ? 'Aucun match en cours' : 'Aucun match ce jour-là'}</div>`);
+      }
+      if (html === mjHtml) return;
+      mjHtml = html;
+      const f = document.activeElement, cle = f && liste.contains(f) ? (f.matches('.mj-comp-h') ? 'h:' + f.dataset.k : f.matches('.mj-voir') ? 'v:' + f.closest('.mj-comp').dataset.k : f.dataset.id ? 'm:' + f.dataset.k + ':' + f.dataset.id : '') : '';
+      liste.innerHTML = html;
+      if (cle) {
+        const [t, k, id] = cle.split(':');
+        const n = t === 'h' ? liste.querySelector(`.mj-comp-h[data-k="${k}"]`) : t === 'v' ? liste.querySelector(`.mj-comp[data-k="${k}"] .mj-voir`) : liste.querySelector(`.mj-m[data-k="${k}"][data-id="${id}"]`);
+        if (n) n.focus({ preventScroll: true });
+      }
+    }
+    const SQUELETTE_MJ = '<div class="mj-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="sr-only" role="status">Chargement des matchs…</div>';
+    async function mjRendre(slide) {
+      const jeton = ++mjJeton, jour = mjJour(), liste = document.getElementById('mj-liste');
+      mjMajBarre();
+      let data = mjCache.get(jour);
+      if (!data) {
+        mjDonnees = null; mjHtml = null;
+        liste.setAttribute('aria-busy', 'true');
+        liste.innerHTML = SQUELETTE_MJ;
+        try { data = await mjCharger(jour); } catch (e) { data = null; }
+        if (jeton !== mjJeton) return;   // un autre jour a été demandé entre-temps
+        liste.removeAttribute('aria-busy');
+        if (!data) { mjHtml = null; liste.innerHTML = '<div class="empty-state">Impossible de charger les matchs.<br><button type="button" class="mj-voir" style="margin-top:8px" onclick="mjRendre()">Réessayer</button></div>'; return; }
+        if (!data.erreurs) mjCache.set(jour, data);
+      }
+      liste.removeAttribute('aria-busy');
+      mjDonnees = data;
+      mjDessiner();
+      if (slide) slideIn(liste, slide);
+      if (!feuilleOuverte()) majGlobale();
+    }
+    // Déplacements : toute date est permise (aucune borne) ; un jour hors des années 0001-9999 est ignoré
+    function mjAller(jour, slide) {
+      if (!jourValide(jour)) return;
+      closeInfo();
+      mjJourSel = jour === jourParis() ? null : jour;
+      mjOuvert.clear();
+      syncUrl();
+      mjRendre(slide);
+    }
+    function mjDecaler(n, slide) {
+      const j = ajouterJours(mjJour(), n);
+      if (j) mjAller(j, slide || (n > 0 ? 'slide-l' : 'slide-r'));
+    }
+    function mjChoisirDate() {
+      closeInfo();
+      const i = document.getElementById('mj-input');
+      i.value = mjJour();
+      try { if (typeof i.showPicker === 'function') { i.showPicker(); return; } } catch (e) { /* repli : focus + clic */ }
+      i.focus(); i.click();
+    }
+    function mjDateChoisie(v) { if (jourValide(v) && v !== mjJour()) mjAller(v, v > mjJour() ? 'slide-l' : 'slide-r'); }
+    function mjDirectBascule() {
+      mjFiltreDirect = !mjFiltreDirect;
+      mjOuvert.clear(); mjHtml = null;
+      mjDessiner();
+    }
+    function mjBascule(k) {
+      const h = document.querySelector(`#mj-liste .mj-comp-h[data-k="${k}"]`), c = document.getElementById('mj-c-' + k);
+      if (!h || !c) return;
+      const ouvre = h.getAttribute('aria-expanded') !== 'true';
+      mjOuvert.set(k, ouvre);
+      h.setAttribute('aria-expanded', String(ouvre)); c.hidden = !ouvre;
+      mjHtml = null;
+    }
+    function mjClic(el) {
+      const { t, k, ed, date, id } = el.dataset;
+      closeInfo();
+      if (t === 'direct') ouvrirDirect(k, id);
+      else if (estNat(k)) ouvrirMatchNat(k, ed, date, id);
+      else if (estIntl(k)) openMatchIntl(k, ed, date, id);
+      else ouvrirMatchAccueil(k, date, id);
+    }
+    function mjVoir(k) {
+      const t = tourDeDate(k, mjJour());
+      entrer(k, t ? t.id : null);
+    }
+    function mjMajDirect() { if (vue === 'accueil') { mjMajBarre(); mjDessiner(); } }   // appelé par le module EN DIRECT à chaque relevé
+    attachTabSwipe({   // glissement horizontal sur la liste : jour suivant (vers la gauche) / précédent (vers la droite)
+      zone: () => vue === 'accueil' ? document.getElementById('accueil') : null,
+      stop: () => document.getElementById('main-zone'),
+      tabs: () => ['precedent', 'courant', 'suivant'], current: () => 'courant',
+      go: (id, slide) => mjDecaler(id === 'suivant' ? 1 : -1, slide),
+    });
+    const FLECHE_MJ = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    function mjCadre() {
+      const box = document.getElementById('accueil');
+      if (document.getElementById('mj-liste')) return;
+      box.innerHTML = `<div class="mj-barre" id="mj-barre">
+          <button type="button" class="mj-direct" id="mj-direct" aria-pressed="false" onclick="mjDirectBascule()" hidden><i class="pt" aria-hidden="true"></i><span>En direct</span><span class="n"></span></button>
+          <div class="mj-date" role="group" aria-label="Jour affiché">
+            <button type="button" class="mj-fl" id="mj-prec" aria-label="Jour précédent" onclick="mjDecaler(-1)">${FLECHE_MJ('M15 5l-7 7 7 7')}</button>
+            <button type="button" class="mj-lib" id="mj-lib" aria-haspopup="dialog" onclick="mjChoisirDate()"><span id="mj-lib-t" aria-live="polite"></span>${FLECHE_MJ('M7 10l5 5 5-5').replace('width="20" height="20"', 'width="14" height="14"')}</button>
+            <button type="button" class="mj-fl" id="mj-suiv" aria-label="Jour suivant" onclick="mjDecaler(1)">${FLECHE_MJ('M9 5l7 7-7 7')}</button>
+            <input type="date" id="mj-input" class="mj-input" tabindex="-1" aria-hidden="true" onchange="mjDateChoisie(this.value)">
+          </div></div><div id="mj-liste"></div>`;
+    }
+    // Arrivée sur l'onglet : le jour vient de ?j= (absent = aujourd'hui), sections enroulées, filtre « En direct » éteint
     async function afficherAccueil() {
       ++tourToken;
+      const j = urlParams().j;
+      mjJourSel = jourValide(j) && j !== jourParis() ? j : null;
+      mjOuvert.clear(); mjFiltreDirect = false; mjHtml = null;
       afficherVue('accueil');
+      mjCadre();
       syncUrl();
-      const box = document.getElementById('accueil');
-      box.innerHTML = '<div class="acc-note">Chargement…</div>';
-      await Promise.all([...LIGUE_KEYS.map(loadLigueIndex), ...INTL_KEYS.map(k => chargerIntl(k, false))]);
-      if (vue !== 'accueil') return;
-      const toutes = [...COMP_KEYS, ...LIGUE_MAJEURS, ...INTL_KEYS];   // derniers résultats : coupes, championnats majeurs et compétitions internationales
-      const dates = Object.fromEntries(toutes.map(k => [k, derniereDate(k)]));
-      const jour = Object.values(dates).filter(Boolean).sort().pop() || null;
-      let html = '<div id="direct-accueil"></div>';
-      if (jour) {
-        const ks = toutes.filter(k => dates[k] === jour);
-        const datas = await Promise.all(ks.map(k => donneesDuJour(k, jour)));
-        if (vue !== 'accueil') return;
-        html += `<h2 class="acc-h">Derniers résultats</h2><div class="acc-jour">${esc(jourLong(jour).replace(/^./, c => c.toUpperCase()))}</div>`;
-        ks.forEach((k, i) => {
-          const c = ((datas[i] || {}).competitions || {})[k];
-          if (!c) return;
-          const t = tourDeDate(k, jour);
-          const ms = (c.matches || []).slice().sort((a, b) => minutesKickoff(a) - minutesKickoff(b));
-          html += `<div class="acc-bloc" style="--c-accent: var(--accent-${k})">
-            <button type="button" class="acc-bloc-h" onclick="entrer('${k}', ${t ? `'${esc(t.id)}'` : 'null'})">
-              <span><b>${marqueComp(k)}${esc(estLigue(k) ? nomLigue(k) : COMP_FULL[k])}</b><small>${esc(t ? t.titre : '')}${t ? ' · ' : ''}${ms.length} match${ms.length > 1 ? 's' : ''}</small></span>
-              <span class="go">Voir tout ›</span></button>
-            ${ms.map(m => accLigneMatch(m, k, jour)).join('')}</div>`;
-        });
-      } else {
-        html += '<div class="acc-note">Aucun résultat disponible pour le moment.</div>';
-      }
-      html += prochainsAccueil();
-      box.innerHTML = html;
-      majGlobale();
+      mjMajBarre();
       directDemarrer();
+      await mjRendre();
     }
 
 
@@ -2720,11 +3056,6 @@
       if (id) { showTour(k, id); document.getElementById('comp-body').scrollTo({ top: 0, behavior: 'smooth' }); }
     }
     const PM_INFO = '<p>Matchs du jour s\'il en reste à jouer, sinon du prochain jour programmé (heure de Paris), d\'après le calendrier officiel (UEFA, FIFA ou ESPN) : dates et heures peuvent encore changer. Équipes françaises en premier, puis par heure. Toucher un match ouvre sa journée.</p>';
-    function prochainsAccueil() {
-      const r = prochainsMatchs([...COMP_KEYS, ...INTL_KEYS, ...LIGUE_MAJEURS]);
-      if (!r) return '';
-      return `<h2 class="acc-h">Prochains matchs ${infoBtn(PM_INFO, 'Source et règles des prochains matchs')}</h2>${prochainsListe(r, 'acc', true, 'var(--accent-ucl)')}`;
-    }
     function renderProchains(k, comp) {
       const sec = document.getElementById('next-section'), cont = document.getElementById('next-container');
       const r = comp._futur ? null : prochainsMatchs([k]);   // un tour futur affiche déjà son programme
@@ -2994,7 +3325,7 @@
     const ESPN_CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
     const FLUX_REDUIT_CLES = new Set(['fl2', 'bel', 'tur', 'aut', 'gre', 'nor', 'cdf', 'tdc']);
     const DIRECT_APRES_FIN_MIN = 165;   // un match terminé reste dans le bloc jusqu'à 165 min après son coup d'envoi
-    const directEtat = { live: {}, minuterie: null, jeton: 0, fiche: null, ficheMinuterie: null };
+    const directEtat = { live: {}, listes: {}, pret: false, minuterie: null, jeton: 0, fiche: null, ficheMinuterie: null };
     const jourParisCompact = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).replace(/-/g, '');
     const normNom = (n) => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const espnEquipe = (c, k) => {
@@ -3146,40 +3477,25 @@
     }
     const directVisible = (x, maintenant) => x.state === 'in' ||
       (x.state === 'post' && maintenant - new Date(x.date).getTime() < DIRECT_APRES_FIN_MIN * 60000 && !directDejaCollecte(x));
-    function directLigne(x, tagComp) {
+    function directLigne(x) {
       const etat = x.state === 'in' ? (x.mitemps ? 'Mi-temps' : x.minute) : 'Terminé · provisoire';
       const intl = !estLigue(x.k);
       const frH = intl && x.home && x.home.is_french ? ' is-fr' : '';
       const frA = intl && x.away && x.away.is_french ? ' is-fr' : '';
-      const compLab = tagComp ? (COMP_NAMES[x.k] || COMP_FULL[x.k] || '') : '';
       return `<button type="button" class="acc-m" onclick="ouvrirDirect('${esc(x.k)}', '${esc(x.id)}')">
         <span class="eq d${frH}">${esc(x.home.name)}${niv(x.home)} ${flag(x.home)}</span><span class="sc ${x.state === 'in' ? 'live' : ''}">${x.home.score} - ${x.away.score}</span>
-        <span class="eq${frA}">${flag(x.away)} ${esc(x.away.name)}${niv(x.away)}</span><span class="min ${x.state === 'in' ? '' : 'fin'}">${esc(etat)}</span>${compLab ? `<span class="direct-tag">${esc(compLab)}</span>` : ''}</button>`;
+        <span class="eq${frA}">${flag(x.away)} ${esc(x.away.name)}${niv(x.away)}</span><span class="min ${x.state === 'in' ? '' : 'fin'}">${esc(etat)}</span></button>`;
     }
-    function directHtml(listes, avecComp) {
+    function directHtml(listes) {
       const maintenant = Date.now();
-      let blocs = Object.entries(listes).map(([k, l]) => [k, (l || []).filter(x => directVisible(x, maintenant))]).filter(([, l]) => l.length);
+      const blocs = Object.entries(listes).map(([k, l]) => [k, (l || []).filter(x => directVisible(x, maintenant))]).filter(([, l]) => l.length);
       if (!blocs.length) return '';
       const enCours = blocs.reduce((t, [, l]) => t + l.filter(x => x.state === 'in').length, 0);
       const info = infoBtn('<p>Scores, minute et fiches de match <b>en direct</b>, lus sur ESPN toutes les minutes pendant les matchs (fiche ouverte : toutes les 30 secondes). Données <b>provisoires</b> : la collecte habituelle les remplace après le match (UEFA pour les coupes). En direct : buts, cartons, remplacements, compositions et statistiques d\'équipe ; les notes, le momentum et les résumés sont calculés après le match.</p>', 'Le direct');
-      let corps = '';
-      if (avecComp) {
-        const frIntl = [];
-        blocs = blocs.map(([k, l]) => {
-          const reste = [];
-          l.forEach(x => (estMatchFrIntl(x) ? frIntl : reste).push(x));
-          return [k, reste];
-        }).filter(([, l]) => l.length);
-        if (frIntl.length) {
-          corps += `<div class="direct-comp">${flag({ flag: 'fr', country: 'FRA', country_name: 'France' })} Équipes françaises</div>${frIntl.map(x => directLigne(x, true)).join('')}`;
-        }
-        corps += blocs.map(([k, l]) => `<div class="direct-comp">${estLigue(k) ? drapeauLigue(k) + ' ' + esc(nomLigue(k)) : esc(COMP_FULL[k])}</div>${l.map(x => directLigne(x, false)).join('')}`).join('');
-      } else {
-        corps = blocs.map(([k, l]) => {
-          const ord = estLigue(k) ? l : [...l].sort((a, b) => (estMatchFrIntl(b) ? 1 : 0) - (estMatchFrIntl(a) ? 1 : 0));
-          return ord.map(x => directLigne(x, false)).join('');
-        }).join('');
-      }
+      const corps = blocs.map(([k, l]) => {
+        const ord = estLigue(k) ? l : [...l].sort((a, b) => (estMatchFrIntl(b) ? 1 : 0) - (estMatchFrIntl(a) ? 1 : 0));
+        return ord.map(x => directLigne(x)).join('');
+      }).join('');
       return `<div class="direct-bloc"><div class="direct-h"><span class="pt"></span>En direct${enCours ? ` · ${enCours} match${enCours > 1 ? 's' : ''}` : ''}<small>ESPN · provisoire</small>${info}</div>${corps}</div>`;
     }
     // Relance l'interrogation pour la vue affichée (accueil : coupes + championnats majeurs ; compétition : celle-ci)
@@ -3196,15 +3512,16 @@
         if (jeton !== directEtat.jeton) return;
         const listes = Object.fromEntries(cles.map((k, i) => [k, res[i] || []]));
         directEtat.live = Object.fromEntries(cles.map(k => [k, listes[k].filter(x => x.state === 'in').length]));
+        directEtat.listes = listes; directEtat.pret = true;
         marquerDirect();
-        const bloc = (montres, id, haut) => {
+        const bloc = (montres, id) => {
           const cible = document.getElementById(id);
           if (!cible) return;
-          const html = directHtml(Object.fromEntries(montres.filter(k => listes[k]).map(k => [k, listes[k]])), haut);
-          cible.innerHTML = html; if (!haut) cible.hidden = !html;
+          const html = directHtml(Object.fromEntries(montres.filter(k => listes[k]).map(k => [k, listes[k]])));
+          cible.innerHTML = html; cible.hidden = !html;
         };
-        if (accueil) bloc([...COUPES_KEYS, ...SEL_KEYS, ...LIGUE_MAJEURS], 'direct-accueil', true);
-        if (feuille) bloc([currentComp], 'direct-section', false);
+        if (accueil) mjMajDirect();   // onglet Matchs : superposition des matchs en cours sur la liste du jour
+        if (feuille) bloc([currentComp], 'direct-section');
         const maintenant = Date.now();
         const actif = Object.values(listes).flat().some(x => x.state === 'in' ||
           (x.state === 'pre' && new Date(x.date).getTime() - maintenant < 20 * 60000 && new Date(x.date).getTime() > maintenant - 60 * 60000));

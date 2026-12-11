@@ -127,6 +127,12 @@ puis autres continents et amicaux.
   utilise le repli codé du 11/12/2026). Essai : `tools/test_navigation_ui.js` (remplace `test_menu_ui.js`) ; `test_coupes_nationales_ui.js` adapté.
 - À vérifier : rendu réel sur téléphone (barre sous les feuilles, geste de retour), fichier de coefficients une fois généré, fusion avec l'app du cyclisme.
 
+## Onglet Matchs par jour (11/12/2026, branche `onglet-matchs`, non poussée)
+
+- Refonte de l'onglet Matchs sur le modèle Sofascore / Fotmob : navigation par jour (‹ Aujourd'hui ›, sélecteur de date sans borne, glissement, `?j=`), une section enroulée par compétition,
+  filtre « En direct » (aujourd'hui seulement, superposition ESPN). Détail : CLAUDE.md § Onglet Matchs.
+- À vérifier : rendu sur téléphone, rapprochement UEFA / ESPN le soir de coupes d'Europe, fichiers du jour non rechargés pendant la session. Tests périmés à réécrire : `test_accueil_ui`, `test_internationales_ui`, `test_direct_ui`.
+
 ## Décisions du propriétaire à retenir
 
 - Une seule notification commune par jour (toutes compétitions jouées), après vérification de la page ; alerte distincte en cas d'échec.

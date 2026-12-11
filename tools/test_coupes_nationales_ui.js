@@ -162,19 +162,17 @@ const { chromium, devices } = require('playwright');
   ok(await page.isHidden('#hist-section') && !(await page.isHidden('#results-section')), 'cdf : ?vue=histo ignoré (une seule édition)');
   ok(await debord() <= 0, 'tdc / cdf : pas de débordement horizontal');
 
-  // 4. Accueil : seules les coupes nationales ont des matchs (autres compétitions vidées) -> Derniers résultats les nomme
+  // 4. Onglet Matchs : seules les coupes nationales ont des matchs ce jour-là (autres compétitions vidées) -> la coupe est listée (jour du dernier fichier de la Coupe de France)
   const vide = await nouvelle();
   await vide.route(/championnats\/[^/]+\/[^/]+\/(index|programme)\.json/, r => r.fulfill({ status: 404, body: '' }));
   await vide.route(/internationales\//, r => r.fulfill({ status: 404, body: '' }));
   await vide.route(/soirees\/index\.json|clubs\/programme\.json/, r => r.fulfill({ status: 404, body: '' }));
-  await vide.goto(`${base}/?${q}`); await vide.waitForSelector('#accueil .acc-bloc', { timeout: 25000 }); await vide.waitForTimeout(600);
-  const blocs = await vide.$$eval('#accueil .acc-bloc-h b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-  ok(blocs.some(b => /Coupe de France|Trophée des champions/.test(b)), 'accueil : « Derniers résultats » inclut la coupe nationale (' + blocs.join(' | ') + ')');
-  await vide.click('#accueil .acc-bloc-h');
+  await vide.goto(`${base}/?j=2026-11-28&${q}`); await vide.waitForSelector('#mj-liste .mj-comp', { timeout: 25000 }); await vide.waitForTimeout(600);
+  const blocs = await vide.$$eval('#mj-liste .mj-comp-h .mj-txt b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+  ok(blocs.length > 0 && blocs.every(b => /Coupe de France|Trophée des champions/.test(b)), 'onglet Matchs : seule la coupe nationale est listée (' + blocs.join(' | ') + ')');
+  await vide.click('#mj-liste .mj-comp-h'); await vide.click('#mj-liste .mj-voir');
   await vide.waitForSelector('#comp-view:not([hidden]) .match-tile', { timeout: 25000 });
-  ok(/^(cdf|tdc)$/.test(new URL(vide.url()).searchParams.get('c')), 'accueil : « Voir tout » ouvre la coupe (' + new URL(vide.url()).search + ')');
-  const prochains = await vide.evaluate(async () => { await afficherAccueil(); const r = prochainsMatchs([...LIGUE_MAJEURS]); return r ? [...new Set(r.ms.map(m => m.k))] : []; });
-  ok(prochains.length === 0 || prochains.every(k => ['cdf', 'tdc'].includes(k)), 'prochains matchs : ' + (prochains.join(',') || 'aucun programmé') + ' (données publiées)');
+  ok(/^(cdf|tdc)$/.test(new URL(vide.url()).searchParams.get('c')), 'onglet Matchs : « Voir la compétition » ouvre la coupe (' + new URL(vide.url()).search + ')');
   await vide.screenshot({ path: `${out}/13-accueil.png`, fullPage: false });
   await vide.close();
 
@@ -189,9 +187,10 @@ const { chromium, devices } = require('playwright');
   await dir.route(/site\.web\.api\.espn\.com\/.*\/scoreboard/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
     body: JSON.stringify({ events: /fra\.coupe_de_france\//.test(r.request().url()) ? [evenement] : [] }) }));
   await dir.route(/sports\.core\.api\.espn\.com/, r => { appelsCore.push(r.request().url()); r.fulfill({ status: 404, body: '' }); });
-  await dir.goto(`${base}/?${q}`); await dir.waitForSelector('#direct-accueil .acc-m', { timeout: 25000 });
-  const ligneDirect = await dir.$eval('#direct-accueil', e => e.textContent.replace(/\s+/g, ' ').trim());
-  ok(/Coupe de France/.test(ligneDirect) && /Alpha/.test(ligneDirect) && /Beta/.test(ligneDirect) && /En direct · 1 match/.test(ligneDirect), 'accueil : bloc « En direct » (' + ligneDirect.slice(0, 110) + ')');
+  await dir.goto(`${base}/?${q}`); await dir.waitForSelector('#mj-liste .mj-comp[data-k="cdf"] .live-badge', { timeout: 25000 });
+  await dir.click('#mj-direct'); await dir.waitForTimeout(400);
+  const ligneDirect = await dir.$eval('#mj-liste', e => e.textContent.replace(/\s+/g, ' ').trim());
+  ok(/Coupe de France/.test(ligneDirect) && /Alpha/.test(ligneDirect) && /Beta/.test(ligneDirect) && /En direct · 1/.test(ligneDirect), 'onglet Matchs, filtre En direct (' + ligneDirect.slice(0, 110) + ')');
   await dir.goto(`${base}/?p=competitions&${q}`); await dir.waitForSelector('.comp-page .menu-ligne', { timeout: 25000 }); await dir.waitForTimeout(900);
   const pastille = await dir.$eval('.menu-ligne[data-k="cdf"] .live-badge', e => e.textContent).catch(() => '');
   ok(pastille === 'En direct · 1', 'page Compétitions : pastille sur la ligne Coupe de France (' + pastille + ')');

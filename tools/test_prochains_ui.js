@@ -23,35 +23,10 @@ const { chromium, devices } = require('playwright');
   const aller = async (qs, sel) => { await page.goto(`${base}/?${qs}${qs ? '&' : ''}${q}`); await page.waitForSelector(sel, { timeout: 25000 }); await page.waitForTimeout(800); };
   const lignes = (sel) => page.$$eval(`${sel} .acc-m.pm`, e => e.map(x => ({ hidden: !x.offsetParent, t: x.textContent.replace(/\s+/g, ' ').trim(), fr: !!x.querySelector('.is-fr'), tour: x.dataset.tour, k: x.dataset.k })));
 
-  // 1. Accueil : section sous « Derniers résultats », avant les tuiles
-  await aller('', '#accueil .pm-liste');
-  const titres = await page.$$eval('#accueil h2.acc-h', e => e.map(x => x.firstChild.textContent.trim()));
-  const iR = titres.indexOf('Derniers résultats'), iP = titres.indexOf('Prochains matchs'), iC = titres.length;
-  ok(iP >= 0 && (iR < 0 || iR < iP) && iP < iC, 'accueil : Prochains matchs après Derniers résultats et dernière section : ' + titres.join(' | '));
-  const jour = await page.$eval('#accueil .pm-liste', e => e.previousElementSibling.textContent);
-  ok(/^(Aujourd'hui, )?\p{L}+/u.test(jour) && !/\d{4}/.test(jour), 'accueil : jour en toutes lettres : ' + jour);
-  const L = await lignes('#accueil');
-  const visibles = L.filter(l => !l.hidden);
-  ok(visibles.length > 0 && visibles.length <= 10, `accueil : ${visibles.length} ligne(s) visible(s) (10 max), ${L.length} au total`);
-  const iNonFr = L.findIndex(l => !l.fr);
-  ok(iNonFr < 0 || L.slice(iNonFr).every(l => !l.fr || /^(fl1|pl|liga|sa|bl|fl2)$/.test(l.k)), 'accueil : équipes françaises d\'abord (hors surlignage de championnat)');
-  if (L.length > 10) {
-    const btn = await page.$('#accueil .pm-plus');
-    ok(btn && await btn.getAttribute('aria-expanded') === 'false' && /Voir plus \(\d+\)/.test(await btn.textContent()), 'accueil : bouton Voir plus (' + (btn && await btn.textContent()) + ')');
-    await btn.scrollIntoViewIfNeeded(); await btn.click();
-    ok(await btn.getAttribute('aria-expanded') === 'true' && (await lignes('#accueil')).every(l => !l.hidden) && /Voir moins/.test(await btn.textContent()), 'accueil : Voir plus déroule tout');
-    await btn.click();
-    ok((await lignes('#accueil')).filter(l => !l.hidden).length === 10, 'accueil : Voir moins replie à 10');
-  } else ok(!(await page.$('#accueil .pm-plus')), 'accueil : pas de bouton sous 11 matchs');
+  // 1. Accueil (onglet Matchs, vue par jour) : plus de bloc « Prochains matchs » (11/12/2026)
+  await aller('', '#mj-liste .mj-comp');
+  ok(!(await page.$('#accueil .pm-liste')) && !(await page.$('#accueil h2.acc-h')), 'accueil : plus de section Prochains matchs ni de titres d\'ancien accueil');
   ok(await debord() <= 0, 'accueil : pas de débordement horizontal');
-  await page.evaluate(() => document.querySelector('#accueil .pm-liste').scrollIntoView());
-  await page.screenshot({ path: `${out}/p01-accueil.png` });
-  // clic
-  const l0 = visibles[0];
-  await page.click('#accueil .acc-m.pm');
-  await page.waitForSelector('#comp-view:not([hidden])', { timeout: 20000 });
-  await page.waitForTimeout(800);
-  ok(new URL(page.url()).searchParams.get('c') === l0.k, 'accueil : clic -> ?c=' + l0.k + ' tour=' + new URL(page.url()).searchParams.get('tour'));
 
   // 2. Onglet de coupe : sous le classement
   await aller('c=ucl', '#comp-view:not([hidden]) #standings-container table');
