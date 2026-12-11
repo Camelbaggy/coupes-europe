@@ -679,7 +679,7 @@ Demande du propriétaire : menu inférieur identique à celui du dashboard des c
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
 « dark », redimensionnés par `a.espncdn.com/combiner`) ; la Coupe intercontinentale n'en a pas chez ESPN : image de l'édition 2026 de l'API FIFA (`PictureUrl`, saison
-292989). Rien n'est copié dans le dépôt ; une image en échec est retirée. Recherche en tête de la page Compétitions (`#comp-rech`, `filtrerCompetitions`,
+292989, PNG sur fond blanc seulement : détouré au chargement par `detourerLogo`, canevas, blanc -> transparent, bleu marine -> clair). Rien n'est copié dans le dépôt ; une image en échec est retirée. Recherche en tête de la page Compétitions (`#comp-rech`, `filtrerCompetitions`,
 `compCorrespond`, `SIGLES_COMP`) : chaque mot saisi, sans accents ni casse, doit commencer un mot du nom, du pays ou d'un sigle (LDC, C1, L1…) ; sections ouvertes
 pendant la recherche sans toucher à leur état mémorisé, sections vides masquées, message « Aucune compétition ne correspond », ✕ et Échap effacent ; le filtre
 survit à un changement de favori. Essai : `node tools/test_recherche_competitions_ui.js <url> <dossier> [donnees/]`.
