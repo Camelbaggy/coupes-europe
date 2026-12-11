@@ -55,6 +55,7 @@ python run_ligues.py --date J --donnees DIR --etat      # + etat_championnats.js
 python coupes_nationales.py --date 2026-11-15 --donnees /tmp/donnees [--coupes cdf,tdc] [--etat]   # Coupe de France / Trophée des champions : UN jour -> coupes/ (+ programme, + etat_coupes_nationales.json avec --etat)
 python coupes_nationales.py --reconstituer --donnees DIR [--budget-min 40] [--du AAAA-MM-JJ]   # jours passés sans fichier (jamais d'état ni de notification)
 python coupes_nationales.py --test                       # coupes nationales (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*)
+node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf donnees/   # Playwright 390 x 844 : sous-menu France, pages cdf / tdc, éditions passées, direct simulé (serveur : python tools/serveur_essai.py 8801)
 python internationales.py --test && python run_internationales.py --test   # compétitions internationales (sans réseau)
 python internationales.py --comp cdm --edition 2026 --liste             # liste d'une édition (UEFA / FIFA), sans écriture
 python run_internationales.py --comp euro --edition 2024 --date 2024-06-17 --donnees /tmp/donnees   # un jour -> internationales/
@@ -592,7 +593,19 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   « Coupe de France », « Trophée des champions », placés après les championnats.
 - **Alertes en direct** (`direct_clubs.py`, `matchs_cn_jour`, `cn_vers_uefa`) : `tdc` toujours, `cdf` à partir des quarts de finale (`coupes_nationales.TOURS_DIRECT`, `season.slug`) ; tous les clubs
   sont français (`countryCode` FRA fixe, pas de liste FIFA) ; buts lus dans le `summary` ESPN (`buts_depuis_resume`) ; lien `?c=cdf` / `?c=tdc`. Comportement ESPN EN DIRECT non mesuré (aucun match avant le 18/12/2026).
-- **À faire** : interface (sous-menu « France » des championnats majeurs, `SLUG_ESPN`, tours, programme, fiches minimales des clubs amateurs : nom, ville, niveau, parcours).
+- **Interface (11/12/2026, `index.html`)** : `cdf` / `tdc` (`NAT_KEYS`, `estNat`) sont traités comme des championnats pour les DONNÉES (`estLigue` vrai : pas de focus ni de surlignage français, logo ESPN seulement,
+  `loadLigueIndex` / `loadJourLigue` / `programmeLigue`, accueil, « Prochains matchs », direct) mais SANS journées ni classement. `ligueBase(k)` = `<DONNEES>coupes/<cle>/<édition>/` ; `coupes/index.json` lu une fois
+  (`chargerCoupesNat`, `editionsNat`) ; l'édition courante (`saisonDe[k]`) = `defaut`, jamais une chaîne qui ne ressemble pas à une édition (`EDITION_OK`). **Tours** (`toursNatDe` / `buildToursNat`) = `par_tour` de
+  l'index (id = slug du libellé : `7e-tour`, `32es-de-finale`), groupe « Tours », du plus récent au plus ancien (`TOURS_NAT` = miroir de `coupes_nationales.TOURS` en cas d'égalité de date) ; matchs d'un jour
+  sans tour connu (`matchs` > somme de `par_tour`) = « Autres matchs » ; `loadTour` garde les matchs dont `tour_court || tour_slug` = le tour ; tours à venir = `programme.json` (même `ajouterAvenir` que les coupes
+  d'Europe : tour + stade, `stage: "knockout"`). `natSansDrapeau` : un club sans logo ESPN n'a aucune image (le drapeau « fr » des fichiers n'est pas un repli). **Onglets** d'une coupe nationale = les compétitions
+  de son pays (`ongletsDe` : Ligue 1, Ligue 2, Coupe, Trophée), pas la rangée des 6 championnats. **Éditions** : barre `#intl-nav` « Cette édition | Éditions passées » SEULEMENT s'il y a plusieurs éditions
+  (Trophée : 2026 et 2025) ; « Éditions passées » = `renderHistNat` (liste déroulante des éditions passées, un `<details>` par tour, matchs chargés à l'ouverture par `jourNatEd`, fiche via `ouvrirMatchNat`) ;
+  URL `?c=tdc&vue=histo&edition=2025` (`histNatChoix`), ignorée pour une coupe à une seule édition. **Fiche de match en flux réduit** : tour + tirs au but sous le score (`#modal-round`), stade / tirs au but / spectateurs
+  toujours affichés ; sans déroulé : « ESPN ne publie pas le déroulé de ce match » ; `buts_incomplets` avec un déroulé partiel : note « liste incomplète » ; Compos « indisponibles », Stats : message de flux réduit.
+  **Direct** : `SLUG_ESPN.cdf = 'fra.coupe_de_france'`, `.tdc = 'fra.super_cup'`, les deux dans `FLUX_REDUIT_CLES` (pas d'appel à l'API core ; la parité Python / JS de `tools/test_momentum_parite.py` enregistre
+  `cdf` / `tdc` via `coupes_nationales.enregistrer()` avant de comparer). Essai : `node tools/test_coupes_nationales_ui.js <url> <dossier> [donnees/]` (serveur : `python tools/serveur_essai.py 8801`).
+- **À faire** : fiches minimales des clubs amateurs (nom, ville, niveau, parcours : aucune fiche pour l'instant, les noms ne sont pas des liens), blocs « Derniers résultats » très longs les jours de gros tour (32 matchs, non plafonnés).
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
@@ -648,6 +661,12 @@ direct). État des sections dans `localStorage` `menu-sections-ouvertes` (try/ca
 affichée (surlignée `aria-current`) ailleurs. Depuis une page de compétition, `entrer(k, tour, true)` remplace l'entrée d'historique (le bouton maison
 revient à l'accueil). Fonctions : `openMenu`, `closeMenu`, `renderMenu`, `menuBascule`, `menuLigne`, `menuSousTitre`, `menuAller`, `menuCharger`.
 Essai : `node tools/test_menu_ui.js <url> <dossier>`.
+**Sous-menus de pays (11/12/2026)** : `PAYS` = `[{id, nom, drapeau, comps[]}]` (France : `fl1`, `fl2`, `cdf`, `tdc` ; Angleterre, Espagne, Italie, Allemagne : une seule compétition pour l'instant). `menuEntrees(keys)` range les clés
+d'une section : un pays qui a au moins 2 compétitions dans la section devient un sous-menu déroulant (`menuPaysHtml` : bouton `.menu-pays-h` drapeau + nom + nombre, `aria-expanded` / `aria-controls`, groupe `role=group`), placé
+à la première de ses compétitions ; sinon ligne simple. Ajouter une compétition à un pays = l'ajouter dans `PAYS[...].comps` et dans les clés de la section (`ESPACES.championnats.menu` ; `keys` = rangée d'onglets,
+qui peut différer : les coupes nationales n'ont pas leur place dans les 6 onglets de championnats). Sous-menu ouvert PAR DÉFAUT (et toujours quand la compétition affichée en fait partie) ; état dans le même
+`localStorage` `menu-sections-ouvertes` sous `pays-<id>` (`menuPaysBascule`, try/catch). Pastille `En direct · N` sur chaque ligne (`data-k`) ; sous-menu REPLIÉ : total des matchs en direct de ses compétitions sur l'en-tête (`marquerDirect`).
+Essai : `node tools/test_coupes_nationales_ui.js` (menu France, pages `cdf` / `tdc`).
 
 ## Prochains matchs (accueil et onglet de compétition, 26/11/2026)
 

@@ -35,7 +35,7 @@ Tout ce qui suit est fusionné sur `main` et en ligne (https://camelbaggy.github
 - 26/11 (améliorations direct & tour du jour) : (1) drapeaux pays obligatoires sur les matchs internationaux/européens en direct (jamais de logo club, logos conservés en championnat, chargement optionnel de `internationales/fiches/clubs/index.json` + résolution renforcée par `espn_id` / nom exact / recoupement sans ambiguïté) ; (2) matchs internationaux impliquant une équipe française remontés en tête du bloc « En direct » (accueil et onglet de compétition) avec `.is-fr` ; (3) `defaultTour` / `defaultTourIntl` ouvrent par défaut la journée ou phase du jour même lorsqu'il y a des matchs programmés ce jour-là (même si > 150 min après coup d'envoi avant collecte) ; (4) masquage immédiat des matchs `Terminé · provisoire` (`directDejaCollecte`) dès que leurs résultats définitifs sont publiés dans le cache ou les index (`soireeIndex`, `ligueIndex`, `intlEds`).
 - 11/12 : **momentum en direct** (étape 2 du suivi en direct) : bloc `MOMENTUM` d'`index.html` (port JS de `uefa.compute_momentum` + conversion des actions Opta de `ligues.lire_actions`), actions lues dans l'API core d'ESPN (CORS « * » vérifié, résumé insuffisant : ~100 actions), flux réduit = message ; parité Python / JS `python tools/test_momentum_parite.py` (écart 0), rendu `node tools/test_momentum_ui.js`. À voir sur un vrai match en cours (cache CDN de l'API core ~5 min contourné par un paramètre `t`, effet réel à confirmer).
 
-## Chantier en cours : Coupe de France et Trophée des champions (11/12/2026, collecte livrée, interface à faire)
+## Chantier en cours : Coupe de France et Trophée des champions (11/12/2026, collecte et interface livrées)
 
 Décisions du propriétaire (11/12/2026) : périmètre = Coupe de France dès le 7e tour (ce qu'ESPN publie) + Trophée des champions, flux réduit ;
 notification commune : 7e / 8e tours nommés seulement si un club de L1 / L2 joue, dès les 32es toujours, Trophée toujours ; alertes en direct :
@@ -48,10 +48,12 @@ Coupe de France à partir des quarts, Trophée toujours. Étude et mesures : `do
   (donnees-football) ; relancer `battement.yml` (donnees-football) pour qu'il lise la nouvelle veille ; relancer le battement d'ici
   (`.github/scripts/veille_direct.sh` inchangé : `direct_clubs.py` est lu au démarrage). Vérifier le premier relevé du jour, le programme des 32es
   et, le 18/12, le comportement ESPN EN DIRECT (non mesuré : aucun match avant).
-- **À faire (interface)** : sous-menu « France » dans Championnats majeurs (Ligue 1, Ligue 2, Coupe de France, Trophée des champions), `SLUG_ESPN` (`cdf`
-  = `fra.coupe_de_france`, `tdc` = `fra.super_cup`), lecture de `coupes/` (menu des tours, cartes, programme, pastille « En direct »), fiches
-  MINIMALES des clubs amateurs (nom, ville, niveau, parcours dans la coupe ; pas d'effectif ni de logo, jamais de Wikidata sans preuve), `niveau`
-  L1 / L2 des équipes déjà posé dans les fichiers.
+- **Interface livrée (branche `interface-cdf`, à fusionner)** : sous-menu « France » (Ligue 1, Ligue 2, Coupe de France, Trophée des champions) dans « Championnats majeurs » (modèle générique `PAYS`),
+  pages `?c=cdf` / `?c=tdc` (tours du plus récent au plus ancien, tours à venir depuis `programme.json`, résultats, fiche de match en flux réduit, « Prochains matchs », sans classement ni focus),
+  « Cette édition | Éditions passées » (Trophée seulement, 2 éditions), accueil (derniers résultats, prochains matchs) et direct (`SLUG_ESPN`, `FLUX_REDUIT_CLES`). Essai : `node tools/test_coupes_nationales_ui.js`
+  (détails dans `CLAUDE.md`, § Coupes nationales et § Menu latéral). Détail non mesuré : le 18/12 (32es), vérifier sur de vrais matchs EN DIRECT les pastilles et la fiche provisoire.
+- **Reste à faire** : fiches MINIMALES des clubs amateurs (nom, ville, niveau, parcours dans la coupe ; pas d'effectif ni de logo, jamais de Wikidata sans preuve ; `niveau` L1 / L2 déjà posé dans les fichiers) ;
+  plafonner les blocs « Derniers résultats » de l'accueil les jours de gros tour (32 matchs au 8e tour).
 
 ## Chantier en cours : compétitions internationales (26/11/2026)
 
