@@ -5491,18 +5491,27 @@
     // Matchs d'une fiche (nation ou club du monde) : groupés par compétition / édition, le plus récent d'abord ; score cliquable si le fichier de jour existe
     function matchsIntlHtml(matchs, f) {
       if (!matchs.length) return '<div class="empty-state">Aucun match enregistré.</div>';
-      const libs = new Map((f.competitions || []).map(c => [c.comp + '-' + c.edition, c.libelle || (c.court + ' ' + c.edition)]));
+      const libs = new Map((f.competitions || []).map(c => [c.comp + '-' + c.edition, (c.nom || nomComp(c.comp)) + ' ' + (c.libelle || c.edition)]));
       const gs = new Map();
       matchs.forEach(x => { const c = x.comp + '-' + x.edition; if (!gs.has(c)) gs.set(c, []); gs.get(c).push(x); });
       const info = infoBtn('<p>Matchs de la fiche, groupés par compétition et édition. Le score est donné <b>du point de vue de l\'équipe</b> ; D = à domicile, E = à l\'extérieur ; tab = tirs au but. Un score encadré ouvre la fiche du match (jour collecté).</p>', 'Lecture des matchs');
       const ordre = [...gs.entries()].sort((a, b) => String(b[1][b[1].length - 1].jour || b[1][0].debut).localeCompare(String(a[1][a[1].length - 1].jour || a[1][0].debut)));
-      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Matchs ${info}</div>` + ordre.map(([c, l]) => {
-        let cur = null;
-        return `<div class="cl-round">${esc(libs.get(c) || c)}</div>` + l.slice().sort((a, b) => String(a.jour).localeCompare(String(b.jour))).map(x => {
-          const sep = x.tour !== cur ? `<div class="ie-tour">${esc(x.tour || '')}${x.groupe ? ' · ' + esc(x.groupe) : ''}</div>` : '';
-          cur = x.tour;
-          return sep + matchIntlRow(x);
+      // un menu par compétition (le plus récent d'abord), éditions en intertitres ; ouvert : la compétition du prochain match, sinon du dernier joué
+      const parComp = new Map();
+      ordre.forEach(([c, l]) => { const k = l[0].comp; if (!parComp.has(k)) parComp.set(k, []); parComp.get(k).push([c, l]); });
+      const prochain = matchs.filter(x => x.pour == null && (x.debut || x.jour)).sort((a, b) => String(a.debut || a.jour).localeCompare(String(b.debut || b.jour)))[0];
+      const ouvert = prochain ? prochain.comp : (ordre[0] && ordre[0][1][0].comp);
+      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Matchs ${info}</div>` + [...parComp.entries()].map(([k, eds]) => {
+        const tous = eds.flatMap(e => e[1]);
+        const corps = eds.map(([c, l]) => {
+          let cur = null;
+          return `<div class="cl-round">${esc(libs.get(c) || c)}</div>` + l.slice().sort((a, b) => String(a.jour || a.debut).localeCompare(String(b.jour || b.debut))).map(x => {
+            const sep = x.tour !== cur ? `<div class="ie-tour">${esc(x.tour || '')}${x.groupe ? ' · ' + esc(x.groupe) : ''}</div>` : '';
+            cur = x.tour;
+            return sep + matchIntlRow(x);
+          }).join('');
         }).join('');
+        return menuClm(nomComp(k), `${eds.length > 1 ? eds.length + ' éditions · ' : ''}${resumeVnd(tous)}`, corps, k === ouvert);
       }).join('');
     }
     function matchIntlRow(x) {
@@ -5520,7 +5529,7 @@
     function statsIntlHtml(f) {
       const ks = Object.keys(f.stats || {});
       if (!ks.length) return '<div class="empty-state">Statistiques d\'équipe indisponibles.</div>';
-      return ks.sort((a, b) => String(f.stats[b].edition).localeCompare(String(f.stats[a].edition)) || a.localeCompare(b)).map(key => {
+      return ks.sort((a, b) => String(f.stats[b].edition).localeCompare(String(f.stats[a].edition)) || a.localeCompare(b)).map((key, i) => {
         const s = f.stats[key], cum = s.cumul || {}, pm = s.par_match || {}, cov = s.couverture || {}, n = s.matchs || 0, v = s.vnd || {};
         const info = infoBtn(`<p><b>Cumuls</b> <b>calculés</b> sur les matchs collectés de l'édition (statistiques d'équipe ${s.comp === 'cdm' || s.comp === 'cdmc' || s.comp === 'ci' ? 'ESPN / Opta et UEFA selon le match' : 'UEFA'}). <b>Par match</b> = cumul ÷ nombre de matchs qui portent la statistique. Une statistique n'est cumulée que sur les matchs où elle existe : le nombre entre parenthèses « (sur N m.) » apparaît quand elle ne couvre pas tous les matchs. Possession, précision et vitesse ne sont pas additionnées.</p>`, 'Méthode des statistiques');
         let rows = '', groupe = '';
@@ -5532,9 +5541,9 @@
           const c = cov[k] != null && cov[k] < n ? ` <span style="color:var(--text-muted);font-size:0.68rem">(sur ${esc(cov[k])} m.)</span>` : '';
           rows += `<tr><td>${esc(lib)}${c}</td><td>${esc(type === 'somme' ? nf(cum[k]) : '–')}</td><td><b>${esc(pm[k] != null ? nf(pm[k]) : '–')}</b></td></tr>`;
         });
-        return `<div class="cl-sec"><h4>${esc(s.libelle || key)} ${info}</h4>
-          <p class="momentum-note" style="margin:0 0 6px">${esc(n)} match${n > 1 ? 's' : ''} · ${esc(v.v ?? 0)} V · ${esc(v.n ?? 0)} N · ${esc(v.d ?? 0)} D</p>
-          ${rows ? `<table class="cl-table"><thead><tr><th>Statistique</th><th>Total</th><th>/ match</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty-state">Aucune statistique d\'équipe pour cette édition.</div>'}</div>`;
+        const titre = `${nomComp(s.comp || key.split('-')[0])} ${s.libelle || s.edition || ''}`.trim();
+        return menuClm(titre, `${n} match${n > 1 ? 's' : ''} · ${v.v ?? 0} V ${v.n ?? 0} N ${v.d ?? 0} D`,
+          `<div style="display:flex;justify-content:flex-end">${info}</div>` + (rows ? `<table class="cl-table"><thead><tr><th>Statistique</th><th>Total</th><th>/ match</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty-state">Aucune statistique d\'équipe pour cette édition.</div>'), i === 0);
       }).join('');
     }
     function effectifIntlHtml(f) {
@@ -5580,7 +5589,7 @@
         const b = B[c], fi = b.finale, el = b.elim, m = b.meilleur;
         const st = (x) => `<div class="hi-stats"><div><b>${esc(x.j)}</b><span>J</span></div><div><b>${esc(x.v)}</b><span>V</span></div><div><b>${esc(x.n)}</b><span>N</span></div><div><b>${esc(x.d)}</b><span>D</span></div><div><b>${esc(x.bp)}-${esc(x.bc)}</b><span>Buts</span></div></div>`;
         return `<div class="hi-comp"><div class="h"><span>${esc(nomComp(c))}</span><small>${fi ? esc(fi.ed + (fi.ed > 1 ? ' éditions' : ' édition')) : ''}</small></div>
-          ${m ? `<div class="best">Meilleur parcours : <b>${esc(m.niveau || m.lib || '')}</b> (${esc(m.lib || m.edition)})</div>` : ''}
+          ${m ? `<div class="best">Meilleur parcours : <b>${esc(m.lib || '')}</b>${m.edition ? ` (${esc(m.edition)})` : ''}</div>` : ''}
           ${fi ? `<div class="hi-sub">Phase finale</div>${st(fi)}` : ''}${el ? `<div class="hi-sub">Éliminatoires</div>${st(el)}` : ''}</div>`;
       }).join('');
       s.push(`<div class="cl-sec"><h4>Bilans ${infoBtn('<p>Bilan des matchs terminés de chaque compétition, <b>calculé</b> (une victoire aux tirs au but compte pour un nul). Phase finale = groupes + élimination directe ; les éliminatoires sont comptés à part. Meilleur parcours : tour le plus avancé atteint (ordre indicatif).</p>', 'Méthode des bilans')}</h4>${cartes}</div>`);
@@ -5619,19 +5628,16 @@
         }));
         if (out.length) f.matchs_intl = out;
       }
-      if (token === clubToken && activeClub === f && currentClubView === 'matchs') switchClubView('matchs');
+      if (token === clubToken && activeClub === f && (currentClubView === 'matchs' || currentClubView === 'histoire' || currentClubView === 'stats')) switchClubView(currentClubView);
     }
-    function matchsClubIntlHtml(f) {
-      const deb = debutSaisonClub(), l = (f.matchs_intl || []).filter(x => String(x.jour || '') < deb);
+    // Éditions PASSÉES des compétitions mondiales de clubs (Coupe du monde des clubs, Coupe intercontinentale) : onglet Histoire, « Coupes mondiales »
+    function matchsClubIntlHtml(f, l) {
+      l = l || (f.matchs_intl || []).filter(x => String(x.jour || '') < debutSaisonClub());
       if (!l.length) return '';
-      const histo = l.some(x => x._histo);
-      const info = infoBtn(histo ? '<p>Résultats des compétitions internationales de clubs (Coupe du monde des clubs, Coupe intercontinentale), d\'après l\'historique publié : <b>résultats seuls</b> (pas de fiche de match).</p>'
-        : '<p>Matchs de la Coupe du monde des clubs et de la Coupe intercontinentale, ajoutés à la fiche par identifiant (l\'équipe est la même fiche de club). Un score encadré ouvre la fiche du match.</p>', 'Compétitions internationales de clubs');
       const gs = new Map();
       l.forEach(x => { const c = x.comp + '-' + x.edition; if (!gs.has(c)) gs.set(c, []); gs.get(c).push(x); });
-      return `<details class="clm-comp"><summary><span class="clm-t"><b>Compétitions internationales de clubs</b><small>éditions passées · ${l.length} match${l.length > 1 ? 's' : ''}</small></span>${info}<svg class="clm-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>` +
-        [...gs.entries()].sort((a, b) => String(b[1][0].jour).localeCompare(String(a[1][0].jour))).map(([c, ms]) =>
-          `<div class="cl-round">${esc(nomComp(ms[0].comp))} ${esc(ms[0].edition)}</div>` + ms.slice().sort((a, b) => String(a.jour).localeCompare(String(b.jour))).map(x => matchIntlRow(x)).join('')).join('') + '</details>';
+      return [...gs.entries()].sort((a, b) => String(b[1][0].jour).localeCompare(String(a[1][0].jour))).map(([c, ms]) =>
+        `<div class="cl-round">${esc(nomComp(ms[0].comp))} ${esc(ms[0].edition)}</div>` + ms.slice().sort((a, b) => String(a.jour).localeCompare(String(b.jour))).map(x => matchIntlRow(x)).join('')).join('');
     }
     // ---------- Fiche joueur international réduite ----------
     async function openJoueurIntl(id) {
@@ -5853,6 +5859,18 @@
     // --- Matchs : tous les matchs de la saison dans les compétitions UEFA, groupés par tour
     // Onglet Matchs : TOUS les matchs de la saison (championnat ESPN, coupes UEFA, Coupe de France / Trophée des champions : `matchs_nat`),
     // un menu déroulant par compétition (ouvert : celle du prochain match, sinon du dernier joué), puis les compétitions internationales de clubs.
+    // Menu déroulant commun (fiches de club et de nation) : titre, résumé, contenu
+    const CHEV_CLM = '<svg class="clm-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const menuClm = (titre, resume, corps, ouvert, tete) => `<details class="clm-comp"${ouvert ? ' open' : ''}><summary>${tete || ''}<span class="clm-t"><b>${esc(titre)}</b>${resume ? `<small>${esc(resume)}</small>` : ''}</span>${CHEV_CLM}</summary>${corps}</details>`;
+    const resumeVnd = (l) => { const j = l.filter(x => x.pour != null), c = (r) => j.filter(x => x.resultat === r).length; return `${l.length} match${l.length > 1 ? 's' : ''}${j.length ? ` · ${c('V')} V ${c('N')} N ${c('D')} D` : ''}`; };
+    // Matchs de la SAISON d'un club : championnat + coupes UEFA (saison.matchs), coupes nationales (matchs_nat), Coupe du monde des clubs / intercontinentale de la saison
+    function matchsSaisonClub(f) {
+      const deb = debutSaisonClub();
+      const intl = [...(f.matchs_intl || []).filter(x => String(x.jour || '') >= deb).map(x => ({ ...x, _intl: true, date: x.jour, heure_utc: x.debut || x.jour })),
+        ...(f.matchs_intl_prog || [])];
+      return [...((f.saison && f.saison.matchs) || []), ...(f.matchs_nat || []), ...intl]
+        .sort((a, b) => String(a.heure_utc || a.date).localeCompare(String(b.heure_utc || b.date)));
+    }
     const ORDRE_CLUB_COMP = (c) => estLigue(c) && !estNat(c) ? 0 : COMP_KEYS.includes(c) ? 1 + COMP_KEYS.indexOf(c) : c === 'cdmc' ? 5 : c === 'ci' ? 6 : estNat(c) ? 10 + NAT_KEYS.indexOf(c) : 20;
     const debutSaisonClub = () => { const a = jourParis(), an = +a.slice(0, 4); return (+a.slice(5, 7) >= 7 ? an : an - 1) + '-07-01'; };
     function clubMatchLigne(f, x) {
@@ -5868,13 +5886,8 @@
             ${cible}${res}</div>`;
     }
     function clubMatchsHtml(f) {
-      const deb = debutSaisonClub();
-      const intlSaison = [...(f.matchs_intl || []).filter(x => String(x.jour || '') >= deb).map(x => ({ ...x, _intl: true, date: x.jour, heure_utc: x.debut || x.jour })),
-        ...(f.matchs_intl_prog || [])];
-      const matchs = [...((f.saison && f.saison.matchs) || []), ...(f.matchs_nat || []), ...intlSaison]
-        .sort((a, b) => String(a.heure_utc || a.date).localeCompare(String(b.heure_utc || b.date)));
-      const intlHtml = matchsClubIntlHtml(f);
-      if (!matchs.length) return intlHtml || `<div class="empty-state">Aucun match cette saison.</div>`;
+      const matchs = matchsSaisonClub(f);
+      if (!matchs.length) return `<div class="empty-state">Aucun match cette saison.</div>`;
       const comps = new Map();
       matchs.forEach(x => { if (!comps.has(x.comp)) comps.set(x.comp, []); comps.get(x.comp).push(x); });
       const maintenant = new Date().toISOString().slice(0, 16);
@@ -5890,12 +5903,11 @@
           if (!g) { g = { cle, titre: estLigue(c) && !estNat(c) ? '' : x.stage === 'league' ? 'Phase de ligue' : (x.tour || 'Tour'), liste: [] }; groupes.push(g); }
           g.liste.push(x);
         });
-        const j = l.filter(x => x.pour != null), v = j.filter(x => x.resultat === 'V').length, n = j.filter(x => x.resultat === 'N').length, d = j.filter(x => x.resultat === 'D').length;
-        const resume = `${l.length} match${l.length > 1 ? 's' : ''}${j.length ? ` · ${v} V ${n} N ${d} D` : ''}`;
+        const resume = resumeVnd(l);
         return `<details class="clm-comp"${c === ouverte ? ' open' : ''}><summary>${marqueComp(c)}<span class="clm-t"><b>${esc(nomCompetition(c) || COMP_FULL[c] || nomComp(c) || c)}</b><small>${esc(resume)}</small></span><svg class="clm-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
           ${groupes.map(g => `${g.titre ? `<div class="cl-round">${esc(g.titre)}</div>` : ''}${g.liste.map(x => x._intl ? matchIntlRow(x) : clubMatchLigne(f, x)).join('')}`).join('')}</details>`;
       }).join('');
-      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Saison ${esc(f.saison_uefa ? (f.saison_uefa - 1) + '-' + String(f.saison_uefa).slice(2) : (f.saison_label || ''))} ${info}</div>` + blocs + intlHtml;
+      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Saison ${esc(f.saison_uefa ? (f.saison_uefa - 1) + '-' + String(f.saison_uefa).slice(2) : (f.saison_label || ''))} ${info}</div>` + blocs;
     }
 
     // Coupe de France / Trophée des champions d'un club (coupes/<cle>/<édition>/clubs.json, coupes_nationales.py) : matchs de la saison en cours
@@ -5935,7 +5947,7 @@
       if (prog.length) f.matchs_intl_prog = prog;
       if (!out.length && !prog.length) return;
       if (out.length) f.matchs_nat = out;
-      if (token === clubToken && activeClub === f && currentClubView === 'matchs') switchClubView('matchs');
+      if (token === clubToken && activeClub === f && (currentClubView === 'matchs' || currentClubView === 'stats')) switchClubView(currentClubView);
     }
 
     // --- Histoire : clubs/historique/<id>.json (chargé à la demande, jamais avec la fiche). Tout y est calculé par histoire.py ;
@@ -5976,13 +5988,21 @@
         <div class="hi-pal" style="display:block"><div class="t">${ch.saisons.length} saison${ch.saisons.length > 1 ? 's' : ''} en ${esc(ch.nom || 'championnat')}</div>
           <div class="l">De ${esc(ch.saisons[0][0])} à ${esc(ss[0][0])}${meilleur != null ? ` · meilleur classement : <b>${esc(meilleur)}${meilleur === 1 ? 'er' : 'e'}</b>${meilleur === 1 ? ` (classé 1er ${nMeilleur} fois, mentions comprises)` : ` (${nMeilleur} fois)`}` : ''}</div></div>${blocs}`;
     }
+    // Éditions passées des compétitions mondiales (matchs de la correspondance, sinon résultats de l'historique : enrichirClubIntl)
+    const mondialesClub = (f) => (f.matchs_intl || []).filter(x => String(x.jour || '') < debutSaisonClub());
     async function renderHistoire(f) {
       const id = String(f.id), tok = ++histoToken, body = document.getElementById('club-body');
       const h = (String(f.id).startsWith('espn-') && !f.histoire) ? null : await loadHistoire(id, histoChemin(f));
       if (tok !== histoToken || currentClubView !== 'histoire' || !activeClub || String(activeClub.id) !== id) return;
-      body.innerHTML = parcoursChampionnatHtml(f) + (parcoursListe(f).length ? '<div class="hi-sub" style="margin-top:20px">Coupes d\'Europe</div>' : '') + (h ? histoireHtml(h) : (String(f.id).startsWith('espn-') && !f.histoire)
+      const europe = h ? histoireHtml(h) : (String(f.id).startsWith('espn-') && !f.histoire)
         ? `<div class="empty-state">Aucun historique européen pour ce club (pas d'identifiant UEFA dans Wikidata).</div>`
-        : `<div class="empty-state">L'historique européen de ce club n'est pas encore disponible.</div>`);
+        : `<div class="empty-state">L'historique européen de ce club n'est pas encore disponible.</div>`;
+      const champ = parcoursChampionnatHtml(f), monde = mondialesClub(f);
+      const nCh = parcoursListe(f).reduce((t, ch) => t + ch.saisons.length, 0);
+      body.innerHTML = (champ ? menuClm('Championnat', `${nCh} saison${nCh > 1 ? 's' : ''}`, champ, true) : '')
+        + menuClm('Coupes européennes', h && h.ed ? `${h.ed.length} saison${h.ed.length > 1 ? 's' : ''} européenne${h.ed.length > 1 ? 's' : ''}` : '', europe, !champ)
+        + (monde.length ? menuClm('Coupes mondiales', `Coupe du monde des clubs, Coupe intercontinentale · ${monde.length} match${monde.length > 1 ? 's' : ''}`,
+          `<div style="display:flex;justify-content:flex-end">${infoBtn('<p>Matchs des éditions passées de la Coupe du monde des clubs et de la Coupe intercontinentale (FIFA), rattachés à la fiche par identifiant. Un score encadré ouvre la fiche du match quand elle existe ; sinon résultat seul (historique publié).</p>', 'Source des coupes mondiales')}</div>` + matchsClubIntlHtml(f, monde), false) : '');
     }
     const hiDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
     const hiPlur = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
@@ -6136,10 +6156,22 @@
       recovered_ball: ['Ballons récupérés', 'somme', 'Défense'], interceptions: ['Interceptions', 'somme', 'Défense'], tackles_won: ['Tacles réussis', 'somme', 'Défense'],
       clearances: ['Dégagements', 'somme', 'Défense'], duels_won: ['Duels gagnés', 'somme', 'Défense'], ppda: ['PPDA', 'moyenne', 'Défense'],
     };
+    // Bilan de la saison : TOUS les matchs joués (onglet Matchs), par compétition, calculé (V/N/D hors tirs au but, sauf coupe nationale : qualifié)
+    function bilanSaisonHtml(f) {
+      const l = matchsSaisonClub(f).filter(x => x.pour != null);
+      if (!l.length) return '';
+      const comps = new Map();
+      l.forEach(x => { if (!comps.has(x.comp)) comps.set(x.comp, []); comps.get(x.comp).push(x); });
+      const ligne = (nom, ms, tot) => { const c = (r) => ms.filter(x => x.resultat === r).length, bp = ms.reduce((t, x) => t + (+x.pour || 0), 0), bc = ms.reduce((t, x) => t + (+x.contre || 0), 0);
+        return `<tr${tot ? ' class="grp"' : ''}><td>${esc(nom)}</td><td>${ms.length}</td><td>${c('V')}</td><td>${c('N')}</td><td>${c('D')}</td><td>${bp}-${bc}</td></tr>`; };
+      const rows = [...comps.entries()].sort((a, b) => ORDRE_CLUB_COMP(a[0]) - ORDRE_CLUB_COMP(b[0])).map(([c, ms]) => ligne(nomCompetition(c) || COMP_FULL[c] || nomComp(c) || c, ms)).join('');
+      const info = infoBtn('<p>Bilan <b>calculé</b> sur tous les matchs joués de la saison (ceux de l\'onglet Matchs) : championnat, coupes d\'Europe, coupes mondiales et nationales. Les statistiques détaillées ci-dessous n\'existent que là où la source les publie (ESPN / Opta en championnat, UEFA en coupe d\'Europe) : la Coupe de France et le Trophée des champions n\'en ont pas (ESPN ne publie que le score).</p>', 'Méthode du bilan');
+      return `<div class="cl-sec"><h4>Bilan de la saison ${info}</h4><table class="cl-table"><thead><tr><th>Compétition</th><th>J</th><th>V</th><th>N</th><th>D</th><th>Buts</th></tr></thead><tbody>${rows}${comps.size > 1 ? ligne('Total', l, true) : ''}</tbody></table></div>`;
+    }
     function clubStatsHtml(f) {
-      const comps = Object.keys(f.stats || {});
-      if (!comps.length) return `<div class="empty-state">Statistiques d'équipe indisponibles (aucun match joué).</div>`;
-      return comps.map(comp => {
+      const comps = Object.keys(f.stats || {}), bilan = bilanSaisonHtml(f);
+      if (!comps.length) return bilan || `<div class="empty-state">Statistiques d'équipe indisponibles (aucun match joué).</div>`;
+      return bilan + (comps.length ? '<div class="hi-sub" style="margin:16px 0 6px">Statistiques détaillées</div>' : '') + comps.sort((a, b) => ORDRE_CLUB_COMP(a) - ORDRE_CLUB_COMP(b)).map((comp, i) => {
         const s = f.stats[comp], cum = s.cumul || {}, pm = s.par_match || {}, moy = (s.moyenne_competition || {});
         const mv = moy.valeurs || {};
         const n = s.matchs || 0;
@@ -6156,9 +6188,8 @@
           const pmv = pm[k] != null ? nf(pm[k]) : '–';
           rows += `<tr><td>${esc(lib)}${phys}</td><td>${esc(total)}</td><td><b>${esc(pmv)}</b></td><td class="dim">${mv[k] != null ? esc(nf(mv[k])) : '–'}</td></tr>`;
         });
-        return `<div class="cl-sec"><h4>${esc(COMP_FULL[comp] || comp)} ${info}</h4>
-          <p class="momentum-note" style="margin:0 0 6px">${esc(n)} match${n > 1 ? 's' : ''} · ${esc(v.v ?? 0)} V · ${esc(v.n ?? 0)} N · ${esc(v.d ?? 0)} D</p>
-          <table class="cl-table"><thead><tr><th>Statistique</th><th>Total</th><th>/ match</th><th>Moy. comp.</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        return menuClm(nomCompetition(comp) || COMP_FULL[comp] || comp, `${n} match${n > 1 ? 's' : ''} · ${v.v ?? 0} V ${v.n ?? 0} N ${v.d ?? 0} D`,
+          `<div style="display:flex;justify-content:flex-end">${info}</div><table class="cl-table"><thead><tr><th>Statistique</th><th>Total</th><th>/ match</th><th>Moy. comp.</th></tr></thead><tbody>${rows}</tbody></table>`, i === 0);
       }).join('');
     }
 
