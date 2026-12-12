@@ -325,6 +325,8 @@ def agreger(matchs: Iterable[Dict[str, Any]], comp: str = "") -> Dict[str, Any]:
             j["nom"] = p.get("name") or j.get("nom") or ""
             j["court"] = p.get("short") or j.get("court") or ""
             j["club"] = tid or j.get("club") or ""
+            if isinstance(p.get("photo"), str) and p["photo"].startswith("https://"):
+                j["_photo"] = p["photo"]   # photo publiée par la source (la plus récente) : seulement dans les lignes de classement
             if _poste(p):
                 j["_postes"][_poste(p)] += 1
             minutes = _num(p.get("minutes")) or 0
@@ -418,7 +420,7 @@ def _lignes(items: List[Tuple[str, Dict[str, Any], float, Tuple, Dict[str, Any]]
             rang = i + 1
         prec = val
         ligne = {"rang": rang, "id": cid, "nom": ent.get("nom") or "", **({"club": ent["club"]} if ent.get("club") else {}),
-                 "valeur": _arrondi(val, 3), **extras}
+                 "valeur": _arrondi(val, 3), **extras, **({"photo": ent["_photo"]} if ent.get("_photo") else {})}
         out.append(ligne)
     return out
 
@@ -545,6 +547,8 @@ def _joueurs_du_tour(matchs: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
             e["notes"].append((r, _id_match(m)))
             e["postes"][_poste(p)] += 1
             e["nom"], e["court"], e["club"] = p.get("name") or "", p.get("short") or "", _equipe_id(t)
+            if isinstance(p.get("photo"), str) and p["photo"].startswith("https://"):
+                e["photo"] = p["photo"]
             if pid in compo:
                 cote_c, x = compo[pid]
                 if _num(x.get("y")) is not None:
@@ -569,7 +573,8 @@ def _ligne_x(joueurs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     ordre = sorted(joueurs, key=lambda e: (e["xmoy"] if e["xmoy"] is not None else 50.0, _tri_note(e)))
     n = len(ordre)
     return [{"id": e["id"], "nom": e["nom"], "court": e["court"], "club": e["club"], "note": e["note"], "match_id": e["match_id"],
-             "poste": e["poste"], "x": round((i + 1) / (n + 1) * 100, 1)} for i, e in enumerate(ordre)]
+             "poste": e["poste"], "x": round((i + 1) / (n + 1) * 100, 1), **({"photo": e["photo"]} if e.get("photo") else {})}
+            for i, e in enumerate(ordre)]
 
 
 def equipe_type(matchs: List[Dict[str, Any]], tour: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
@@ -656,12 +661,15 @@ def construire(matchs: Iterable[Dict[str, Any]], comp: str, edition: str, famill
             et = equipe_type(t["matchs"], t)
             if et:
                 types.append(et)
+    cls = classements(agr)
+    for j in agr["joueurs"].values():
+        j.pop("_photo", None)
     sources = sorted({m["source"] for m in tous if m.get("source")}) or ([source] if source else [])
     return {"comp": comp, "edition": edition, "source": " ; ".join(sources) or source, "version": VERSION,
             "maj": maj or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "matchs": agr["matchs"], "derniere_date": agr["derniere_date"],
             "equipes": dict(sorted(agr["equipes"].items())), "joueurs": dict(sorted(agr["joueurs"].items())),
-            "classements": classements(agr), "tours": tours_json, "equipes_type": types}
+            "classements": cls, "tours": tours_json, "equipes_type": types}
 
 
 def _sans_maj(o: Any) -> Any:

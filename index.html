@@ -275,7 +275,9 @@
     .cs-id small { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; }
     .cs-id .flag, .cs-id .logo-club, .cs-l .flag { width: 14px; height: 14px; object-fit: contain; flex: none; }
     .cs-l .v { font-size: 0.92rem; font-variant-numeric: tabular-nums; flex: none; }
-    .ap-av { width: 34px; height: 34px; border-radius: 50%; background: var(--bg-card); display: grid; place-items: center; flex: none; }
+    .ap-av { position: relative; overflow: hidden; width: 34px; height: 34px; border-radius: 50%; background: var(--bg-card); display: grid; place-items: center; flex: none; }
+    .ap-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg-card); }
+    .cs-av { width: 30px; height: 30px; font-size: 0.66rem; }
     .ap-v { min-width: 44px; text-align: center; border-radius: 999px; padding: 3px 9px; font-size: 0.86rem; font-variant-numeric: tabular-nums; flex: none; }
     .mt-s .mj-av { font-style: normal; flex: none; font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg-card-hover); color: var(--text-muted); white-space: nowrap; }
     .mt-s .mj-av.cour { background: var(--c-accent, var(--accent-ucl)); color: #fff; }
@@ -4801,7 +4803,7 @@
       const i = ficheEtat.et, E = L[i];
       const joueur = (p) => `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${clubNom(k, S, p.club) ? ', ' + clubNom(k, S, p.club) : ''}`)}">
-          <span class="et-av"><span class="et-ini">${esc(initiales(p.nom))}</span></span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
+          <span class="et-av"><span class="et-ini"${PHOTO_OK(p.photo) ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${PHOTO_OK(p.photo) ? `<img src="${esc(p.photo)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${ecusson(k, S, p.club)}<span>${esc(p.court || p.nom)}</span></span></button>`;
       const lignes = (E.lignes || []).map(l => `<div class="et-row">${l.map(joueur).join('')}</div>`).join('');
       return `<section class="ap-sec" id="et-sec">
@@ -4849,9 +4851,9 @@
       if (!hit || ficheEtat.k !== k || ficheEtat.et !== i0) return;
       document.querySelectorAll('#et-sec .et-j').forEach(b => {
         const m = (hit.comp.matches || []).find(x => x.match_id === b.dataset.mid), pl = m && m.players && m.players[b.dataset.id];
-        if (pl && typeof pl.photo === 'string' && /^https:\/\//.test(pl.photo)) {
+        if (pl && typeof pl.photo === 'string' && /^https:\/\//.test(pl.photo) && !b.querySelector('.et-av img')) {
           const av = b.querySelector('.et-av'), im = new Image();
-          im.alt = ''; im.loading = 'lazy'; im.onerror = () => im.remove();
+          im.alt = ''; im.onerror = () => im.remove();
           im.onload = () => { av.appendChild(im); b.querySelector('.et-ini').hidden = true; };
           im.src = pl.photo;
         }
@@ -4864,7 +4866,7 @@
         const c = (S.classements || []).find(x => x.cle === cle && x.cible === 'joueurs');
         if (!c || !(c.lignes || []).length) return '';
         const lignes = c.lignes.slice(0, 3).map((r, i) => `<div class="ap-jr">
-          <span class="et-ini ap-av">${esc(initiales(r.nom))}</span>
+          ${avatarJoueur(r)}
           <span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${ecusson(k, S, r.club)} ${esc(clubNom(k, S, r.club))}</small></span>
           <b class="ap-v" ${i === 0 ? `style="background:${bg};color:${fg}"` : ''}>${esc(fmtStatC(c.unite, r.valeur))}</b></div>`).join('');
         return `<div class="cs-card"><h4>${esc(titre)}<button type="button" class="cs-tous" onclick="ficheStatsVers('${cle}')">Tous ›</button></h4>${lignes}
@@ -5035,6 +5037,9 @@
       if (s.notes_min != null) p.push(`avoir été noté sur au moins ${s.notes_min} match${s.notes_min > 1 ? 's' : ''}`);
       return p.length ? infoBtn(`<p>Pour figurer dans ce classement, un joueur doit ${p.join(' et ')} (seuil réduit au plus grand nombre de matchs d'une équipe quand la compétition est courte).</p>`, 'Seuil de la note') : '';
     }
+    // Pastille d'un joueur : photo publiée par la source (lien https du fichier), sinon initiales ; photo en échec = retirée
+    const PHOTO_OK = (u) => typeof u === 'string' && /^https:\/\//.test(u);
+    const avatarJoueur = (r, cls) => `<span class="et-ini ap-av ${cls || ''}">${esc(initiales(r.nom))}${PHOTO_OK(r.photo) ? `<img src="${esc(r.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
     function csLigne(k, S, c, r, i, L) {
       const tie = (L[i - 1] && L[i - 1].rang === r.rang) || (L[i + 1] && L[i + 1].rang === r.rang);
       const rang = `<span class="r">${esc(r.rang)}${tie ? '=' : ''}</span>`;
@@ -5045,7 +5050,7 @@
       }
       const ec = clubNom(k, S, r.club);
       const det = [ec ? ecusson(k, S, r.club) + ' ' + esc(ec) : '', r.matchs != null ? `${r.matchs} match${r.matchs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
-      return `<div class="cs-l">${rang}<span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${det}</small></span>${val}</div>`;
+      return `<div class="cs-l">${rang}${avatarJoueur(r, 'cs-av')}<span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${det}</small></span>${val}</div>`;
     }
     function csCarte(k, S, c) {
       const L = c.lignes || [];
