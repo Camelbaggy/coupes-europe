@@ -231,7 +231,75 @@
     .pm-plus { width: 100%; min-height: 44px; border: none; border-top: 1px solid var(--border); background: none; color: var(--c-accent, var(--accent-ucl)); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
     .pm-plus:hover { background: var(--bg-card-hover); }
     .pm-plus:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
-    #next-section .acc-jour { margin: 0 2px 8px; }
+    /* ===== Fiche de compétition : 5 onglets ===== */
+    #comp-sheet { position: relative; }
+    .comp-tabs { flex: none; }
+    .comp-tabs .subtab-btn { font-size: 0.7rem; padding: 11px 1px; white-space: nowrap; }
+    .comp-tabs .subtab-btn.active { color: var(--c-accent, var(--accent-ucl)); border-bottom-color: var(--c-accent, var(--accent-ucl)); }
+    .comp-tabs .subtab-btn:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
+    .cp[hidden] { display: none; }
+    .ap-sec { margin: 0 0 18px; }
+    .ap-sec .acc-jour, .ap-j { margin: 8px 2px 4px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+    .et-nav { display: flex; align-items: center; gap: 6px; margin: 4px 0 6px; }
+    .et-lib { flex: 1; min-width: 0; }
+    .et-fl { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text-main); cursor: pointer; }
+    .et-fl:disabled { opacity: 0.35; cursor: default; }
+    .et-fl:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: 2px; }
+    .et-meta { text-align: center; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; }
+    .et-meta b { color: var(--text-main); }
+    .et-pitch { position: relative; display: flex; flex-direction: column-reverse; justify-content: space-around; gap: 6px; padding: 12px 4px; min-height: calc(var(--n, 4) * 92px);
+      border-radius: 14px; border: 1px solid var(--border); overflow: hidden;
+      background: repeating-linear-gradient(0deg, rgba(34,197,94,0.20) 0 12.5%, rgba(34,197,94,0.12) 12.5% 25%), var(--bg-main); }
+    .et-pitch::before { content: ""; position: absolute; left: 6%; right: 6%; top: 3%; bottom: 3%; border: 1.5px solid rgba(255,255,255,0.28); border-radius: 6px; pointer-events: none; }
+    .et-pitch::after { content: ""; position: absolute; left: 6%; right: 6%; top: 50%; border-top: 1.5px solid rgba(255,255,255,0.28); pointer-events: none; }
+    .et-row { position: relative; height: 86px; z-index: 1; }
+    .et-j { position: absolute; top: 0; transform: translateX(-50%); width: 72px; display: flex; flex-direction: column; align-items: center; gap: 1px; background: none; border: none; padding: 0; color: var(--text-main); font: inherit; cursor: pointer; }
+    .et-j:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: 2px; border-radius: 8px; }
+    .et-av { position: relative; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--bg-elevated); border: 2px solid rgba(255,255,255,0.7); display: grid; place-items: center; }
+    .et-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .et-ini { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); }
+    .et-ini[hidden] { display: none; }
+    .et-note { position: absolute; top: 28px; right: 6px; font-size: 0.7rem; line-height: 1.35; padding: 0 4px; }
+    .et-nom { margin-top: 6px; display: inline-flex; align-items: center; gap: 3px; max-width: 72px; font-size: 0.68rem; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px var(--bg-main); }
+    .et-nom span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .et-nom .flag, .et-nom .logo-club { width: 14px; height: 14px; flex: none; object-fit: contain; }
+    .cs-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
+    .cs-card h4 { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 12px 6px; font-size: 0.9rem; }
+    .cs-card h4 small { margin-left: auto; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+    .cs-tous { margin-left: auto; background: none; border: none; color: var(--c-accent, var(--accent-ucl)); font: inherit; font-size: 0.78rem; font-weight: 700; min-height: 32px; cursor: pointer; }
+    .cs-grp { margin: 14px 2px 8px; font-size: 1rem; }
+    .cs-l, .ap-jr { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-top: 1px solid var(--border); min-height: 44px; }
+    .cs-l .r { width: 24px; text-align: right; font-weight: 700; color: var(--text-muted); font-size: 0.82rem; flex: none; }
+    .cs-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .cs-id .nm { font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cs-id small { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; }
+    .cs-id .flag, .cs-id .logo-club, .cs-l .flag { width: 14px; height: 14px; object-fit: contain; flex: none; }
+    .cs-l .v { font-size: 0.92rem; font-variant-numeric: tabular-nums; flex: none; }
+    .ap-av { width: 34px; height: 34px; border-radius: 50%; background: var(--bg-card); display: grid; place-items: center; flex: none; }
+    .ap-v { min-width: 44px; text-align: center; border-radius: 999px; padding: 3px 9px; font-size: 0.86rem; font-variant-numeric: tabular-nums; flex: none; }
+    .mt-s .mj-av { font-style: normal; flex: none; font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg-card-hover); color: var(--text-muted); white-space: nowrap; }
+    .mt-s .mj-av.cour { background: var(--c-accent, var(--accent-ucl)); color: #fff; }
+    .mt-jour { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); padding: 8px 12px 2px; }
+    .mt-rec { padding: 4px 12px; font-size: 0.74rem; color: var(--text-muted); }
+    .mt-fr-t { font-size: 0.8rem; font-weight: 700; padding: 8px 12px 2px; }
+    .mt-fr { padding: 0 8px 4px; }
+    .mt-flot { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; border: none; border-radius: 999px; padding: 10px 16px; min-height: 44px;
+      background: var(--c-accent, var(--accent-ucl)); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.4); cursor: pointer; white-space: nowrap; }
+    .mt-flot[hidden] { display: none; }
+    .gn { padding: 0 0 12px; }
+    .gn-bloc { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
+    .gn-bloc h4 { margin: 0; padding: 10px 12px 6px; font-size: 0.9rem; }
+    .gn-ligne { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; font-size: 0.85rem; text-align: left; min-height: 44px; }
+    .gn-ligne .r, .gn-ligne .s, .gn-ligne .n:first-child { font-weight: 700; color: var(--text-muted); }
+    .gn-ligne .n { flex: 1; min-width: 0; }
+    .gn-ligne b { font-variant-numeric: tabular-nums; }
+    .gn-btn { cursor: pointer; }
+    .gn-btn:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
+    .gn-rec { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-top: 1px solid var(--border); font-size: 0.85rem; }
+    .gn-rec .t { font-size: 0.74rem; color: var(--text-muted); }
+    .gn-rec .d { font-size: 0.78rem; color: var(--text-muted); }
+    .pm-liste .ap-j { padding: 8px 12px 4px; margin: 0; }
+    .ie-nd { color: var(--text-muted); font-size: 0.78rem; }
     @keyframes pulse-direct { 50% { opacity: 0.35; } }
 
     /* Onglet Matchs : navigation par jour (barre collante : pastille « En direct » + ‹ date ›), une section repliable par compétition */
@@ -285,9 +353,7 @@
     .acc-m:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: -2px; }
     .acc-note { color: var(--text-muted); font-size: 0.8rem; padding: 4px 2px 12px; }
 
-    /* Menu des journées / tours (propre à chaque coupe) : bouton en tête du contenu + feuille du bas */
-    .tour-bar { display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px; }
-    .tour-bar[hidden] { display: none; }
+    /* Menu des journées / tours : feuille du bas (équipe type de l'Aperçu) ; .tour-btn = sélecteur de journée */
     .tour-btn {
       flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 14px; text-align: left;
       background: var(--bg-card); color: var(--text-main); font: inherit; cursor: pointer;
@@ -299,7 +365,6 @@
     .tour-t { font-size: 1rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tour-d { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tour-chev { width: 12px; height: 8px; flex-shrink: 0; opacity: 0.8; }
-    .tour-bar .info-btn { align-self: center; }
     .date-sep { grid-column: 1 / -1; font-size: 0.76rem; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
     .date-sep::first-letter { text-transform: uppercase; }
     .date-sep:first-child { margin-top: 0; }
@@ -1214,13 +1279,6 @@
     .hi-pal .l { font-size: 0.78rem; color: var(--text-muted); line-height: 1.4; }
     .hi-pal .l b { color: var(--text-main); font-weight: 600; }
     .hi-sub { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 12px 0 6px; }
-    .ligue-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 12px 0 4px; background: var(--bg-card);
-      border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06); }
-    .ligue-nav[hidden] { display: none; }
-    .ligue-nav button { min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font: inherit;
-      font-size: 0.86rem; font-weight: 600; cursor: pointer; }
-    .ligue-nav button[aria-selected="true"] { background: var(--bg-elevated); color: var(--text-main); box-shadow: inset 0 -2px 0 var(--tab-accent, var(--accent-ucl)); }
-    #comp-view.histo > section:not(#hist-section), #comp-view.histo > .tour-bar { display: none !important; }
     .hs-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 4px; }
     .hs-bar select { flex: 1; min-height: 44px; background: var(--bg-elevated); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px; padding: 0 10px; font: inherit; font-size: 0.9rem; }
@@ -1357,47 +1415,17 @@
     <div class="club-sheet" id="comp-sheet" role="dialog" aria-modal="true" aria-labelledby="comp-titre">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="comp-head" id="comp-head"><b id="comp-titre"></b><button type="button" class="comp-x" id="comp-x" onclick="closeComp()" aria-label="Fermer">✕</button></div>
+      <div class="modal-subtabs comp-tabs" id="comp-tabs" role="tablist" aria-label="Sections de la compétition" hidden></div>
       <div class="club-body comp-body" id="comp-body">
     <div id="comp-view">
-    <!-- Championnats : « Cette saison » / « Saisons passées » (vue dédiée, ?vue=histo&saison=…) -->
-    <div class="ligue-nav" id="ligue-nav" role="tablist" aria-label="Période" hidden>
-      <button type="button" role="tab" data-lvue="saison" onclick="choisirVueLigue('saison')">Cette saison</button>
-      <button type="button" role="tab" data-lvue="histo" onclick="choisirVueLigue('histo')">Saisons passées</button>
+    <!-- Les 5 onglets de la fiche (barre #comp-tabs, glissement par attachTabSwipe) : un volet par onglet, remplis à l'affichage -->
+    <div class="cp" id="cp-apercu" hidden></div>
+    <div class="cp" id="cp-matchs" hidden>
+      <!-- EN DIRECT (ESPN, interrogé par le navigateur pendant les matchs ; données provisoires) -->
+      <section id="direct-section" hidden></section>
+      <div id="mt-liste"></div>
     </div>
-    <div class="ligue-nav" id="intl-nav" role="tablist" aria-label="Période" hidden>
-      <button type="button" role="tab" data-lvue="saison" onclick="choisirVueLigue('saison')">Cette édition</button>
-      <button type="button" role="tab" data-lvue="histo" onclick="choisirVueLigue('histo')">Éditions passées</button>
-    </div>
-    <!-- EN DIRECT (ESPN, interrogé par le navigateur pendant les matchs ; données provisoires) -->
-    <section id="direct-section" hidden></section>
-    <div class="tour-bar" id="tour-bar" hidden></div>
-    <!-- 1. FOCUS CLUBS FRANÇAIS -->
-    <section id="focus-section">
-      <div class="section-header">
-        <h2 class="section-title">🇫🇷 Focus Clubs Français</h2>
-        <span class="section-sub" id="matchday-indicator"></span>
-      </div>
-      <div id="french-focus-container" class="fr-cards-list"></div>
-    </section>
-
-    <!-- PROGRAMME : matchs à venir du tour choisi (clubs/programme.json ; championnats : <ligue>/<saison>/programme.json) -->
-    <section id="prog-section" hidden>
-      <div class="section-header">
-        <h2 class="section-title" id="prog-title">Programme</h2>
-        <span class="section-sub" id="prog-sub"></span>
-      </div>
-      <div id="prog-container" class="matches-grid"></div>
-    </section>
-
-    <!-- 2. TOUS LES RÉSULTATS DE LA SOIRÉE -->
-    <section id="results-section">
-      <div class="section-header">
-        <h2 class="section-title">Résultats</h2>
-        <span class="section-sub" id="grid-hint"></span>
-      </div>
-      <div id="matches-grid-container" class="matches-grid"></div>
-    </section>
-
+    <div class="cp" id="cp-classement" hidden>
     <!-- COMPÉTITIONS INTERNATIONALES : tableau final (phase finale) -->
     <section id="bracket-section" hidden>
       <div class="section-header"><h2 class="section-title" id="bracket-title">Tableau final</h2></div>
@@ -1417,19 +1445,17 @@
       <div id="standings-container" class="standings-card"></div>
     </section>
 
-    <!-- PROCHAINS MATCHS : jour du prochain match (aujourd'hui ou le suivant), sous le classement -->
-    <section id="next-section" hidden>
-      <div class="section-header"><h2 class="section-title" id="next-title">Prochains matchs</h2></div>
-      <div id="next-container"></div>
-    </section>
-
-    <!-- 5. CHAMPIONNATS : CLASSEMENTS FINAUX DES SAISONS PASSÉES (donnees-football championnats/historique/) -->
+    </div>
+    <div class="cp" id="cp-stats" hidden></div>
+    <div class="cp" id="cp-histo" hidden>
     <section id="hist-section" hidden>
-      <div class="section-header"><h2 class="section-title" id="hist-title">Saisons passées</h2></div>
+      <div class="section-header"><h2 class="section-title" id="hist-title">Historique</h2></div>
       <div id="hist-container" class="standings-card"></div>
     </section>
     </div>
+    </div>
       </div>
+      <button type="button" class="mt-flot" id="mt-flot" hidden onclick="mtRevenir()"></button>
     </div>
   </div>
 
@@ -1563,7 +1589,6 @@
     window.addEventListener('resize', closeInfo);
 
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    document.getElementById('grid-hint').innerHTML = infoBtn('Toucher un match pour ouvrir sa fiche détaillée.', 'Aide');
 
     // ---------- Soirées : soirees/index.json (menu) + soirees/<date>.json ; repli sur data.json sans index ----------
     const COMP_KEYS = ['ucl', 'uel', 'uecl'];
@@ -1671,7 +1696,12 @@
       if (dates.length === 1 || dates[0] === dates[dates.length - 1]) return `${a.j} ${a.m}`;
       return a.m === b.m ? `${a.j}-${b.j} ${a.m}` : `${a.j} ${a.m}-${b.j} ${b.m}`;
     }
-    const tourSousTitre = (t) => (estIntl(t.comp) ? t.edLib + ' · ' : '') + (t.dates.length ? datesCourtes(t.dates) : '') + (t.matchs ? ` · ${t.matchs} match${t.matchs > 1 ? 's' : ''}` : '');
+    // Journée en partie jouée : dates et nombre de matchs comptent aussi ceux du programme (t.avenir)
+    const tourSousTitre = (t) => {
+      const av = !t.futur ? (t.avenir || []).length : 0;
+      const dates = av ? [...new Set([...t.dates, ...(t.datesProg || [])])].sort() : t.dates, n = t.matchs + av;
+      return (estIntl(t.comp) ? t.edLib + ' · ' : '') + (dates.length ? datesCourtes(dates) : '') + (n ? ` · ${n} match${n > 1 ? 's' : ''}` : '');
+    };
 
     function buildTours() {
       toursByComp = {};
@@ -2110,21 +2140,10 @@
     }
     const RECONSTITUEE_INFO = '<p>Cette journée (ou une de ses soirées) a été rejouée après coup avec le même pipeline que les soirées du jour : scores, buteurs, statistiques, momentum et notes des joueurs viennent de l\'UEFA.</p><p>Le classement de la phase de ligue est recalculé d\'après les scores (voir son info-bulle). Les résumés sont d\'abord générés sans IA à partir des données officielles ; ceux de la phase de ligue sont ensuite remplacés par des résumés IA contrôlés.</p>';
 
-    // Bouton du menu, en tête du contenu de la coupe affichée (+ info-bulle discrète si une soirée du tour est reconstituée)
+    // Info-bulle « reconstituée » d'une journée / d'un tour (en tête de sa section de l'onglet Matchs)
     const RECONSTITUEE_LIGUE_INFO = '<p>Cette journée (ou un de ses jours) a été rejouée après coup avec le même traitement que la collecte du jour : scores, buteurs, statistiques, xG, momentum et notes viennent d\'ESPN (données Opta).</p><p>Le classement est recalculé d\'après les scores (voir son info-bulle).</p>';
     const RECONSTITUEE_NAT_INFO = '<p>Ce tour (ou un de ses jours) a été relevé après coup, sur le calendrier d\'ESPN : scores, tirs au but et, quand ESPN les publie, buteurs, cartons et remplacements. Pour beaucoup de matchs (surtout les premiers tours), ESPN ne publie que le score.</p>';
     const RECONSTITUEE_INTL_INFO = '<p>Ce tour (ou un de ses jours) a été rejoué après coup avec le même traitement que la collecte du jour : scores, buteurs, statistiques, momentum et notes viennent de l\'UEFA (Euro, Ligue des nations, éliminatoires de la Coupe du monde en Europe) ou d\'ESPN (flux Opta) avec la liste officielle de la FIFA (phase finale de la Coupe du monde, compétitions mondiales de clubs).</p><p>Les classements des groupes sont les classements officiels actuels de l\'édition, non recalculés à la date du tour.</p>';
-    function renderTourBar(t) {
-      const bar = document.getElementById('tour-bar');
-      bar.hidden = !t;
-      if (!t) { bar.innerHTML = ''; return; }
-      bar.style.setProperty('--tour-accent', `var(--accent-${t.comp})`);
-      bar.innerHTML = `<button type="button" class="tour-btn" id="tour-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(t.titre + (t.futur ? ' (à venir)' : '') + ', ' + tourSousTitre(t) + '. Changer de journée ou de tour')}" onclick="openTourMenu()">
-          <span class="tour-txt"><span class="tour-t">${esc(t.titre)}${t.futur ? '<span class="tour-avenir">à venir</span>' : ''}</span><span class="tour-d">${esc(tourSousTitre(t))}</span></span>
-          <svg class="tour-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>${t.reconstituee ? infoBtn(estIntl(t.comp) ? RECONSTITUEE_INTL_INFO : estNat(t.comp) ? RECONSTITUEE_NAT_INFO : estLigue(t.comp) ? RECONSTITUEE_LIGUE_INFO : RECONSTITUEE_INFO, estIntl(t.comp) || estNat(t.comp) ? 'Tour reconstitué' : 'Journée reconstituée') : ''}`;
-    }
-
     // Groupes du menu : coupes / championnats = GROUPES ; compétitions internationales = « À venir » puis une rubrique par ÉDITION (la plus récente d'abord)
     function groupesMenu(k, list) {
       if (!estIntl(k)) return GROUPES.map(g => ({ id: g.k, t: g.t, ts: list.filter(t => t.groupe === g.k) })).filter(g => g.ts.length);
@@ -2132,11 +2151,13 @@
       intlEditions(k).forEach(e => out.push({ id: 'ed-' + e.edition, t: `${COMP_FULL[k]} ${e.libelle}`, ts: list.filter(t => !t.futur && t.edition === e.edition) }));
       return out.filter(g => g.ts.length);
     }
-    // Feuille du bas : la liste des tours de la coupe affichée, regroupés, le tour courant surligné
-    function openTourMenu() {
-      const k = currentComp, list = toursByComp[k] || [];
+    // Feuille du bas : la liste des tours de la compétition affichée, regroupés, le tour courant surligné.
+    // `ids` (Set, facultatif) restreint la liste ; `cur` = tour surligné ; `pick(id)` est appelée au choix ; `origine` = bouton qui reprend le focus.
+    let tourMenu = null;
+    function openTourMenu(ids, cur, pick, origine) {
+      const k = currentComp, list = (toursByComp[k] || []).filter(t => !ids || ids.has(t.id));
       if (!list.length) return;
-      const cur = tourChoice[k];
+      tourMenu = { pick, origine };
       const sheet = document.getElementById('tour-sheet');
       sheet.style.setProperty('--tour-accent', `var(--accent-${k})`);
       document.getElementById('tour-head').innerHTML = `<div><b id="tour-sheet-title">${estLigue(k) ? drapeauLigue(k) + ' ' + esc(nomLigue(k)) : esc(COMP_FULL[k])}</b><small>Choisir une journée ou un tour</small></div>
@@ -2149,7 +2170,7 @@
       }).join('');
       const modal = document.getElementById('tour-modal');
       modal.classList.add('open'); bringToFront(modal); syncBodyLock();
-      const b = document.getElementById('tour-btn'); if (b) b.setAttribute('aria-expanded', 'true');
+      if (origine) origine.setAttribute('aria-expanded', 'true');
       const sel = document.querySelector('#tour-list .tour-opt[aria-selected="true"]') || document.querySelector('#tour-list .tour-opt');
       if (sel) { sel.focus({ preventScroll: true }); sel.scrollIntoView({ block: 'center' }); }
     }
@@ -2157,12 +2178,13 @@
       const modal = document.getElementById('tour-modal');
       if (!modal.classList.contains('open')) return;
       modal.classList.remove('open'); syncBodyLock();
-      const b = document.getElementById('tour-btn');
-      if (b) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
+      const b = tourMenu && tourMenu.origine;
+      if (b && b.isConnected) { b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
     }
     function chooseTour(id) {
+      const pick = tourMenu && tourMenu.pick;
       closeTourMenu();
-      if (id !== tourChoice[currentComp]) showTour(currentComp, id);
+      if (pick) pick(id);
     }
     document.getElementById('tour-modal').addEventListener('keydown', (e) => {   // flèches / Début / Fin dans la liste, Tab piégé dans la feuille
       const opts = [...document.querySelectorAll('#tour-list .tour-opt')], i = opts.indexOf(document.activeElement);
@@ -2368,33 +2390,37 @@
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
-      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), tour: p.get('tour'), vue: p.get('vue'), saison: p.get('saison'), edition: p.get('edition'),
+      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'),
         soiree: [p.get('soiree'), h].find(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v)) || null };
     }
     function syncUrl() {
       const u = new URL(location.href), id = tourChoice[currentComp];
       if (vue === 'accueil' && !feuilleOuverte()) {
-        ['c', 'p', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+        ['c', 'p', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
         if (mjJourSel) u.searchParams.set('j', mjJourSel); else u.searchParams.delete('j');   // onglet Matchs : ?j=AAAA-MM-JJ (absent = aujourd'hui)
         try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
         return;
       }
       u.searchParams.delete('soiree'); u.searchParams.delete('p'); u.searchParams.set('c', currentComp);
       if (id) u.searchParams.set('tour', id); else u.searchParams.delete('tour');
-      const intlC = estIntl(currentComp) || estNat(currentComp), histo = (estLigue(currentComp) || intlC) && vueLigue === 'histo';
-      if (histo) {
+      const intlC = estIntl(currentComp) || estNat(currentComp), histo = compOnglet === 'histo';
+      u.searchParams.delete('vue');   // ancien ?vue=histo : remplacé par ?onglet=histo
+      if (compOnglet) u.searchParams.set('onglet', compOnglet); else u.searchParams.delete('onglet');
+      if (histo && (estLigue(currentComp) || intlC || COMP_KEYS.includes(currentComp))) {
         const p = intlC ? 'edition' : 'saison', x = estNat(currentComp) ? histNatChoix[currentComp] : intlC ? histIntlChoix[currentComp] : histChoix[currentComp];
-        u.searchParams.set('vue', 'histo'); u.searchParams.delete(intlC ? 'saison' : 'edition');
+        u.searchParams.delete(intlC ? 'saison' : 'edition');
         if (x) u.searchParams.set(p, x); else u.searchParams.delete(p);
       }
-      else { u.searchParams.delete('vue'); u.searchParams.delete('saison'); u.searchParams.delete('edition'); }
+      else { u.searchParams.delete('saison'); u.searchParams.delete('edition'); }
       u.hash = '';
       try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page : sans effet */ }
     }
 
     // Affiche la coupe `compKey` pour le tour `id` (défaut : le plus récent joué) ; `slide` = animation du glissement entre coupes
-    async function showTour(compKey, id, slide) {
+    async function showTour(compKey, id) {
       const token = ++tourToken;
+      const demande = ongletDemande; ongletDemande = null;   // onglet voulu par l'URL (?onglet=…), consommé à l'ouverture
+      ficheReset(compKey, demande);
       const main = document.getElementById('comp-body');
       currentComp = compKey;
       afficherVue('comp');
@@ -2413,14 +2439,14 @@
       const t = (toursByComp[compKey] || []).find(x => x.id === id) || defaultTour(compKey);
       const err = document.getElementById('soiree-err'); if (err) err.remove();
       if (!t) {   // coupe sans aucune soirée conservée
-        tourChoice[compKey] = null; renderTourBar(null); syncUrl();
+        tourChoice[compKey] = null; syncUrl();
         main.classList.remove('loading');
         appData.competitions[compKey] = { name: COMP_FULL[compKey], type: estLigue(compKey) ? 'championnat' : undefined, french_clubs_focus: [], matches: [], standings: [], standings_source: 'absent', _intl: estIntl(compKey) ? {} : undefined };
         renderCompetition(compKey);
+        await ficheOuvrir(compKey, token);
         return;
       }
       tourChoice[compKey] = t.id;
-      renderTourBar(t); syncUrl();
       let hit = tourCache.get(compKey + '|' + t.id);
       if (!hit) {
         main.classList.add('loading');
@@ -2435,7 +2461,7 @@
       appData.competitions[compKey] = Object.assign(hit.comp, { _futur: !!t.futur, _avenir: t.avenir || [] });
       updateBadge(hit.meta);
       renderCompetition(compKey);
-      if (slide) slideIn(main, slide);
+      await ficheOuvrir(compKey, token);
     }
 
     async function initDashboard() {
@@ -2460,13 +2486,13 @@
       // une compétition : feuille par-dessus la page d'origine ; ouverture directe par URL = page Compétitions dessous
       if (!vue) afficherCompetitions();
       if (estLigue(u.c)) {
-        vueLigue = u.vue === 'histo' ? 'histo' : 'saison';
+        ongletDemande = ongletUrl(u);
         if (estNat(u.c)) { if (u.edition && EDITION_OK.test(u.edition)) histNatChoix[u.c] = u.edition; }   // coupe nationale : éditions passées
         else if (u.saison) histChoix[u.c] = u.saison;
         await showTour(u.c, u.tour); return;
       }
       if (estIntl(u.c)) {
-        vueLigue = u.vue === 'histo' ? 'histo' : 'saison';
+        ongletDemande = ongletUrl(u);
         if (u.edition) histIntlChoix[u.c] = u.edition;
         await showTour(u.c, u.tour); return;
       }
@@ -2475,6 +2501,8 @@
     window.addEventListener('popstate', () => { closeInfo(); route(); });
 
     async function ouvrirCoupes(u) {
+      ongletDemande = ongletUrl(u);
+      if (u.saison && COMP_KEYS.includes(u.c)) histChoix[u.c] = u.saison;
       if (soireeIndex) {
         let comp = 'ucl', id = null;
         const row = u.soiree && soireeIndex.find(l => l.date === u.soiree);
@@ -2520,6 +2548,7 @@
       if (v === 'comp') {
         const k = currentComp, m = document.getElementById('comp-modal');
         document.getElementById('comp-head').style.setProperty('--c-accent', `var(--accent-${k})`);
+        document.getElementById('comp-sheet').style.setProperty('--c-accent', `var(--accent-${k})`);
         document.getElementById('comp-titre').innerHTML = marqueComp(k) + esc(nomCompetition(k));
         if (!m.classList.contains('open')) {
           m.classList.add('open'); bringToFront(m); syncBodyLock();
@@ -2556,7 +2585,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' }); return;
       }
       const u = new URL(location.href);
-      ['c', 'p', 'j', 'tour', 'soiree', 'vue', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      ['c', 'p', 'j', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
       if (p !== 'matchs') u.searchParams.set('p', p);
       try { history.pushState({ nav: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
       route();
@@ -2574,7 +2603,7 @@
       closeInfo();
       if (history.state && history.state.feuille) { history.back(); return; }
       const u = new URL(location.href);
-      ['c', 'tour', 'soiree', 'vue', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      ['c', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x)); u.hash = '';
       if (vue in VUES_AUX) u.searchParams.set('p', vue);
       try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
       fermerFeuilleComp();
@@ -2589,9 +2618,9 @@
     function entrer(k, tourId, remplacer) {
       closeInfo();
       const u = new URL(location.href);
-      ['soiree', 'tour', 'vue', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x));
+      ['soiree', 'tour', 'vue', 'onglet', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x));
       u.searchParams.set('c', k); u.hash = '';
-      vueLigue = 'saison';
+      ongletDemande = null;   // ouverture depuis l'accueil / la page Compétitions : onglet par défaut
       if (tourId) u.searchParams.set('tour', tourId);
       try { if (remplacer) history.replaceState(history.state, '', u); else history.pushState({ depuisAccueil: 1, feuille: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
       showTour(k, tourId);
@@ -2965,39 +2994,6 @@
       return `${r} • Zone élim.`;
     }
 
-    // Programme du tour : matchs à venir groupés par jour (heure de Paris), stade ; aucun score ni lien de fiche (rien n'est joué)
-    function renderProgramme(k, comp) {
-      const sec = document.getElementById('prog-section'), ms = progVisibles(comp._avenir);
-      sec.hidden = !ms.length;
-      if (!ms.length) { document.getElementById('prog-container').innerHTML = ''; return; }
-      const ligue = estLigue(k), intl = estIntl(k), maintenant = Date.now();
-      document.getElementById('prog-title').textContent = comp._futur ? 'Programme' : intl || estNat(k) ? 'À venir dans ce tour' : 'À venir dans cette journée';
-      document.getElementById('prog-sub').innerHTML = infoBtn(`<p>${intl ? 'Calendrier ' + esc((comp._intl || {}).progSource || 'officiel') : ligue ? 'Calendrier ESPN' : 'Calendrier officiel de l\'UEFA'}, relevé régulièrement : dates et heures (heure de Paris) peuvent encore changer.</p>${intl ? '<p>Une équipe encore inconnue est notée « À déterminer » avec le code donné par la source (ex. W4) ; elle apparaît quand le tour précédent est joué.</p>' : ligue ? (JOURNEES_DEDUITES.has(k) ? '<p>Le numéro de journée est déduit du calendrier : chaque club joue une fois par journée, la journée d\'un match est celle dont il partage la date avec tous les autres matchs de ses deux clubs (contrôlé : 0 erreur sur 850 matchs joués des championnats où Wikipédia donne les journées ; un match reporté peut rester sans journée ou, rarement, être mal placé tant qu\'il n\'est pas joué). Sans journée déduite : rangé par semaine.</p>' : '<p>Le numéro de journée vient de Wikipédia ; un match sans journée connue est rangé par semaine.</p>') : '<p>Les affiches des phases à élimination directe n\'apparaissent qu\'après le tirage.</p>'}`, 'Source du programme');
-      const nomEq = (t) => t.a_determiner ? `<i>${esc(t.name || 'À déterminer')}</i>` : equipeLien(t, esc(t.name)) + niv(t);
-      const estFr = (t) => !ligue && t.is_french;
-      let dernier = null;
-      document.getElementById('prog-container').innerHTML = [...ms].sort((a, b) => (a.debut || '').localeCompare(b.debut || '')).map(x => {
-        const jour = x.date || (x.debut || '').slice(0, 10);
-        const sep = jour !== dernier ? `<div class="date-sep">${esc(jourLong(jour))}</div>` : '';
-        dernier = jour;
-        const parti = x.debut && new Date(x.debut).getTime() <= maintenant && x.statut !== 'Reporté';
-        const statut = parti ? 'Commencé' : x.statut === 'À venir' ? '' : x.statut;
-        const lieu = [x.stade, x.ville].filter(Boolean).join(', ');
-        return sep + `
-          <div class="match-tile prog">
-            <div class="tile-teams">
-              <div class="tile-team-row"><span class="tile-team-name ${estFr(x.home_team) ? 'is-fr' : ''}">${flag(x.home_team)} ${nomEq(x.home_team)}</span></div>
-              <div class="tile-team-row"><span class="tile-team-name ${estFr(x.away_team) ? 'is-fr' : ''}">${flag(x.away_team)} ${nomEq(x.away_team)}</span></div>
-              ${lieu ? `<div class="prog-stade" title="${esc(lieu)}">🏟 ${esc(lieu)}</div>` : ''}
-            </div>
-            <div class="tile-meta">
-              <div class="prog-h">${x.debut && x.statut !== 'Reporté' ? esc(heureParis(x.debut)) : '—'}</div>
-              ${statut ? `<div class="prog-st ${parti || x.statut === 'Reporté' ? 'alerte' : ''}">${esc(statut)}</div>` : ''}
-            </div>
-          </div>`;
-      }).join('');
-    }
-
     // ---------- Prochains matchs : jour d'aujourd'hui s'il reste des matchs, sinon le prochain jour programmé ----------
     // Mêmes données que « Programme » (aucune nouvelle source) ; équipes françaises d'abord (championnats compris), puis heure, puis compétition.
     const PM_MAX = 10;
@@ -3052,18 +3048,10 @@
     }
     function prochainClic(el) {
       const k = el.dataset.k, id = el.dataset.tour || null;
-      if (!feuilleOuverte()) { entrer(k, id); return; }
-      if (id) { showTour(k, id); document.getElementById('comp-body').scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (!feuilleOuverte() || k !== currentComp) { entrer(k, id); return; }
+      ficheAllerMatchs(id);
     }
     const PM_INFO = '<p>Matchs du jour s\'il en reste à jouer, sinon du prochain jour programmé (heure de Paris), d\'après le calendrier officiel (UEFA, FIFA ou ESPN) : dates et heures peuvent encore changer. Équipes françaises en premier, puis par heure. Toucher un match ouvre sa journée.</p>';
-    function renderProchains(k, comp) {
-      const sec = document.getElementById('next-section'), cont = document.getElementById('next-container');
-      const r = comp._futur ? null : prochainsMatchs([k]);   // un tour futur affiche déjà son programme
-      sec.hidden = !r;
-      cont.innerHTML = r ? prochainsListe(r, 'comp', false, `var(--accent-${k})`) : '';
-      document.getElementById('next-title').innerHTML = 'Prochains matchs ' + (r ? infoBtn(PM_INFO, 'Source et règles des prochains matchs') : '');
-    }
-
     // ---------- Compétitions internationales : tableaux de groupe et tableau final (rendu) ----------
     const ZONES_INTL = { qualifie: ['Qualifié', 'var(--zone-top8)'], meilleur_troisieme: ['Meilleur troisième (qualifié)', 'var(--zone-playoff)'], elimine: ['Éliminé', 'var(--zone-elim)'] };
     const zoneIntl = (r) => r.zone || (r.qualifie ? 'qualifie' : '');
@@ -3169,96 +3157,20 @@
       if (cur) br.scrollLeft = Math.max(0, cur.offsetLeft - 2);
     }
 
+    // Rend ce qui dépend du TOUR DE RÉFÉRENCE (celui qui est chargé dans appData) : classement / groupes / tableau final de l'onglet Classement.
+    // Les matchs, cartes de clubs français et programmes sont rendus par l'onglet Matchs (une section repliable par journée), l'Aperçu et
+    // les Statistiques par leurs propres fonctions (bloc FICHE DE COMPÉTITION).
     function renderCompetition(compKey) {
-      if (estNat(compKey) && vueLigue === 'histo' && editionsNat(compKey).length < 2) vueLigue = 'saison';   // lien ?vue=histo d'une coupe à une seule édition
       const comp = (appData && appData.competitions && appData.competitions[compKey]) ||
         { name: '', french_clubs_focus: [], matches: [], standings: [] };
-
-      document.getElementById('matchday-indicator').textContent = dateEnToutesLettres(comp.matchday_label || '');
       const ligue = estLigue(compKey), intl = estIntl(compKey);
       ctxSelection = estSelection(compKey); ctxComp = compKey;
       document.getElementById('bracket-section').hidden = true;   // tableau final : compétitions internationales (phase finale) seulement
-      document.getElementById('focus-section').hidden = ligue || intl || !!comp._futur;   // championnats et compétitions internationales : pas de cartes de clubs français
-      document.getElementById('results-section').hidden = !!comp._futur;           // journée entièrement à venir : programme seul
-      renderProgramme(compKey, comp);
-      renderProchains(compKey, comp);
-      document.getElementById('comp-view').classList.toggle('ligue', ligue);
       const estFr = (t) => !ligue && t.is_french;   // en championnat, tous les clubs sont du même pays : pas de surlignage
-
-      // 1. Focus clubs français
-      const frContainer = document.getElementById('french-focus-container');
-      if (!comp.french_clubs_focus || comp.french_clubs_focus.length === 0) {
-        frContainer.innerHTML = `<div class="empty-state">Aucun club français n'a joué sur cette période${comp.name ? ' en ' + esc(comp.name) : ''}.</div>`;
-      } else {
-        let dernierF = null;
-        frContainer.innerHTML = comp.french_clubs_focus.map(fc => {
-          const sepF = comp._multi && fc._soiree !== dernierF ? `<div class="date-sep">${esc(jourLong(fc._soiree))}</div>` : '';
-          dernierF = fc._soiree;
-          const goalsHtml = (fc.goals || []).map(g => {
-            const tag = g.kind === 'csc' ? ' csc' : g.kind === 'pen' ? ' sp' : '';
-            const mine = (g.team === 'home' ? fc.home_team : fc.away_team).name === fc.club_name;
-            const who = g.scorer_id ? `<button class="plink" onclick="event.stopPropagation(); openPlayerFrom('${esc(fc.match_id)}', '${esc(g.scorer_id)}')">${esc(g.scorer)}</button>` : esc(g.scorer);
-            return `<span class="goal-chip ${mine ? 'mine' : ''}">⚽ ${who}${tag} (${esc(g.minute)})</span>`;
-          }).join('');
-          const source = fc.summary_source === 'gemini' ? '✓ Résumé IA contrôlé sur les données officielles' : '✓ Résumé généré depuis les données officielles';
-          return sepF + `
-            <article class="fr-card" style="${coulStyleMatch(fc)}" onclick="openMatchModal('${esc(fc.match_id)}')">
-              <div class="fr-card-top">
-                <span class="fr-club-tag">${clubLink(fc.club_id, `${flag(fc.home_team.name === fc.club_name ? fc.home_team : fc.away_team) || '🇫🇷'} ${esc(fc.club_name)}`)}</span>
-                <span class="rank-pill ${esc(fc.club_zone || 'none')}">${getZoneLabel(fc.club_zone, fc.club_rank)}</span>
-              </div>
-              <div class="fr-scoreline">
-                <div class="team-name home ${fc.home_team.is_french ? 'is-fr' : ''}">${esc(fc.home_team.name)} ${flag(fc.home_team)}</div>
-                <div class="score-box">${fc.home_team.score} - ${fc.away_team.score}</div>
-                <div class="team-name away ${fc.away_team.is_french ? 'is-fr' : ''}">${flag(fc.away_team)} ${esc(fc.away_team.name)}</div>
-              </div>
-              <div class="duo-bar" aria-hidden="true"><i class="home"></i><i class="away"></i></div>
-              ${goalsHtml ? `<div class="goals-timeline">${goalsHtml}</div>` : ''}
-              ${fc.ai_summary ? `<p class="ai-summary-text">${esc(fc.ai_summary)}</p>` : ''}
-              <div class="fr-card-footer">
-                <span>${infoBtn(esc(source) + '.', 'Source du résumé')}</span>
-                <span>Fiche complète →</span>
-              </div>
-            </article>`;
-        }).join('');
-      }
-
-      // 2. Grille des matchs
-      document.getElementById('grid-hint').innerHTML = infoBtn(estNat(compKey) ? '<p>Toucher un match pour ouvrir sa fiche détaillée.</p>' + NIVEAU_INFO : 'Toucher un match pour ouvrir sa fiche détaillée.', 'Aide');
-      const gridContainer = document.getElementById('matches-grid-container');
-      if (!comp.matches || comp.matches.length === 0) {
-        gridContainer.innerHTML = `<div class="empty-state">Aucun match sur cette période dans cette compétition.</div>`;
-      } else {
-        let dernier = null;
-        gridContainer.innerHTML = comp.matches.map(m => {
-          const sep = comp._multi && m._soiree !== dernier ? `<div class="date-sep">${esc(jourLong(m._soiree))}</div>` : '';
-          dernier = m._soiree;
-          return sep + `
-          <div class="match-tile" onclick="openMatchModal('${esc(m.match_id)}')">
-            <div class="tile-teams">
-              <div class="tile-team-row">
-                <span class="tile-team-name ${estFr(m.home_team) ? 'is-fr' : ''}">${flag(m.home_team)} ${intl ? equipeLien(m.home_team, esc(m.home_team.name)) : esc(m.home_team.name)}${niv(m.home_team)}</span>
-                <span class="tile-team-score">${m.tab ? `<small>(${esc(m.tab[0])})</small>` : ''}${m.status === 'À venir' ? '' : m.home_team.score}</span>
-              </div>
-              <div class="tile-team-row">
-                <span class="tile-team-name ${estFr(m.away_team) ? 'is-fr' : ''}">${flag(m.away_team)} ${intl ? equipeLien(m.away_team, esc(m.away_team.name)) : esc(m.away_team.name)}${niv(m.away_team)}</span>
-                <span class="tile-team-score">${m.tab ? `<small>(${esc(m.tab[1])})</small>` : ''}${m.status === 'À venir' ? '' : m.away_team.score}</span>
-              </div>
-            </div>
-            <div class="tile-meta">
-              <div>${esc(m.kickoff || '')}</div>
-              <div>${esc(m.status)}</div>
-              ${m.groupe ? `<div class="tile-grp">${esc(m.groupe)}</div>` : ''}
-              <div style="margin-top:4px;color:var(--accent-ucl)">Détails ›</div>
-            </div>
-          </div>`;
-        }).join('');
-      }
 
       if (intl) {   // compétitions internationales : tableau final (phase finale) puis tableaux de groupe (classements officiels de l'édition)
         renderTableauIntl(compKey, comp);
         renderGroupesIntl(compKey, comp);
-        renderHistLigue(compKey);
         directDemarrer();
         return;
       }
@@ -3303,7 +3215,6 @@
             <tbody>${rowsHtml}</tbody>
           </table>`;
       }
-      renderHistLigue(compKey);
       directDemarrer();
     }
 
@@ -3707,35 +3618,15 @@
       return v;
     }
     const histSaisons = (d) => Object.keys(d.saisons).filter(x => (d.saisons[x].rows || []).length).sort().reverse();
-    // Vue d'un championnat : « Cette saison » (journées, classement actuel) ou « Saisons passées » (vue dédiée, sans le reste)
-    let vueLigue = 'saison';
-    function majVueLigue(k) {
-      const cv = document.getElementById('comp-view');
-      const ligue = estLigue(k) && !estNat(k), intl = estIntl(k) || (estNat(k) && editionsNat(k).length > 1);   // coupe nationale : « Cette édition | Éditions passées » s'il y a plusieurs éditions
-      [['ligue-nav', ligue], ['intl-nav', intl]].forEach(([id, on]) => {   // championnat : « Cette saison | Saisons passées » ; compétition internationale : « Cette édition | Éditions passées »
-        const nav = document.getElementById(id);
-        nav.hidden = !on;
-        nav.style.setProperty('--tab-accent', `var(--accent-${k})`);
-        nav.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(on && b.dataset.lvue === vueLigue)));
-      });
-      cv.classList.toggle('histo', (ligue || intl) && vueLigue === 'histo');
-    }
-    function choisirVueLigue(v) {
-      closeInfo();
-      if (vueLigue === v) return;
-      vueLigue = v;
-      majVueLigue(currentComp);
-      renderHistLigue(currentComp);
-      syncUrl();
-      document.getElementById('comp-body').scrollTo({ top: 0 });
-    }
+    // Onglet Historique : choix d'une saison / édition PASSÉE, précédé de l'entrée « Général » (vainqueurs et records CALCULÉS ici d'après les fichiers publiés).
+    const GENERAL = 'general';
     async function renderHistLigue(k) {
       const sec = document.getElementById('hist-section');
       const tok = ++histTok;
-      majVueLigue(k);
-      if (estIntl(k)) { if (vueLigue !== 'histo') { sec.hidden = true; return; } return renderHistIntl(k); }
-      if (estNat(k)) { if (vueLigue !== 'histo') { sec.hidden = true; return; } return renderHistNat(k); }
-      if (!estLigue(k) || vueLigue !== 'histo') { sec.hidden = true; return; }
+      if (estIntl(k)) return renderHistIntl(k);
+      if (estNat(k)) return renderHistNat(k);
+      if (COMP_KEYS.includes(k)) return renderHistCoupes(k);
+      if (!estLigue(k)) { sec.hidden = true; return; }
       sec.hidden = false;
       document.getElementById('hist-container').innerHTML = '<div class="empty-state">Chargement des saisons passées…</div>';
       const v = await loadHistLigue(k);
@@ -3745,11 +3636,82 @@
         document.getElementById('hist-container').innerHTML = '<div class="empty-state">Les classements des saisons passées de ce championnat ne sont pas encore disponibles.</div>';
         return;
       }
-      if (!histChoix[k] || !(v.d.saisons[histChoix[k]] || {}).rows) histChoix[k] = histSaisons(v.d)[0];
+      if (histChoix[k] !== GENERAL && !(v.d.saisons[histChoix[k]] || {}).rows) histChoix[k] = GENERAL;
       const n = histSaisons(v.d).length, ill = Object.keys(v.d.saisons).length - n;
       document.getElementById('hist-title').innerHTML = `${drapeauLigue(k)} ${esc(nomLigue(k))} · saisons passées ${infoBtn(`<p>Classement <b>final</b> de chaque saison de première division, tel que publié : ESPN depuis 2002-03, Wikipédia avant (page française, sinon page de la langue du championnat). Rien n'est recalculé ni corrigé : le rang est celui de la source, les mentions (déclassement, pénalités) sont affichées telles quelles.</p><p>Contrôles : matchs = victoires + nuls + défaites, buts marqués = buts encaissés sur l'ensemble du championnat ; une saison qui ne les passe pas n'est pas affichée${ill ? ` (${ill} saison${ill > 1 ? 's' : ''} sur ${n + ill})` : ''}. Un nombre de points qui diffère du barème de l'époque est signalé sous le tableau.</p><p>Un club est cliquable quand il est relié à une fiche du dashboard (identifiant ESPN, ou article Wikipédia du club = même élément Wikidata).</p>`, 'Source des saisons passées')}`;
       document.getElementById('hist-container').innerHTML = histLigueHtml(k, v);
       sec.hidden = false;
+    }
+    // « Général » d'un championnat : champions (rang 1 DE LA SOURCE), clubs les plus titrés, records. Tout est calculé sur les classements finaux publiés.
+    function generalLigueHtml(k, v) {
+      const saisons = histSaisons(v.d);   // récente d'abord
+      const idClub = (sv, r) => r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
+      // identité d'un club : fiche ESPN (ligne ESPN, ou article Wikipédia relié par liens_historique.json), sinon article, sinon nom ; le nom affiché est le plus récent
+      const cle = (sv, r) => idClub(sv, r) || (r.club_wiki ? 'w' + r.club_wiki : 'n' + r.club);
+      const champs = [], titres = new Map();
+      saisons.forEach(y => {
+        const sv = v.d.saisons[y], r = (sv.rows || []).find(z => z.rang === 1);
+        if (!r) return;
+        champs.push({ y, r, id: idClub(sv, r) });
+        if (/d[ée]class|retir/i.test(r.mention || '')) return;   // titre retiré (mention de la source) : listé, jamais compté
+        const t = titres.get(cle(sv, r)) || { n: 0, nom: r.club, id: idClub(sv, r) };
+        t.n++; titres.set(cle(sv, r), t);
+      });
+      const nom = (id, n) => id ? clubLink(id, esc(n)) : esc(n);
+      const top = [...titres.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+      // records : une ligne par club et saison
+      const lignes = [];
+      saisons.forEach(y => { const sv = v.d.saisons[y]; (sv.rows || []).forEach(r => lignes.push({ y, sv, r })); });
+      const num = (x) => typeof x === 'number' && isFinite(x);
+      const trois = lignes.filter(l => (l.sv.controles || {}).points_victoire === 3 && num(l.r.pts) && num(l.r.j));
+      const recPts = trois.sort((a, b) => b.r.pts - a.r.pts || a.r.j - b.r.j)[0];
+      const buts = lignes.filter(l => num(l.r.bp) && num(l.r.bc) && num(l.r.j) && l.r.j >= 10);
+      const att = buts.slice().sort((a, b) => b.r.bp / b.r.j - a.r.bp / a.r.j)[0], def = buts.slice().sort((a, b) => a.r.bc / a.r.j - b.r.bc / b.r.j)[0];
+      const rec = (titre, l, txt) => l ? `<div class="gn-rec"><span class="t">${esc(titre)}</span><b>${esc(txt)}</b><span class="d">${nom(idClub(l.sv, l.r), l.r.club)} · ${esc(l.y)}</span></div>` : '';
+      const nbTrois = saisons.filter(y => (v.d.saisons[y].controles || {}).points_victoire === 3).length;
+      const info = infoBtn(`<p>Calculé dans la page d'après les <b>classements finaux publiés</b> (voir « Saisons passées »), rien d'autre.</p><p><b>Champions</b> et <b>titres</b> : le club classé 1er dans la source, saison par saison ; les titres retirés ou attribués hors classement ne sont pas pris en compte.</p><p><b>Record de points</b> : seulement parmi les ${nbTrois} saison${nbTrois > 1 ? 's' : ''} à 3 points par victoire (le barème est donné par la source ; les saisons à 2 points ne sont pas comparables, ni celles dont le barème est inconnu).</p><p><b>Meilleure attaque / défense</b> : buts marqués / encaissés par match (saisons de 10 matchs ou plus), le nombre de matchs est indiqué.</p>`, 'Méthode du général');
+      return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
+        ${top.length ? `<div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${nom(t.id, t.nom)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
+        ${recPts || att || def ? `<div class="gn-bloc"><h4>Records sur une saison</h4>
+          ${rec('Plus de points (victoire à 3 points)', recPts, recPts && `${recPts.r.pts} pts en ${recPts.r.j} matchs`)}
+          ${rec('Meilleure attaque (par match)', att, att && `${att.r.bp} buts en ${att.r.j} matchs (${nfx(att.r.bp / att.r.j, 2)} / match)`)}
+          ${rec('Meilleure défense (par match)', def, def && `${def.r.bc} buts encaissés en ${def.r.j} matchs (${nfx(def.r.bc / def.r.j, 2)} / match)`)}
+          ${!recPts ? '<div class="hs-note">Record de points non affiché : aucune saison à 3 points par victoire dans les données.</div>' : ''}</div>` : ''}
+        <div class="gn-bloc"><h4>Champions (${champs.length} saisons)</h4>${champs.map(c => `<div class="hs-ch"><span class="s">${esc(c.y)}</span><span>${nom(c.id, c.r.club)}${c.r.mention ? ` <span style="color:var(--text-muted);font-size:0.74rem">(${esc(c.r.mention)})</span>` : ''}</span></div>`).join('')}</div>
+        <div class="hs-note">Club classé 1er dans la source : ce n'est pas une liste officielle des titres.</div></div>`;
+    }
+    // Coupes d'Europe : palmarès (clubs/historique/palmares_<c1|c2|c3|lc>.json, écrit par palmares_coupes.py d'après les finales UEFA)
+    const PALMARES_COUPE = { ucl: 'c1', uel: 'c3', uecl: 'lc' };
+    const palmaresCache = new Map();
+    function chargerPalmares(k) {
+      if (!PALMARES_COUPE[k]) return Promise.resolve(null);
+      if (!palmaresCache.has(k)) palmaresCache.set(k, fetchJson(`clubs/historique/palmares_${PALMARES_COUPE[k]}.json`).then(d => d && Array.isArray(d.editions) && d.editions.length ? d : null));
+      return palmaresCache.get(k);
+    }
+    function generalCoupeHtml(k, d) {
+      const eds = d.editions.slice().sort((a, b) => b.debut - a.debut);
+      const cl = (e) => e ? (hasClub(e.id) ? clubLink(e.id, `${flag({ flag: e.dr, country_name: e.pays })} ${esc(e.nom)}`) : `${flag({ flag: e.dr, country_name: e.pays })} ${esc(e.nom)}`) : '';
+      const titres = new Map();
+      eds.forEach(e => { if (e.vainqueur && e.statut === 'ok') { const t = titres.get(e.vainqueur.id) || { n: 0, e: e.vainqueur }; t.n++; titres.set(e.vainqueur.id, t); } });
+      const top = [...titres.values()].sort((a, b) => b.n - a.n || b.e.nom.localeCompare(a.e.nom)).slice(0, 8);
+      const info = infoBtn(`<p>Vainqueur et finaliste de chaque finale, d'après les matchs officiels de l'UEFA (${esc(d.nom || '')}). Vainqueur <b>calculé</b> : match rejoué = le rejoué décide, match unique = score puis tirs au but, deux manches = cumul puis tirs au but, sinon le vainqueur donné par l'UEFA ; « non déterminé » quand rien ne permet de trancher, jamais deviné.</p><p>Les titres sont comptés sur ces finales. Aucun meilleur buteur historique : aucune source.</p>`, 'Source du palmarès');
+      const ligne = (e) => {
+        const sc = (e.manches || []).map(m => `${m.dom ? esc(m.dom) + ' ' : ''}${esc(m.score)}${m.tab ? ' (tab ' + esc(m.tab) + ')' : ''}`).join(' ; ');
+        const v = e.vainqueur && e.statut === 'ok' ? `<b>${cl(e.vainqueur)}</b>` : '<span class="ie-nd">? non déterminé</span>';
+        return `<div class="hs-ch"><span class="s">${esc(e.saison)}</span><span>${v}<span class="ie-det">${[e.finaliste ? 'Finaliste : ' + cl(e.finaliste) : '', sc ? 'finale : ' + sc : ''].filter(Boolean).join(' · ')}</span></span></div>`;
+      };
+      return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
+        <div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${cl(t.e)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>
+        <div class="gn-bloc"><h4>Vainqueurs (${eds.length} éditions)</h4>${eds.map(ligne).join('')}</div></div>`;
+    }
+    async function renderHistCoupes(k) {
+      const sec = document.getElementById('hist-section'), tok = histTok;
+      sec.hidden = false;
+      document.getElementById('hist-title').textContent = `${COMP_FULL[k]} · palmarès`;
+      document.getElementById('hist-container').innerHTML = '<div class="empty-state">Chargement du palmarès…</div>';
+      const d = await chargerPalmares(k);
+      if (tok !== histTok || currentComp !== k) return;
+      document.getElementById('hist-container').innerHTML = d ? generalCoupeHtml(k, d) : '<div class="empty-state">Le palmarès de cette compétition n\'est pas encore disponible.</div>';
     }
     // ----- Coupes nationales : « Éditions passées » = une édition au choix, ses matchs par tour (chargés à l'ouverture du tour) -----
     const histNatChoix = {};        // clé de coupe -> édition passée choisie
@@ -3766,11 +3728,18 @@
       const passees = editionsNat(k).filter(e => e !== saisonDe[k]);
       document.getElementById('hist-title').innerHTML = `${drapeauLigue(k)} ${esc(nomLigue(k))} · éditions passées ${infoBtn(`<p>Résultats des éditions précédentes, tels que relevés sur ESPN : scores, tirs au but et, quand ESPN les publie, buteurs, cartons et remplacements. Aucune statistique n'est inventée : un match sans détail n'affiche que son score.</p>`, 'Source des éditions passées')}`;
       if (!passees.length) { document.getElementById('hist-container').innerHTML = '<div class="empty-state">Aucune édition passée disponible.</div>'; return; }
-      if (!passees.includes(histNatChoix[k])) histNatChoix[k] = passees[0];
+      if (histNatChoix[k] !== GENERAL && !passees.includes(histNatChoix[k])) histNatChoix[k] = GENERAL;
       const ed = histNatChoix[k];
-      const opts = passees.map(y => `<option value="${esc(y)}"${y === ed ? ' selected' : ''}>${esc(y)}</option>`).join('');
+      const opts = `<option value="${GENERAL}"${ed === GENERAL ? ' selected' : ''}>Général</option>` + passees.map(y => `<option value="${esc(y)}"${y === ed ? ' selected' : ''}>${esc(y)}</option>`).join('');
       document.getElementById('hist-container').innerHTML = `<div class="hs-bar"><label for="hn-sel" class="section-sub">Édition</label>
         <select id="hn-sel" onchange="choisirEditionNat('${esc(k)}', this.value)">${opts}</select></div><div id="hn-corps"><div class="empty-state">Chargement…</div></div>`;
+      if (ed === GENERAL) {
+        document.getElementById('hn-corps').innerHTML = `<div class="gn"><h3 class="cs-grp">Général ${infoBtn('<p>Éditions dont les résultats sont disponibles. Aucun vainqueur n\'est affiché ici : il n\'est pas publié, et il se lit dans la finale de chaque édition.</p>', 'À propos du général')}</h3>
+          <div class="gn-bloc"><h4>Éditions disponibles</h4>${editionsNat(k).map(y => y === saisonDe[k]
+            ? `<div class="gn-ligne"><span class="n">${esc(y)}</span><span class="ie-nd">édition en cours</span></div>`
+            : `<button type="button" class="gn-ligne gn-btn" onclick="choisirEditionNat('${esc(k)}', '${esc(y)}')"><span class="n">${esc(y)}</span><b>Voir les résultats ›</b></button>`).join('')}</div></div>`;
+        return;
+      }
       const cle = k + '|' + ed;
       if (!histNatIdx.has(cle)) {
         const idx = await fetchJson(`${DONNEES}coupes/${k}/${ed}/index.json`);
@@ -3824,9 +3793,11 @@
       if (v) document.getElementById('hist-container').innerHTML = histLigueHtml(k, v);
     }
     function histLigueHtml(k, v) {
-      const x = histChoix[k], sv = v.d.saisons[x], rows = sv.rows || [];
+      const x = histChoix[k], sv = v.d.saisons[x] || {}, rows = sv.rows || [];
       const idClub = (r) => sv.source === 'ESPN' && r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
-      const opts = histSaisons(v.d).map(y => `<option value="${esc(y)}"${y === x ? ' selected' : ''}>${esc(y)}</option>`).join('');
+      const opts = `<option value="${GENERAL}"${x === GENERAL ? ' selected' : ''}>Général</option>` + histSaisons(v.d).map(y => `<option value="${esc(y)}"${y === x ? ' selected' : ''}>${esc(y)}</option>`).join('');
+      if (x === GENERAL) return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Saison</label>
+          <select id="hs-sel" onchange="choisirSaisonHist('${esc(k)}', this.value)">${opts}</select></div>${generalLigueHtml(k, v)}`;
       const corps = rows.map(r => {
         const id = idClub(r), nom = esc(r.club);
         return `<tr${id && hasClub(id) ? ` class="clickable" onclick="openClub('${esc(id)}')"` : ''}><td class="rank-cell">${esc(r.rang ?? '')}</td>
@@ -4685,6 +4656,420 @@
       stop: () => document.getElementById('modal-sheet'),
       tabs: () => MODAL_VIEWS, current: () => currentModalView, go: switchModalView,
     });
+    // ===== FICHE DE COMPÉTITION : début =====
+    // La feuille d'une compétition (#comp-sheet) a 5 onglets glissants (attachTabSwipe) : Aperçu · Matchs · Classement · Statistiques · Historique.
+    // Un onglet n'existe que s'il a du contenu : Aperçu = stats.json avec équipe type OU classement de note ; Statistiques = stats.json avec
+    // des catégories ; Classement = un tableau / des groupes / un tableau final ; Historique = un fichier d'historique publié. Décidé d'après les FICHIERS.
+    // stats.json (stats_competition.py) : clubs/competitions/<ucl|uel|uecl>.json, <championnats|coupes>/<clé>/<saison>/stats.json, internationales/<comp>/<édition>/stats.json.
+    const COMP_ONGLETS = [['apercu', 'Aperçu'], ['matchs', 'Matchs'], ['classement', 'Classement'], ['stats', 'Statistiques'], ['histo', 'Historique']];
+    const ID_ONGLETS = COMP_ONGLETS.map(o => o[0]);
+    let compOnglet = null, ongletDemande = null;
+    let ficheEtat = { k: null, S: null, dispo: [], demande: null, et: null, tours: [], ouverts: new Set(), rendu: {}, io: null, horsEcran: false, sens: '↑', cour: -1 };
+    const ongletUrl = (u) => ID_ONGLETS.includes(u.onglet) ? u.onglet : (u.vue === 'histo' ? 'histo' : null);   // ancien ?vue=histo = onglet Historique
+    const idv = (id) => document.getElementById(id);
+    const tourRef = (k) => (toursByComp[k] || []).find(t => t.id === tourChoice[k]) || null;
+    const statsCache = new Map();
+    function statsUrl(k, ed) {
+      if (COMP_KEYS.includes(k)) return `clubs/competitions/${k}.json`;
+      if (estNat(k)) return `${DONNEES}coupes/${k}/${saisonDe[k]}/stats.json`;
+      if (estLigue(k)) return `${DONNEES}championnats/${k}/${saisonDe[k] || SAISON_LIGUES}/stats.json`;
+      return `${DONNEES}internationales/${k}/${ed}/stats.json`;
+    }
+    // stats.json de la compétition (une fois par compétition / édition) ; null si absent ou illisible : la page fonctionne sans
+    // Joueur dont la source ne publie pas le nom (« — ») : retiré des classements de joueurs (une ligne sans nom n'apprend rien), rangs renumérotés (ex æquo gardés).
+    function sansAnonymes(d) {
+      d.classements = d.classements.map(c => {
+        if (c.cible !== 'joueurs' || !(c.lignes || []).some(l => l.nom === '—')) return c;
+        const lignes = c.lignes.filter(l => l.nom !== '—');
+        lignes.forEach((l, i) => { l.rang = i && lignes[i - 1].valeur === l.valeur ? lignes[i - 1].rang : i + 1; });
+        return Object.assign({}, c, { lignes });
+      }).filter(c => (c.lignes || []).length);
+      return d;
+    }
+    function chargerStats(k) {
+      const ref = tourRef(k), ed = estIntl(k) ? (ref && ref.edition) : '';
+      if (estIntl(k) && !ed) return Promise.resolve(null);
+      const cle = k + '|' + ed;
+      if (!statsCache.has(cle)) statsCache.set(cle, fetchJson(statsUrl(k, ed)).then(d => d && Array.isArray(d.classements) ? sansAnonymes(d) : null));
+      return statsCache.get(cle);
+    }
+    async function histoDispo(k) {
+      try {
+        if (COMP_KEYS.includes(k)) return !!(await chargerPalmares(k));
+        if (estNat(k)) { await chargerCoupesNat(); return editionsNat(k).filter(e => e !== saisonDe[k]).length > 0; }
+        if (estIntl(k)) { const d = await fcJson(IH + k + '.json'); return !!(d && (d.editions || []).length); }
+        if (estLigue(k)) { const v = await loadHistLigue(k); return !!(v && histSaisons(v.d).length); }
+      } catch (e) { /* historique indisponible : onglet masqué */ }
+      return false;
+    }
+    function ficheReset(k, demande) {
+      if (ficheEtat.io) ficheEtat.io.disconnect();
+      ficheEtat = { k, S: null, dispo: [], demande, et: null, tours: [], ouverts: new Set(), rendu: {}, io: null, horsEcran: false, sens: '↑', cour: -1 };
+      compOnglet = null;
+      ['cp-apercu', 'mt-liste', 'cp-stats'].forEach(i => { idv(i).innerHTML = ''; });
+      ['cp-apercu', 'cp-matchs', 'cp-classement', 'cp-stats', 'cp-histo'].forEach(i => { idv(i).hidden = true; });
+      idv('hist-container').innerHTML = ''; idv('hist-section').hidden = true;
+      idv('comp-tabs').hidden = true; idv('comp-tabs').innerHTML = '';
+      idv('mt-flot').hidden = true;
+    }
+    // Appelée par showTour une fois le tour de référence chargé : stats.json + historique en parallèle, puis barre d'onglets et onglet initial
+    async function ficheOuvrir(k, token) {
+      const [S, histo] = await Promise.all([chargerStats(k), histoDispo(k)]);
+      if (token !== tourToken || ficheEtat.k !== k) return;
+      const E = ficheEtat;
+      E.S = S;
+      const classement = !!document.querySelector('#cp-classement .standings-table, #cp-classement .bracket, #cp-classement details.grp');
+      const dispo = {
+        apercu: !!(S && ((S.equipes_type || []).length || (S.classements || []).some(c => c.cle === 'note'))),
+        matchs: true, classement, stats: !!(S && (S.classements || []).length), histo,
+      };
+      E.dispo = ID_ONGLETS.filter(i => dispo[i]);
+      const choix = E.dispo.includes(E.demande) ? E.demande : (E.dispo.includes('apercu') ? 'apercu' : 'matchs');
+      const bar = idv('comp-tabs');
+      bar.style.gridTemplateColumns = `repeat(${E.dispo.length}, 1fr)`;
+      bar.innerHTML = COMP_ONGLETS.filter(o => E.dispo.includes(o[0])).map(([i, l]) =>
+        `<button type="button" role="tab" class="subtab-btn" data-cp="${i}" aria-selected="false" onclick="ficheOnglet('${i}')">${l}</button>`).join('');
+      bar.hidden = false;
+      afficherOnglet(choix);
+    }
+    function ficheOnglet(id) { closeInfo(); if (id !== compOnglet) afficherOnglet(id, ID_ONGLETS.indexOf(id) > ID_ONGLETS.indexOf(compOnglet) ? 'slide-l' : 'slide-r'); }
+    function afficherOnglet(id, slide) {
+      const k = ficheEtat.k, E = ficheEtat;
+      compOnglet = id;
+      document.querySelectorAll('#comp-tabs .subtab-btn').forEach(b => { const on = b.dataset.cp === id; b.classList.toggle('active', on); b.setAttribute('aria-selected', String(on)); });
+      ID_ONGLETS.forEach(i => { idv('cp-' + i).hidden = i !== id; });
+      const body = idv('comp-body');
+      body.scrollTop = 0;
+      if (id === 'apercu' && !E.rendu.apercu) { E.rendu.apercu = true; renderApercu(k); }
+      if (id === 'matchs') { if (!E.rendu.matchs) { E.rendu.matchs = true; mtRendre(k); } }
+      if (id === 'stats' && !E.rendu.stats) { E.rendu.stats = true; renderStatsOnglet(k); }
+      if (id === 'histo') renderHistLigue(k);
+      mtFlotMaj();
+      slideIn(idv('cp-' + id), slide);
+      syncUrl();
+    }
+    function ficheAllerMatchs(tid) {
+      if (compOnglet !== 'matchs') afficherOnglet('matchs');
+      const i = ficheEtat.tours.findIndex(t => t.id === tid);
+      if (i >= 0) mtOuvrir(i, true);
+    }
+    function ficheStatsVers(cle) {
+      afficherOnglet('stats', 'slide-l');
+      const c = idv('cs-' + cle);
+      if (c) { const b = idv('comp-body'); b.scrollTop = c.getBoundingClientRect().top - b.getBoundingClientRect().top + b.scrollTop - 8; }
+    }
+    attachTabSwipe({   // fiche de compétition : glisser pour passer d'un onglet disponible au voisin
+      zone: () => feuilleOuverte() && ficheEtat.dispo.length ? idv('comp-body') : null,
+      stop: () => idv('comp-sheet'),
+      tabs: () => ficheEtat.dispo, current: () => compOnglet, go: (id, slide) => afficherOnglet(id, slide),
+    });
+
+    // ---------- Éléments communs ----------
+    const nfx = (v, d = 0) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const initiales = (n) => { const m = String(n || '').split(/\s+/).filter(Boolean); return m.length ? (m[0][0] + (m.length > 1 ? m[m.length - 1][0] : '')).toUpperCase() : '?'; };
+    // Écusson (coupes d'Europe : logo UEFA) ou drapeau / logo d'équipe d'après stats.json `equipes[id]` ; rien si inconnu (jamais d'image de remplacement)
+    function ecusson(k, S, id) {
+      const e = S && S.equipes && S.equipes[id];
+      if (!e) return '';
+      const dr = () => e.drapeau ? flag({ flag: e.drapeau, country_name: e.nom }) : '';
+      if (estIntl(k)) return dr();
+      if (COMP_KEYS.includes(k)) return typeof e.logo === 'string' && /^https:\/\/img\.uefa\.com\//.test(e.logo) ? `<img class="flag logo-club" src="${esc(e.logo)}" alt="" loading="lazy" width="18" height="18">` : dr();
+      const l = logoEspn({ logo: e.logo });
+      return l ? `<img class="flag logo-club" src="${esc(l)}" alt="" loading="lazy" width="18" height="18">` : (estNat(k) ? '' : dr());
+    }
+    const clubNom = (k, S, id) => { const e = S && S.equipes && S.equipes[id]; return e ? (e.court || e.nom) : ''; };
+    async function ouvrirMatchTour(k, tid, mid, pid) {
+      closeInfo();
+      const t = (toursByComp[k] || []).find(x => x.id === tid);
+      const hit = t && (tourCache.get(k + '|' + tid) || await loadTour(t));
+      if (!hit || !openMatchModal(mid, { competitions: { [k]: hit.comp } }, k)) { toast('Ce match n\'est pas encore disponible.'); return; }
+      if (pid && activeMatch.players && activeMatch.players[pid]) openPlayer(pid);
+    }
+
+    // ---------- Onglet APERÇU ----------
+    function renderApercu(k) {
+      const S = ficheEtat.S;
+      idv('cp-apercu').innerHTML = etHtml(k) + resumeStatsHtml(k, S) + prochainsApercuHtml(k);
+      etPhotos(k);
+    }
+    const ET_INFO = '<p><b>Équipe type de la journée</b> : les joueurs <b>notés</b> de la journée (au moins 10 minutes jouées ; la note est calculée sur les statistiques du match, voir la fiche d\'un joueur). Un gardien et dix joueurs de champ ; la formation est celle, parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1 et 4-2-4, qui <b>maximise la note moyenne</b> ; les postes sont ceux de la composition officielle.</p><p>Seules les journées terminées ont une équipe type. Toucher un joueur ouvre la fiche de son match.</p>';
+    const CHEV_ET = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+    function etHtml(k) {
+      const S = ficheEtat.S, L = (S && S.equipes_type) || [];
+      if (!L.length) return '';
+      if (ficheEtat.et == null || ficheEtat.et >= L.length) ficheEtat.et = L.length - 1;
+      const i = ficheEtat.et, E = L[i];
+      const joueur = (p) => `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
+          aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${clubNom(k, S, p.club) ? ', ' + clubNom(k, S, p.club) : ''}`)}">
+          <span class="et-av"><span class="et-ini">${esc(initiales(p.nom))}</span></span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
+          <span class="et-nom">${ecusson(k, S, p.club)}<span>${esc(p.court || p.nom)}</span></span></button>`;
+      const lignes = (E.lignes || []).map(l => `<div class="et-row">${l.map(joueur).join('')}</div>`).join('');
+      return `<section class="ap-sec" id="et-sec">
+        <div class="section-header"><h2 class="section-title">Équipe type de la journée ${infoBtn(ET_INFO, 'Méthode de l\'équipe type')}</h2></div>
+        <div class="et-nav">
+          <button type="button" class="et-fl" aria-label="Journée précédente" ${i === 0 ? 'disabled' : ''} onclick="etAller(-1)">${CHEV_ET('M15 5l-7 7 7 7')}</button>
+          <button type="button" class="tour-btn et-lib" id="et-lib" aria-haspopup="dialog" aria-expanded="false" style="--tour-accent: var(--accent-${esc(k)})" onclick="etMenu()">
+            <span class="tour-txt"><span class="tour-t">${esc(E.libelle)}</span><span class="tour-d">${esc(E.date_fin ? 'jusqu\'au ' + jourCourt(E.date_fin) : '')}</span></span>
+            <svg class="tour-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="et-fl" aria-label="Journée suivante" ${i === L.length - 1 ? 'disabled' : ''} onclick="etAller(1)">${CHEV_ET('M9 5l7 7-7 7')}</button>
+        </div>
+        <div class="et-meta"><b>${esc(E.formation)}</b> · moyenne ${nfx(E.note_moyenne, 2)}</div>
+        <div class="et-pitch" style="--n:${(E.lignes || []).length}" data-noswipe-no>${lignes}</div></section>`;
+    }
+    function etRedessiner(slide) {
+      const sec = idv('et-sec');
+      if (!sec) return;
+      sec.outerHTML = etHtml(ficheEtat.k);
+      slideIn(idv('et-sec'), slide);
+      etPhotos(ficheEtat.k);
+    }
+    function etAller(d) {
+      closeInfo();
+      const L = ficheEtat.S.equipes_type, j = ficheEtat.et + d;
+      if (j < 0 || j >= L.length) return;
+      ficheEtat.et = j; etRedessiner(d > 0 ? 'slide-l' : 'slide-r');
+    }
+    function etMenu() {
+      const L = ficheEtat.S.equipes_type, E = L[ficheEtat.et];
+      const ids = new Set(L.map(e => e.id));
+      if (!(toursByComp[ficheEtat.k] || []).some(t => ids.has(t.id))) return;
+      openTourMenu(ids, E.id, (id) => { const j = L.findIndex(e => e.id === id); if (j >= 0) { ficheEtat.et = j; etRedessiner(); } }, idv('et-lib'));
+    }
+    function etOuvrir(btn) {
+      const E = ficheEtat.S.equipes_type[ficheEtat.et];
+      ouvrirMatchTour(ficheEtat.k, E.id, btn.dataset.mid, btn.dataset.id);
+    }
+    // Photos des joueurs : lues dans les fichiers de jour du tour (players[id].photo) ; sans photo, les initiales restent
+    async function etPhotos(k) {
+      const L = (ficheEtat.S && ficheEtat.S.equipes_type) || [], E = L[ficheEtat.et], t = E && (toursByComp[k] || []).find(x => x.id === E.id);
+      if (!t || t.futur) return;
+      const i0 = ficheEtat.et;
+      let hit = null;
+      try { hit = await loadTour(t); } catch (e) { return; }
+      if (!hit || ficheEtat.k !== k || ficheEtat.et !== i0) return;
+      document.querySelectorAll('#et-sec .et-j').forEach(b => {
+        const m = (hit.comp.matches || []).find(x => x.match_id === b.dataset.mid), pl = m && m.players && m.players[b.dataset.id];
+        if (pl && typeof pl.photo === 'string' && /^https:\/\//.test(pl.photo)) {
+          const av = b.querySelector('.et-av'), im = new Image();
+          im.alt = ''; im.loading = 'lazy'; im.onerror = () => im.remove();
+          im.onload = () => { av.appendChild(im); b.querySelector('.et-ini').hidden = true; };
+          im.src = pl.photo;
+        }
+      });
+    }
+    // Résumé des statistiques individuelles (modèle Fotmob) : 3 premières lignes de la catégorie ; « Voir plus » = onglet Statistiques
+    const RESUME_STATS = [['note', 'Meilleures notes', '#8b5cf6', '#fff'], ['buts', 'Meilleurs buteurs', '#ef4444', '#fff'], ['passes', 'Passes décisives', '#eab308', '#1a1300']];
+    function resumeStatsHtml(k, S) {
+      const cartes = RESUME_STATS.map(([cle, titre, bg, fg]) => {
+        const c = (S.classements || []).find(x => x.cle === cle && x.cible === 'joueurs');
+        if (!c || !(c.lignes || []).length) return '';
+        const lignes = c.lignes.slice(0, 3).map((r, i) => `<div class="ap-jr">
+          <span class="et-ini ap-av">${esc(initiales(r.nom))}</span>
+          <span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${ecusson(k, S, r.club)} ${esc(clubNom(k, S, r.club))}</small></span>
+          <b class="ap-v" ${i === 0 ? `style="background:${bg};color:${fg}"` : ''}>${esc(fmtStatC(c.unite, r.valeur))}</b></div>`).join('');
+        return `<div class="cs-card"><h4>${esc(titre)}<button type="button" class="cs-tous" onclick="ficheStatsVers('${cle}')">Tous ›</button></h4>${lignes}
+          <button type="button" class="pm-plus" onclick="ficheStatsVers('${cle}')">Voir plus</button></div>`;
+      }).join('');
+      return cartes ? `<section class="ap-sec"><div class="section-header"><h2 class="section-title">Statistiques individuelles</h2></div>${cartes}</section>` : '';
+    }
+    // Les 5 prochains matchs de la compétition (programme existant) ; « Voir plus » : onglet Matchs sur la journée du premier
+    function prochainsCompetition(k, n) {
+      const now = Date.now(), vus = new Set(), tous = [];
+      progVisibles(programmeDe(k)).forEach(x => {
+        if (/annul|report|term|fini/i.test(x.statut || '') || vus.has(x.id)) return;
+        if (x.debut && new Date(x.debut).getTime() <= now) return;
+        const jour = x.date || (x.debut ? new Date(x.debut).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }) : '');
+        if (!jour || jour < jourParis()) return;
+        vus.add(x.id); tous.push({ k, x, jour });
+      });
+      return tous.sort((a, b) => a.jour.localeCompare(b.jour) || (a.x.debut || '').localeCompare(b.x.debut || '')).slice(0, n);
+    }
+    function prochainsApercuHtml(k) {
+      const ms = prochainsCompetition(k, 5);
+      if (!ms.length) return '';
+      let dernier = null;
+      const lignes = ms.map(m => { const sep = m.jour !== dernier ? `<div class="acc-jour ap-j">${esc(jourProchains(m.jour))}</div>` : ''; dernier = m.jour; return sep + pmLigne(m, false); }).join('');
+      const tour = (toursByComp[k] || []).find(t => (t.avenir || []).some(a => a.id === ms[0].x.id));
+      return `<section class="ap-sec"><div class="section-header"><h2 class="section-title">Prochains matchs ${infoBtn(PM_INFO, 'Source et règles des prochains matchs')}</h2></div>
+        <div class="pm-liste" style="--c-accent: var(--accent-${esc(k)})">${lignes}</div>
+        <button type="button" class="pm-plus" onclick="ficheAllerMatchs('${esc(tour ? tour.id : '')}')">Voir plus</button></section>`;
+    }
+
+    // ---------- Onglet MATCHS : une section repliable par journée / tour, ordre chronologique ----------
+    function mtTours(k) {
+      const ref = tourRef(k);
+      let l = (toursByComp[k] || []).slice();
+      if (estIntl(k) && ref) l = l.filter(t => t.edition === ref.edition);
+      const cle = (t) => (t.dates && t.dates[0]) || t.fin || '';
+      return l.sort((a, b) => cle(a).localeCompare(cle(b)) || (a.n || 0) - (b.n || 0) || rangTour(a.tour) - rangTour(b.tour));
+    }
+    function mtRendre(k) {
+      const E = ficheEtat, cont = idv('mt-liste');
+      E.tours = mtTours(k);
+      if (!E.tours.length) { cont.innerHTML = '<div class="empty-state">Aucun match n\'est encore disponible pour cette compétition.</div>'; return; }
+      const cour = defaultTour(k), ref = tourChoice[k];
+      E.cour = cour ? E.tours.findIndex(t => t.id === cour.id) : -1;
+      cont.innerHTML = E.tours.map((t, i) => `<section class="mj-comp mt-s" id="mt-s-${i}" style="--c-accent: var(--accent-${esc(k)})">
+        <h2><button type="button" class="mj-comp-h" aria-expanded="false" aria-controls="mt-c-${i}" onclick="mtBascule(${i})">
+          <span class="mj-txt"><b>${esc(t.titre)}</b><small>${esc(tourSousTitre(t))}</small></span>
+          ${t.futur ? '<i class="mj-av">à venir</i>' : ''}${i === E.cour ? '<i class="mj-av cour">en cours</i>' : ''}${CHEVRON_MJ}</button></h2>
+        <div id="mt-c-${i}" role="group" aria-label="${esc(t.titre)}" hidden></div></section>`).join('');
+      const i0 = Math.max(0, E.tours.findIndex(t => t.id === ref));
+      mtOuvrir(ref ? i0 : Math.max(0, E.cour), true);
+      mtObserver();
+    }
+    async function mtOuvrir(i, defiler) {
+      const s = idv('mt-s-' + i);
+      if (!s) return;
+      const b = s.querySelector('.mj-comp-h'), z = idv('mt-c-' + i);
+      b.setAttribute('aria-expanded', 'true'); z.hidden = false;
+      ficheEtat.ouverts.add(i);
+      await mtCharger(i);
+      if (defiler) {
+        const body = idv('comp-body');
+        body.scrollTop += s.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+      }
+    }
+    function mtBascule(i) {
+      closeInfo();
+      const b = idv('mt-s-' + i).querySelector('.mj-comp-h'), z = idv('mt-c-' + i), ouvre = z.hidden;
+      if (ouvre) { mtOuvrir(i, false); return; }
+      z.hidden = true; b.setAttribute('aria-expanded', 'false'); ficheEtat.ouverts.delete(i);
+    }
+    function frCarteHtml(k, tid, fc) {
+      const goalsHtml = (fc.goals || []).map(g => {
+        const tag = g.kind === 'csc' ? ' csc' : g.kind === 'pen' ? ' sp' : '';
+        const mine = (g.team === 'home' ? fc.home_team : fc.away_team).name === fc.club_name;
+        const who = g.scorer_id ? `<button class="plink" onclick="event.stopPropagation(); ouvrirMatchTour('${esc(k)}', '${esc(tid)}', '${esc(fc.match_id)}', '${esc(g.scorer_id)}')">${esc(g.scorer)}</button>` : esc(g.scorer);
+        return `<span class="goal-chip ${mine ? 'mine' : ''}">⚽ ${who}${tag} (${esc(g.minute)})</span>`;
+      }).join('');
+      const source = fc.summary_source === 'gemini' ? '✓ Résumé IA contrôlé sur les données officielles' : '✓ Résumé généré depuis les données officielles';
+      return `<article class="fr-card" style="${coulStyleMatch(fc)}" onclick="ouvrirMatchTour('${esc(k)}', '${esc(tid)}', '${esc(fc.match_id)}')">
+        <div class="fr-card-top">
+          <span class="fr-club-tag">${clubLink(fc.club_id, `${flag(fc.home_team.name === fc.club_name ? fc.home_team : fc.away_team) || '🇫🇷'} ${esc(fc.club_name)}`)}</span>
+          <span class="rank-pill ${esc(fc.club_zone || 'none')}">${getZoneLabel(fc.club_zone, fc.club_rank)}</span>
+        </div>
+        <div class="fr-scoreline">
+          <div class="team-name home ${fc.home_team.is_french ? 'is-fr' : ''}">${esc(fc.home_team.name)} ${flag(fc.home_team)}</div>
+          <div class="score-box">${fc.home_team.score} - ${fc.away_team.score}</div>
+          <div class="team-name away ${fc.away_team.is_french ? 'is-fr' : ''}">${flag(fc.away_team)} ${esc(fc.away_team.name)}</div>
+        </div>
+        <div class="duo-bar" aria-hidden="true"><i class="home"></i><i class="away"></i></div>
+        ${goalsHtml ? `<div class="goals-timeline">${goalsHtml}</div>` : ''}
+        ${fc.ai_summary ? `<p class="ai-summary-text">${esc(fc.ai_summary)}</p>` : ''}
+        <div class="fr-card-footer"><span>${infoBtn(esc(source) + '.', 'Source du résumé')}</span><span>Fiche complète →</span></div></article>`;
+    }
+    async function mtCharger(i) {
+      const E = ficheEtat, k = E.k, t = E.tours[i], z = idv('mt-c-' + i);
+      if (!t || z.dataset.ok) return;
+      z.innerHTML = '<div class="empty-state">Chargement…</div>';
+      let comp = { matches: [], french_clubs_focus: [] };
+      if (!t.futur) {
+        const hit = tourCache.get(k + '|' + t.id) || await loadTour(t);
+        if (E !== ficheEtat) return;
+        if (!hit) { z.innerHTML = `<div class="empty-state">Impossible de charger ${esc(t.titre)}.</div>`; return; }
+        comp = hit.comp;
+      }
+      const ed = estNat(k) ? saisonDe[k] : estIntl(k) ? t.edition : '';
+      const lignes = [], ids = new Set(), paires = new Set();
+      (comp.matches || []).forEach((m, j) => {
+        ids.add(String(m.match_id)); paires.add(normNom(m.home_team && m.home_team.name) + '|' + normNom(m.away_team && m.away_team.name));
+        lignes.push({ date: m._soiree || '', r: { it: { k, m, fichier: true, ed, date: m._soiree }, live: null } });
+      });
+      (t.avenir || []).slice().sort((a, b) => (a.debut || '').localeCompare(b.debut || '')).forEach(x => {
+        if (ids.has(String(x.id)) || paires.has(normNom(x.home_team && x.home_team.name) + '|' + normNom(x.away_team && x.away_team.name))) return;
+        lignes.push({ date: x.date || (x.debut || '').slice(0, 10), r: { it: { k, m: x, fichier: false, ed: '', date: x.date }, live: null } });
+      });
+      const dates = [...new Set(lignes.map(l => l.date))].sort();
+      const corps = dates.map(d => {
+        const ls = lignes.filter(l => l.date === d);
+        return (dates.length > 1 ? `<div class="mt-jour">${esc(jourLong(d))}</div>` : '') + ls.map(l => mjLigneHtml(l.r, k, d)).join('');
+      }).join('');
+      const fr = !estLigue(k) && !estIntl(k) ? (comp.french_clubs_focus || []) : [];
+      const rec = t.reconstituee ? `<div class="mt-rec">Reconstituée ${infoBtn(estIntl(k) ? RECONSTITUEE_INTL_INFO : estNat(k) ? RECONSTITUEE_NAT_INFO : estLigue(k) ? RECONSTITUEE_LIGUE_INFO : RECONSTITUEE_INFO, 'Journée reconstituée')}</div>` : '';
+      z.dataset.ok = '1';
+      z.innerHTML = rec + (fr.length ? `<div class="mt-fr"><div class="mt-fr-t">🇫🇷 Clubs français</div>${fr.map(f => frCarteHtml(k, t.id, f)).join('')}</div>` : '')
+        + (corps || '<div class="empty-state">Aucun match relevé pour cette période.</div>');
+    }
+    // Bouton flottant : la journée en cours est sortie de l'écran -> « ↑ Journée 14 » (elle est au-dessus) ou « ↓ … » (au-dessous)
+    function mtObserver() {
+      const E = ficheEtat;
+      if (E.io) E.io.disconnect();
+      const s = idv('mt-s-' + E.cour);
+      if (!s || !('IntersectionObserver' in window)) return;
+      E.io = new IntersectionObserver((es) => {
+        const e = es[es.length - 1], r = e.rootBounds;
+        E.horsEcran = !e.isIntersecting;
+        if (r && e.boundingClientRect.height) E.sens = e.boundingClientRect.top < r.top ? '↑' : '↓';
+        mtFlotMaj();
+      }, { root: idv('comp-body'), threshold: 0 });
+      E.io.observe(s);
+    }
+    function mtFlotMaj() {
+      const E = ficheEtat, b = idv('mt-flot'), t = E.tours[E.cour];
+      const vis = compOnglet === 'matchs' && E.horsEcran && !!t;
+      b.hidden = !vis;
+      if (vis) { b.textContent = `${E.sens} ${t.titre}`; b.setAttribute('aria-label', `Revenir à ${t.titre} (journée en cours)`); }
+    }
+    function mtRevenir() {
+      const E = ficheEtat, s = idv('mt-s-' + E.cour);
+      if (!s) return;
+      if (idv('mt-c-' + E.cour).hidden) mtOuvrir(E.cour, true);
+      else s.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    // ---------- Onglet STATISTIQUES : toutes les catégories de stats.json, dans l'ordre du fichier ----------
+    function fmtStatC(unite, v) {
+      v = Number(v);
+      if (!isFinite(v)) return '';
+      const u = String(unite || '');
+      if (u === '%') return nfx(v, 1) + ' %';
+      if (u === 'note' || /xG|xA/.test(u)) return nfx(v, 2);
+      if (Number.isInteger(v)) return nfx(v, 0);
+      return nfx(v, /buts/.test(u) ? 2 : 1);
+    }
+    function seuilInfo(s) {
+      if (!s) return '';
+      const p = [];
+      if (s.matchs_equipe_pct != null) p.push(`avoir joué au moins ${nfx(Number(s.matchs_equipe_pct) * 100, 0)} % des matchs de son équipe`);
+      if (s.notes_min != null) p.push(`avoir été noté sur au moins ${s.notes_min} match${s.notes_min > 1 ? 's' : ''}`);
+      return p.length ? infoBtn(`<p>Pour figurer dans ce classement, un joueur doit ${p.join(' et ')} (seuil réduit au plus grand nombre de matchs d'une équipe quand la compétition est courte).</p>`, 'Seuil de la note') : '';
+    }
+    function csLigne(k, S, c, r, i, L) {
+      const tie = (L[i - 1] && L[i - 1].rang === r.rang) || (L[i + 1] && L[i + 1].rang === r.rang);
+      const rang = `<span class="r">${esc(r.rang)}${tie ? '=' : ''}</span>`;
+      const val = `<b class="v">${esc(fmtStatC(c.unite, r.valeur))}</b>`;
+      if (c.cible === 'equipes') {
+        const nom = esc(r.nom);
+        return `<div class="cs-l">${rang}<span class="cs-id"><b class="nm">${ecusson(k, S, r.id)} ${hasClub(r.id) ? clubLink(r.id, nom) : nom}</b>${r.matchs != null ? `<small>${r.matchs} match${r.matchs > 1 ? 's' : ''}</small>` : ''}</span>${val}</div>`;
+      }
+      const ec = clubNom(k, S, r.club);
+      const det = [ec ? ecusson(k, S, r.club) + ' ' + esc(ec) : '', r.matchs != null ? `${r.matchs} match${r.matchs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+      return `<div class="cs-l">${rang}<span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${det}</small></span>${val}</div>`;
+    }
+    function csCarte(k, S, c) {
+      const L = c.lignes || [];
+      if (!L.length) return '';
+      const haut = L.slice(0, 5), reste = L.slice(5);
+      return `<section class="cs-card" id="cs-${esc(c.cle)}"><h4>${esc(c.libelle)}${seuilInfo(c.seuil)}<small>${esc(c.unite || '')}</small></h4>
+        ${haut.map((r, i) => csLigne(k, S, c, r, i, L)).join('')}
+        ${reste.length ? `<div id="cs-r-${esc(c.cle)}" hidden>${reste.map((r, i) => csLigne(k, S, c, r, i + 5, L)).join('')}</div>
+        <button type="button" class="pm-plus" aria-expanded="false" aria-controls="cs-r-${esc(c.cle)}" data-n="${L.length}" onclick="csBascule(this)">Voir les ${L.length}</button>` : ''}</section>`;
+    }
+    function csBascule(b) {
+      const z = idv(b.getAttribute('aria-controls')), ouvre = z.hidden;
+      z.hidden = !ouvre; b.setAttribute('aria-expanded', String(ouvre));
+      b.textContent = ouvre ? 'Voir moins' : `Voir les ${b.dataset.n}`;
+    }
+    function renderStatsOnglet(k) {
+      const S = ficheEtat.S, cl = S.classements || [];
+      const maj = S.maj ? new Date(S.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '';
+      const info = infoBtn(`<p>Source : <b>${esc(S.source || 'n.d.')}</b>${maj ? `, relevé le ${esc(maj)}` : ''}. Toutes les valeurs sont des <b>sommes ou moyennes des matchs terminés</b> de la compétition (${S.matchs != null ? esc(S.matchs) + ' matchs' : 'matchs terminés'}${S.derniere_date ? ', jusqu\'au ' + esc(jourCourt(S.derniere_date)) : ''}) ; une statistique que la source ne donne pas pour un match n'est jamais complétée.</p><p>Les ex æquo portent le même rang, suivi de =. Joueurs : seuls les joueurs qui ont des minutes jouées ; la note moyenne est celle des matchs notés.</p>`, 'Source et méthode des statistiques');
+      const groupe = (cible, titre) => { const cs = cl.filter(c => c.cible === cible).map(c => csCarte(k, S, c)).join(''); return cs ? `<h3 class="cs-grp">${titre}</h3>${cs}` : ''; };
+      idv('cp-stats').innerHTML = `<div class="section-header"><h2 class="section-title">Statistiques ${info}</h2><span class="section-sub">${esc(S.edition || '')}</span></div>${groupe('joueurs', 'Joueurs')}${groupe('equipes', 'Équipes')}`;
+    }
+    // ===== FICHE DE COMPÉTITION : fin =====
+
     // ---------- Empilement des feuilles : la dernière ouverte est au-dessus (fiche de match, de club, de joueur) ----------
     // Chaque feuille (backdrop) reçoit un z-index croissant à l'ouverture : une fiche club ouverte depuis un match est au-dessus
     // du match, un match ouvert depuis une fiche club au-dessus du club, un joueur au-dessus de ce qui l'ouvre. La fermeture
@@ -4941,9 +5326,16 @@
     const histIntlCache = new Map();
     const editionsHist = (d) => (d.editions || []).slice().sort((a, b) => Number(b.edition) - Number(a.edition));
     function histIntlHtml(k, d) {
-      const eds = editionsHist(d), x = histIntlChoix[k], E = eds.find(e => String(e.edition) === String(x)) || eds[0];
-      const opts = eds.map(e => `<option value="${esc(e.edition)}"${e === E ? ' selected' : ''}>${esc(e.libelle || e.edition)}${e.en_cours ? ' (en cours)' : ''}</option>`).join('');
+      const eds = editionsHist(d), x = histIntlChoix[k], E = x === GENERAL ? null : eds.find(e => String(e.edition) === String(x)) || eds[0];
+      const opts = `<option value="${GENERAL}"${!E ? ' selected' : ''}>Général</option>` + eds.map(e => `<option value="${esc(e.edition)}"${e === E ? ' selected' : ''}>${esc(e.libelle || e.edition)}${e.en_cours ? ' (en cours)' : ''}</option>`).join('');
       const info = infoBtn(`<p><b>Résultats seuls</b> de toutes les éditions (source : ${esc(d.source || 'FIFA / UEFA')}). Vainqueur <b>calculé</b> d'après le score de la finale (tirs au but compris ; match rejoué : le rejoué décide) et contrôlé contre la source ; « ? non déterminé » quand les données ne permettent pas de trancher, jamais deviné. Les équipes d'autrefois (RFA, URSS, Yougoslavie…) gardent leur nom et leur drapeau d'époque ; leur lien avec l'équipe actuelle est indiqué mais les bilans ne sont pas fusionnés.</p>`, 'À propos des éditions passées');
+      if (!E) {   // Général : palmarès de toutes les éditions + équipes les plus titrées (titres de l'index de l'historique)
+        const titres = Object.entries((histIdx && histIdx.equipes) || {}).map(([c, e]) => ({ c, nom: e.nom, dr: e.drapeau, n: (e.titres || {})[k] || 0 })).filter(t => t.n > 0).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom)).slice(0, 8);
+        return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Édition</label><select id="hs-sel" onchange="choisirEditionHist('${esc(k)}', this.value)">${opts}</select></div>
+          <div class="gn"><h3 class="cs-grp">Général ${info}</h3>
+          ${titres.length ? `<div class="gn-bloc"><h4>Équipes les plus titrées</h4>${titres.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${flag({ flag: t.dr, country_name: t.nom })} ${nationLink(t.c, esc(t.nom))}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
+          <div class="gn-bloc"><h4>Vainqueurs (${eds.length} éditions)</h4>${eds.map(e => iePalmaresLigne(k, e)).join('')}</div></div>`;
+      }
       return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Édition</label><select id="hs-sel" onchange="choisirEditionHist('${esc(k)}', this.value)">${opts}</select></div>
         <details class="hs-champ"><summary>Palmarès : toutes les éditions (${eds.length}) ${info}</summary>${eds.map(e => iePalmaresLigne(k, e)).join('')}</details>
         <div id="ie-edition" class="ie-edition"><h3 class="ie-t">${esc(nomComp(k))} ${esc(E.libelle || E.edition)}</h3>${histEditionHtml(k, E)}</div>`;
@@ -4957,10 +5349,7 @@
       if (tok !== histIntlTok || currentComp !== k) return;
       if (!d || !(d.editions || []).length) { document.getElementById('hist-container').innerHTML = '<div class="empty-state">L\'historique de cette compétition n\'est pas encore disponible.</div>'; return; }
       histIntlCache.set(k, d);
-      if (!histIntlChoix[k] || !d.editions.some(e => String(e.edition) === String(histIntlChoix[k]))) {
-        const e0 = editionsHist(d).find(e => e.vainqueur && !e.en_cours) || editionsHist(d)[0];
-        histIntlChoix[k] = String(e0.edition);
-      }
+      if (histIntlChoix[k] !== GENERAL && !d.editions.some(e => String(e.edition) === String(histIntlChoix[k]))) histIntlChoix[k] = GENERAL;
       document.getElementById('hist-container').innerHTML = histIntlHtml(k, d);
       syncUrl();
     }
