@@ -43,6 +43,7 @@ import classement_ligue
 import encyclo_joueurs
 import encyclo_ligues
 import ligues
+import palmares_joueurs
 from netutil import FLAG_CODES
 
 COUPES_PAGES = "https://camelbaggy.github.io/coupes-europe/"
@@ -407,12 +408,71 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         print(f"[HISTORIQUE] {sum(1 for p in tous.values() if len(p) > 1)} club(s) passés par plusieurs championnats ; {n2} fiche(s) réécrite(s)")
     except Exception as e:
         print(f"[WARN] liens de l'historique vers les autres championnats non calculés ({e})")
+    try:
+        n = palmares_effectifs(donnees, base, annee)
+        print(f"[PALMARES] {n['joueurs']} joueur(s) avec un palmarès, {n['titres']} titre(s), {n['fiches']} fiche(s) réécrite(s)")
+    except Exception as e:
+        print(f"[WARN] palmarès des joueurs non calculés ({e}), valeurs précédentes conservées")
     _ecrire(os.path.join(base, "wiki_qid.json"), qid_cache)
     _ecrire(os.path.join(base, "liens_historique.json"), liens_hist)
     _ecrire(os.path.join(base, "index.json"), {"saison": lib, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),
                                                 "clubs": sorted(index, key=lambda c: (c["ligue"], c["nom"] or ""))})
     print(f"[FICHES] {ligues.REQUETES['n']} requête(s) ESPN ; {len(corr)} correspondance(s) UEFA")
     return {"clubs": len(index), "correspondances": len(corr)}
+
+
+def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]:
+    """Palmarès de chaque joueur relié à Wikidata (`palm`, palmares_joueurs.py) : clubs de sa carrière rapprochés par l'élément Wikidata
+    des fiches (championnat : `championnats_hist` + parcours européen ; club des coupes d'Europe seul : parcours européen). Un élément
+    porté par deux fiches = aucun rapprochement. Fiche réécrite seulement si un palmarès change."""
+    racine = os.path.dirname(os.path.abspath(__file__))
+    fichiers = {nom[5:-5]: _lire(os.path.join(base, nom)) or {} for nom in sorted(os.listdir(base)) if nom.startswith("espn-") and nom.endswith(".json")}
+    par_qid: Dict[str, Optional[Dict[str, Any]]] = {}
+
+    def ajouter(q: Optional[str], v: Dict[str, Any]) -> None:
+        if q:
+            par_qid[q] = v if q not in par_qid else None
+    for cid, f in fichiers.items():
+        ajouter((f.get("wikidata") or {}).get("qid"), {"id": f.get("id") or f"espn-{cid}", "nom": f.get("nom"), "champ": f.get("championnats_hist") or [],
+                                                      "histoire": f.get("histoire")})
+    deja = {(v or {}).get("histoire", {}).get("uefa_id") for v in par_qid.values() if v and v.get("histoire")}
+    for c in (_lire(os.path.join(racine, "clubs", "index.json")) or {}).get("clubs") or []:
+        if c.get("qid") and str(c.get("id")) not in deja and c["qid"] not in par_qid:
+            ajouter(c["qid"], {"id": str(c["id"]), "nom": c.get("nom"), "champ": [],
+                               "histoire": {"uefa_id": str(c["id"]), "ou": "coupes", "fichier": f"clubs/historique/{c['id']}.json"}})
+    europes: Dict[str, Any] = {}
+
+    def fiche_de(q: str) -> Optional[Dict[str, Any]]:
+        v = par_qid.get(q)
+        if not v:
+            return None
+        h = v.get("histoire") or {}
+        if h.get("fichier") and h["fichier"] not in europes:
+            europes[h["fichier"]] = _lire(os.path.join(racine if h.get("ou") == "coupes" else donnees, h["fichier"]))
+        return {"id": v["id"], "nom": v["nom"], "champ": v["champ"], "europe": europes.get(h.get("fichier")) if h.get("fichier") else None}
+    n = {"joueurs": 0, "titres": 0, "fiches": 0}
+    for cid, f in fichiers.items():
+        moi = (f.get("wikidata") or {}).get("qid")
+        change = False
+        for j in f.get("effectif") or []:
+            car = (j.get("wd") or {}).get("carriere") or []
+            p = palmares_joueurs.palmares(car, courante, moi if j.get("joue") else None, fiche_de) if car else None
+            if p:
+                lien = {e["qid"]: par_qid[e["qid"]]["id"] for e in car if e.get("qid") and par_qid.get(e["qid"])}
+                if lien:
+                    p["fiches"] = lien                   # élément Wikidata d'un club de la carrière -> fiche (onglet Carrière)
+                n["joueurs"] += 1
+                n["titres"] += len(p["titres"])
+            if p != j.get("palm"):
+                change = True
+                if p:
+                    j["palm"] = p
+                else:
+                    j.pop("palm", None)
+        if change:
+            _ecrire(os.path.join(base, f"espn-{cid}.json"), f)
+            n["fiches"] += 1
+    return n
 
 
 def _test() -> None:
