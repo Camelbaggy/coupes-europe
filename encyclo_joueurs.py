@@ -235,13 +235,24 @@ def q_carriere(qids: List[str]) -> str:
             'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } }' % (" ".join("wd:" + q for q in qids), SELECTION))
 
 
+LONGUEUR_TITRES = 4000   # caractères encodés des titres d'une requête Commons
+
+
 def commons(fichiers: List[str], get=clubs.get_poli, fin: float = float("inf")) -> Dict[str, Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
-    for k in range(0, len(fichiers), 50):
+    # lots de 50 fichiers au plus ET d'une adresse raisonnable : des noms longs et accentués, encodés, dépassaient la limite de Commons (HTTP 414)
+    lots, lot, taille = [], [], 0
+    for f in fichiers:
+        n = len(urllib.parse.quote("File:" + f, safe="")) + 3
+        if lot and (len(lot) >= 50 or taille + n > LONGUEUR_TITRES):
+            lots.append(lot); lot, taille = [], 0
+        lot.append(f); taille += n
+    if lot:
+        lots.append(lot)
+    for lot in lots:
         if time.time() > fin:
             print("[WARN] Commons : budget de temps atteint, la suite au prochain passage")
             break
-        lot = fichiers[k:k + 50]
         time.sleep(clubs.PAUSE_WIKIPEDIA)
         rep = get("https://commons.wikimedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=240"
                   "&iiextmetadatafilter=Artist%7CLicenseShortName%7CLicenseUrl%7CDateTimeOriginal&format=json&formatversion=2&titles="
