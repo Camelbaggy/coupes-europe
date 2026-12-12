@@ -1246,6 +1246,11 @@
     .eq-d > summary:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     .eq-c > .comp-row { border-top: 1px solid var(--border); border-bottom: none; }
     .eq-d.n2 > .eq-c > .comp-row .menu-ligne { padding-left: 28px; } .eq-d.n3 > .eq-c > .comp-row .menu-ligne { padding-left: 36px; }
+    .eq-fav { --c-accent: #facc15; border-left: 4px solid var(--c-accent); border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 16%, var(--bg-card)), var(--bg-card) 70%); }
+    .eq-fav .comp-sec-h { gap: 8px; }
+    .eq-fav-ic { flex: none; }
+    .eq-fav .comp-sec-c { background: var(--bg-card); }
+    .eq-fav .menu-ligne.eq-l { border-left: 3px solid color-mix(in srgb, var(--c-accent) 55%, transparent); }
     .eq-cont { border-left: 4px solid var(--c-accent); background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 14%, var(--bg-card)), var(--bg-card) 70%); }
     .eq-cont[open] > summary { border-bottom: 1px solid color-mix(in srgb, var(--c-accent) 45%, var(--border)); }
     .eq-cont > summary b { font-size: 1.02rem; }
@@ -2536,7 +2541,7 @@
           const gs = [...grp.keys()].sort((a, b) => (a === 'autres') - (b === 'autres') || ordreL.indexOf(a) - ordreL.indexOf(b));
           const corps = gs.length === 1 && gs[0] === 'autres' ? cl.sort(triNom).map(e => eqLigne(e, false, true)).join('')
             : gs.map(g => eqMenu(`${cf}|${k}|${g}`, g === 'autres' ? 'Autres clubs' : `${drapeauLigue(g)} ${esc(nomLigue(g))}`, grp.get(g).length, grp.get(g).sort(triNom).map(e => eqLigne(e, false, true)).join(''), 3)).join('');
-          parts.push(eqMenu(`${cf}|${k}`, `${e0.drapeau ? flag({ flag: e0.drapeau, country_name: e0.pays }) + ' ' : ''}${esc(e0.pays || k)}`, cl.length, corps, 2));
+          parts.push(eqMenu(`${cf}|${k}`, `${e0.drapeau ? flag({ flag: e0.drapeau, country_name: e0.pays }) + ' ' : ''}${k === '?' ? 'Pays inconnu' : esc(e0.pays || k)}`, cl.length, corps, 2));
         });
         return eqMenu(cf, esc(nomC), l.length, parts.join(''), 1, cf);
       }).join('');
@@ -2555,7 +2560,7 @@
         + `<input type="search" id="eq-rech" placeholder="Rechercher une équipe" aria-label="Rechercher une équipe" autocomplete="off" enterkeyhint="search" value="${esc(rechEq)}" oninput="filtrerEquipes(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechEq(); }">`
         + `<button type="button" id="eq-rech-x" aria-label="Effacer la recherche" onclick="effacerRechEq()"${rechEq ? '' : ' hidden'}>✕</button></div>`
         + `<div id="eq-res"></div><div id="eq-arbre">`
-        + (favs.length ? `<section class="comp-sec" data-sec="favoris"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="eq-h-fav" aria-expanded="${ouvF}" aria-controls="eq-c-fav" onclick="eqFavBascule()"><span class="chev" aria-hidden="true">›</span><span>Favoris</span><span class="n">${favs.length}</span></button>${reorg}</div>
+        + (favs.length ? `<section class="comp-sec eq-fav" data-sec="favoris"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="eq-h-fav" aria-expanded="${ouvF}" aria-controls="eq-c-fav" onclick="eqFavBascule()"><span class="chev" aria-hidden="true">›</span><svg class="eq-fav-ic" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#facc15"/><path d="M12 5.2l2.05 4.16 4.6.67-3.33 3.24.79 4.57L12 15.68l-4.11 2.16.79-4.57-3.33-3.24 4.6-.67z" fill="#422006"/></svg><span>Favoris</span><span class="n">${favs.length}</span></button>${reorg}</div>
             <div class="comp-sec-c" id="eq-c-fav"${ouvF ? '' : ' hidden'}>${favs.map(e => eqLigne(e, true)).join('')}</div></section>` : '')
         + eqArbre() + `</div></div>`;
       if (rechEq) filtrerEquipes(rechEq);

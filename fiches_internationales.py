@@ -84,6 +84,29 @@ CLUB_FOOTBALL = "Q476028"
 CONFEDERATIONS = {"Q35572": "UEFA", "Q83276": "AFC", "Q168360": "CAF", "Q160549": "CONCACAF", "Q58733": "CONMEBOL", "Q180344": "OFC"}
 CODE_WIKIDATA = {"KOS": "KVX"}   # le Kosovo a le code FIFA KVX (UEFA / ESPN : KOS)
 PAYS_ROYAUME_UNI = {"ENG", "SCO", "WAL", "NIR"}
+# --- Pays des clubs du monde connus seulement d'ESPN (sans équipe FIFA rapprochée), 12/12/2026
+# (1) championnat national d'ESPN (`defaultLeague` de l'API core) : préfixe du slug -> code FIFA, table MANUELLE (préfixes vérifiés sur les
+#     clubs des coupes continentales ; un préfixe absent = rien) ; (2) sinon nom complet ESPN (`location`, « Raja Casablanca ») -> UN SEUL élément
+#     Wikidata « club de football » (P31 direct) au libellé / alias égal -> P17 -> code ISO 3166-1 (P297) -> code FIFA (`FLAG_CODES` inversé, sans
+#     ambiguïté). Le pays du STADE d'ESPN n'est jamais utilisé (faux : Al-Merrikh joue en Libye, Raja « Espagne »).
+SLUG_PAYS = {"arg": "ARG", "bol": "BOL", "bra": "BRA", "chi": "CHI", "col": "COL", "ecu": "ECU", "par": "PAR", "per": "PER", "uru": "URU",
+             "ven": "VEN", "mex": "MEX", "usa": "USA", "chn": "CHN", "tha": "THA", "mys": "MAS", "sgp": "SIN", "ksa": "KSA", "jpn": "JPN",
+             "kor": "KOR", "aus": "AUS", "irn": "IRN", "qat": "QAT", "uae": "UAE", "rsa": "RSA", "nga": "NGA", "egy": "EGY", "mar": "MAR",
+             "alg": "ALG", "tun": "TUN", "gha": "GHA", "ken": "KEN", "uga": "UGA", "zam": "ZAM", "zim": "ZIM", "idn": "IDN", "ind": "IND",
+             "vie": "VIE", "uzb": "UZB", "crc": "CRC", "hon": "HON", "gua": "GUA", "slv": "SLV", "pan": "PAN", "jam": "JAM", "can": "CAN"}
+# Noms français des pays des clubs du monde absents des noms des sélections collectées
+NOMS_PAYS = {"SDN": "Soudan", "SUD": "Soudan", "TAN": "Tanzanie", "SOM": "Somalie", "BOT": "Botswana", "LBY": "Libye", "GAM": "Gambie", "MAR": "Maroc",
+             "ALG": "Algérie", "MOZ": "Mozambique", "COD": "RD Congo", "RSA": "Afrique du Sud", "NGA": "Nigeria", "EGY": "Égypte",
+             "TUN": "Tunisie", "ANG": "Angola", "CIV": "Côte d'Ivoire", "SEN": "Sénégal", "MLI": "Mali", "CMR": "Cameroun", "GHA": "Ghana",
+             "KEN": "Kenya", "UGA": "Ouganda", "ZAM": "Zambie", "ZIM": "Zimbabwe", "ETH": "Éthiopie", "RWA": "Rwanda", "BDI": "Burundi",
+             "BOL": "Bolivie", "ARG": "Argentine", "BRA": "Brésil", "CHI": "Chili", "COL": "Colombie", "ECU": "Équateur", "PAR": "Paraguay",
+             "PER": "Pérou", "URU": "Uruguay", "VEN": "Venezuela", "MEX": "Mexique", "USA": "États-Unis", "CHN": "Chine", "THA": "Thaïlande",
+             "MAS": "Malaisie", "SIN": "Singapour", "KSA": "Arabie saoudite", "JPN": "Japon", "KOR": "Corée du Sud", "AUS": "Australie",
+             "IRN": "Iran", "IRQ": "Irak", "QAT": "Qatar", "UAE": "Émirats arabes unis", "NZL": "Nouvelle-Zélande", "IDN": "Indonésie",
+             "IND": "Inde", "VIE": "Viêt Nam", "UZB": "Ouzbékistan", "JOR": "Jordanie", "SYR": "Syrie", "KUW": "Koweït", "BHR": "Bahreïn",
+             "OMA": "Oman", "TAH": "Tahiti", "FIJ": "Fidji", "PNG": "Papouasie-Nouvelle-Guinée", "SOL": "Îles Salomon", "VAN": "Vanuatu",
+             "NCL": "Nouvelle-Calédonie", "COK": "Îles Cook", "SAM": "Samoa", "TGA": "Tonga", "ASA": "Samoa américaines"}
+
 Q_ROYAUME_UNI = "Q145"
 
 
@@ -846,6 +869,108 @@ def wikidata_clubs(equipes: Dict[str, Dict[str, Any]], pays_qid: Dict[str, str],
     return out, essayes
 
 
+def iso2_vers_fifa() -> Dict[str, str]:
+    """Code ISO 3166-1 alpha-2 (minuscules) -> code FIFA, seulement quand il est unique (le Royaume-Uni a quatre sélections : exclu)."""
+    try:
+        from internationales import ISO_OFC
+        from afc import ISO_AFC
+    except ImportError:   # pragma: no cover
+        ISO_OFC, ISO_AFC = {}, {}
+    inv: Dict[str, Set[str]] = defaultdict(set)
+    for code, iso in list(FLAG_CODES.items()) + list(ISO_AFC.items()) + list(ISO_OFC.items()):
+        if iso and len(iso) == 2:
+            inv[iso.lower()].add(code)
+    return {iso: next(iter(c)) for iso, c in inv.items() if len(c) == 1}
+
+
+def iso_fifa_drapeau(code: str) -> str:
+    try:
+        from internationales import ISO_OFC
+        from afc import ISO_AFC
+    except ImportError:   # pragma: no cover
+        return ""
+    return ISO_AFC.get(code) or ISO_OFC.get(code) or {"SDN": "sd", "SUD": "sd"}.get(code, "")
+
+
+def pays_par_ligue(slug: str) -> Optional[str]:
+    pre = (slug or "").split(".")[0]
+    return SLUG_PAYS.get(pre) if "." in (slug or "") else None
+
+
+def q_pays_clubs(qids: List[str]) -> str:
+    return ("SELECT ?item ?iso WHERE { VALUES ?item { %s } ?item wdt:P31 wd:%s . ?item wdt:P17 ?pays . ?pays wdt:P297 ?iso }"
+            % (" ".join("wd:" + q for q in qids), CLUB_FOOTBALL))
+
+
+def lire_equipe_espn(slug: str, espn_id: str, get=ligues._get) -> Optional[Dict[str, str]]:
+    """{ligue: slug du championnat par défaut, nom: nom complet} d'une équipe (API core d'ESPN) ; None si illisible."""
+    d, st = get(f"https://sports.core.api.espn.com/v2/sports/soccer/leagues/{slug}/teams/{espn_id}")
+    if st != "ok" or not isinstance(d, dict):
+        return None
+    lg = d.get("defaultLeague") or {}
+    if isinstance(lg, dict) and lg.get("$ref") and not lg.get("slug"):
+        lg2, st2 = get(lg["$ref"].replace("http://", "https://"))
+        lg = lg2 if st2 == "ok" and isinstance(lg2, dict) else {}
+    return {"ligue": lg.get("slug") or "", "nom": d.get("location") or d.get("displayName") or ""}
+
+
+def pays_clubs_espn(sans_pays: Dict[str, Tuple[str, str]], cache: Dict[str, Any], maintenant: str, auj: dt.date,
+                    lire=lire_equipe_espn, chercher=chercher_clubs_wikidata, requete=_sparql, get=_get_wiki,
+                    fin: float = float("inf")) -> Dict[str, Tuple[str, str]]:
+    """{id équipe: (code FIFA, source)} des clubs `sans_pays` ({id: (slug ESPN, id ESPN)}) ; `cache` (id -> {code, source, maj}) mis à jour ;
+    un échec (code None) est retenté après JOURS_CACHE jours."""
+    out: Dict[str, Tuple[str, str]] = {}
+    iso = iso2_vers_fifa()
+    a_chercher: Dict[str, str] = {}
+    for tid, (slug, eid) in sorted(sans_pays.items()):
+        c = cache.get(tid)
+        if c and (c.get("code") or not clubs.a_rafraichir(c, auj, JOURS_CACHE)):
+            if c.get("code"):
+                out[tid] = (c["code"], c["source"])
+            continue
+        if time.time() > fin:
+            break
+        COMPTEURS["espn"] += 1
+        e = lire(slug, eid)
+        if e is None:
+            continue
+        code = pays_par_ligue(e["ligue"])
+        if code:
+            out[tid] = (code, "ESPN (championnat)")
+            cache[tid] = {"code": code, "source": "ESPN (championnat)", "ligue": e["ligue"], "maj": maintenant}
+        elif e["nom"]:
+            a_chercher[tid] = e["nom"]
+        else:
+            cache[tid] = {"code": None, "maj": maintenant}
+    cands: Dict[str, Set[str]] = {}
+    for tid, nom in a_chercher.items():
+        if time.time() > fin:
+            break
+        c = chercher([nom], get)
+        if c is None:
+            break
+        cands[tid] = c
+    tous = sorted({q for c in cands.values() for q in c})
+    pays_de: Dict[str, Set[str]] = defaultdict(set)
+    for i in range(0, len(tous), 100):
+        rep = requete(q_pays_clubs(tous[i:i + 100]))
+        if rep is None:
+            return out
+        for b in rep:
+            code = iso.get((b.get("iso") or {}).get("value", "").lower())
+            pays_de[ej._qid(b["item"]["value"])].add(code or "?")
+    for tid, c in cands.items():
+        clubs_ok = sorted(q for q in c if q in pays_de)
+        codes = pays_de[clubs_ok[0]] if len(clubs_ok) == 1 else set()
+        if len(codes) == 1 and "?" not in codes:
+            code = next(iter(codes))
+            out[tid] = (code, "Wikidata (nom complet ESPN)")
+            cache[tid] = {"code": code, "source": "Wikidata (nom complet ESPN)", "qid": clubs_ok[0], "nom": a_chercher[tid], "maj": maintenant}
+        else:
+            cache[tid] = {"code": None, "nom": a_chercher[tid], "candidats": len(clubs_ok), "maj": maintenant}
+    return out
+
+
 # ------------------------------------------------------------------------------
 # 8. Liens vers les fiches existantes (identifiant seulement)
 # ------------------------------------------------------------------------------
@@ -1015,7 +1140,9 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
                     d["pays_nom"][t["pays_nom"]] += 1
             else:
                 clb[t["cle"]].append(m)
-                ident_clb.setdefault(t["cle"], dict(t))
+                x = ident_clb.setdefault(t["cle"], dict(t))
+                if not x["code"] and t["code"]:   # pays donné par un autre match (équipe FIFA rapprochée)
+                    x.update(code=t["code"], drapeau=t["drapeau"] or x["drapeau"])
     # --- joueurs bruts + équipes ESPN (pour les effectifs)
     raw = entrees_joueurs(matchs)
     info_espn: Dict[str, Dict[Tuple[str, str], Dict[str, str]]] = defaultdict(dict)
@@ -1032,6 +1159,25 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
     cache_nais = _lire(os.path.join(cache_dir, "naissances.json")) or {}
     cache_eff = _lire(os.path.join(cache_dir, "effectifs_uefa.json")) or {}
     index_champ, joueurs_champ = indexer_fiches_championnat(donnees)
+    # --- pays des clubs connus seulement d'ESPN (championnat national, sinon nom complet -> Wikidata)
+    cache_pays = _lire(os.path.join(cache_dir, "pays_clubs.json")) or {}
+    sans_pays = {}
+    for tid, e in ident_clb.items():
+        slug = next((SLUGS_ESPN[m["comp"]] for m in clb[tid] if SLUGS_ESPN.get(m["comp"])), "")
+        if not e["code"] and e["espn_id"] and slug:
+            sans_pays[tid] = (slug, e["espn_id"])
+    if sans_pays:
+        try:
+            trouves = pays_clubs_espn(sans_pays, cache_pays, maintenant, auj, fin=time.time() + (180 if avec_wiki else 0),
+                                      requete=requete, get=get, chercher=chercher) if avec_wiki else {
+                t: (c["code"], c["source"]) for t, c in cache_pays.items() if t in sans_pays and c.get("code")}
+        except Exception as ex:   # jamais bloquant
+            print(f"[WARN] pays des clubs ESPN non lus : {ex}")
+            trouves = {}
+        for tid, (code, src) in trouves.items():
+            ident_clb[tid].update(code=code, pays_source=src)
+        print(f"[FICHES] pays des clubs ESPN : {len(trouves)}/{len(sans_pays)} trouvé(s)")
+        _ecrire(os.path.join(cache_dir, "pays_clubs.json"), cache_pays)
     try:
         index_uefa, liens_uefa = lire_effectifs_uefa(coupes, cache_eff, auj)
     except Exception as e:   # jamais bloquant
@@ -1223,7 +1369,8 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
         code = e["code"]
         f = {"id": tid, "espn_id": e["espn_id"] or None, "fifa_id": e["fifa_id"] or None, "type": "club",
              "nom": e["nom"], "nom_officiel": e["nom_officiel"], "nom_court": e["nom_court"],
-             "pays": pays_noms.get(code) or None, "code_pays": code or None, "drapeau": e["drapeau"] or FLAG_CODES.get(code, "") or None,
+             "pays": pays_noms.get(code) or NOMS_PAYS.get(code) or None, "code_pays": code or None,
+             "drapeau": e["drapeau"] or FLAG_CODES.get(code, "") or iso_fifa_drapeau(code) or None, "pays_source": e.get("pays_source"),
              "francais": code == "FRA", "competitions": sorted({f"{m['comp']}-{m['edition']}" for m in clb[tid]}),
              "logos": {"70": e["logo"], "240": e["logo"]} if e["logo"] else None, "matchs": lignes, "forme": forme(lignes), "stats": stats}
         pr = prochain_match(programme, tid, "clubs", maintenant)
@@ -1390,6 +1537,23 @@ def enrichir_wikidata_joueurs(unites: List[List[str]], raw: Dict[str, Dict[str, 
 # ------------------------------------------------------------------------------
 def _test() -> None:
     import shutil
+    # pays des clubs ESPN sans pays : championnat ESPN, sinon Wikidata (club unique, pays unique)
+    assert pays_par_ligue("bol.1") == "BOL" and pays_par_ligue("mys.1") == "MAS" and pays_par_ligue("caf.confed") is None
+    assert iso_fifa_drapeau("SDN") == "sd"
+    lus = {"1": {"ligue": "arg.1", "nom": "Racing Club"}, "2": {"ligue": "caf.confed", "nom": "Raja Casablanca"},
+           "3": {"ligue": "caf.confed", "nom": "Al Hilal"}, "4": {"ligue": "caf.confed", "nom": ""}}
+    cands = {"Raja Casablanca": {"Q1"}, "Al Hilal": {"Q2", "Q3"}}
+    rep = [{"item": {"value": "http://www.wikidata.org/entity/Q1"}, "iso": {"value": "MA"}},
+           {"item": {"value": "http://www.wikidata.org/entity/Q2"}, "iso": {"value": "SA"}},
+           {"item": {"value": "http://www.wikidata.org/entity/Q3"}, "iso": {"value": "SD"}}]
+    cache_p: Dict[str, Any] = {}
+    r = pays_clubs_espn({k: ("x", k) for k in lus}, cache_p, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: lus[e],
+                        chercher=lambda noms, get: cands.get(noms[0], set()), requete=lambda q: rep)
+    assert r == {"1": ("ARG", "ESPN (championnat)"), "2": ("MAR", "Wikidata (nom complet ESPN)")}, r
+    assert cache_p["3"]["code"] is None and cache_p["3"]["candidats"] == 2 and cache_p["4"]["code"] is None
+    # relecture : le cache suffit, aucune lecture ESPN
+    r2 = pays_clubs_espn({k: ("x", k) for k in lus}, cache_p, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: 1 / 0)
+    assert r2 == r
     import tempfile
     fix = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "fiches_internationales")
     donnees_fix, coupes_fix = os.path.join(fix, "donnees"), os.path.join(fix, "coupes")
