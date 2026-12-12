@@ -914,6 +914,10 @@ def lire_equipe_espn(slug: str, espn_id: str, get=ligues._get) -> Optional[Dict[
     return {"ligue": lg.get("slug") or "", "nom": d.get("location") or d.get("displayName") or ""}
 
 
+# version de la règle : un échec d'une règle plus ancienne est retenté aussitôt (2 : pays unique parmi les clubs candidats)
+REGLE_PAYS_CLUBS = 2
+
+
 def pays_clubs_espn(sans_pays: Dict[str, Tuple[str, str]], cache: Dict[str, Any], maintenant: str, auj: dt.date,
                     lire=lire_equipe_espn, chercher=chercher_clubs_wikidata, requete=_sparql, get=_get_wiki,
                     fin: float = float("inf")) -> Dict[str, Tuple[str, str]]:
@@ -924,7 +928,7 @@ def pays_clubs_espn(sans_pays: Dict[str, Tuple[str, str]], cache: Dict[str, Any]
     a_chercher: Dict[str, str] = {}
     for tid, (slug, eid) in sorted(sans_pays.items()):
         c = cache.get(tid)
-        if c and (c.get("code") or not clubs.a_rafraichir(c, auj, JOURS_CACHE)):
+        if c and (c.get("code") or (c.get("regle") == REGLE_PAYS_CLUBS and not clubs.a_rafraichir(c, auj, JOURS_CACHE))):
             if c.get("code"):
                 out[tid] = (c["code"], c["source"])
             continue
@@ -941,7 +945,7 @@ def pays_clubs_espn(sans_pays: Dict[str, Tuple[str, str]], cache: Dict[str, Any]
         elif e["nom"]:
             a_chercher[tid] = e["nom"]
         else:
-            cache[tid] = {"code": None, "maj": maintenant}
+            cache[tid] = {"code": None, "regle": REGLE_PAYS_CLUBS, "maj": maintenant}
     cands: Dict[str, Set[str]] = {}
     for tid, nom in a_chercher.items():
         if time.time() > fin:
@@ -961,13 +965,14 @@ def pays_clubs_espn(sans_pays: Dict[str, Tuple[str, str]], cache: Dict[str, Any]
             pays_de[ej._qid(b["item"]["value"])].add(code or "?")
     for tid, c in cands.items():
         clubs_ok = sorted(q for q in c if q in pays_de)
-        codes = pays_de[clubs_ok[0]] if len(clubs_ok) == 1 else set()
+        # le PAYS doit être unique, pas le club : plusieurs éléments-clubs du même nom (section féminine, ancien club…) d'un même pays suffisent
+        codes = {x for q in clubs_ok for x in pays_de[q]}
         if len(codes) == 1 and "?" not in codes:
             code = next(iter(codes))
             out[tid] = (code, "Wikidata (nom complet ESPN)")
-            cache[tid] = {"code": code, "source": "Wikidata (nom complet ESPN)", "qid": clubs_ok[0], "nom": a_chercher[tid], "maj": maintenant}
+            cache[tid] = {"code": code, "source": "Wikidata (nom complet ESPN)", "qids": clubs_ok, "nom": a_chercher[tid], "maj": maintenant}
         else:
-            cache[tid] = {"code": None, "nom": a_chercher[tid], "candidats": len(clubs_ok), "maj": maintenant}
+            cache[tid] = {"code": None, "nom": a_chercher[tid], "candidats": len(clubs_ok), "regle": REGLE_PAYS_CLUBS, "maj": maintenant}
     return out
 
 
@@ -1542,10 +1547,11 @@ def _test() -> None:
     assert iso_fifa_drapeau("SDN") == "sd"
     lus = {"1": {"ligue": "arg.1", "nom": "Racing Club"}, "2": {"ligue": "caf.confed", "nom": "Raja Casablanca"},
            "3": {"ligue": "caf.confed", "nom": "Al Hilal"}, "4": {"ligue": "caf.confed", "nom": ""}}
-    cands = {"Raja Casablanca": {"Q1"}, "Al Hilal": {"Q2", "Q3"}}
+    cands = {"Raja Casablanca": {"Q1", "Q4"}, "Al Hilal": {"Q2", "Q3"}}
     rep = [{"item": {"value": "http://www.wikidata.org/entity/Q1"}, "iso": {"value": "MA"}},
            {"item": {"value": "http://www.wikidata.org/entity/Q2"}, "iso": {"value": "SA"}},
-           {"item": {"value": "http://www.wikidata.org/entity/Q3"}, "iso": {"value": "SD"}}]
+           {"item": {"value": "http://www.wikidata.org/entity/Q3"}, "iso": {"value": "SD"}},
+           {"item": {"value": "http://www.wikidata.org/entity/Q4"}, "iso": {"value": "MA"}}]
     cache_p: Dict[str, Any] = {}
     r = pays_clubs_espn({k: ("x", k) for k in lus}, cache_p, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: lus[e],
                         chercher=lambda noms, get: cands.get(noms[0], set()), requete=lambda q: rep)
