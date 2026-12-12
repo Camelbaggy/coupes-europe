@@ -586,6 +586,7 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   `fifaEspn`). Les matchs de CdM des clubs / Coupe intercontinentale s'ajoutent à l'onglet Matchs de la fiche principale (`enrichirClubIntl` : `matchs` de la correspondance, sinon résultats seuls de
   `historique/equipes/fifa-<id>.json`). `fiches_internationales.py` publie `fifa_id`, `espn_id` et `matchs` dans chaque correspondance (la page retombe sur l'historique tant que la passe
   « Fiches » n'a pas été rejouée). Cause du bug PSG d'origine : `correspondances.json` n'était lu nulle part. Essai : `tools/test_histoire_internationale_ui.js` (+ `tools/serveur_essai.py`).
+- **Compétitions continentales** (étude `docs/etude_continentales.md`, 12/12/2026) : ESPN mesuré (flux réduit sauf Ligue des champions de l'AFC) ; sites officiels sondés avec l'accord du propriétaire : CAF / CONMEBOL (widgets Opta à clé) et AFC (Sportradar) non utilisés tant que leur accord écrit n'est pas arrivé ; **CONCACAF : accord obtenu le 12/12/2026**, plateforme `api-sdp.concacaf.com` sans clé (matchs, fil d'actions, compos, 255 stats d'équipe avec xG, 127 par joueur ; Champions Cup, Gold Cup, Ligue des nations), User-Agent mentionnant l'accord, 1 requête / s.
 - À faire (étude § 5) : résumés (IA pour les nouveaux matchs de la France, déterministes pour les anciens), classements de groupe des éditions passées (à publier côté Python), éliminatoires de
   l'Euro 2028 / Coupe du monde 2030 dès leur publication.
 
