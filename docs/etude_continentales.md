@@ -67,3 +67,22 @@ du projet mentionnant l'accord, une requête par seconde, aucune adresse deviné
 2. Autres confédérations : ESPN (matchs) + FIFA (liste, noms français, tours) en flux réduit, sur le modèle de la Coupe du monde des clubs ; Ligue des champions de
    l'AFC en flux complet ; à remplacer par la source officielle si un accord arrive.
 3. Palmarès de toutes les éditions : Wikipédia (`finales_wiki.py`), comme la Coupe de France.
+
+## 5. CAF et CONMEBOL par la FIFA + ESPN (livré le 12/12/2026)
+
+Mesures du 12/12/2026 :
+
+| Compétition | Clé | Liste FIFA | ESPN (actions du dernier match) | Palmarès Wikipédia |
+|---|---|---|---|---|
+| Ligue des champions de la CAF | `cafcl` | 2026/27 seulement, figée après les tours préliminaires (90 matchs, 61 « à venir ») | 13-17 (flux réduit) | 62 éditions (1965-2026) |
+| Coupe de la Confédération | `cafcc` | idem (80 matchs) | flux réduit | 23 éditions (2004-2026) |
+| Coupe d'Afrique des nations | `can` | 2021-2027, complète | 293 (flux réduit) | 35 éditions (1957-2025) |
+| Copa Libertadores | `lib` | 2021-2026, complète (155 matchs) | 1 285 (flux complet) | 67 éditions (1960-2026) |
+| Copa Sudamericana | `sud` | 2021-2026, complète (157 matchs) | flux réduit | 25 éditions (2002-2026) |
+| Copa América | `copa` | 2021, 2024, 2028 | flux réduit | 48 éditions (1916-2024) |
+
+- Liste CAF figée chez la FIFA : complétée par ESPN (`scoreboard?dates=AAAAMM`, un mois par requête) ; voir CLAUDE.md § Compétitions internationales.
+- Classements de groupe ESPN publiés seulement s'ils concordent avec nos matchs (matchs joués et buts marqués) : 4 groupes CAF, 4 Coupe de la Confédération,
+  8 Libertadores (forfait Medellín - Flamengo 0-3 compris), 8 Sudamericana, 6 CAN, 4 Copa América.
+- Non rapprochés (pas de drapeau plutôt qu'un rapprochement douteux) : quelques clubs dont le nom ESPN partage un mot avec plusieurs clubs FIFA (« Ind. Medellín »).
+- AFC : toujours en attente de son accord ; rien n'est lu.

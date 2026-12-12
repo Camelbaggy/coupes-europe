@@ -42,6 +42,20 @@ PAGES = {
              "tous_tableaux": True, "saison": "annee"},
     "cnl": {"titre": "Ligue des nations de la CONCACAF", "nom": "Ligue des nations de la CONCACAF", "controle": None, "section": "Palmarès",
             "selections": True, "saison": "annee"},
+    # CAF et CONMEBOL (12/12/2026) : clubs sans gras dans les tableaux de la CAF (`gras: False` : vainqueur = premier club après l'année) ;
+    # sélections : CAN = drapeau {{XXX-d}} + lien « Équipe de … » (nom = libellé du lien, code d'ÉPOQUE tel quel : UAR), Copa América = {{XXX football}} ;
+    # score en italique = match décisif d'une poule finale (« tournoi toutes rondes ») : pas de finale, `poule_finale` ; `epoques` = nom d'époque par
+    # année de fin (la légende du tableau de la Copa América nomme deux époques à la fois).
+    "cafcl": {"titre": "Ligue des champions de la CAF", "nom": "Ligue des champions de la CAF", "controle": None, "section": "Palmarès par édition",
+              "gras": False, "saison": "annee"},
+    "cafcc": {"titre": "Coupe de la confédération", "nom": "Coupe de la Confédération de la CAF", "controle": None, "section": "Par édition",
+              "gras": False, "saison": "annee"},
+    "can": {"titre": "Coupe d'Afrique des nations de football", "nom": "Coupe d'Afrique des nations", "controle": None, "section": "Résultats",
+            "selections": True, "saison": "annee", "gras_obligatoire": True},
+    "lib": {"titre": "Copa Libertadores", "nom": "Copa Libertadores", "controle": None, "section": "Palmarès", "saison": "annee"},
+    "sud": {"titre": "Copa Sudamericana", "nom": "Copa Sudamericana", "controle": None, "section": "Palmarès", "saison": "annee"},
+    "copa": {"titre": "Copa América", "nom": "Copa América", "controle": None, "section": "Palmarès", "selections": True, "saison": "annee", "gras_obligatoire": True,
+             "epoques": [(1967, "Championnat sud-américain de football"), (9999, "Copa América")]},
 }
 SECTION = "Palmarès par édition"
 RELIRE_JOURS = 7
@@ -96,7 +110,7 @@ def cellules(ligne_tableau: str) -> List[str]:
     for ligne in ligne_tableau.split("\n"):
         if not ligne.startswith("|") or ligne.startswith(("|-", "|+", "|}")):
             continue
-        out.extend(_cellule(x) for x in _decouper(ligne[1:], "||"))
+        out.extend(_cellule(x).lstrip("|").strip() for x in _decouper(ligne[1:], "||"))   # « ||1 - 1 », « |||2-0 » : barres en trop
     return out
 
 
@@ -114,6 +128,8 @@ def club(c: str) -> Optional[Dict[str, str]]:
 
 
 def score(c: str) -> Optional[str]:
+    if c.lstrip().startswith("[["):   # « [[Finale … 1998|0-0, puis 4-2]] »
+        c = LIEN.sub(lambda m: m.group(2) or m.group(1), c)
     if not SCORE.match(c):
         return None
     s = re.sub(r"<br\s*/?>", " ", c)
@@ -126,30 +142,65 @@ def score(c: str) -> Optional[str]:
 
 
 # Codes des modèles Wikipédia FR différents du code FIFA : Salvador {{ESA}} = SLV.
-CODES_WIKI = {"ESA": "SLV"}
+CODES_WIKI = {"ESA": "SLV", "NGR": "NGA", "BUR": "BFA", "LBA": "LBY"}   # + Nigeria, Burkina Faso, Libye (modèles FR ≠ codes FIFA)
 try:
     from concacaf import PAYS_FR as NOMS_SELECTIONS
 except ImportError:   # pragma: no cover
     NOMS_SELECTIONS = {}
+NOMS_SELECTIONS = {**NOMS_SELECTIONS, "ARG": "Argentine", "BOL": "Bolivie", "BRA": "Brésil", "CHI": "Chili", "COL": "Colombie",
+                   "ECU": "Équateur", "PAR": "Paraguay", "PER": "Pérou", "URU": "Uruguay", "VEN": "Venezuela", "JPN": "Japon", "QAT": "Qatar"}
 SELECTION = re.compile(r"\{\{\s*([A-Z]{3})\s+football\b[^}]*\}\}")
+SELECTION_D = re.compile(r"\{\{\s*([A-Z]{3})(?:\s*\([^)}]*\))?-d\b")   # drapeau {{EGY-d|30px}}, {{SUD (1956-1970)-d}} + lien « Équipe de … »
 GRAS = "'" * 3
 
 
 def selection(c: str) -> Optional[Dict[str, str]]:
     """Sélection d'une cellule : premier modèle {{XXX football…}} (« {{MEX football (1934-1968)}} » -> MEX)."""
     m = SELECTION.search(c or "")
-    if not m:
-        return None
-    code = CODES_WIKI.get(m.group(1), m.group(1))
-    return {"code": code, **({"nom": NOMS_SELECTIONS[code]} if code in NOMS_SELECTIONS else {}),
-            **({"drapeau": FLAG_CODES[code]} if FLAG_CODES.get(code) else {})}
+    nom, code = None, None
+    if m:
+        code = m.group(1)
+    else:
+        lien = next((x for x in LIEN.finditer(c or "") if x.group(1).strip().lower().startswith("équipe ")), None)
+        if not lien:
+            return None
+        m = SELECTION_D.search(c or "")
+        # sans modèle de drapeau (fichier d'image : Ghana 1965) : code lu sur les AUTRES rangées de la page pour le même article, s'il est unique
+        code = m.group(1) if m else _CODES_PAGE.get(lien.group(1).strip())
+        if not code:
+            return None
+        nom = re.sub(r"\s+", " ", lien.group(2) or lien.group(1)).strip()
+    code = CODES_WIKI.get(code, code)
+    nom = NOMS_SELECTIONS.get(code) or nom
+    return {"code": code, **({"nom": nom} if nom else {}),
+            **({"drapeau": _drapeau(code)} if _drapeau(code) else {})}
+
+
+def _drapeau(code: str) -> str:
+    """flagcdn d'un pays actuel ; « h-<code> » d'un pays disparu (règle d'histoire_internationale : jamais le drapeau d'un successeur)."""
+    try:
+        import histoire_internationale
+        return histoire_internationale.drapeau(code)
+    except ImportError:   # pragma: no cover
+        return FLAG_CODES.get(code, "")
+
+
+_CODES_PAGE: Dict[str, str] = {}   # article « Équipe de … » -> code du modèle de drapeau, lu sur la page en cours d'analyse
+
+
+def codes_page(texte: str) -> Dict[str, str]:
+    vus: Dict[str, set] = {}
+    for m in re.finditer(r"\{\{\s*([A-Z]{3})(?:\s*\([^)}]*\))?-d[^}]*\}\}\s*(?:<br\s*/?>)?\s*\[\[(Équipe[^\]|#]+)", texte):
+        vus.setdefault(m.group(2).strip(), set()).add(m.group(1))
+    return {t: next(iter(c)) for t, c in vus.items() if len(c) == 1}
 
 
 def score_sel(c: str) -> Optional[str]:
     """Score d'une cellule de sélections (« 3 - 2 {{ap (sport)}} » avec le gras, tirs au but « <small>(5 − 4)</small> »)."""
     c = (c or "").replace(GRAS, "").replace("−", "-").replace("–", "-")
-    if SELECTION.search(c):
+    if SELECTION.search(c) or SELECTION_D.search(c) or re.match(r"\s*''\s*\d", c):   # italique = poule finale, pas un score de finale
         return None
+    c = LIEN.sub(lambda m: m.group(2) or m.group(1), c)
     return score(c)
 
 
@@ -157,7 +208,7 @@ EPOQUE = re.compile(r"Palmar[eè]s d[eu]s?\s+(?:la\s+|l')?(.+?)\s*\(", re.I)
 
 
 def analyser(texte: str, sous_sections: bool = False, titre: str = SECTION, selections: bool = False,
-             tous_tableaux: bool = False) -> List[Dict[str, Any]]:
+             tous_tableaux: bool = False, gras: bool = True, gras_obligatoire: bool = False) -> List[Dict[str, Any]]:
     """Éditions du tableau « Palmarès par édition » (tous les tableaux des sous-sections avec `sous_sections`, ou de la section avec
     `tous_tableaux`) : [{annee, edition?, epoque?, vainqueur{nom, titre} | {code}, finaliste?, score?}] (rangées sans vainqueur ignorées).
     `epoque` = nom de la compétition à l'époque, lu dans la légende du tableau (« Palmarès du Championnat de la CONCACAF (1963-1989) ») ou
@@ -186,21 +237,28 @@ def analyser(texte: str, sous_sections: bool = False, titre: str = SECTION, sele
             continue
         annee, iy, libelle = None, None, None
         for i, c in enumerate(cs):
-            m = re.search(r"\|\s*(\d{4})(?:\s*-\s*(\d{4}))?\s*\]\]", c)
+            lien_ed = LIEN.search(c)
+            m = re.search(r"\|\s*(\d{4})(?:\s*-\s*(\d{4}|\d{2}))?\s*\]\]", c)
             if m:
-                annee, iy = int(m.group(2) or m.group(1)), i
-                libelle = f"{m.group(1)}-{m.group(2)}" if m.group(2) else None
+                fin = m.group(2)
+                if fin and len(fin) == 2:   # « 1964-65 »
+                    fin = str(int(m.group(1)) // 100 * 100 + int(fin) + (100 if int(fin) < int(m.group(1)) % 100 else 0))
+                annee, iy = int(fin or m.group(1)), i
+                libelle = f"{m.group(1)}-{fin}" if fin else None
                 break
             m = re.fullmatch(r"\s*(\d{4})\s*", c)
             if m:
                 annee, iy = int(m.group(1)), i
                 break
-        if annee is None or annee in vues:
+        cle_ed = (annee, lien_ed.group(1).strip() if lien_ed and iy is not None and LIEN.search(cs[iy]) else "")
+        if annee is None or cle_ed in vues or (annee, "") in vues:   # deux éditions la même année (Copa América 1959) : articles distincts
             continue
         if selections:
-            iw = next((i for i in range(iy + 1, len(cs)) if selection(cs[i])), None)
+            iw = next((i for i in range(iy + 1, len(cs)) if GRAS in cs[i] and selection(cs[i])), None)   # vainqueur en gras (le pays hôte peut précéder)
+            if iw is None and not gras_obligatoire:   # CAN / Copa América : sans vainqueur en gras = édition pas encore jouée
+                iw = next((i for i in range(iy + 1, len(cs)) if selection(cs[i])), None)
         else:
-            iw = next((i for i in range(iy + 1, len(cs)) if GRAS in cs[i] and club(cs[i])), None)
+            iw = next((i for i in range(iy + 1, len(cs)) if (GRAS in cs[i] or not gras) and club(cs[i])), None)
         if iw is None:
             continue
         e: Dict[str, Any] = {"annee": annee, "vainqueur": equipe(cs[iw])}
@@ -217,7 +275,10 @@ def analyser(texte: str, sous_sections: bool = False, titre: str = SECTION, sele
         elif selections and iw + 1 < len(cs) and selection(cs[iw + 1]):
             e["finaliste"] = selection(cs[iw + 1])
             e["poule_finale"] = True   # Championnat de la CONCACAF : deuxième de la poule finale, sans finale
-        vues.add(annee)
+        elif selections and iw + 2 < len(cs) and re.match(r"\s*''\s*\d", cs[iw + 1].replace(GRAS, "")) and selection(cs[iw + 2]):
+            e["finaliste"] = selection(cs[iw + 2])
+            e["poule_finale"] = True   # score en italique (match décisif d'une poule finale) : deuxième de la poule, sans finale
+        vues.add(cle_ed)
         out.append(e)
     return out
 
@@ -271,9 +332,22 @@ def _lire(chemin: str) -> Optional[Any]:
         return None
 
 
+def analyser_page(cle: str, texte: str) -> List[Dict[str, Any]]:
+    p = PAGES[cle]
+    _CODES_PAGE.clear()
+    if p.get("selections"):
+        _CODES_PAGE.update(codes_page(texte))
+    eds = analyser(texte, p.get("sous_sections", False), p.get("section", SECTION), p.get("selections", False), p.get("tous_tableaux", False),
+                   p.get("gras", True), p.get("gras_obligatoire", False))
+    if p.get("epoques"):
+        for e in eds:
+            e["epoque"] = next(n for fin, n in p["epoques"] if e["annee"] <= fin)
+    return eds
+
+
 def construire(cle: str, texte: str, hist: Optional[Dict[str, Any]], qids: Dict[str, str], maj: str) -> Dict[str, Any]:
     p = PAGES[cle]
-    eds = analyser(texte, p.get("sous_sections", False), p.get("section", SECTION), p.get("selections", False), p.get("tous_tableaux", False))
+    eds = analyser_page(cle, texte)
     if p["controle"]:
         eds = controler(eds, hist)
     elif p.get("saison") == "annee":   # sélections : saison = année du tournoi (ou « 2024-2025 » de la Ligue des nations)
@@ -309,8 +383,7 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, cles: Opt
         if not texte:
             continue
         hist = _lire(os.path.join(donnees, "internationales", "historique", f"{PAGES[cle]['controle']}.json")) if PAGES[cle]["controle"] else None
-        p = PAGES[cle]
-        eds = analyser(texte, p.get("sous_sections", False), p.get("section", SECTION), p.get("selections", False), p.get("tous_tableaux", False))
+        eds = analyser_page(cle, texte)
         titres = sorted({e[r]["titre"] for e in eds for r in ("vainqueur", "finaliste") if e.get(r) and e[r].get("titre")})
         qids = encyclo_ligues.qids_articles("fr", titres) if titres else {}
         if qids is None:
@@ -426,6 +499,31 @@ def _test() -> None:
     nl = construire("cnl", lw("cnl.wiki"), None, {}, "t")["editions"]
     assert [(e["saison"], e["vainqueur"]["code"], e["finaliste"]["code"]) for e in nl] == [("2024-2025", "MEX", "PAN"), ("2023-2024", "USA", "MEX"),
                                                                                        ("2022-2023", "USA", "CAN"), ("2019-2020", "USA", "MEX")], nl
+    # CAF / CONMEBOL (12/12/2026)
+    ed = lambda k: {(e["annee"], e["vainqueur"].get("nom")): e for e in construire(k, lw(k + ".wiki"), None, {}, "t")["editions"]}
+    cl = construire("cafcl", lw("cafcl.wiki"), None, {}, "t")["editions"]
+    assert len(cl) == 62 and cl[-1]["edition"] == "1964-1965" and cl[-1]["vainqueur"]["nom"] == "Oryx Douala" and cl[-1]["score"] == "2-1", cl[-1]
+    c98 = [e for e in cl if e["annee"] == 1998][0]
+    assert c98["score"] == "0-0, puis 4-2" and c98["finaliste"]["nom"] == "Dynamos FC", c98     # score dans un lien
+    cc = construire("cafcc", lw("cafcc.wiki"), None, {}, "t")["editions"]
+    assert len(cc) == 23 and cc[-1]["vainqueur"]["nom"] == "Hearts of Oak" and "8-7" in cc[-1]["score"], cc[-1]
+    can = {e["annee"]: e for e in construire("can", lw("can.wiki"), None, {}, "t")["editions"]}
+    assert len(can) == 35 and 2027 not in can, sorted(can)                                      # édition pas encore jouée : absente
+    assert can[1965]["vainqueur"] == {"code": "GHA", "nom": "Ghana", "drapeau": "gh"}, can[1965]   # drapeau en image : code lu ailleurs sur la page
+    assert can[1959]["poule_finale"] and can[1959]["vainqueur"]["code"] == "UAR" and can[1959]["finaliste"]["code"] == "SUD" and "score" not in can[1959]
+    assert can[1974]["vainqueur"]["drapeau"] == "h-zai" and can[2025]["vainqueur"]["code"] == "SEN" and can[2025]["finaliste"]["code"] == "MAR"
+    assert sum(1 for e in can.values() if e["vainqueur"]["code"] == "NGA") == 3                    # {{NGR}} = NGA
+    lib = construire("lib", lw("lib.wiki"), None, {}, "t")["editions"]
+    assert len(lib) == 67 and all(e.get("finaliste") for e in lib), [e["annee"] for e in lib if not e.get("finaliste")]
+    sud = {e["annee"]: e for e in construire("sud", lw("sud.wiki"), None, {}, "t")["editions"]}
+    assert sud[2014]["score"] == "1 - 1 2 - 0" and "finaliste" not in sud[2016] and sud[2025]["vainqueur"]["nom"] == "Lanús", (sud[2014], sud[2016])
+    co = construire("copa", lw("copa.wiki"), None, {}, "t")["editions"]
+    assert len(co) == 48 and sum(e["vainqueur"]["code"] == "URU" for e in co) == 15 and sum(e["vainqueur"]["code"] == "ARG" for e in co) == 16
+    assert len([e for e in co if e["annee"] == 1959]) == 2                                          # deux éditions en 1959
+    c16 = [e for e in co if e["annee"] == 1916][0]
+    assert c16["poule_finale"] and c16["finaliste"]["code"] == "ARG" and c16["epoque"] == "Championnat sud-américain de football", c16
+    assert [e for e in co if e["annee"] == 2024][0]["epoque"] == "Copa América"
+    assert ed("copa")[(2024, "Argentine")]["finaliste"]["nom"] == "Colombie"
     print("[OK] finales_wiki : tests passés")
 
 

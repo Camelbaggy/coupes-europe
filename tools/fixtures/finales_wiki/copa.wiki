@@ -1,0 +1,592 @@
+== Palmarès ==
+{| class="wikitable alternance" bgcolor="#f7f8ff" style="font-size: 95%; border: gray 1px; border-collapse: collapse;"
+|+ Palmarès du Championnat sud-américain de football <small>(1916-1967)</small> puis de la Copa América <small>(depuis 1975)</small>
+|- bgcolor="#CCCCCC" align=center
+! Édition !! Année !! Hôte(s) !! width=0.5% bgcolor=#ffffff rowspan=50 scope=col | !! Vainqueur {{médaille|1|SA}} !! Score !! Finaliste {{médaille|2|SA}} !! width=0.5% bgcolor=#ffffff rowspan=50 scope=col | !! Troisième {{médaille|3|SA}} !! Score !! Quatrième !! width=0.5% bgcolor=#ffffff rowspan=50 scope=col | !! Meilleur buteur
+!Meilleur joueur
+|-----
+| align="center" | {{1re}}
+| align="center" | [[Championnat sud-américain de football de 1916|1916]]
+| {{Argentine}}
+| '''{{URU football}}'''
+| align="center" |''0-0''
+| {{ARG football}}
+| {{BRA football (1889-1960)}}
+| align="center" |''1-1''
+| {{CHI football}}
+| <small>{{URU-d}} [[Isabelino Gradín]] (3)</small>
+|
+|-----
+| align="center" | {{2e}}
+| align="center" | [[Championnat sud-américain de football de 1917|1917]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(2)</small>
+| align="center" |''1-0''
+| {{ARG football}}
+| {{BRA football (1889-1960)}}
+| align="center" |''5-0''
+| {{CHI football}}
+| <small>{{URU-d}} [[Ángel Romano]] (4)</small>
+|
+|-----
+| align="center" | {{3e}}
+| align="center" | [[Championnat sud-américain de football de 1919|1919]]
+| {{Brésil (1889-1960)}}
+| '''{{BRA football (1889-1960)}}'''
+| align="center" | '''1 - 0''' {{ap (sport)}}
+| {{URU football}}
+| {{ARG football}}
+| align="center" |''4-1''
+| {{CHI football}}
+| <small>{{BRA (1889-1960)-d}} [[Neco]]<br />{{BRA (1889-1960)-d}} [[Arthur Friedenreich]] (4)</small>
+|
+|-----
+| align="center" | {{4e}}
+| align="center" | [[Championnat sud-américain de football de 1920|1920]]
+| {{Chili}}
+| '''{{URU football}}''' <small>(3)</small>
+| align="center" |''1-1''
+| {{ARG football}}
+| {{BRA football (1889-1960)}}
+| align="center" |''1-0''
+| {{CHI football}}
+| <small>{{URU-d}} [[Ángel Romano]]<br />{{URU-d}} [[José Pérez (football)|José Pérez]] (3)</small>
+|
+|-----
+| align="center" | {{5e}}
+| align="center" | [[Championnat sud-américain de football de 1921|1921]]
+| {{Argentine}}
+| '''{{ARG football}}'''
+| align="center" |''1-0''
+| {{BRA football (1889-1960)}}
+| {{URU football}}
+| align="center" |''1-2''
+| {{PAR football (1842-1954)}}
+| <small>{{ARG-d}} [[Julio Libonatti]] (3)</small>
+|
+|-----
+| align="center" | {{6e}}
+| align="center" | [[Championnat sud-américain de football de 1922|1922]]
+| {{Brésil (1889-1960)}}
+| '''{{BRA football (1889-1960)}}''' <small>(2)</small>
+| align="center" | '''3 - 0'''
+| {{PAR football (1842-1954)}}
+| {{URU football}}
+| align="center" |''1-0''
+| {{ARG football}}
+| <small>{{ARG-d}} [[Julio Francia]] (4)</small>
+|
+|-----
+| align="center" | {{7e}}
+| align="center" | [[Championnat sud-américain de football de 1923|1923]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(4)</small>
+| align="center" |''2-0''
+| {{ARG football}}
+| {{PAR football (1842-1954)}}
+| align="center" |''1-0''
+| {{BRA football (1889-1960)}}
+| <small>{{URU-d}} [[Pedro Petrone]]<br />{{ARG-d}} [[Vicente Aguirre]] (3)</small>
+|
+|-----
+| align="center" | {{8e}}
+| align="center" | [[Championnat sud-américain de football de 1924|1924]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(5)</small>
+| align="center" |''0-0''
+| {{ARG football}}
+| {{PAR football (1842-1954)}}
+| align="center" |''3-1''
+| {{CHI football}}
+| <small>{{URU-d}} [[Pedro Petrone]] (4)</small>
+|
+|-----
+| align="center" | {{9e}}
+| align="center" | [[Championnat sud-américain de football de 1925|1925]]
+| {{Argentine}}
+| '''{{ARG football}}''' <small>(2)</small>
+| align="center" |''4-1''
+''2-2''
+| {{BRA football (1889-1960)}}
+| {{PAR football (1842-1954)}}
+! colspan=2 |
+| <small>{{ARG-d}} [[Manuel Seoane]] (6)</small>
+|
+|-----
+| align="center" | {{10e}}
+| align="center" | [[Championnat sud-américain de football de 1926|1926]]
+| {{Chili}}
+| '''{{URU football}}''' <small>(6)</small>
+| align="center" |''2-0''
+| {{ARG football}}
+| {{CHI football}}
+| align="center" |''5-1''
+| {{PAR football (1842-1954)}}
+| <small>{{CHI-d}} [[David Arellano]] (7)</small>
+|
+|-----
+| align="center" | {{11e}}
+| align="center" | [[Championnat sud-américain de football de 1927|1927]]
+| {{Pérou (1825-1950)}}
+| '''{{ARG football}}''' <small>(3)</small>
+| align="center" |''3-2''
+| {{URU football}}
+| {{PER football (1825-1950)}}
+| align="center" |''3-2''
+| {{BOL football}}
+| <small>{{URU-d}} [[Roberto Figueroa]] (4)</small>
+|
+|-----
+| align="center" | {{12e}}
+| align="center" | [[Championnat sud-américain de football de 1929|1929]]
+| {{Argentine}}
+| '''{{ARG football}}''' <small>(4)</small>
+| align="center" |''4-1''
+| {{PAR football (1842-1954)}}
+| {{URU football}}
+| align="center" |''4-1''
+| {{PER football (1825-1950)}}
+| <small>{{PAR (1842-1954)-d}} [[Aurelio González Benítez]] (5)</small>
+|
+|-----
+| align="center" | {{13e}}
+| align="center" | [[Championnat sud-américain de football de 1935|1935]]
+| {{Pérou (1825-1950)}}
+| '''{{URU football}}''' <small>(7)</small>
+| align="center" |''3-0''
+| {{ARG football}}
+| {{PER football (1825-1950)}}
+| align="center" |''1-0''
+| {{CHI football}}
+| <small>{{ARG-d}} [[Herminio Masantonio]] (4)</small>
+|
+|-----
+| align="center" | {{14e}}
+| align="center" | [[Championnat sud-américain de football de 1937|1937]]
+| {{Argentine}}
+| '''{{ARG football}}''' <small>(5)</small>
+| align="center" | '''2 - 0''' {{ap (sport)}}
+| {{BRA football (1889-1960)}}
+| {{URU football}}
+| align="center" |''2-4''
+| {{PAR football (1842-1954)}}
+| <small>{{CHI-d}} [[Raúl Toro]] (7)</small>
+|
+|-----
+| align="center" | {{15e}}
+| align="center" | [[Championnat sud-américain de football de 1939|1939]]
+| {{Pérou (1825-1950)}}
+| '''{{PER football (1825-1950)}}'''
+| align="center" |''2-1''
+| {{URU football}}
+| {{PAR football (1842-1954)}}
+| align="center" |''5-1''
+| {{CHI football}}
+| <small>{{PER (1825-1950)-d}} [[Teodoro Fernández]] (7)</small>
+|
+|-----
+| align="center" | {{16e}}
+| align="center" | [[Championnat sud-américain de football de 1941|1941]]
+| {{Chili}}
+| '''{{ARG football}}''' <small>(6)</small>
+| align="center" |''1-0''
+| {{URU football}}
+| {{CHI football}}
+| align="center" |''1-0''
+| {{PER football (1825-1950)}}
+| <small>{{ARG-d}} [[Juan Marvezzi]] (5)</small>
+|
+|-----
+| align="center" | {{17e}}
+| align="center" | [[Championnat sud-américain de football de 1942|1942]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(8)</small>
+| align="center" |''1-0''
+| {{ARG football}}
+| {{BRA football (1889-1960)}}
+| align="center" |''1-1''
+| {{PAR football (1842-1954)}}
+| <small>{{ARG-d}} [[Herminio Masantonio]]<br />{{ARG-d}} [[José Manuel Moreno]] (7)</small>
+|
+|-----
+| align="center" | {{18e}}
+| align="center" | [[Championnat sud-américain de football de 1945|1945]]
+| {{Chili}}
+| '''{{ARG football}}''' <small>(7)</small>
+| align="center" |''3-1''
+| {{BRA football (1889-1960)}}
+| {{CHI football}}
+| align="center" |''1-0''
+| {{URU football}}
+| <small>{{ARG-d}} [[Norberto Méndez]]<br />{{BRA (1889-1960)-d}} [[Heleno de Freitas]] (6)</small>
+|
+|-----
+| align="center" | {{19e}}
+| align="center" | [[Championnat sud-américain de football de 1946|1946]]
+| {{Argentine}}
+| '''{{ARG football}}''' <small>(8)</small>
+| align="center" |''2-0''
+| {{BRA football (1889-1960)}}
+| {{PAR football (1842-1954)}}
+| align="center" |''2-1''
+| {{URU football}}
+| <small>{{URU-d}} [[José María Medina]] (7)</small>
+|
+|-----
+| align="center" | {{20e}}
+| align="center" | [[Championnat sud-américain de football de 1947|1947]]
+| {{Équateur}}
+| '''{{ARG football}}''' <small>(9)</small>
+| align="center" |''6-0''
+| {{PAR football (1842-1954)}}
+| {{URU football}}
+| align="center" |''6-0''
+| {{CHI football}}
+| <small>{{URU-d}} [[Nicolás Falero]] (8)</small>
+|
+|-----
+| align="center" | {{21e}}
+| align="center" | [[Championnat sud-américain de football de 1949|1949]]
+| {{Brésil (1889-1960)}}
+| '''{{BRA football (1889-1960)}}''' <small>(3)</small>
+| align="center" | '''7 - 0'''
+| {{PAR football (1842-1954)}}
+| {{PER football (1825-1950)}}
+| align="center" |''3-0''
+| {{BOL football}}
+| <small>{{BRA (1889-1960)-d}} [[Jair Rosa Pinto]] (9)</small>
+|
+|-----
+| align="center" | {{22e}}
+| align="center" | [[Championnat sud-américain de football de 1953|1953]]
+| {{Pérou}}
+| '''{{PAR football (1842-1954)}}'''
+| align="center" | '''3 - 2'''
+| {{BRA football (1889-1960)}}
+| {{URU football}}
+| align="center" |''2-3''
+| {{CHI football}}
+| <small>{{CHI-d}} [[Francisco Molina]] (7)</small>
+|
+|-----
+| align="center" | {{23e}}
+| align="center" | [[Championnat sud-américain de football de 1955|1955]]
+| {{Chili}}
+| '''{{ARG football}}''' <small>(10)</small>
+| align="center" |''1-0''
+| {{CHI football}}
+| {{PER football}}
+| align="center" |''2-1''
+| {{URU football}}
+| <small>{{ARG-d}} [[Rodolfo Micheli]] (8)</small>
+|
+|-----
+| align="center" | {{24e}}
+| align="center" | [[Championnat sud-américain de football de 1956|1956]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(9)</small>
+| align="center" |''2-1''
+| {{CHI football}}
+| {{ARG football}}
+| align="center" |''0-1''
+| {{BRA football (1889-1960)}}
+| <small>{{CHI-d}} [[Enrique Hormazábal]] (4)</small>
+|
+|-----
+| align="center" | {{25e}}
+| align="center" | [[Championnat sud-américain de football de 1957|1957]]
+| {{Pérou}}
+| '''{{ARG football}}''' <small>(11)</small>
+| align="center" |''3-0''
+| {{BRA football (1889-1960)}}
+| {{URU football}}
+| align="center" |''5-3''
+| {{PER football}}
+| <small>{{ARG-d}} [[Humberto Maschio]]<br />{{URU-d}} [[Javier Ambrois]] (9)</small>
+|
+|-----
+| align="center" | {{26e}}
+| align="center" | [[Championnat sud-américain de football de 1959 (Argentine)|1959]]
+| {{Argentine}}
+| '''{{ARG football}}''' <small>(12)</small>
+| align="center" |''1-1''
+| {{BRA football (1889-1960)}}
+| {{PAR football (1954-1988)}}
+| align="center" |''2-1''
+| {{PER football}}
+| <small>{{BRA (1889-1960)-d}} [[Pelé]] (8)</small>
+|
+|-----
+| align="center" | {{27e}}
+| align="center" | [[Championnat sud-américain de football de 1959 (Équateur)|1959]]
+| {{Équateur}}
+| '''{{URU football}}''' <small>(10)</small>
+| align="center" |''5-0''
+| {{ARG football}}
+| {{BRA football (1889-1960)}}
+| align="center" |''3-1''
+| {{ECU football}}
+| <small>{{ARG-d}} [[José Sanfilippo]] (6)</small>
+|
+|-----
+| align="center" | {{28e}}
+| align="center" | [[Championnat sud-américain de football de 1963|1963]]
+| {{Bolivie}}
+| '''{{BOL football}}'''
+| align="center" |''2-0''
+| {{PAR football (1954-1988)}}
+| {{ARG football}}
+| align="center" |''3-0''
+| {{BRA football (1960-1968)}}
+| <small>{{ECU-d}} [[Carlos Alberto Raffo]] (6)</small>
+|
+|-----
+| align="center" | {{29e}}
+| align="center" | [[Championnat sud-américain de football de 1967|1967]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(11)</small>
+| align="center" |''1-0''
+| {{ARG football}}
+| {{CHI football}}
+| align="center" |''4-2''
+| {{PAR football (1954-1988)}}
+| <small>{{ARG-d}} [[Luis Artime]] (5)</small>
+|
+|-----
+| align="center" | {{30e}}
+| align="center" | [[Copa América 1975|1975]]
+| —
+| '''{{PER football}}''' <small>(2)</small>
+| align="center" |'''0 - 1'''<br />'''2 - 1'''<br />'''1 - 0'''<ref name="appui">Match d'appui.</ref>
+|{{COL football}}
+| colspan="3" | {{BRA football (1968-1992)}}<br />{{URU football}}
+| <small>{{ARG-d}} [[Leopoldo Luque]]<br />{{COL-d}} [[José Ernesto Díaz]] (4)</small>
+| <small>{{PER (1825-1950)-d}} [[Teófilo Cubillas]]</small>
+|-----
+| align="center" | {{31e}}
+| align="center" | [[Copa América 1979|1979]]
+| —
+| '''{{PAR football (1954-1988)}}''' <small>(2)</small>
+| align="center" | '''3 - 0'''<br />'''0 - 1'''<br />'''0 - 0''' {{ap (sport)}}<ref name="appui" />{{,}}<ref>Le Paraguay est déclaré vainqueur à la différence de buts</ref>
+| {{CHI football}}
+| colspan="3" |{{BRA football (1968-1992)}}<br />{{PER football}}
+| <small>{{CHI-d}} [[Jorge Peredo]]<br />{{PAR-d}} [[Eugenio Morel]] (4)</small>
+| <small>{{CHI-d}} [[Carlos Caszely]]</small>
+|-----
+| align="center" | {{32e}}
+| align="center" | [[Copa América 1983|1983]]
+| —
+| '''{{URU football}}''' <small>(12)</small>
+| align="center" | '''2 - 0'''<br />'''1 - 1'''
+| {{BRA football (1968-1992)}}
+| colspan="3" |{{PAR football (1954-1988)}}<br />{{PER football}}
+| <small>{{URU-d}} [[Carlos Aguilera]]<br />{{ARG-d}} [[Jorge Burruchaga]]<br />{{BRA (1968-1992)-d}} [[Roberto Dinamite]] (3)</small>
+| <small>{{URU-d}} [[Enzo Francescoli]]</small>
+|-----
+| align="center" | {{33e}}
+| align="center" | [[Copa América 1987|1987]]
+| {{Argentine}}
+| '''{{URU football}}''' <small>(13)</small>
+| align="center" | '''1 - 0'''
+| {{CHI football}}
+| {{COL football}}
+| align="center" | '''2 - 1'''
+| {{ARG football}}
+| <small>{{COL-d}} [[Arnoldo Iguarán]] (4)</small>
+| <small>{{COL-d}} [[Carlos Valderrama]]</small>
+|-----
+| align="center" | {{34e}}
+| align="center" | [[Copa América 1989|1989]]
+| {{Brésil (1968-1992)}}
+| '''{{BRA football (1968-1992)}}''' <small>(4)</small>
+| align="center" | 1-0
+| {{URU football}}
+| {{ARG football}}
+| align="center" |''0-0''
+| {{PAR football (1988-1990)}}
+| <small>{{BRA (1968-1992)-d}} [[Bebeto]] (6)</small>
+| <small>{{URU-d}} [[Rubén Sosa]]</small>
+|-----
+| align="center" | {{35e}}
+| align="center" | [[Copa América 1991|1991]]
+| {{Chili}}
+| '''{{ARG football}}''' <small>(13)</small>
+| align="center" |''3-2''
+| {{BRA football (1968-1992)}}
+| {{CHI football}}
+| align="center" |''1-1''
+| {{COL football}}
+| <small>{{ARG-d}} [[Gabriel Batistuta]] (6)</small>
+| <small>{{ARG-d}} [[Leonardo Rodríguez]]</small>
+|-----
+| align="center" | {{36e}}
+| align="center" | [[Copa América 1993|1993]]
+| {{Équateur}}
+| '''{{ARG football}}''' <small>(14)</small>
+| align="center" | '''2 - 1'''
+| {{MEX football}}
+| {{COL football}}
+| align="center" | '''1 - 0'''
+| {{ECU football}}
+| <small>{{VEN-d}} [[José Luis Dolgetta]] (4)</small>
+| <small>{{ARG-d}} [[Sergio Goycochea]]</small>
+|-----
+| align="center" | {{37e}}
+| align="center" | [[Copa América 1995|1995]]
+| {{Uruguay}}
+| '''{{URU football}}''' <small>(14)</small>
+| align="center" |'''1 - 1''' {{ap (sport)}}<br /><small>'''5''' − 3</small> {{tab (sport)}}
+| {{BRA football}}
+| {{COL football}}
+| align="center" | '''4 - 1'''
+| {{USA football}}
+| <small>{{ARG-d}} [[Gabriel Batistuta]]<br />{{MEX-d}} [[Luis García Postigo]] (4)</small>
+| <small>{{URU-d}} [[Enzo Francescoli]] (2)</small>
+|-----
+| align="center" | {{38e}}
+| align="center" | [[Copa América 1997|1997]]
+| {{Bolivie}}
+| '''{{BRA football}}''' <small>(5)</small>
+| align="center" | '''3 - 1'''
+| {{BOL football}}
+| {{MEX football}}
+| align="center" | '''1 - 0'''
+| {{PER football}}
+| <small>{{MEX-d}} [[Luis Hernández]] (6)</small>
+| <small>{{BRA-d}} [[Ronaldo]]</small>
+|-----
+| align="center" | {{39e}}
+| align="center" | [[Copa América 1999|1999]]
+| {{Paraguay}}
+| '''{{BRA football}}''' <small>(6)</small>
+| align="center" | '''3 - 0'''
+| {{URU football}}
+| {{MEX football}}
+| align="center" | '''2 - 1'''
+| {{CHI football}}
+| <small>{{BRA-d}} [[Rivaldo]]<br />{{BRA-d}} [[Ronaldo]] (5)</small>
+| <small>{{BRA-d}} [[Rivaldo]]</small>
+|-----
+| align="center" | {{40e}}
+| align="center" | [[Copa América 2001|2001]]
+| {{Colombie}}
+| '''{{COL football}}'''
+| align="center" | '''1 - 0'''
+| {{MEX football}}
+| {{HON football}}
+| align="center" |'''2 - 2''' {{ap (sport)}}<br /><small>'''5''' − 4</small> {{tab (sport)}}
+| {{URU football}}
+| <small>{{COL-d}} [[Víctor Aristizábal]] (6)</small>
+| <small>{{HON-d}} [[Amado Guevara]]</small>
+|-----
+| align="center" | {{41e}}
+| align="center" | [[Copa América 2004|2004]]
+| {{Pérou}}
+| '''{{BRA football}}''' <small>(7)</small>
+| align="center" |'''2 - 2'''  {{ap (sport)}}<br /><small>'''4''' − 2</small> {{tab (sport)}}
+| {{ARG football}}
+| {{URU football}}
+| align="center" | '''2 - 1'''
+| {{COL football}}
+| <small>{{BRA-d}} [[Adriano (football, 1982)|Adriano]] (7)</small>
+|
+|-----
+| align="center" | {{42e}}
+| align="center" | [[Copa América 2007|2007]]
+| {{Venezuela}}
+| '''{{BRA football}}''' <small>(8)</small>
+| align="center" | '''3 - 0'''
+| {{ARG football}}
+| {{MEX football}}
+| align="center" | '''3 - 1'''
+| {{URU football}}
+| <small>{{BRA-d}} [[Robinho]] (6)</small>
+|
+|-----
+| align="center" | {{43e}}
+| align="center" | [[Copa América 2011|2011]]
+| {{Argentine}}
+| '''{{URU football}}''' <small>(15)</small>
+| align="center" | '''3 - 0'''
+| {{PAR football}}
+| {{PER football}}
+| align="center" | '''4 - 1'''
+| {{VEN football}}
+| <small>{{PER-d}} [[Paolo Guerrero]] (5)</small>
+| <small>{{URU-d}} [[Luis Suárez (football, 1987)|Luis Suárez]]</small>
+|-----
+| align="center" | {{44e}}
+| align="center" | [[Copa América 2015|2015]]
+| {{Chili}}
+| '''{{CHI football}}'''
+| align="center" |'''0 - 0'''  {{ap (sport)}}<br /><small>'''4''' − 1</small> {{tab (sport)}}
+| {{ARG football}}
+| {{PER football}}
+| align="center" | '''2 - 0'''
+| {{PAR football}}
+| <small>{{PER-d}} [[Paolo Guerrero]]<br />{{CHI-d}} [[Eduardo Vargas]] (4)</small>
+|<small>{{ARG-d}} [[Lionel Messi]]</small>
+|-----
+| align="center" | {{45e}}
+| align="center" | [[Copa América Centenario|2016]]
+| {{États-Unis}}
+| '''{{CHI football}}''' <small>(2)</small>
+| align="center" |'''0 - 0''' {{ap (sport)}}<br /><small>'''4''' − 2</small> {{tab (sport)}}
+| {{ARG football}}
+| {{COL football}}
+| align="center" | '''1 - 0'''
+| {{USA football}}
+| <small>{{CHI-d}} [[Eduardo Vargas]] (6)</small>
+| <small>{{CHI-d}} [[Alexis Sánchez]]</small>
+|-----
+| align="center" | {{46e}}
+| align="center" | [[Copa América 2019|2019]]
+| {{Brésil}}
+| '''{{BRA football}}''' <small>(9)</small>
+| align="center" | '''3 - 1'''
+| {{PER football}}  
+| {{ARG football}}
+| align="center" | '''2 - 1'''
+| {{CHI football}}
+| <small>{{PER-d}} [[Paolo Guerrero]]<br />{{BRA-d}} [[Everton Soares|Everton]] (3)</small>
+| <small>{{BRA-d}} [[Dani Alves]]</small>
+|-----
+| align="center" | {{47e}}
+| align="center" | [[Copa América 2021|2021]]
+| {{Brésil}}
+| '''{{ARG football}}''' <small>(15)</small>
+| align="center" | '''1 - 0'''
+| {{BRA football}}
+| {{COL football}}
+| align="center" | '''3 - 2''' 
+| {{PER football}}
+| <small>{{ARG-d}} [[Lionel Messi]]<br />{{COL-d}} [[Luis Díaz (football, 1997)|Luis Díaz]] (4)</small>
+| <small>{{ARG-d}} [[Lionel Messi]] (2)</small>
+|-----
+| align="center" | {{48e}}
+| align="center" | [[Copa América 2024|2024]]
+| {{États-Unis}}
+|'''{{ARG football}}''' <small>(16)</small>
+| align="center" |'''1 - 0''' {{ap (sport)}}
+| {{COL football}}
+| {{URU football}}
+| align="center" |'''2 - 2''' {{ap (sport)}}<br /><small>'''4''' − 3</small> {{tab (sport)}}
+| {{CAN football}}
+| <small>{{ARG-d}} [[Lautaro Martínez]] (5)</small>
+| <small>{{COL-d}} [[James Rodriguez]]</small>
+|-----
+| align="center" | {{49e}}
+| align="center" | [[Copa América 2028|2028]]
+| {{États-Unis}}
+|
+| align="center |
+| 
+| 
+| align="center" |
+| 
+| 
+|
+|}
+
+En italique : ''les scores obtenus lors d'éditions disputées en formule « [[Tournoi toutes rondes|championnat]] ». Il peut s'agir du dernier match, mais pas forcément, donc le terme de « finale » est souvent impropre. Cependant, le résultat du match « au sommet » entre le premier et le second a presque toujours été décisif pour l'attribution du titre. Le score entre le troisième et le quatrième, en revanche, est parfois moins significatif.''
+

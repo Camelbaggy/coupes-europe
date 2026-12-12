@@ -1,0 +1,167 @@
+=== Par édition ===
+{|class="wikitable alternance" style="font-size:95%"
+|+ Palmarès par édition
+!scope=col| N° !! Édition !! scope=col style="background:{{fc|or}}"| Vainqueur !! Score !! Finaliste !! Lieu de la finale 
+|-
+!1
+| align=center | [[Coupe de la confédération 2004|2004]]
+| {{GHA-d}} [[Hearts of Oak Sporting Club|Hearts of Oak]] 
+| 1-1, puis 1-1 (8-7 [[Tirs au but|t.a.b.]])
+| {{GHA-d}} [[Asante Kotoko]]
+| [[Accra]], puis [[Kumasi]]
+|-
+!2
+| align=center | [[Coupe de la confédération 2005|2005]]
+| {{MAR-d}} [[Association Sportive des FAR (football)|AS FAR]] 
+| 0-1, puis 3-0
+| {{NGA-d}} [[Dolphin Football Club (Nigeria)|Dolphin FC]]
+| [[Port Harcourt]], puis [[Rabat]]
+|-
+!3
+| align=center | [[Coupe de la confédération 2006|2006]]
+| {{TUN-d}} [[Étoile sportive du Sahel (football)|ES Sahel]] 
+| 1-1, puis 0-0
+| {{MAR-d}} [[Association Sportive des FAR (football)|AS FAR]]
+| [[Rabat]], puis [[Sousse]]
+|-
+!4
+| align=center | [[Coupe de la confédération 2007|2007]]
+| {{TUN-d}} [[Club sportif sfaxien (football)|CS Sfaxien]]
+| 4-2, puis 1-0
+| {{SUD-d}} [[Al Merreikh Omdurman|Al Merreikh]] 
+| [[Khartoum]], puis [[Sfax]]
+|-
+!5
+| align=center | [[Coupe de la confédération 2008|2008]]
+| {{TUN-d}} [[Club sportif sfaxien (football)|CS Sfaxien]] (2)
+| 0-0, puis 2-2
+| {{TUN-d}} [[Étoile sportive du Sahel (football)|ES Sahel]]
+| [[Sfax]], puis [[Sousse]]
+|-
+!6
+| align=center | [[Coupe de la confédération 2009|2009]]
+| {{MLI-d}} [[Stade malien]] 
+| 0-2, puis 2-0 (3-2 [[Tirs au but|t.a.b.]])
+| {{ALG-d}} [[Entente sportive de Sétif|ES Sétif]]
+| [[Sétif]], puis [[Bamako]]
+|-
+!7
+| align=center | [[Coupe de la confédération 2010|2010]]
+| {{MAR-d}} [[FUS de Rabat (football)|FUS Rabat]] 
+| 0-0, puis  3-2 
+| {{TUN-d}} [[Club sportif sfaxien (football)|CS sfaxien]]
+| [[Rabat]], puis [[Sfax]]
+|-
+!8
+| align=center | [[Coupe de la confédération 2011|2011]]
+| {{MAR-d}} [[Maghreb de Fès|MAS Fès]]
+| 0-1, puis 1-0 (6-5 [[Tirs au but|t.a.b.]])
+| {{TUN-d}} [[Club africain (football)|Club africain]]
+| [[Radès]], puis [[Fès]]
+|-
+!9
+| align=center | [[Coupe de la confédération 2012|2012]]
+| {{CGO-d}} [[AC Léopards]]
+| 2-2, puis 2-1
+| {{MLI-d}} [[Djoliba Athletic Club|Djoliba AC]]
+| [[Bamako]], puis [[Dolisie]]
+|-
+!10
+| align=center | [[Coupe de la confédération 2013|2013]]
+| {{TUN-d}} [[Club sportif sfaxien (football)|CS Sfaxien]] (3)
+| 2-0, puis 1-2
+| {{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]]
+| [[Radès]], puis [[Lubumbashi]] 
+|-
+!11
+| align=center | [[Coupe de la confédération 2014|2014]]
+| {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]]
+| 1-2, puis 1-0
+| {{CIV-d}} [[Séwé Sports de San-Pédro|Séwé Sports]]
+| [[Abidjan]], puis [[Le Caire]]
+|-
+!12
+| align=center | [[Coupe de la confédération 2015|2015]]
+| {{TUN-d}} [[Étoile sportive du Sahel (football)|ES Sahel]] (2)
+|1-1, puis 1-0
+| {{RSA-d}} [[Orlando Pirates Football Club|Orlando Pirates]]
+| [[Johannesbourg]], puis [[Sousse]]
+|-
+!13
+| align=center | [[Coupe de la confédération 2016|2016]]
+| {{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]] 
+| 1-1, puis 4-1
+| {{ALG-d}} [[Mouloudia olympique Béjaïa|MO Béjaïa]]
+| [[Blida]], puis [[Lubumbashi]] 
+|-
+!14
+| align=center | [[Coupe de la confédération 2017|2017]]
+| {{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]] (2)
+| 2-1, puis 0-0
+| {{RSA-d}} [[Supersport United Football Club|SuperSport United]]
+| [[Lubumbashi]], puis [[Pretoria]]
+|-
+!15
+| align=center | [[Coupe de la confédération 2018|2018]]
+| {{MAR-d}} [[Raja CA]] 
+| 3-0, puis 1-3
+| {{RDC-d}} [[AS Vita Club]]
+| [[Casablanca]], puis [[Kinshasa]]
+|-
+!16
+| align=center | [[Coupe de la confédération 2018-2019|2019]]
+| {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] 
+| 0-1, puis 1-0 (5-3 [[Tirs au but|t.a.b.]])
+| {{MAR-d}} [[RS Berkane]]
+| [[Berkane]], puis [[Le Caire]]
+|-
+!17
+| align=center | [[Coupe de la confédération 2019-2020|2020]]
+| {{MAR-d}} [[RS Berkane]] 
+| 1-0 <small>(finale unique)</small> 
+| {{EGY-d}} [[Pyramids FC]]
+| [[Complexe sportif Moulay-Abdallah]], [[Rabat]] 
+|-
+!18
+| align=center | [[Coupe de la confédération 2020-2021|2021]]
+| {{MAR-d}} [[Raja CA]] (2) 
+| 2-1 <small>(finale unique)</small> 
+| {{ALG-d}} [[JS Kabylie]]
+| [[Stade de l’Amitié Général Mathieu Kérékou|Stade de l’Amitié]], [[Cotonou]]
+|-
+!19
+| align=center | [[Coupe de la confédération 2021-2022|2022]]
+|{{MAR-d}} [[Renaissance sportive de Berkane|RS Berkane]] (2)
+|1-1 (5-4 [[Tirs au but|t.a.b.]]) <small>(finale unique)</small> 
+|{{RSA-d}} [[Orlando Pirates Football Club|Orlando Pirates]]
+| [[Stade international Godswill Akpabio]], [[Uyo]]
+|-
+!20
+| align=center | [[Coupe de la confédération 2022-2023|2023]]
+|{{ALG-d}} [[Union sportive de la médina d'Alger|USM Alger]]
+|2-1, puis 0-1
+|{{TAN-d}} [[Young Africans Sports Club|Young Africans]]
+| [[Dar es Salaam ]], puis [[Alger]]
+|-
+!21
+| align=center | [[Coupe de la confédération 2023-2024|2024]]
+|{{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] (2)
+|1-2, puis 1-0 {{e (football)}}
+|{{MAR-d}} [[Renaissance sportive de Berkane|RS Berkane]]
+| [[Berkane]], puis [[Le Caire]]
+|-
+!22
+| align=center | [[Coupe de la confédération 2024-2025|2025]]
+|{{MAR-d}} [[RS Berkane]] (3)
+|2-0, puis 1-1 
+|{{TAN-d}} [[Simba SC]]
+| [[Berkane]], puis [[Dar Es Salaam]]
+|-
+!23
+| align=center | [[Coupe de la confédération 2025-2026|2026]]
+|{{ALG-d}} [[Union sportive de la médina d'Alger|USM Alger]] (2)
+| 1-0, puis 0-1 (8-7 [[Tirs au but|t.a.b.]])
+|{{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] 
+| [[Alger]], puis [[Le Caire]]
+|}
+
