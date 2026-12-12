@@ -161,3 +161,9 @@ puis autres continents et amicaux.
 - **Historique « Général » : existant** : championnats `championnats/historique/<ligue>.json` (classement final de chaque saison, publié tel quel, jamais re-trié ni décompté en titres) ; internationales `internationales/historique/` (`<comp>.json`, `equipes/<code>.json` : vainqueurs, finalistes, hôtes, bilans) ;
   coupes d'Europe `clubs/historique/<id UEFA>.json` (finales PAR CLUB seulement, 108 clubs) + `palmares_<comp>.json` (nouveau). **Manque** : meilleurs buteurs / records historiques par compétition (aucune source accordée) ; palmarès des coupes nationales avant 2025 (ESPN n'a rien avant) ; titres de championnat comptés (volontairement non calculés).
 
+
+
+## Fiche de compétition à 5 onglets (11/12/2026)
+
+`index.html` : la feuille d'une compétition a les onglets Aperçu · Matchs · Classement · Statistiques · Historique (voir CLAUDE.md, § Fiche de compétition). Essai : `tools/test_fiche_competition_ui.js` (fl1, ucl, fl2, cdf, ldn ; captures 390 x 844).
+À vérifier : lecture réelle des `stats.json` publiés (ucl / uel / uecl dans `clubs/competitions/`, `championnats/<ligue>/<saison>/stats.json` déjà publiés pour fl1 et fl2 au 11/12) ; `clubs/historique/palmares_<c1|c3|lc>.json` à publier pour l'Historique des coupes d'Europe ; anciens essais Playwright à réécrire.
