@@ -1219,6 +1219,16 @@
     .cl-extract { font-size: 0.86rem; line-height: 1.55; white-space: pre-line; }
     .cl-credit { font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .cl-next { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; }
+    .clm-comp { border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; background: var(--bg-card); }
+    .clm-comp > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; min-height: 48px; }
+    .clm-comp > summary::-webkit-details-marker { display: none; }
+    .clm-comp > summary img { width: 22px; height: 22px; object-fit: contain; }
+    .clm-t { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .clm-t small { color: var(--text-muted); font-size: 0.74rem; }
+    .clm-chev { width: 12px; height: 8px; color: var(--text-muted); transition: transform .2s; flex: none; }
+    .clm-comp[open] .clm-chev { transform: rotate(180deg); }
+    .clm-comp > .cl-round, .clm-comp > .cl-match { margin-left: 12px; margin-right: 12px; }
+    .clm-comp > :last-child { margin-bottom: 10px; }
     .cl-round { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
     .cl-round:first-child { margin-top: 0; }
     .cl-match { display: grid; grid-template-columns: 64px 1fr auto 26px; align-items: center; gap: 8px; padding: 8px 6px; min-height: 44px;
@@ -5612,16 +5622,16 @@
       if (token === clubToken && activeClub === f && currentClubView === 'matchs') switchClubView('matchs');
     }
     function matchsClubIntlHtml(f) {
-      const l = f.matchs_intl || [];
+      const deb = debutSaisonClub(), l = (f.matchs_intl || []).filter(x => String(x.jour || '') < deb);
       if (!l.length) return '';
       const histo = l.some(x => x._histo);
       const info = infoBtn(histo ? '<p>Résultats des compétitions internationales de clubs (Coupe du monde des clubs, Coupe intercontinentale), d\'après l\'historique publié : <b>résultats seuls</b> (pas de fiche de match).</p>'
         : '<p>Matchs de la Coupe du monde des clubs et de la Coupe intercontinentale, ajoutés à la fiche par identifiant (l\'équipe est la même fiche de club). Un score encadré ouvre la fiche du match.</p>', 'Compétitions internationales de clubs');
       const gs = new Map();
       l.forEach(x => { const c = x.comp + '-' + x.edition; if (!gs.has(c)) gs.set(c, []); gs.get(c).push(x); });
-      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Compétitions internationales de clubs ${info}</div>` +
+      return `<details class="clm-comp"><summary><span class="clm-t"><b>Compétitions internationales de clubs</b><small>éditions passées · ${l.length} match${l.length > 1 ? 's' : ''}</small></span>${info}<svg class="clm-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>` +
         [...gs.entries()].sort((a, b) => String(b[1][0].jour).localeCompare(String(a[1][0].jour))).map(([c, ms]) =>
-          `<div class="cl-round">${esc(nomComp(ms[0].comp))} ${esc(ms[0].edition)}</div>` + ms.slice().sort((a, b) => String(a.jour).localeCompare(String(b.jour))).map(x => matchIntlRow(x)).join('')).join('');
+          `<div class="cl-round">${esc(nomComp(ms[0].comp))} ${esc(ms[0].edition)}</div>` + ms.slice().sort((a, b) => String(a.jour).localeCompare(String(b.jour))).map(x => matchIntlRow(x)).join('')).join('') + '</details>';
     }
     // ---------- Fiche joueur international réduite ----------
     async function openJoueurIntl(id) {
@@ -5722,7 +5732,7 @@
       return { ...u, ligue: l.ligue, espn_id: l.espn_id, competitions: [...(l.competitions || []), ...(u.competitions || [])],
         saison: { ...(u.saison || {}), matchs, forme: joues.slice(-5).map(x => x.resultat), prochain: futur ? futur.match_id : null },
         rang: [...(l.rang || []), ...(u.rang || [])], stats: { ...(l.stats || {}), ...(u.stats || {}) },
-        stade: u.stade || l.stade, championnat_hist: l.championnat_hist, effectif: eff, maj: [u.maj, l.maj].filter(Boolean).sort().pop() };
+        stade: u.stade || l.stade, championnat_hist: l.championnat_hist, championnats_hist: l.championnats_hist, effectif: eff, maj: [u.maj, l.maj].filter(Boolean).sort().pop() };
     }
     // Nationalité en français d'après le code drapeau (ESPN donne le nom anglais) ; repli : nom tel que publié
     const NOMS_PAYS = (() => { try { return new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) { return null; } })();
@@ -5755,6 +5765,7 @@
       document.getElementById('club-head').innerHTML = clubHeadHtml(f);
       switchClubView(view || 'apercu');
       if (!f._intl && !f._intl_enrichi) { f._intl_enrichi = true; enrichirClubIntl(f, token); }
+      if (!f._nat_enrichi) { f._nat_enrichi = true; enrichirClubNat(f, token); }
     }
 
     function closeClub() {
@@ -5840,36 +5851,92 @@
     }
 
     // --- Matchs : tous les matchs de la saison dans les compétitions UEFA, groupés par tour
-    function clubMatchsHtml(f) {
-      const matchs = (f.saison && f.saison.matchs) || [];
-      const intlHtml = matchsClubIntlHtml(f);
-      if (!matchs.length) return intlHtml || `<div class="empty-state">Aucun match cette saison.</div>`;
-      const groupes = [];
-      matchs.forEach(x => {
-        const cle = x.comp + '|' + (x.stage === 'league' ? 'league' : x.tour);
-        let g = groupes.find(k => k.cle === cle);
-        if (!g) { g = { cle, comp: x.comp, titre: estLigue(x.comp) ? 'Championnat' : x.stage === 'league' ? 'Phase de ligue' : (x.tour || 'Tour'), liste: [] }; groupes.push(g); }
-        g.liste.push(x);
-      });
-      const comps = new Set(groupes.map(g => g.comp));
-      const info = infoBtn('<p>Tous les matchs du club cette saison : championnat (calendrier ESPN) et compétitions UEFA (tours préliminaires compris). Le score est donné <b>du point de vue du club</b> ; D = à domicile, E = à l\'extérieur ; tab = tirs au but (le résultat V/N/D est calculé sur le score hors tirs au but).</p><p>Un score encadré ouvre la fiche du match de la soirée conservée par le dashboard.</p>', 'Aide des matchs');
-      groupes.sort((a, b) => (estLigue(b.comp) ? 1 : 0) - (estLigue(a.comp) ? 1 : 0));   // championnat d'abord
-      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Saison ${esc(f.saison_uefa ? (f.saison_uefa - 1) + '-' + String(f.saison_uefa).slice(2) : (f.saison_label || ''))} ${info}</div>` + groupes.map(g => `
-        <div class="cl-round">${comps.size > 1 ? esc(COMP_FULL[g.comp] || g.comp) + ' · ' : ''}${esc(g.titre)}</div>
-        ${g.liste.map(x => {
+    // Onglet Matchs : TOUS les matchs de la saison (championnat ESPN, coupes UEFA, Coupe de France / Trophée des champions : `matchs_nat`),
+    // un menu déroulant par compétition (ouvert : celle du prochain match, sinon du dernier joué), puis les compétitions internationales de clubs.
+    const ORDRE_CLUB_COMP = (c) => estLigue(c) && !estNat(c) ? 0 : COMP_KEYS.includes(c) ? 1 + COMP_KEYS.indexOf(c) : c === 'cdmc' ? 5 : c === 'ci' ? 6 : estNat(c) ? 10 + NAT_KEYS.indexOf(c) : 20;
+    const debutSaisonClub = () => { const a = jourParis(), an = +a.slice(0, 4); return (+a.slice(5, 7) >= 7 ? an : an - 1) + '-07-01'; };
+    function clubMatchLigne(f, x) {
           const res = x.resultat ? `<span class="cl-res form-${esc(x.resultat)}">${esc(x.resultat)}</span>` : '<span></span>';
           const score = x.pour != null ? `${esc(x.pour)} - ${esc(x.contre)}${x.tab ? `<small>tab ${esc(x.tab.pour)}-${esc(x.tab.contre)}</small>` : ''}`
             : `<small style="font-size:0.74rem">${esc(heureParis(x.heure_utc) || x.statut)}</small>`;
           const cible = x.soiree && x.pour != null
-            ? `<button type="button" class="cl-score" onclick="openMatchFromClub('${esc(x.match_id)}', '${esc(x.soiree)}', '${esc(x.comp)}')" aria-label="Ouvrir la fiche du match">${score}</button>`
+            ? `<button type="button" class="cl-score" onclick="${x.edition ? `ouvrirMatchNat('${esc(x.comp)}', '${esc(x.edition)}', '${esc(x.soiree)}', '${esc(x.match_id)}')` : `openMatchFromClub('${esc(x.match_id)}', '${esc(x.soiree)}', '${esc(x.comp)}')`}" aria-label="Ouvrir la fiche du match">${score}</button>`
             : `<span class="cl-score">${score}</span>`;
           return `<div class="cl-match">
             <span class="cl-date">${esc(jourCourt(x.date))}${x.journee ? '<br>' + esc(x.journee) : ''}</span>
-            <span class="cl-opp"><span class="cl-loc">${x.domicile ? 'D' : 'E'}</span>${x.adversaire.logo ? `<img src="${esc(x.adversaire.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}<span class="nm">${clubLink(x.adversaire.id, esc(x.adversaire.nom))}</span></span>
+            <span class="cl-opp"><span class="cl-loc">${x.domicile ? 'D' : 'E'}</span>${x.adversaire.logo ? `<img src="${esc(x.adversaire.logo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}<span class="nm">${clubLink(x.adversaire.id, esc(x.adversaire.nom))}</span>${niv(x.adversaire)}</span>
             ${cible}${res}</div>`;
-        }).join('')}`).join('') + intlHtml;
+    }
+    function clubMatchsHtml(f) {
+      const deb = debutSaisonClub();
+      const intlSaison = [...(f.matchs_intl || []).filter(x => String(x.jour || '') >= deb).map(x => ({ ...x, _intl: true, date: x.jour, heure_utc: x.debut || x.jour })),
+        ...(f.matchs_intl_prog || [])];
+      const matchs = [...((f.saison && f.saison.matchs) || []), ...(f.matchs_nat || []), ...intlSaison]
+        .sort((a, b) => String(a.heure_utc || a.date).localeCompare(String(b.heure_utc || b.date)));
+      const intlHtml = matchsClubIntlHtml(f);
+      if (!matchs.length) return intlHtml || `<div class="empty-state">Aucun match cette saison.</div>`;
+      const comps = new Map();
+      matchs.forEach(x => { if (!comps.has(x.comp)) comps.set(x.comp, []); comps.get(x.comp).push(x); });
+      const maintenant = new Date().toISOString().slice(0, 16);
+      const prochain = matchs.find(x => x.pour == null && String(x.heure_utc || x.date) >= maintenant && !/report|annul/i.test(x.statut || ''));
+      const dernier = matchs.filter(x => x.pour != null).pop();
+      const ouverte = (prochain || dernier || matchs[0]).comp;
+      const info = infoBtn('<p>Tous les matchs du club cette saison : championnat (calendrier ESPN), compétitions UEFA (tours préliminaires compris), Coupe de France et Trophée des champions (ESPN). Le score est donné <b>du point de vue du club</b> ; D = à domicile, E = à l\'extérieur ; tab = tirs au but (le résultat V/N/D est calculé sur le score hors tirs au but, sauf en coupe nationale où les tirs au but désignent le qualifié).</p><p>Un score encadré ouvre la fiche du match.</p>', 'Aide de la liste des matchs');
+      const blocs = [...comps.entries()].sort((a, b) => ORDRE_CLUB_COMP(a[0]) - ORDRE_CLUB_COMP(b[0])).map(([c, l]) => {
+        const groupes = [];
+        l.forEach(x => {
+          const cle = x.stage === 'league' ? 'league' : x.tour;
+          let g = groupes.find(k => k.cle === cle);
+          if (!g) { g = { cle, titre: estLigue(c) && !estNat(c) ? '' : x.stage === 'league' ? 'Phase de ligue' : (x.tour || 'Tour'), liste: [] }; groupes.push(g); }
+          g.liste.push(x);
+        });
+        const j = l.filter(x => x.pour != null), v = j.filter(x => x.resultat === 'V').length, n = j.filter(x => x.resultat === 'N').length, d = j.filter(x => x.resultat === 'D').length;
+        const resume = `${l.length} match${l.length > 1 ? 's' : ''}${j.length ? ` · ${v} V ${n} N ${d} D` : ''}`;
+        return `<details class="clm-comp"${c === ouverte ? ' open' : ''}><summary>${marqueComp(c)}<span class="clm-t"><b>${esc(nomCompetition(c) || COMP_FULL[c] || nomComp(c) || c)}</b><small>${esc(resume)}</small></span><svg class="clm-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          ${groupes.map(g => `${g.titre ? `<div class="cl-round">${esc(g.titre)}</div>` : ''}${g.liste.map(x => x._intl ? matchIntlRow(x) : clubMatchLigne(f, x)).join('')}`).join('')}</details>`;
+      }).join('');
+      return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Saison ${esc(f.saison_uefa ? (f.saison_uefa - 1) + '-' + String(f.saison_uefa).slice(2) : (f.saison_label || ''))} ${info}</div>` + blocs + intlHtml;
     }
 
+    // Coupe de France / Trophée des champions d'un club (coupes/<cle>/<édition>/clubs.json, coupes_nationales.py) : matchs de la saison en cours
+    // (édition courante, et toute édition dont les matchs tombent dans la saison : Trophée d'août), par identifiant ESPN seulement.
+    async function enrichirClubNat(f, token) {
+      const ids = [String(f.id), f.espn_id && 'espn-' + f.espn_id].filter(x => x && x.startsWith('espn-'));
+      if (!ids.length) return;
+      await chargerCoupesNat();
+      const debut = debutSaisonClub(), deb = debut;
+      const out = [];
+      for (const k of NAT_KEYS) {
+        for (const ed of editionsNat(k).slice(0, 2)) {
+          const d = await fetchJson(`${DONNEES}coupes/${k}/${ed}/clubs.json`).catch(() => null);
+          const l = d && d.clubs && ids.map(i => d.clubs[i]).find(Boolean);
+          (l || []).filter(x => String(x.date || '') >= debut).forEach(x => out.push({ ...x, edition: ed }));
+        }
+      }
+      // Coupe du monde des clubs / Coupe intercontinentale : matchs À VENIR du programme publié (identifiant FIFA prouvé par la correspondance, ou id ESPN)
+      const prog = [];
+      try {
+        const ix = await fetchJson(DONNEES + 'internationales/index.json');
+        const e = ids.find(i => corrIntl.has(i)), c = e && corrIntl.get(e), fid = (c && c.fifa_id) || (e && espnFifa.get(e));
+        const cles = new Set([...ids, fid ? 'fifa-' + fid : null].filter(Boolean));
+        for (const k of ['cdmc', 'ci']) {
+          const ed = ((((ix || {}).competitions || {})[k] || {}).editions || [])[0];
+          if (!ed) continue;
+          const p = await fetchJson(`${DONNEES}internationales/${k}/${ed.edition}/programme.json`).catch(() => null);
+          ((p && p.matchs) || []).forEach(m => ['home', 'away'].forEach(cote => {
+            const t = m[cote + '_team'], a = m[cote === 'home' ? 'away_team' : 'home_team'];
+            if (!t || !cles.has(String(t.id)) || String(m.date || '') < deb) return;
+            prog.push({ comp: k, edition: ed.edition, match_id: m.id, jour: m.date, date: m.date, debut: m.debut, heure_utc: m.debut || m.date, tour: m.tour_court || m.tour || '',
+              stage: 'knockout', domicile: cote === 'home', statut: m.statut || 'À venir', _intl: true,
+              adversaire: a ? { id: a.id, nom: a.name, drapeau: a.flag } : { nom: 'À déterminer' } });
+          }));
+        }
+      } catch (err) { /* programme international illisible : rien n'est ajouté */ }
+      if (prog.length) f.matchs_intl_prog = prog;
+      if (!out.length && !prog.length) return;
+      if (out.length) f.matchs_nat = out;
+      if (token === clubToken && activeClub === f && currentClubView === 'matchs') switchClubView('matchs');
+    }
 
     // --- Histoire : clubs/historique/<id>.json (chargé à la demande, jamais avec la fiche). Tout y est calculé par histoire.py ;
     // la page ne fait que regrouper et afficher (aucune règle de palmarès ici).
@@ -5886,8 +5953,15 @@
     }
     // Parcours en championnat (classements finaux publiés, fiche `championnat_hist` = [[saison, rang, clubs, pts, mention?]]) :
     // regroupé par décennie, aucun titre décompté (une 1re place peut avoir été retirée : la mention est affichée).
+    // `championnats_hist` (fiches_ligues.py, 12/12/2026) = parcours dans TOUS les championnats publiés (club relégué : division supérieure aussi) ;
+    // repli : `championnat_hist` (son championnat seulement). Un bloc par championnat, dans l'ordre publié.
+    const parcoursListe = (f) => (f.championnats_hist && f.championnats_hist.length ? f.championnats_hist : (f.championnat_hist ? [f.championnat_hist] : []))
+      .filter(ch => ch && (ch.saisons || []).length);
     function parcoursChampionnatHtml(f) {
-      const ch = f.championnat_hist;
+      const L = parcoursListe(f);
+      return L.map((ch, i) => parcoursUnHtml(ch, i === 0, L.length > 1)).join('');
+    }
+    function parcoursUnHtml(ch, premier, plusieurs) {
       if (!ch || !(ch.saisons || []).length) return '';
       const ss = ch.saisons.slice().reverse(), rangs = ss.map(x => x[1]).filter(x => x != null);
       const meilleur = rangs.length ? Math.min(...rangs) : null, nMeilleur = rangs.filter(x => x === meilleur).length;
@@ -5898,7 +5972,7 @@
       const blocs = [...dec.entries()].map(([d, l], i) => `<details class="hi-dec"${i === 0 ? ' open' : ''}><summary><b>Années ${esc(d)}</b>
         <span style="color:var(--text-muted);font-size:0.78rem">${l.length} saison${l.length > 1 ? 's' : ''}</span></summary>${l.map(ligne).join('')}</details>`).join('');
       const info = infoBtn(`<p>Classement final de chaque saison de ${esc(ch.nom || 'championnat')} où le club figure dans les données (ESPN depuis 2002-03, Wikipédia avant), tel que publié : rang de la source, mentions comprises. Seule la première division est couverte : les saisons passées à l'étage inférieur n'apparaissent pas.</p><p>Le club est reconnu par son identifiant ESPN ou par l'article Wikipédia de la ligne (même élément Wikidata que la fiche), jamais par le nom.</p>`, 'Source du parcours en championnat');
-      return `<div class="hi-sub" style="display:flex;align-items:center;gap:6px">En championnat ${info}</div>
+      return `<div class="hi-sub" style="display:flex;align-items:center;gap:6px${premier ? '' : ';margin-top:16px'}">${plusieurs ? esc(ch.nom || 'Championnat') : 'En championnat'} ${info}</div>
         <div class="hi-pal" style="display:block"><div class="t">${ch.saisons.length} saison${ch.saisons.length > 1 ? 's' : ''} en ${esc(ch.nom || 'championnat')}</div>
           <div class="l">De ${esc(ch.saisons[0][0])} à ${esc(ss[0][0])}${meilleur != null ? ` · meilleur classement : <b>${esc(meilleur)}${meilleur === 1 ? 'er' : 'e'}</b>${meilleur === 1 ? ` (classé 1er ${nMeilleur} fois, mentions comprises)` : ` (${nMeilleur} fois)`}` : ''}</div></div>${blocs}`;
     }
@@ -5906,7 +5980,7 @@
       const id = String(f.id), tok = ++histoToken, body = document.getElementById('club-body');
       const h = (String(f.id).startsWith('espn-') && !f.histoire) ? null : await loadHistoire(id, histoChemin(f));
       if (tok !== histoToken || currentClubView !== 'histoire' || !activeClub || String(activeClub.id) !== id) return;
-      body.innerHTML = parcoursChampionnatHtml(f) + (f.championnat_hist ? '<div class="hi-sub" style="margin-top:20px">Coupes d\'Europe</div>' : '') + (h ? histoireHtml(h) : (String(f.id).startsWith('espn-') && !f.histoire)
+      body.innerHTML = parcoursChampionnatHtml(f) + (parcoursListe(f).length ? '<div class="hi-sub" style="margin-top:20px">Coupes d\'Europe</div>' : '') + (h ? histoireHtml(h) : (String(f.id).startsWith('espn-') && !f.histoire)
         ? `<div class="empty-state">Aucun historique européen pour ce club (pas d'identifiant UEFA dans Wikidata).</div>`
         : `<div class="empty-state">L'historique européen de ce club n'est pas encore disponible.</div>`);
     }
