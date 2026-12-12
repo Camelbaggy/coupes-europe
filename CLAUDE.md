@@ -633,6 +633,15 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   d'ESPN). Palmarès Wikipédia : `acle` « Ligue des champions Élite de l'AFC » (43 éditions depuis 1967 ; 1986, 1991, 1995 : deux éditions la même année), `acup` « Coupe d'Asie des nations
   de football » (18 éditions ; « TTR » = poule finale, `{{IRI football}}` = IRN). Page : `CLUB_MONDE` / `CLUBS_INTL_KEYS` (acle, acl2), `SEL_KEYS` (acup), logos ESPN 2200 (acle), 2243 (acup ;
   ESPN le donne aussi à la LdC Two, non repris). Tests : `python afc.py` ; fixtures `tools/fixtures/finales_wiki/{acle,acup}.wiki`.
+- **OFC** (12/12/2026, demande du propriétaire « trouver une solution pour l'Océanie ») : ni ESPN ni site officiel exploitable ; la FIFA (accord du 26/11/2026) publie la liste
+  officielle mais AUCUN détail (chronologie et compositions vides, `timelines` / `live/football` mesurés sur les finales 2024 / 2026). Compétitions `ofccl` (Ligue des champions de l'OFC,
+  FIFA `4y9msam43q5ddjdrhsvd7fo85`, édition = année) et `ofcn` (Coupe d'Océanie des nations, `1aqs3ix3jq4deh7v9zl6n6cph`) avec `resultats_seuls` : `internationales.match_fifa` = match
+  RÉSULTAT SEUL (score, tirs au but, tour, groupe, stade ; déroulé / compos / stats vides, `flux: "reduit"`, `detail: "resultat"`, `source: "FIFA"`, id `fifa-<IdMatch>`), jamais d'appel ESPN ;
+  classements de groupe RECALCULÉS (`classements_calcules` : 3 / 1 / 0, rang aux POINTS SEULS, égalité = même rang + `ex_aequo`, différence de buts pour l'ordre d'affichage seulement ;
+  source « calculé sur les résultats FIFA (points seuls) »). Drapeaux des membres absents de `FLAG_CODES` : `ISO_OFC` (Tahiti = `pf`). Palmarès Wikipédia : `ofccl` « Ligue des champions de
+  l'OFC » (23 éditions depuis 1987, clubs sans gras, gras DANS le score retiré par `score`), `ofcn` « Coupe d'Océanie de football » (11 éditions ; `ARTICLES_SEL` : Tahiti / Nouvelle-Calédonie
+  portent le drapeau français sur la page). `EDITIONS` : ofccl 2026, ofcn 2024. Page : `CLUB_MONDE` / `CLUBS_INTL_KEYS` (ofccl), `SEL_KEYS` (ofcn), logo = globe de l'Océanie du projet
+  (`img/continents/oceanie.svg`), fiche de match : « Résultat seul : la FIFA ne publie ni le déroulé… ». Jamais nommées dans la notification, aucune alerte en direct.
 - À faire (étude § 5) : résumés (IA pour les nouveaux matchs de la France, déterministes pour les anciens), classements de groupe des éditions passées (à publier côté Python), éliminatoires de
   l'Euro 2028 / Coupe du monde 2030 dès leur publication.
 
@@ -769,6 +778,9 @@ de l'index des sélections, écrit par `fiches_internationales.py` d'après Wiki
 menu par pays (Europe : ordre du coefficient UEFA, sinon alphabétique) -> un menu par championnat suivi (ordre de la page Compétitions) + « Autres clubs ». État des menus : `localStorage` `equipes-menus-ouverts`. Recherche
 `#eq-rech` (mots en début de mot : nom, noms courts, pays, championnat ; liste plate, 80 lignes au plus). Favoris `favoris-equipes` (clés `c:<id>` / `n:<code>`, section repliable en tête, « Réorganiser » ↑ ↓ comme les compétitions).
 Une ligne ouvre `openClub` / `openNation`.
+Présentation (demande du 12/12/2026, modèle Sofascore) : chaque continent a une couleur (`CONT_STYLE` : bordure gauche, dégradé, liseré des lignes et des sous-menus) et un globe
+`img/continents/<europe|amerique-sud|amerique-nord|afrique|asie|oceanie|monde>.svg` (projection orthographique, continent en vert, dessinée pour le projet d'après Natural Earth 1:110m,
+domaine public ; Russie en gris sur le globe de l'Europe).
 
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante

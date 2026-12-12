@@ -1,0 +1,145 @@
+=== Résultats ===
+
+{| class="wikitable" style="font-size: 90%; text-align: center;"
+! rowspan="2" width="%" |Édition
+! rowspan="2" width="5%" |Année
+! rowspan="2" width="10%" |Pays Hôte
+| rowspan="14" width="1%" style="background-color:#ffffff;" |
+! colspan="3" |Finale
+| rowspan="12" width="1%" style="background-color:#ffffff;" |
+! colspan="3" |Petite finale
+| rowspan="14" width="1%" style="background-color:#ffffff;" |
+! rowspan="2" |Nombre d’équipes
+|-
+! width="15%" |Champion
+! width="10%" |Score
+! width="15%" |Finaliste
+! width="15%" |Troisième
+! width="10%" |Score
+! width="15%" |Quatrième
+|-
+|1
+|[[Coupe d'Océanie de football 1973|1973]]
+| align="left" |{{NZL}}
+|{{NZL-d|30px}}<br>'''[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]'''
+|'''2–0'''
+|{{FRA-d|30px}}<br>[[Équipe de Tahiti de football|Tahiti]]
+|{{FRA-d|30px}}<br>[[Équipe de Nouvelle-Calédonie de football|Nouvelle-Calédonie]]
+|'''2–1'''
+|{{HEB-d|30px}}<br>[[Équipe du Vanuatu de football|Nouvelles-Hébrides]]
+|5
+|-
+|2
+|[[Coupe d'Océanie de football 1980|1980]]
+| align="left" |{{NCL}}
+|{{AUS-d|30px}}<br>'''[[Équipe d'Australie de football|Australie]]'''
+|'''4–2'''
+|{{FRA-d|30px}}<br>[[Équipe de Tahiti de football|Tahiti]]
+|{{FRA-d|30px}}<br>[[Équipe de Nouvelle-Calédonie de football|Nouvelle-Calédonie]]
+|'''2–1'''
+|{{FIJ-d|30px}}<br>[[Équipe des Fidji de football|Fidji]]
+|8
+|-
+|3
+|[[Coupe d'Océanie de football 1996|1996]]
+| align="left" | -
+|{{AUS-d|30px}}<br>'''[[Équipe d'Australie de football|Australie]]'''
+|'''6–0<br>5–0'''
+|{{TAH-d|30px}}<br>[[Équipe de Tahiti de football|Tahiti]]
+| colspan="3" |{{NZL-d|30px}} [[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]] et {{SOL-d|30px}} [[Équipe des Îles Salomon de football|Îles Salomon]]
+|4
+|-
+|4
+|[[Coupe d'Océanie de football 1998|1998]]
+| align="left" |{{Australie}}
+|{{NZL-d|30px}}<br>'''[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]'''
+|'''1–0'''
+|{{AUS-d|30px}}<br>[[Équipe d'Australie de football|Australie]]
+|{{FIJ-d|30px}}<br>[[Équipe des Fidji de football|Fidji]]
+|'''4–2'''
+|{{TAH-d|30px}}<br>[[Équipe de Tahiti de football|Tahiti]]
+|6
+|-
+|5
+|[[Coupe d'Océanie de football 2000|2000]]
+| align="left" |{{Tahiti}}
+|{{AUS-d|30px}}<br>'''[[Équipe d'Australie de football|Australie]]'''
+|'''2–0'''
+|{{NZL-d|30px}}<br>[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]
+|{{SOL-d|30px}}<br>[[Équipe des Salomon de football|Salomon]]
+|'''2–1'''
+|{{VAN-d|30px}}<br>[[Équipe du Vanuatu de football|Vanuatu]]
+|6
+|-
+|6
+|[[Coupe d'Océanie de football 2002|2002]]
+| align="left" |{{NZL}}
+|{{NZL-d|30px}}<br>'''[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]'''
+|'''1–0'''
+|{{AUS-d|30px}}<br>[[Équipe d'Australie de football|Australie]]
+|{{TAH-d|30px}}<br>[[Équipe de Tahiti de football|Tahiti]]
+|'''1–0'''
+|{{VAN-d|30px}}<br>[[Équipe du Vanuatu de football|Vanuatu]]
+|8
+|-
+|7
+|[[Coupe d'Océanie de football 2004|2004]]
+| align="left" |{{Australie}}
+|{{AUS-d|30px}}<br>'''[[Équipe d'Australie de football|Australie]]'''
+|'''5–1<br>6–0'''
+|{{SOL-d|30px}}<br>[[Équipe des Îles Salomon de football|Îles Salomon]]
+|{{NZL-d|30px}}<br>[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]
+|[[Tournoi toutes rondes|Tournoi final]]
+|{{FIJ-d|30px}}<br>[[Équipe des Fidji de football|Fidji]]
+|6
+|-
+|8
+|[[Coupe d'Océanie de football 2008|2008]]
+| align="left" | -
+|{{NZL-d|30px}}<br>'''[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]'''
+|[[Tournoi toutes rondes|Tournoi final]]
+|{{FRA-d|30px}}<br>[[Équipe de Nouvelle-Calédonie de football|Nouvelle-Calédonie]]
+|{{FIJ-d|30px}}<br>[[Équipe des Fidji de football|Fidji]]
+|[[Tournoi toutes rondes|Tournoi final]]
+|{{VAN-d|30px}}<br>[[Équipe du Vanuatu de football|Vanuatu]]
+|4
+|-
+|9
+|[[Coupe d'Océanie de football 2012|2012]]
+| align="left" |{{Îles Salomon}}
+|{{TAH-d|30px}}<br>'''[[Équipe de Tahiti de football|Tahiti]]'''
+|'''1–0'''
+|{{NCL-d|30px}}<br>[[Équipe de Nouvelle-Calédonie de football|Nouvelle-Calédonie]]
+|{{NZL-d|30px}}<br>[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]
+|'''4–3'''
+|{{SOL-d|30px}}<br>[[Équipe des Îles Salomon de football|Îles Salomon]]
+|8
+|-
+|10
+|[[Coupe d'Océanie de football 2016|2016]]
+| align="left" |{{Papouasie-Nouvelle-Guinée}}
+|{{NZL-d|30px}}<br>'''[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]'''
+|'''0–0<br>4–2'''
+|{{PNG-d|30px}}<br>[[Équipe de Papouasie-Nouvelle-Guinée de football|Papouasie-Nouvelle-Guinée]]
+| colspan="3" |{{NCL-d|30px}} [[Équipe de Nouvelle-Calédonie de football|Nouvelle-Calédonie]] et {{SOL-d|30px}} [[Équipe des Îles Salomon de football|Îles Salomon]]
+|8
+|-
+|–
+|2020
+| align="left" |{{NZL}}
+| colspan="7" align="center" |''Annulé en raison de la pandémie de COVID-19 en Océanie.''<ref>{{Lien web |langue=en |titre=OFC Nations Cup 2020 cancelled |url=https://www.oceaniafootball.com/ofc-nations-cup-cancelled/ |site=oceaniafootball.com |date=21 avril 2020 |consulté le=12 juillet 2021}}.</ref>
+|8
+|-
+|11
+|[[Coupe d'Océanie de football 2024|2024]]
+| align="left" |{{Vanuatu}}
+|{{NZL-d|30px}}<br>'''[[Équipe de Nouvelle-Zélande de football|Nouvelle-Zélande]]'''
+|'''3–0'''
+|{{VAN-d|30px}}<br>[[Équipe du Vanuatu de football|Vanuatu]]
+|
+| {{TAH-d|30px}}<br>[[Équipe de Tahiti de football|Tahiti]]
+|'''2–1'''
+|{{FIJ-d|30px}}<br>[[Équipe des Fidji de football|Fidji]]
+|8
+|}
+

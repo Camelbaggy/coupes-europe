@@ -78,6 +78,12 @@ COMPETITIONS: Dict[str, Dict[str, Any]] = {
              "edition_saison": True, "confederation": "AFC"},
     "acup": {"nom": "Coupe d'Asie des nations", "court": "Coupe d'Asie", "famille": "selections", "afc": True, "espn": "afc.asian.cup",
              "confederation": "AFC"},
+    # OFC (12/12/2026) : ni ESPN ni site officiel exploitable ; liste officielle de la FIFA = RÉSULTATS SEULS (score, tirs au but, tour, groupe, stade ;
+    # aucun buteur, aucune composition, aucune statistique : la FIFA ne publie ni chronologie ni compo pour ces compétitions, mesuré sur les finales 2024 / 2026)
+    "ofccl": {"nom": "Ligue des champions de l'OFC", "court": "LdC OFC", "famille": "clubs", "fifa": ["4y9msam43q5ddjdrhsvd7fo85"],
+              "confederation": "OFC", "resultats_seuls": True},
+    "ofcn": {"nom": "Coupe d'Océanie des nations", "court": "Coupe d'Océanie", "famille": "selections", "fifa": ["1aqs3ix3jq4deh7v9zl6n6cph"],
+             "confederation": "OFC", "resultats_seuls": True},
 }
 SEUIL_FLUX_COMPLET = 500       # actions ESPN : au-dessous, ancien flux / actions clés seulement (mesuré : 20-290 contre 1 340-1 970)
 FIFA = "https://api.fifa.com/api/v3"
@@ -162,6 +168,8 @@ def fifa_matchs(idc: Any, ids: str) -> Optional[List[Dict[str, Any]]]:
     return d["Results"]
 
 
+# Drapeaux (flagcdn) des membres de l'OFC absents de FLAG_CODES (codes FIFA) : Tahiti = Polynésie française
+ISO_OFC = {"SOL": "sb", "TAH": "pf", "VAN": "vu", "FIJ": "fj", "PNG": "pg", "COK": "ck", "SAM": "ws", "ASA": "as", "TGA": "to", "NCL": "nc"}
 STATUT_FIFA = {0: "Terminé", 1: "À venir", 3: "En cours", 4: "Abandonné", 7: "Reporté", 8: "Annulé", 9: "Forfait", 12: "Programmé"}   # 9 : sans score
 
 
@@ -171,7 +179,7 @@ def equipe_fifa(t: Optional[Dict[str, Any]], club: bool) -> Optional[Dict[str, A
         return None
     pays = (t.get("IdCountry") or "").upper()
     nom = _fr_liste(t.get("TeamName"))
-    return {"flag": FLAG_CODES.get(pays, ""), "country": pays, "country_name": "" if club else nom,
+    return {"flag": FLAG_CODES.get(pays, "") or ISO_OFC.get(pays, ""), "country": pays, "country_name": "" if club else nom,
             "id": f"fifa-{t['IdTeam']}", "fifa_id": str(t["IdTeam"]), "name": nom, "official_name": nom,
             "short": t.get("Abbreviation") or "", "is_french": pays == "FRA", "logo": "",
             "_noms": [x for x in {nom, t.get("ShortClubName") or "", t.get("Abbreviation") or ""} if x]}
@@ -515,6 +523,30 @@ def match_espn(comp: str, ev: Dict[str, Any], liste: List[Dict[str, Any]]) -> Di
     return m
 
 
+def match_fifa(comp: str, e: Dict[str, Any]) -> Dict[str, Any]:
+    """Match RÉSULTAT SEUL d'après la liste FIFA (compétitions sans source de détail : OFC) : schéma des coupes, déroulé, compos et
+    statistiques VIDES (jamais reconstitués), `flux: "reduit"`, `detail: "resultat"`."""
+    h, a = _sans_prive(e["home_team"]), _sans_prive(e["away_team"])
+    sh, sa = e["score"] if e.get("score") else (None, None)
+    h["score"], a["score"] = sh, sa
+    m: Dict[str, Any] = {
+        "match_id": f"fifa-{e['fifa_id']}", "fifa_id": e["fifa_id"], "date": e["jour"], "date_utc": e["debut"],
+        "kickoff": ligues._kickoff_paris(e["debut"]), "status": e["statut"], "finished": bool(e["fini"]),
+        "matchday": "", "venue": e.get("stade") or "", "attendance": None, "player_of_match": "", "penalties": "",
+        "home_team": h, "away_team": a, "events": [], "goals": [], "momentum": [], "lineups": {}, "players": {},
+        "stats": {"all": [], "1st": [], "2nd": []}, "is_french_match": bool(h.get("is_french") or a.get("is_french")),
+        "phase": e["phase"], "groupe": e.get("groupe"), "round": {"name": e["tour"], "type": ""},
+        "tour_court": e.get("tour_court") or e["tour"], "journee": e.get("num_journee"),
+        "flux": "reduit", "detail": "resultat", "source": "FIFA"}
+    if e.get("num_journee"):
+        m["matchday_short"] = f"J{e['num_journee']}"
+    if e.get("tab") and None not in e["tab"]:
+        m["tab"] = [e["tab"][0], e["tab"][1]]
+        m["penalties"] = f"{e['tab'][0]}-{e['tab'][1]}"
+    m["stage"] = "league" if m["phase"] == "groupes" else "qualifying" if m["phase"] == "qualification" else "knockout"
+    return m
+
+
 def completer_espn(comp: str, m: Dict[str, Any], avec_stats_joueurs: bool = True) -> str:
     r = ligues.completer_match(cle_ligue(comp), m, avec_stats_joueurs)
     if m.get("venue_fifa"):
@@ -557,6 +589,10 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
     du_jour = [e for e in liste if e["jour"] == jour]
     matchs: List[Dict[str, Any]] = []
     n = 0
+    if cfg.get("resultats_seuls"):   # OFC : la liste FIFA est la seule source, résultat seul (rien à détailler, rien en attente)
+        for e in du_jour:
+            if e["source"] == "fifa" and e.get("home_team") and e.get("away_team") and (e["fini"] or e["statut"] not in ("À venir", "", "Programmé")):
+                matchs.append(match_fifa(comp, e))
     for e in du_jour:
         if e["source"] != "uefa":
             continue
@@ -614,7 +650,9 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
             incomplet = True
         m.pop("_saison", None)
         matchs.append(m)
-    if any(e["source"] in ("fifa", "espn") for e in du_jour) or (not cfg.get("uefa") and not cfg.get("sdp") and cfg.get("espn")):
+    if cfg.get("resultats_seuls"):
+        pass
+    elif any(e["source"] in ("fifa", "espn") for e in du_jour) or (not cfg.get("uefa") and not cfg.get("sdp") and cfg.get("espn")):
         veille = (date.fromisoformat(jour) - timedelta(days=1)).isoformat()
         vus = set()
         for j in (veille, jour):
@@ -759,6 +797,44 @@ def classements_espn(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Op
     return out
 
 
+def classements_calcules(liste: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Classement de chaque groupe RECALCULÉ sur les résultats de la liste (compétitions sans classement publié : OFC). Victoire 3 points,
+    nul 1 ; rang = POINTS SEULS (règlement de départage non vérifié : égalité de points = même rang + `ex_aequo`, jamais de départage
+    deviné ; différence de buts puis buts marqués servent seulement à l'ordre d'affichage). Forfait sur tapis vert compté s'il a un score."""
+    groupes: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for e in liste:
+        if e.get("phase") != "groupes" or not e.get("groupe") or not e.get("home_team") or not e.get("away_team"):
+            continue
+        g = groupes.setdefault(e["groupe"], {})
+        for t in (e["home_team"], e["away_team"]):
+            g.setdefault(t["fifa_id"], {"t": t, "j": 0, "v": 0, "n": 0, "d": 0, "bp": 0, "bc": 0})
+        sc = e["score"] if e.get("fini") and e.get("score") else e.get("score_forfait")
+        if not sc:
+            continue
+        for t, pour, contre in ((e["home_team"], sc[0], sc[1]), (e["away_team"], sc[1], sc[0])):
+            x = g[t["fifa_id"]]
+            x["j"] += 1; x["bp"] += pour; x["bc"] += contre
+            x["v" if pour > contre else "n" if pour == contre else "d"] += 1
+    out = []
+    for nom in sorted(groupes):
+        xs = list(groupes[nom].values())
+        if not any(x["j"] for x in xs):
+            continue
+        for x in xs:
+            x["pts"] = 3 * x["v"] + x["n"]
+        xs.sort(key=lambda x: (-x["pts"], -(x["bp"] - x["bc"]), -x["bp"], x["t"]["name"]))
+        lignes = []
+        for x in xs:
+            t, gd = x["t"], x["bp"] - x["bc"]
+            rang = 1 + sum(1 for y in xs if y["pts"] > x["pts"])
+            lignes.append({"rank": rang, "team_id": t["id"], "team": t["name"], "short_name": t.get("short") or "", "country": t.get("country") or "",
+                           "flag": t.get("flag") or "", "is_french": bool(t.get("is_french")), "played": x["j"], "won": x["v"], "drawn": x["n"],
+                           "lost": x["d"], "gf": x["bp"], "ga": x["bc"], "gd": f"+{gd}" if gd > 0 else str(gd), "points": x["pts"],
+                           **({"ex_aequo": True} if sum(1 for y in xs if y["pts"] == x["pts"]) > 1 else {})})
+        out.append({"id": nom, "nom": nom, "phase": "groupes", "calcule": True, "lignes": lignes})
+    return out
+
+
 def classement_concorde(groupes: List[Dict[str, Any]], liste: List[Dict[str, Any]]) -> bool:
     """Contrôle d'un classement ESPN d'une compétition continentale (le paramètre `season` d'ESPN est parfois mal étiqueté, vu sur la
     CONCACAF) : matchs joués (somme / 2) ET buts marqués du classement = ceux des matchs de groupe terminés de notre liste."""
@@ -780,7 +856,7 @@ def classements(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Dict[st
         if g:
             groupes += [x for x in g if not (cfg.get("uefa_qualif_seulement") and x["phase"] != "qualification")]
             sources.append("UEFA")
-    if cfg.get("fifa") and any(e["source"] in ("fifa", "espn") and e["phase"] == "groupes" for e in liste):
+    if cfg.get("fifa") and cfg.get("espn") and any(e["source"] in ("fifa", "espn") and e["phase"] == "groupes" for e in liste):
         g = classements_espn(comp, edition, liste)
         if g and cfg.get("confederation") and not classement_concorde(g, liste):
             print(f"[WARN] {cfg['court']} {edition} : classement ESPN non concordant avec nos matchs de groupe (saison ESPN ?) : non publié")
@@ -788,6 +864,11 @@ def classements(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Dict[st
         if g:
             groupes += g
             sources.append("ESPN" if not cfg.get("confederation") else "ESPN (contrôlé par nos résultats)")
+    if cfg.get("resultats_seuls") and any(e.get("phase") == "groupes" for e in liste):
+        g = classements_calcules(liste)
+        if g:
+            groupes += g
+            sources.append("calculé sur les résultats FIFA (points seuls)")
     if cfg.get("afc"):   # AFC : classements OFFICIELS de l'API de l'AFC
         g = afc.classements(comp, edition, bool(cfg.get("edition_saison")), liste)
         if g:
@@ -847,6 +928,18 @@ def _test() -> None:
                        "Abbreviation": "SEN", "ShortClubName": "Senegal"}, club=False)
     assert fra["is_french"] and fra["flag"] and sen["name"] == "Sénégal"
     assert equipe_fifa({"IdTeam": None}, False) is None
+    # OFC : résultat seul (liste FIFA), drapeau d'un membre absent de FLAG_CODES, classement recalculé aux points seuls
+    tah = equipe_fifa({"IdTeam": "9", "IdCountry": "TAH", "TeamName": [{"Locale": "fr-FR", "Description": "Tahiti"}], "Abbreviation": "TAH"}, club=False)
+    fij = equipe_fifa({"IdTeam": "8", "IdCountry": "FIJ", "TeamName": [{"Locale": "fr-FR", "Description": "Fidji"}], "Abbreviation": "FIJ"}, club=False)
+    assert tah["flag"] == "pf" and not tah["is_french"]
+    eo = {"source": "fifa", "fifa_id": "x1", "debut": "2024-06-30T02:00:00Z", "jour": "2024-06-30", "phase": "finale", "tour": "Finale", "groupe": None,
+          "home_team": tah, "away_team": fij, "score": (1, 1), "tab": (4, 3), "fini": True, "statut": "Terminé", "stade": "Stade X"}
+    mo = match_fifa("ofcn", eo)
+    assert mo["match_id"] == "fifa-x1" and mo["flux"] == "reduit" and mo["detail"] == "resultat" and mo["events"] == [] and mo["tab"] == [4, 3]
+    assert mo["home_team"]["score"] == 1 and mo["stage"] == "knockout" and "_noms" not in mo["home_team"]
+    gl = [{"phase": "groupes", "groupe": "Groupe A", "home_team": tah, "away_team": fij, "fini": True, "score": (2, 2)}]
+    cg = classements_calcules(gl)
+    assert [(l["rank"], l["points"], l.get("ex_aequo")) for l in cg[0]["lignes"]] == [(1, 1, True), (1, 1, True)]
     # Rapprochement ESPN -> FIFA : sélection par code
     assert equipe_fifa_de_espn({"team": {"abbreviation": "SEN", "displayName": "Senegal"}}, [fra, sen], False)["fifa_id"] == "43879"
     assert equipe_fifa_de_espn({"team": {"abbreviation": "XXX"}}, [fra, sen], False) is None

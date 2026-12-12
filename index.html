@@ -34,7 +34,7 @@
       --accent-cdf: #60a5fa; --accent-tdc: #fcd34d;
       /* Compétitions internationales : sélections (CdM, Euro, Ligue des nations) et compétitions mondiales de clubs */
       --accent-cdm: #f472b6; --accent-euro: #818cf8; --accent-ldn: #2dd4bf; --accent-cdmc: #e0a96d; --accent-ci: #c4b5fd; --accent-ccc: #fb923c; --accent-gold: #facc15; --accent-cnl: #34d399;
-      --accent-cafcl: #f59e0b; --accent-cafcc: #a3e635; --accent-can: #22c55e; --accent-lib: #eab308; --accent-sud: #60a5fa; --accent-copa: #38bdf8; --accent-acle: #06b6d4; --accent-acl2: #2dd4bf; --accent-acup: #ef4444;
+      --accent-cafcl: #f59e0b; --accent-cafcc: #a3e635; --accent-can: #22c55e; --accent-lib: #eab308; --accent-sud: #60a5fa; --accent-copa: #38bdf8; --accent-acle: #06b6d4; --accent-acl2: #2dd4bf; --accent-acup: #ef4444; --accent-ofccl: #0ea5e9; --accent-ofcn: #14b8a6;
       --zone-ucl: #38bdf8;
       --zone-uel: #fb923c;
       --zone-uecl: #34d399;
@@ -1246,6 +1246,13 @@
     .eq-d > summary:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     .eq-c > .comp-row { border-top: 1px solid var(--border); border-bottom: none; }
     .eq-d.n2 > .eq-c > .comp-row .menu-ligne { padding-left: 28px; } .eq-d.n3 > .eq-c > .comp-row .menu-ligne { padding-left: 36px; }
+    .eq-cont { border-left: 4px solid var(--c-accent); background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 14%, var(--bg-card)), var(--bg-card) 70%); }
+    .eq-cont[open] > summary { border-bottom: 1px solid color-mix(in srgb, var(--c-accent) 45%, var(--border)); }
+    .eq-cont > summary b { font-size: 1.02rem; }
+    .eq-cont .eq-c { background: var(--bg-card); }
+    .eq-cont .eq-d.n2 > summary b::before { content: ""; width: 4px; height: 1em; border-radius: 2px; background: var(--c-accent); margin-right: 2px; }
+    .eq-globe { width: 34px; height: 34px; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-accent) 60%, transparent); }
+    .eq-cont .menu-ligne.eq-l { border-left: 3px solid color-mix(in srgb, var(--c-accent) 55%, transparent); }
     .eq-l { border-left: none; } .eq-l b { display: inline-flex; align-items: center; gap: 6px; }
     .clm-comp > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; min-height: 48px; }
     .clm-comp > summary::-webkit-details-marker { display: none; }
@@ -1659,15 +1666,16 @@
       ccc: 'Coupe des champions de la CONCACAF', gold: 'Gold Cup', cnl: 'Ligue des nations de la CONCACAF',
       cafcl: 'Ligue des champions de la CAF', cafcc: 'Coupe de la Confédération de la CAF', can: "Coupe d'Afrique des nations",
       lib: 'Copa Libertadores', sud: 'Copa Sudamericana', copa: 'Copa América',
-      acle: "Ligue des champions Élite de l'AFC", acl2: "Ligue des champions Two de l'AFC", acup: "Coupe d'Asie des nations" };
+      acle: "Ligue des champions Élite de l'AFC", acl2: "Ligue des champions Two de l'AFC", acup: "Coupe d'Asie des nations",
+      ofccl: "Ligue des champions de l'OFC", ofcn: "Coupe d'Océanie des nations" };
     const COMP_NAMES = { ucl: 'LDC', uel: 'Ligue Europa', uecl: 'Ligue Conférence', cdmc: 'CdM des clubs', ci: 'Intercontinentale',
       cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', ccc: 'Champions Cup', gold: 'Gold Cup', cnl: 'LdN CONCACAF',
       cafcl: 'LdC CAF', cafcc: 'C. Confédération', can: 'CAN', lib: 'Libertadores', sud: 'Sudamericana', copa: 'Copa América',
-      acle: 'LdC Élite AFC', acl2: 'LdC Two AFC', acup: "Coupe d'Asie" };
+      acle: 'LdC Élite AFC', acl2: 'LdC Two AFC', acup: "Coupe d'Asie", ofccl: 'LdC OFC', ofcn: "Coupe d'Océanie" };
     // Compétitions internationales (étape 2) : sélections (espace propre) et compétitions mondiales de clubs (rangées avec les coupes d'Europe)
     // gold / cnl / ccc : CONCACAF (plateforme officielle, accord du 12/12/2026) ; can / copa / cafcl / cafcc / lib / sud : CAF et CONMEBOL (FIFA + ESPN, 12/12/2026) ; acle / acl2 / acup : AFC (API officielle + ESPN, 12/12/2026)
-    const SEL_KEYS = ['cdm', 'euro', 'ldn', 'can', 'copa', 'acup', 'gold', 'cnl'];
-    const CLUB_MONDE = ['cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc'];
+    const SEL_KEYS = ['cdm', 'euro', 'ldn', 'can', 'copa', 'acup', 'gold', 'cnl', 'ofcn'];
+    const CLUB_MONDE = ['cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc', 'ofccl'];
     const INTL_KEYS = [...SEL_KEYS, ...CLUB_MONDE];
     const COUPES_KEYS = [...COMP_KEYS, ...CLUB_MONDE];
     const estIntl = (k) => INTL_KEYS.includes(k);
@@ -2279,7 +2287,7 @@
     const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR' };
     const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, NOR: 14, AUT: 17 };
     const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : toujours en bas, dans cet ordre
-    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc'];
+    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc', 'ofccl'];
     const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
     let coefPays = null;   // {rangs, maj, source: 'fichier' | 'repli'}
     async function chargerCoefficients() {
@@ -2322,7 +2330,8 @@
       ldn: ESPN_LOGO(2395), ci: 'https://api.fifa.com/api/v3/picture/tournaments-sq-4/292989',
       ccc: ESPN_LOGO(2298), gold: ESPN_LOGO(59), cnl: ESPN_LOGO_CLAIR(2406),
       cafcl: ESPN_LOGO(2391), can: ESPN_LOGO(76), lib: ESPN_LOGO(58), sud: ESPN_LOGO(1208), copa: ESPN_LOGO(83),
-      acle: ESPN_LOGO(2200), acup: ESPN_LOGO(2243) };   // Coupe de la Confédération : aucun logo chez ESPN ; LdC Two de l'AFC : ESPN lui donne celui de la Coupe d'Asie (non repris)
+      acle: ESPN_LOGO(2200), acup: ESPN_LOGO(2243),
+      ofccl: 'img/continents/oceanie.svg', ofcn: 'img/continents/oceanie.svg' };   // OFC : aucun logo chez ESPN ni à la FIFA : globe de l'Océanie du projet   // Coupe de la Confédération : aucun logo chez ESPN ; LdC Two de l'AFC : ESPN lui donne celui de la Coupe d'Asie (non repris)
     // Le logo FIFA n'existe qu'en PNG sur fond blanc (aucune variante transparente ni sombre, vérifié le 11/12/2026) : détouré au chargement
     // dans un canevas (CORS « * » de l'API FIFA) : blanc -> transparent (bords adoucis), texte bleu marine -> clair pour le fond sombre ; résultat
     // gardé en mémoire. Échec (canevas indisponible) : image d'origine, coins arrondis.
@@ -2356,7 +2365,7 @@
       pl: 'epl', liga: 'laliga', sa: 'calcio', bl: 'bundesliga', ned: 'pays-bas', por: 'liga portugal',
       ccc: 'concacaf champions cup ligue des champions', gold: 'concacaf gold cup', cnl: 'concacaf nations league',
       cafcl: 'caf champions league afrique', cafcc: 'caf confederation cup afrique', can: 'can afcon afrique africa cup of nations',
-      acle: 'afc acl elite asie asia champions league', acl2: 'afc acl two asie asia champions league', acup: 'afc asian cup asie coupe d asie',
+      acle: 'afc acl elite asie asia champions league', acl2: 'afc acl two asie asia champions league', acup: 'afc asian cup asie coupe d asie', ofccl: 'ofc oceanie oceania champions league', ofcn: 'ofc oceanie oceania nations cup',
       lib: 'conmebol libertadores amerique du sud', sud: 'conmebol sudamericana amerique du sud', copa: 'conmebol copa america amerique du sud' };
     const normRech = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     let rechComp = '';
@@ -2466,8 +2475,12 @@
     // (Euro / LdN / coupes d'Europe / championnats = UEFA, CAN / CAF = CAF…). Inconnue = « Autres ». Jamais devinée par le nom.
     const CONTINENTS = [['UEFA', 'Europe'], ['CONMEBOL', 'Amérique du Sud'], ['CONCACAF', 'Amérique du Nord, centrale et Caraïbes'], ['CAF', 'Afrique'], ['AFC', 'Asie'], ['OFC', 'Océanie'], ['?', 'Autres']];
     const CONF_COMP = { euro: 'UEFA', ldn: 'UEFA', ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA', can: 'CAF', cafcl: 'CAF', cafcc: 'CAF', copa: 'CONMEBOL', lib: 'CONMEBOL', sud: 'CONMEBOL',
-      gold: 'CONCACAF', cnl: 'CONCACAF', ccc: 'CONCACAF', acup: 'AFC', acle: 'AFC', acl2: 'AFC' };
+      gold: 'CONCACAF', cnl: 'CONCACAF', ccc: 'CONCACAF', acup: 'AFC', acle: 'AFC', acl2: 'AFC', ofccl: 'OFC', ofcn: 'OFC' };
     const FAV_EQ = 'favoris-equipes', OUV_EQ = 'equipes-menus-ouverts';
+    // Couleur d'accent et globe de chaque continent (globes dessinés pour le projet d'après Natural Earth, domaine public : img/continents/)
+    const CONT_STYLE = { UEFA: ['#3b82f6', 'europe'], CONMEBOL: ['#eab308', 'amerique-sud'], CONCACAF: ['#ef4444', 'amerique-nord'], CAF: ['#22c55e', 'afrique'],
+      AFC: ['#f97316', 'asie'], OFC: ['#14b8a6', 'oceanie'], '?': ['#94a3b8', 'monde'] };
+    const globe = (cf) => `<img class="eq-globe" src="img/continents/${(CONT_STYLE[cf] || CONT_STYLE['?'])[1]}.svg" alt="" width="34" height="34" loading="lazy">`;
     let favEq = [], favEqEdit = false, rechEq = '', eqListe = null, eqParCle = new Map();
     const lsLire = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
     const lsEcrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
@@ -2502,9 +2515,10 @@
         + `<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(e.cle)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.nom + (on ? ' des favoris' : ' aux favoris'))}" onclick="favEqBascule(this.dataset.k)">${ETOILE}</button></div>`;
     }
     const triNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
-    function eqMenu(cle, tete, n, corps, niveau) {
+    function eqMenu(cle, tete, n, corps, niveau, cf) {
       const ouv = lsLire(OUV_EQ, {});
-      return `<details class="eq-d n${niveau}" data-cle="${esc(cle)}"${ouv[cle] ? ' open' : ''}><summary><span class="clm-t"><b>${tete}</b><small>${n} équipe${n > 1 ? 's' : ''}</small></span>${CHEV_CLM}</summary><div class="eq-c">${corps}</div></details>`;
+      const st = cf ? ` style="--c-accent:${(CONT_STYLE[cf] || CONT_STYLE['?'])[0]}"` : '';
+      return `<details class="eq-d n${niveau}${cf ? ' eq-cont' : ''}" data-cle="${esc(cle)}"${st}${ouv[cle] ? ' open' : ''}><summary>${cf ? globe(cf) : ''}<span class="clm-t"><b>${tete}</b><small>${n} équipe${n > 1 ? 's' : ''}</small></span>${CHEV_CLM}</summary><div class="eq-c">${corps}</div></details>`;
     }
     function eqArbre() {
       const rang = (coefPays && coefPays.rangs) || RANG_UEFA_REPLI, ordreL = ordreChampionnats();
@@ -2524,7 +2538,7 @@
             : gs.map(g => eqMenu(`${cf}|${k}|${g}`, g === 'autres' ? 'Autres clubs' : `${drapeauLigue(g)} ${esc(nomLigue(g))}`, grp.get(g).length, grp.get(g).sort(triNom).map(e => eqLigne(e, false, true)).join(''), 3)).join('');
           parts.push(eqMenu(`${cf}|${k}`, `${e0.drapeau ? flag({ flag: e0.drapeau, country_name: e0.pays }) + ' ' : ''}${esc(e0.pays || k)}`, cl.length, corps, 2));
         });
-        return eqMenu(cf, esc(nomC), l.length, parts.join(''), 1);
+        return eqMenu(cf, esc(nomC), l.length, parts.join(''), 1, cf);
       }).join('');
     }
     function eqCorrespond(e, mots) {
@@ -3940,7 +3954,7 @@
       return d;
     }
     // ===== PALMARÈS DES FINALES (Wikipédia : coupes/palmares/<cdf|cdmc|ci>.json, finales_wiki.py) =====
-    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'], FINALES_INTL = ['ccc', 'gold', 'cnl', 'cafcl', 'cafcc', 'can', 'lib', 'sud', 'copa', 'acle', 'acup'];
+    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'], FINALES_INTL = ['ccc', 'gold', 'cnl', 'cafcl', 'cafcc', 'can', 'lib', 'sud', 'copa', 'acle', 'acup', 'ofccl', 'ofcn'];
     // Palmarès Wikipédia d'une compétition sans historique de matchs (CONCACAF) : équipes les plus titrées + éditions (époque, finale ou poule finale)
     function palmaresWikiHtml(k, d) {
       const sel = estSelection(k);
@@ -4248,7 +4262,7 @@
         const manque = estNat(ctxComp) && m.flux === 'reduit' && m.finished && (m.buts_incomplets || !evs.length) && (Number(m.home_team.score) || 0) + (Number(m.away_team.score) || 0) > 0;
         const noteManque = manque && evs.length ? `<p class="momentum-note" style="margin:0 0 10px">ESPN ne publie pas le détail de tous les buts de ce match : la liste ci-dessous est incomplète.</p>` : '';
         if (evs.length === 0) {
-          container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : 'Aucun événement enregistré.'}</div>`;
+          container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
           return;
         }
         container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + evs.map(e => `

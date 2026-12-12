@@ -60,6 +60,12 @@ PAGES = {
     # Coupe d'Asie des nations (sélections {{XXX football}}, colonne « Année » comme la Gold Cup ; « TTR » = poule finale : vainqueur et 2e).
     "acle": {"titre": "Ligue des champions Élite de l'AFC", "nom": "Ligue des champions Élite de l'AFC", "controle": None,
              "section": "Palmarès par édition", "saison": "annee"},
+    # OFC (12/12/2026) : clubs sans gras (vainqueur = premier club après l'année, gras dans le score seulement) ; Coupe d'Océanie : sélections
+    # en drapeau {{XXX-d}} + lien « Équipe de … », vainqueur en gras, petite finale à droite (ignorée).
+    "ofccl": {"titre": "Ligue des champions de l'OFC", "nom": "Ligue des champions de l'OFC", "controle": None, "section": "Palmarès par édition",
+              "gras": False, "saison": "annee"},
+    "ofcn": {"titre": "Coupe d'Océanie de football", "nom": "Coupe d'Océanie des nations", "controle": None, "section": "Résultats",
+             "selections": True, "saison": "annee", "gras_obligatoire": True},
     "acup": {"titre": "Coupe d'Asie des nations de football", "nom": "Coupe d'Asie des nations", "controle": None, "section": "Bilan par édition",
              "selections": True, "saison": "annee", "gras_obligatoire": True},
 }
@@ -134,6 +140,7 @@ def club(c: str) -> Optional[Dict[str, str]]:
 
 
 def score(c: str) -> Optional[str]:
+    c = re.sub(r"'''(\d+)'''", r"\1", c)   # vainqueur en gras DANS le score (« 1-1 » en gras partiel, Ligue des champions de l'OFC)
     if c.lstrip().startswith("[["):   # « [[Finale … 1998|0-0, puis 4-2]] »
         c = LIEN.sub(lambda m: m.group(2) or m.group(1), c)
     if not SCORE.match(c):
@@ -176,6 +183,10 @@ def selection(c: str) -> Optional[Dict[str, str]]:
         if not lien:
             return None
         m = SELECTION_D.search(c or "")
+        art = ARTICLES_SEL.get(lien.group(1).strip())
+        if art:   # territoire au drapeau de la France sur la page (Tahiti, Nouvelle-Calédonie) : code FIFA de l'équipe, jamais FRA
+            m = None
+            _CODES_PAGE[lien.group(1).strip()] = art
         # sans modèle de drapeau (fichier d'image : Ghana 1965) : code lu sur les AUTRES rangées de la page pour le même article, s'il est unique
         code = m.group(1) if m else _CODES_PAGE.get(lien.group(1).strip())
         if not code:
@@ -191,11 +202,14 @@ def _drapeau(code: str) -> str:
     """flagcdn d'un pays actuel ; « h-<code> » d'un pays disparu (règle d'histoire_internationale : jamais le drapeau d'un successeur)."""
     try:
         import histoire_internationale
-        return histoire_internationale.drapeau(code)
+        from internationales import ISO_OFC
+        return histoire_internationale.drapeau(code) or ISO_OFC.get(code, "")
     except ImportError:   # pragma: no cover
         return FLAG_CODES.get(code, "")
 
 
+# Équipes dont le modèle de drapeau de la page n'est pas celui de l'équipe (drapeau français pour Tahiti et la Nouvelle-Calédonie, Coupe d'Océanie)
+ARTICLES_SEL = {"Équipe de Tahiti de football": "TAH", "Équipe de Nouvelle-Calédonie de football": "NCL"}
 _CODES_PAGE: Dict[str, str] = {}   # article « Équipe de … » -> code du modèle de drapeau, lu sur la page en cours d'analyse
 
 
@@ -544,6 +558,12 @@ def _test() -> None:
     ac = {e["annee"]: e for e in acl if e.get("edition") or e["annee"] not in (1986, 1991, 1995)}
     assert ac[1967]["vainqueur"]["nom"] == "Hapoël Tel-Aviv" and ac[2024]["edition"] == "2023-2024" and ac[2024]["saison"] == "2023-2024"
     assert sum(e["vainqueur"]["nom"] == "Al-Hilal FC" for e in acl) == 4 and ac[2026]["finaliste"]["nom"] == "FC Machida Zelvia"
+    oc = {e["annee"]: e for e in construire("ofccl", lw("ofccl.wiki"), None, {}, "t")["editions"]}
+    assert len(oc) == 23 and oc[1987]["vainqueur"]["nom"] == "Adélaïde City" and oc[2026]["vainqueur"]["nom"] == "Auckland City"
+    assert oc[2026]["score"] == "2-0" and oc[2026]["finaliste"]["nom"] == "Central Coast" and oc[2015]["score"] == "1-1 (4-3 tab)"
+    on = {e["annee"]: e for e in construire("ofcn", lw("ofcn.wiki"), None, {}, "t")["editions"]}
+    assert len(on) == 11 and on[2024]["vainqueur"]["code"] == "NZL" and on[2024]["finaliste"]["code"] == "VAN" and on[2012]["vainqueur"]["code"] == "TAH" and on[2012]["vainqueur"]["drapeau"] == "pf"
+    assert on[2008]["finaliste"]["code"] == "NCL" and on[2008]["poule_finale"]
     au = {e["annee"]: e for e in construire("acup", lw("acup.wiki"), None, {}, "t")["editions"]}
     assert len(au) == 18 and au[1956]["poule_finale"] and au[1956]["finaliste"]["code"] == "ISR" and au[1968]["vainqueur"]["code"] == "IRN"
     assert sum(e["vainqueur"]["code"] == "JPN" for e in au.values()) == 4 and au[2023]["finaliste"]["nom"] == "Jordanie" and au[1988]["score"]
