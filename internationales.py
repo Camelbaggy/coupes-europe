@@ -625,6 +625,11 @@ def classements(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Dict[st
         if g:
             groupes += g
             sources.append("ESPN")
+    if cfg.get("sdp"):   # CONCACAF : ESPN seulement s'il concorde avec les résultats de la plateforme
+        g = concacaf.classements(comp, edition, liste)
+        if g:
+            groupes += g
+            sources.append("ESPN (contrôlé par les résultats CONCACAF)")
     return {"source": " + ".join(sources), "groupes": groupes}
 
 

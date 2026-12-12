@@ -291,6 +291,7 @@
     .gn { padding: 0 0 12px; }
     .gn-bloc { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
     .gn-bloc h4 { margin: 0; padding: 10px 12px 6px; font-size: 0.9rem; }
+    .gn-bloc h4.pw-ep { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; padding-top: 12px; }
     .gn-ligne { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; font-size: 0.85rem; text-align: left; min-height: 44px; }
     .gn-ligne .r, .gn-ligne .s, .gn-ligne .n:first-child { font-weight: 700; color: var(--text-muted); }
     .gn-ligne .n { flex: 1; min-width: 0; }
@@ -410,6 +411,8 @@
     tr.zone-qualifie .rank-cell::before { background: var(--zone-top8); }
     tr.zone-meilleur_troisieme .rank-cell::before { background: var(--zone-playoff); }
     tr.zone-elimine .rank-cell::before { background: var(--zone-elim); }
+    tr.zone-promu .rank-cell::before { background: var(--zone-top8); }
+    tr.zone-relegue .rank-cell::before { background: var(--zone-elim); }
     .tile-team-score small { font-weight: 600; font-size: 0.72rem; color: var(--text-muted); margin-right: 4px; }
     .tile-grp { font-size: 0.68rem; color: var(--text-muted); }
     .bracket { position: relative; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
@@ -3089,7 +3092,8 @@
     }
     const PM_INFO = '<p>Matchs du jour s\'il en reste à jouer, sinon du prochain jour programmé (heure de Paris), d\'après le calendrier officiel (UEFA, FIFA ou ESPN) : dates et heures peuvent encore changer. Équipes françaises en premier, puis par heure. Toucher un match ouvre sa journée.</p>';
     // ---------- Compétitions internationales : tableaux de groupe et tableau final (rendu) ----------
-    const ZONES_INTL = { qualifie: ['Qualifié', 'var(--zone-top8)'], meilleur_troisieme: ['Meilleur troisième (qualifié)', 'var(--zone-playoff)'], elimine: ['Éliminé', 'var(--zone-elim)'] };
+    const ZONES_INTL = { qualifie: ['Qualifié', 'var(--zone-top8)'], meilleur_troisieme: ['Meilleur troisième (qualifié)', 'var(--zone-playoff)'], elimine: ['Éliminé', 'var(--zone-elim)'],
+      promu: ['Promu', 'var(--zone-top8)'], relegue: ['Relégué', 'var(--zone-elim)'] };
     const zoneIntl = (r) => r.zone || (r.qualifie ? 'qualifie' : '');
     // Groupes concernés par le tour affiché : phase de groupes -> groupes de la phase `groupes` ; éliminatoires -> groupes `qualification` ;
     // on ne garde que les groupes dont un match figure dans le tour (ou son programme), sinon tous ceux de la phase. Phase finale : groupes de la phase `groupes`.
@@ -3760,7 +3764,32 @@
       return d;
     }
     // ===== PALMARÈS DES FINALES (Wikipédia : coupes/palmares/<cdf|cdmc|ci>.json, finales_wiki.py) =====
-    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'];
+    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'], FINALES_INTL = ['ccc', 'gold', 'cnl'];
+    // Palmarès Wikipédia d'une compétition sans historique de matchs (CONCACAF) : équipes les plus titrées + éditions (époque, finale ou poule finale)
+    function palmaresWikiHtml(k, d) {
+      const sel = estSelection(k);
+      loadIntlRef().catch(() => null);
+      const eq = (x) => {
+        if (!x) return '–';
+        if (x.code) { const nom = esc(x.nom || x.code); return nationLink(x.code, `${flag({ flag: x.drapeau || (nationIdx.get(x.code) || {}).drapeau || '', country_name: x.nom || x.code })} ${nom}`); }
+        return finaleClub(x);
+      };
+      const n = new Map();
+      (d.editions || []).forEach(e => { const v = e.vainqueur; if (!v) return; const c = v.code || v.qid || v.nom; const x = n.get(c) || { v, t: 0 }; x.t++; n.set(c, x); });
+      const top = [...n.values()].sort((a, b) => b.t - a.t).slice(0, 10);
+      let ep = null;
+      const lignes = (d.editions || []).map(e => {
+        const tete = e.epoque && e.epoque !== ep ? `<h4 class="pw-ep">${esc(e.epoque)}</h4>` : '';
+        ep = e.epoque || ep;
+        const det = e.poule_finale ? (e.finaliste ? ' · 2e : ' + eq(e.finaliste) + ' (poule finale)' : '') : (e.finaliste ? ' – ' + eq(e.finaliste) : '');
+        return tete + `<div class="gn-ligne"><span class="n" style="flex:0 0 4.6em">${esc(e.edition || e.annee)}</span><span class="n"><b>${eq(e.vainqueur)}</b>${det}${e.score ? ` <span style="color:var(--text-muted);white-space:nowrap">${esc(e.score)}</span>` : ''}</span></div>`;
+      });
+      // les éditions sont de la plus récente à la plus ancienne : intertitre d'époque au début de chaque bloc
+      const info = infoBtn(finalesSource(d) + `<p>Nom de la compétition à chaque époque tel qu'écrit par l'article${sel ? ' ; jusqu\'en 1989 (Championnat de la CONCACAF), pas de finale : le vainqueur et le deuxième de la poule finale' : ''}.</p>`, 'Source du palmarès');
+      return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
+        <div class="gn-bloc"><h4>${sel ? 'Sélections' : 'Clubs'} les plus titré${sel ? 'e' : ''}s</h4>${top.map((x, i) => `<div class="gn-ligne"><span class="r">${i && x.t === top[i - 1].t ? '=' : i + 1}</span><span class="n">${eq(x.v)}</span><b>${x.t} titre${x.t > 1 ? 's' : ''}</b></div>`).join('')}</div>
+        <div class="gn-bloc"><h4>Palmarès (${(d.editions || []).length} éditions)</h4>${lignes.join('')}</div></div>`;
+    }
     async function chargerFinales(cle) {
       if (!(cle in FINALES)) FINALES[cle] = await fetchJson(`${DONNEES}coupes/palmares/${cle}.json`);
       return FINALES[cle];
@@ -4778,7 +4807,8 @@
       try {
         if (COMP_KEYS.includes(k)) return !!(await chargerPalmares(k));
         if (estNat(k)) { await chargerCoupesNat(); return editionsNat(k).filter(e => e !== saisonDe[k]).length > 0 || (FINALES_NAT.includes(k) && !!((await chargerFinales(k)) || {}).editions); }
-        if (estIntl(k)) { const d = await fcJson(IH + k + '.json'); return !!(d && (d.editions || []).length); }
+        if (estIntl(k)) { const d = await fcJson(IH + k + '.json'); if (d && (d.editions || []).length) return true;
+          return FINALES_INTL.includes(k) && !!(((await chargerFinales(k)) || {}).editions || []).length; }
         if (estLigue(k)) { const v = await loadHistLigue(k); return !!(v && histSaisons(v.d).length); }
       } catch (e) { /* historique indisponible : onglet masqué */ }
       return false;
@@ -5457,7 +5487,14 @@
       document.getElementById('hist-container').innerHTML = '<div class="empty-state">Chargement des éditions…</div>';
       const [d] = await Promise.all([fcJson(IH + k + '.json'), loadIntlRef()]);
       if (tok !== histIntlTok || currentComp !== k) return;
-      if (!d || !(d.editions || []).length) { document.getElementById('hist-container').innerHTML = '<div class="empty-state">L\'historique de cette compétition n\'est pas encore disponible.</div>'; return; }
+      if (!d || !(d.editions || []).length) {
+        const w = FINALES_INTL.includes(k) ? await chargerFinales(k) : null;   // CONCACAF : palmarès Wikipédia seul
+        if (tok !== histIntlTok || currentComp !== k) return;
+        document.getElementById('hist-title').textContent = `${nomComp(k)} · palmarès`;
+        document.getElementById('hist-container').innerHTML = w && (w.editions || []).length ? palmaresWikiHtml(k, w)
+          : '<div class="empty-state">L\'historique de cette compétition n\'est pas encore disponible.</div>';
+        return;
+      }
       histIntlCache.set(k, d);
       if (histIntlChoix[k] !== GENERAL && !d.editions.some(e => String(e.edition) === String(histIntlChoix[k]))) histIntlChoix[k] = GENERAL;
       document.getElementById('hist-container').innerHTML = histIntlHtml(k, d);
