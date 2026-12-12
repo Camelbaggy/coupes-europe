@@ -39,7 +39,8 @@ FORMAT = 3   # 3 : libellés de tour FIFA = ceux de l'UEFA (jours FIFA refaits s
 
 EDITIONS: List[Tuple[str, int]] = [("ci", 2026), ("ldn", 2027), ("cdm", 2026), ("cdmc", 2025), ("ldn", 2025), ("euro", 2024),
                                    ("ccc", 2027), ("cnl", 2027), ("ccc", 2026), ("gold", 2025), ("cnl", 2025),   # CONCACAF : 12/12/2026
-                                   ("cafcl", 2027), ("cafcc", 2027), ("lib", 2026), ("sud", 2026), ("can", 2025), ("copa", 2024)]   # CAF / CONMEBOL : 12/12/2026
+                                   ("cafcl", 2027), ("cafcc", 2027), ("lib", 2026), ("sud", 2026), ("can", 2025), ("copa", 2024),
+                                   ("acle", 2027), ("acle", 2026), ("acl2", 2027), ("acup", 2027)]   # CAF / CONMEBOL puis AFC : 12/12/2026
 ETAT = "etat_internationales.json"   # racine du dépôt de données ; lu par la veille et par notification_jour.py (dépôt de code)
 EXCLUS_COMPTE = ("Reporté", "Annulé", "Arrêté", "Abandonné", "Forfait")  # statuts des matchs jamais comptés (comme ligne_index)
 ANNEES_SUIVANTES = {"cdm": 4, "euro": 4}   # éliminatoires joués jusqu'à 4 ans avant le tournoi (édition = année du tournoi)
@@ -110,6 +111,7 @@ def collecter(comp: str, edition: int, jour: str, donnees: str, liste: Optional[
     sortie = {"format": FORMAT, "last_updated": _horo(maintenant), "target_dates": [jour], "edition": edition,
               "edition_libelle": I.libelle_edition(comp, edition),
               "source": "CONCACAF (Opta)" if I.COMPETITIONS[comp].get("sdp")
+              else "AFC (liste) + ESPN (Opta)" if I.COMPETITIONS[comp].get("afc")
               else "UEFA" if I.COMPETITIONS[comp].get("uefa") and not I.COMPETITIONS[comp].get("fifa")
               else "FIFA (liste) + ESPN (Opta)" if not I.COMPETITIONS[comp].get("uefa") else "UEFA ; phase finale : FIFA + ESPN (Opta)",
               "competitions": {comp: bloc}}

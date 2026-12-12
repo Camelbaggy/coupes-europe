@@ -85,4 +85,21 @@ Mesures du 12/12/2026 :
 - Classements de groupe ESPN publiés seulement s'ils concordent avec nos matchs (matchs joués et buts marqués) : 4 groupes CAF, 4 Coupe de la Confédération,
   8 Libertadores (forfait Medellín - Flamengo 0-3 compris), 8 Sudamericana, 6 CAN, 4 Copa América.
 - Non rapprochés (pas de drapeau plutôt qu'un rapprochement douteux) : quelques clubs dont le nom ESPN partage un mot avec plusieurs clubs FIFA (« Ind. Medellín »).
-- AFC : toujours en attente de son accord ; rien n'est lu.
+- AFC : accord obtenu le 12/12/2026, voir § 6.
+
+## 6. AFC : accord total obtenu par le propriétaire le 12/12/2026 (livré le 12/12/2026)
+
+L'AFC a confirmé avoir le pouvoir d'accorder l'exploitation de ses données. API du site officiel (`api.the-afc.com/sportdb-connector/api/v1/`, déclarée
+par la configuration publique du site), sans clé, User-Agent « coupes-europe/1.0 (accord AFC ; …) », 1 requête par seconde.
+
+| Requête | Contenu (mesuré le 12/12/2026) |
+|---|---|
+| `fixtures?competitionCodes=afc-champions-league-elite&season=20262027&locale=en` | 132 matchs (99 joués) : statut, date / heure UTC, stade, équipes et pays, score à 90 min, prolongation, tirs au but, buts (buteur, minute), cartons, remplacements, arbitres |
+| idem `afc-champions-league-two` (99), `afc-challenge-league` (49), `afc-asian-cup&season=2027` (51, statut « postponed » mais dates fixées) | |
+| `standings?competitionCode=…&season=…` | classements officiels (Est / Ouest de la LdC Élite, groupes) |
+| `teams?competitionCodes=…` | équipes, logos |
+
+Non trouvés : détail d'un match (actions, statistiques, compositions) ; `locale=fr` (refusé). Détail = ESPN (LdC Élite : flux Opta complet, 1 314-1 385 actions ;
+LdC Two : 12-19 actions). Essai réel le 12/12/2026 : LdC Élite 8 décembre (2 matchs, notes, équipe type 4-2-4), LdC Two 9 décembre (6 matchs) ; classements Est / Ouest 16 équipes ;
+finale 2026 Al Ahli 1-0 a.p. Machida Zelvia (0-0 à 90 min : `extraTime` 1-0). Palmarès Wikipédia : LdC Élite 43 éditions (Al-Hilal 4), Coupe d'Asie 18 (Japon 4, Iran 3, Arabie saoudite 3).
+

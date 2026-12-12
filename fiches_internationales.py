@@ -68,7 +68,8 @@ REGLE_CLUBS = 2              # version de la règle de rapprochement des clubs (
 PAUSE_RECHERCHE = 1.0        # entre deux recherches Wikidata de nom de club (Wikimedia répond HTTP 429 au-delà)
 SLUGS_ESPN = {"cdm": "fifa.world", "euro": "uefa.euro", "ldn": "uefa.nations", "cdmc": "fifa.cwc", "ci": "fifa.intercontinental_cup",
               "cafcl": "caf.champions", "cafcc": "caf.confed", "can": "caf.nations", "lib": "conmebol.libertadores",
-              "sud": "conmebol.sudamericana", "copa": "conmebol.america"}   # = `espn` de internationales.COMPETITIONS (copie)
+              "sud": "conmebol.sudamericana", "copa": "conmebol.america",
+              "acle": "afc.champions", "acl2": "afc.cup", "acup": "afc.asian.cup"}   # = `espn` de internationales.COMPETITIONS (copie)
 UEFA_COMP = {"cdm": 17, "euro": 3, "ldn": 2014}          # = internationales.COMPETITIONS (copie : ce module n'importe pas le collecteur)
 POURCENTAGES = {"ball_possession", "passes_accuracy", "ppda"}   # moyennes (jamais additionnées)
 MAXIMUMS = {"top_speed"}                                          # records (maximum)

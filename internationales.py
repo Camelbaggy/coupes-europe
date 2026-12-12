@@ -34,6 +34,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import collector
 import espn
 import ligues
+import afc
 import concacaf
 import ratings
 import uefa
@@ -70,6 +71,13 @@ COMPETITIONS: Dict[str, Dict[str, Any]] = {
             "confederation": "CONMEBOL"},
     "copa": {"nom": "Copa América", "court": "Copa América", "famille": "selections", "fifa": [400125862], "espn": "conmebol.america",
              "confederation": "CONMEBOL"},
+    # AFC : API officielle du site the-afc.com (accord total de l'AFC du 12/12/2026, afc.py) pour la liste et les classements, ESPN pour le détail
+    "acle": {"nom": "Ligue des champions Élite de l'AFC", "court": "LdC Élite AFC", "famille": "clubs", "afc": True, "espn": "afc.champions",
+             "edition_saison": True, "confederation": "AFC"},
+    "acl2": {"nom": "Ligue des champions Two de l'AFC", "court": "LdC Two AFC", "famille": "clubs", "afc": True, "espn": "afc.cup",
+             "edition_saison": True, "confederation": "AFC"},
+    "acup": {"nom": "Coupe d'Asie des nations", "court": "Coupe d'Asie", "famille": "selections", "afc": True, "espn": "afc.asian.cup",
+             "confederation": "AFC"},
 }
 SEUIL_FLUX_COMPLET = 500       # actions ESPN : au-dessous, ancien flux / actions clés seulement (mesuré : 20-290 contre 1 340-1 970)
 FIFA = "https://api.fifa.com/api/v3"
@@ -292,6 +300,11 @@ def liste_edition(comp: str, edition: int) -> Optional[List[Dict[str, Any]]]:
             es = [concacaf.entree(comp, m, cfg["famille"] == "clubs") for m in ms]
             concacaf.nommer_tours(es)
             out += es
+    if cfg.get("afc"):
+        ms = afc.matchs(comp, edition, bool(cfg.get("edition_saison")))
+        if ms is None:
+            return None
+        out += [afc.entree(comp, m, cfg["famille"] == "clubs", jour_paris) for m in ms]
     if cfg.get("espn_liste"):
         es = entrees_espn(comp, edition, out)
         if es is None:
@@ -775,6 +788,11 @@ def classements(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Dict[st
         if g:
             groupes += g
             sources.append("ESPN" if not cfg.get("confederation") else "ESPN (contrôlé par nos résultats)")
+    if cfg.get("afc"):   # AFC : classements OFFICIELS de l'API de l'AFC
+        g = afc.classements(comp, edition, bool(cfg.get("edition_saison")), liste)
+        if g:
+            groupes += g
+            sources.append("AFC")
     if cfg.get("sdp"):   # CONCACAF : ESPN seulement s'il concorde avec les résultats de la plateforme
         g = concacaf.classements(comp, edition, liste)
         if g:
