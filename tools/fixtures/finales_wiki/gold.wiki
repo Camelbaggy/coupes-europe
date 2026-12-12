@@ -1,0 +1,111 @@
+=== Par édition ===
+
+{|class="wikitable sortable center" style="font-size:95%"
+|+Palmarès du Championnat de la CONCACAF (1963-1989)
+! scope=col |Édition
+! scope=col |Année 
+! scope=col style=background-color:gold width=180 |Vainqueur 
+! scope=col style=background-color:silver width=180 |Finaliste
+! scope=col style=background-color:#CC9966 width=180 |Troisième 
+|- align=center
+|{{1re}}||{{ESA-d}} [[Championnat de la CONCACAF 1963|1963]]
+|{{CRC football}}||{{ESA football}}||{{AHO football (1959-1986)}}
+|- align=center
+|{{2e}}||{{GUA-d}} [[Championnat de la CONCACAF 1965|1965]]
+|{{MEX football (1934-1968)}}||{{GUA football}}||{{CRC football}}
+|- align=center
+|{{3e}}||{{HON-d}} [[Championnat de la CONCACAF 1967|1967]] 
+|{{GUA football}}||{{MEX football (1934-1968)}}||{{HON football}}
+|- align=center
+|{{4e}}||{{CRC-d}} [[Championnat de la CONCACAF 1969|1969]] 
+|{{CRC football}} (2)||{{GUA football}}||{{AHO football (1959-1986)}}
+|- align=center
+|{{5e}}||{{TRI-d}} [[Championnat de la CONCACAF 1971|1971]]
+|{{MEX football}} (2)||{{HAI football (1964-1986)}}||{{CRC football}}
+|- align=center
+|{{6e}}||{{HAI (1964-1986)-d}} [[Championnat de la CONCACAF 1973|1973]] 
+|{{HAI football (1964-1986)}}||{{TRI football}}||{{MEX football}}
+|- align=center
+|{{7e}}||{{MEX-d}} [[Championnat de la CONCACAF 1977|1977]]
+|{{MEX football}} (3)||{{HAI football (1964-1986)}}||{{ESA football}}
+|- align=center
+|{{8e}}||{{HON-d}} [[Championnat de la CONCACAF 1981|1981]]
+|{{HON football}}||{{ESA football}}||{{MEX football}}
+|- align=center
+|{{9e}}||[[Championnat de la CONCACAF 1985|1985]]
+|{{CAN football}}||{{HON football}}||{{CRC football}}
+|- align=center
+|{{10e}}||[[Championnat de la CONCACAF 1989|1989]]
+|{{CRC football}} (3)||{{USA football}}||{{TRI football}}
+|}
+
+{|class="wikitable sortable center" style="font-size:95%"
+|+Palmarès de la Gold Cup (1991-présent)
+! scope=col rowspan=2|Édition
+! scope=col rowspan=2|Année 
+! colspan=3|Finale
+! colspan=3|Match pour la troisième place/Demi-finalistes éliminés
+|-
+! style=background-color:gold width=180 |Vainqueur 
+! Score
+! style=background-color:silver width=180 |Finaliste
+! style=background-color:#CC9966 width=180|{{3e}} place
+! Score
+! width=180|{{4e}} place
+|- align=center
+|{{11e}}||{{USA-d}} [[Gold Cup 1991|1991]]
+|{{USA football}}||0 − 0 {{ap (football)}}<br/>(4 - 3) {{tab (football)}}||{{HON football}}||{{MEX football}}||2 - 0||{{CRC football}}
+|- align=center
+|{{12e}}||{{MEX-d}} {{USA-d}} [[Gold Cup 1993|1993]]
+|{{MEX football}} (4)||4 - 0||{{USA football}}||colspan=3 |{{CRC football}} et {{JAM football}}
+|- align=center
+|{{13e}}||{{USA-d}} [[Gold Cup 1996|1996]]
+|{{MEX football}} (5)||2 - 0||{{BRA football}}||{{USA football}}||3 - 0||{{GUA football}}
+|- align=center
+|{{14e}}||{{USA-d}} [[Gold Cup 1998|1998]]
+|{{MEX football}} (6)||1 - 0||{{USA football}}||{{BRA football}}||1 - 0||{{JAM football}}
+|- align=center
+|{{15e}}||{{USA-d}} [[Gold Cup 2000|2000]]
+|{{CAN football}} (2)||2 - 0||{{COL football}}||colspan=3 |{{PER football}} et {{TRI football}}
+|- align=center
+|{{16e}}||{{USA-d}} [[Gold Cup 2002|2002]]
+|{{USA football}} (2)||2 - 0||{{CRC football}}||{{CAN football}}||2 - 1||{{KOR football}}
+|- align=center
+|{{17e}}||{{MEX-d}} {{USA-d}} [[Gold Cup 2003|2003]]
+|{{MEX football}} (7)||1 - 0  {{ap (football)}}||{{BRA football}}||{{USA football}}||3 - 2||{{CRC football}}
+|- align=center
+|{{18e}}||{{USA-d}} [[Gold Cup 2005|2005]]
+|{{USA football}} (3)||0 − 0 {{ap (football)}}<br/>(3 - 1) {{tab (football)}}||{{PAN football}}||colspan=3 |{{COL football}} et {{HON football}}
+|- align=center
+|{{19e}}||{{USA-d}} [[Gold Cup 2007|2007]]
+|{{USA football}} (4)||2 - 1||{{MEX football}}||colspan=3 |{{CAN football}} et {{GLP football}}
+|- align=center
+|{{20e}}||{{USA-d}} [[Gold Cup 2009|2009]]
+|{{MEX football}} (8)||5 - 0||{{USA football}}||colspan=3 |{{CRC football}} et {{HON football}}
+|- align=center
+|{{21e}}||{{USA-d}} [[Gold Cup 2011|2011]]
+|{{MEX football}} (9)||4 - 2||{{USA football}}||colspan=3 |{{HON football}} et {{PAN football}}
+|- align=center
+|{{22e}}||{{USA-d}} [[Gold Cup 2013|2013]]
+|{{USA football}} (5)||align=center |1 - 0||{{PAN football}}||colspan=3 |{{HON football}} et {{MEX football}} 
+|- align=center
+|{{23e}}||{{CAN-d}} {{USA-d}} [[Gold Cup 2015|2015]]
+|{{MEX football}} (10)||3 - 1||{{JAM football}}||{{PAN football}}||0 − 0 {{ap (football)}}<br/>(3 - 2) {{tab (football)}}||{{USA football}}
+|- align=center
+|{{24e}}||{{USA-d}} [[Gold Cup 2017|2017]]
+|{{USA football}} (6)||2 - 1||{{JAM football}}||colspan=3 |{{CRC football}} et {{MEX football}}
+|- align=center
+|{{25e}}||{{CRC-d}} {{JAM-d}} {{USA-d}} [[Gold Cup 2019|2019]]
+|{{MEX football}} (11)||1 - 0||{{USA football}}||colspan=3 |{{HAI football}} et {{JAM football}}
+|- align=center
+|{{26e}}||{{USA-d}} [[Gold Cup 2021|2021]]
+|{{USA football}} (7)||1 - 0 {{ap (football)}}||{{MEX football}}||colspan=3 |{{CAN football}} et {{QAT football}}
+|- align=center
+|{{27e}}||{{USA-d}} {{CAN-d}} [[Gold Cup 2023|2023]]
+|{{MEX football}} (12)||1 - 0||{{PAN football}}||colspan=3 |{{JAM football}} et {{USA football}}
+|- align=center
+|{{28e}}||{{USA-d}} {{CAN-d}} [[Gold Cup 2025|2025]]
+|{{MEX football}} (13)||2 - 1||{{USA football}}||colspan=3 |{{HON football}} et {{GUA football}}
+|}
+
+== Fin ==

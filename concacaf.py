@@ -569,6 +569,137 @@ def completer(match: Dict[str, Any]) -> str:
 # ------------------------------------------------------------------------------
 # Tests sans réseau (fixtures réelles allégées : tools/fixtures/concacaf/)
 # ------------------------------------------------------------------------------
+
+# ------------------------------------------------------------------------------
+# Classements des groupes : ESPN, publiés seulement s'ils CONCORDENT avec les résultats de la plateforme
+# ------------------------------------------------------------------------------
+# La plateforme renvoie ses classements sans équipes ; ESPN les a (Gold Cup, Ligue des nations), mais son paramètre `season`
+# est mal étiqueté (mesuré le 12/12/2026 : season=2024 et season=2026 renvoient tous deux « 2026-27 », avec des chiffres
+# différents). Règle : chaque groupe ESPN des saisons voisines est comparé au bilan RECALCULÉ sur nos matchs de groupe terminés
+# (mêmes équipes, et pour chacune joués, V, N, D, buts pour et contre, points à 3 / 1 / 0) ; un groupe n'est publié que si un
+# groupe ESPN concorde exactement, avec le nom français de la plateforme. Sinon : pas de classement (jamais deviné).
+ESPN_SLUG = {"ccc": "concacaf.champions", "gold": "concacaf.gold", "cnl": "concacaf.nations.league"}
+# Codes ESPN différents des codes FIFA / CONCACAF (constatés le 12/12/2026, la concordance des bilans reste exigée) :
+# Guadeloupe GDL (CONCACAF GLP), îles Vierges britanniques BVI (VGB), Bonaire BOE (BON), îles Vierges des États-Unis USVI (VIR).
+CODES_ESPN = {"GDL": "GLP", "BVI": "VGB", "BOE": "BON", "USVI": "VIR"}
+
+
+def zone_espn(note: str, ligue: str) -> Optional[str]:
+    """Zone d'après la note ESPN. Une note peut viser plusieurs ligues de la Ligue des nations (« A: Qualifies for
+    quarterfinals; B, C: Promoted ») : seule la partie de la ligue du groupe compte. « Possible promotion » = aucune zone."""
+    parts = []
+    for p in (note or "").split(";"):
+        m = re.match(r"\s*([A-C](?:\s*,\s*[A-C])*)\s*:\s*(.*)", p)
+        if m:
+            if ligue and ligue in re.findall(r"[A-C]", m.group(1)):
+                parts.append(m.group(2))
+        else:
+            parts.append(p)
+    t = " ".join(parts).lower()
+    if not t.strip() or "possible" in t:
+        return None
+    if "quarterfinal" in t or "qualif" in t:
+        return "qualifie"
+    if "promot" in t:
+        return "promu"
+    if "relegat" in t:
+        return "relegue"
+    if "eliminat" in t:
+        return "elimine"
+    return None
+
+
+def bilans_groupes(liste: List[Dict[str, Any]]) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """{groupe: {code: {equipe, j, v, n, d, bp, bc, pts}}} d'après les matchs de groupe TERMINÉS de la liste."""
+    out: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for e in liste:
+        if e.get("phase") != "groupes" or not e.get("groupe"):
+            continue
+        g = out.setdefault(e["groupe"], {})
+        for t in (e.get("home_team"), e.get("away_team")):
+            if t and t.get("short"):
+                g.setdefault(t["short"], {"equipe": t, "j": 0, "v": 0, "n": 0, "d": 0, "bp": 0, "bc": 0, "pts": 0})
+        if not e.get("fini") or not e.get("score") or not e.get("home_team") or not e.get("away_team"):
+            continue
+        (sh, sa), h, a = e["score"], e["home_team"]["short"], e["away_team"]["short"]
+        for c, bp, bc in ((h, sh, sa), (a, sa, sh)):
+            b = g[c]
+            b["j"] += 1; b["bp"] += bp; b["bc"] += bc
+            if bp > bc:
+                b["v"] += 1; b["pts"] += 3
+            elif bp == bc:
+                b["n"] += 1; b["pts"] += 1
+            else:
+                b["d"] += 1
+    return out
+
+
+def lignes_espn(ch: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Lignes d'un groupe ESPN ; `note` brute gardée (zone décidée quand on connaît la ligue du groupe)."""
+    out = []
+    for x in ((ch.get("standings") or {}).get("entries")) or []:
+        s = {y.get("name"): y.get("value") for y in x.get("stats") or []}
+        t = x.get("team") or {}
+        if s.get("rank") is None or not t.get("abbreviation"):
+            continue
+        note = (x.get("note") or {}).get("description") or ""
+        code = t["abbreviation"].upper()
+        out.append({"code": CODES_ESPN.get(code, code), "rank": int(s["rank"]), "j": int(s.get("gamesPlayed") or 0),
+                    "v": int(s.get("wins") or 0), "n": int(s.get("ties") or 0), "d": int(s.get("losses") or 0),
+                    "bp": int(s.get("pointsFor") or 0), "bc": int(s.get("pointsAgainst") or 0),
+                    "pts": int(s.get("points") or 0), "note": note})
+    return out
+
+
+def concorde(bilan: Dict[str, Dict[str, Any]], lignes: List[Dict[str, Any]]) -> bool:
+    if not lignes or {l["code"] for l in lignes} != set(bilan) or len(lignes) != len(bilan):
+        return False
+    if sorted(l["rank"] for l in lignes) != list(range(1, len(lignes) + 1)):
+        return False
+    return all(all(bilan[l["code"]][k] == l[k] for k in ("j", "v", "n", "d", "bp", "bc", "pts")) for l in lignes)
+
+
+def groupe_publie(nom: str, bilan: Dict[str, Dict[str, Any]], lignes: List[Dict[str, Any]]) -> Dict[str, Any]:
+    out = []
+    m = re.match(r"Ligue ([A-C])\b", nom)
+    ligue = m.group(1) if m else ""
+    for l in sorted(lignes, key=lambda r: r["rank"]):
+        t = bilan[l["code"]]["equipe"]
+        zone = zone_espn(l["note"], ligue)
+        gd = l["bp"] - l["bc"]
+        out.append({"rank": l["rank"], "team_id": t.get("id"), "team": t.get("name"), "short_name": t.get("short"),
+                    "country": t.get("country"), "flag": t.get("flag"), "logo": t.get("logo") or "", "is_french": bool(t.get("is_french")),
+                    "played": l["j"], "won": l["v"], "drawn": l["n"], "lost": l["d"], "gf": l["bp"], "ga": l["bc"],
+                    "gd": f"+{gd}" if gd > 0 else str(gd), "points": l["pts"], **({"zone": zone} if zone else {})})
+    return {"id": nom, "nom": nom, "phase": "groupes", "lignes": out, "controle": "ESPN = résultats CONCACAF"}
+
+
+def classements(comp: str, edition: int, liste: List[Dict[str, Any]],
+                lire=None) -> List[Dict[str, Any]]:
+    """Groupes de l'édition, ESPN contrôlé par nos résultats (voir plus haut). `lire(saison)` -> réponse ESPN (tests)."""
+    bilans = bilans_groupes(liste)
+    if not bilans or comp not in ESPN_SLUG:
+        return []
+    if lire is None:
+        def lire(saison):
+            d, st = ligues._get(f"{ligues.STANDINGS}/{ESPN_SLUG[comp]}/standings?season={saison}")
+            return d if st == "ok" else None
+    candidats = []
+    for saison in (edition, edition - 1, edition - 2, edition + 1):
+        d = lire(saison)
+        for ch in (d or {}).get("children") or []:
+            candidats.append(lignes_espn(ch))
+    out, refus = [], []
+    for nom in sorted(bilans):
+        l = next((c for c in candidats if concorde(bilans[nom], c)), None)
+        if l:
+            out.append(groupe_publie(nom, bilans[nom], l))
+        else:
+            refus.append(nom)
+    print(f"[CLASSEMENTS] {comp} {edition} : {len(out)} groupe(s) contrôlé(s) ESPN = CONCACAF"
+          + (f", {len(refus)} sans concordance (non publiés) : {', '.join(refus)}" if refus else ""))
+    return out
+
 def _test() -> None:
     import os
     fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "concacaf")
@@ -635,6 +766,19 @@ def _test() -> None:
     assert rows["passes_accuracy"]["home"] == round(100 * 329 / 418, 1) and rows["fouls_committed"]["home"] == 24
     # noms des saisons
     assert ALPHA2_FIFA["MX"] == "MEX" and ALPHA2_FIFA["US"] == "USA"
+    # Classements : groupe C de la Gold Cup 2025 (ESPN réel, Guadeloupe GDL chez ESPN = GLP), contrôle par nos résultats
+    gc = lire("gold_2025_groupe_c.json")
+    g = classements("gold", 2025, gc["liste"], lire=lambda s: gc["espn"] if s == 2025 else None)
+    assert len(g) == 1 and g[0]["nom"] == "Groupe C", g
+    assert [(r["short_name"], r["points"]) for r in g[0]["lignes"]] == [("PAN", 9), ("GUA", 6), ("JAM", 3), ("GLP", 0)], g
+    assert g[0]["lignes"][0]["zone"] == "qualifie" and "zone" not in g[0]["lignes"][3]
+    faux = json.loads(json.dumps(gc["liste"]))
+    faux[0]["score"] = [faux[0]["score"][0] + 1, faux[0]["score"][1]]
+    assert classements("gold", 2025, faux, lire=lambda s: gc["espn"]) == []   # un écart = groupe non publié
+    assert zone_espn("A: Qualifies for quarterfinals; B, C: Promoted", "A") == "qualifie"
+    assert zone_espn("A: Qualifies for quarterfinals; B, C: Promoted", "B") == "promu"
+    assert zone_espn("A: Qualifies for quarterfinals; C: Possible promotion", "C") is None
+    assert zone_espn("A: Relegated to League B", "A") == "relegue" and zone_espn("A: Relegated to League B", "B") is None
     print("[OK] concacaf : liste, tours, tirs au but, déroulé, arrêts, momentum, compos, stats joueurs / équipes")
 
 

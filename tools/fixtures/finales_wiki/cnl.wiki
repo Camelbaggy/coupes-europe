@@ -1,0 +1,39 @@
+== Palmarès ==
+<center>
+{| class="wikitable alternance" style="text-align:center" width=100%
+|-
+!width=8% rowspan=2 | Édition
+!width=8% rowspan=2 | Hôte phase finale
+!colspan=3|Finale
+!colspan=3|Match pour la troisième place
+|-
+!width=16%|{{Médaille|1|NA}} Champion
+!width=9%|Score
+!width=16%1-0|{{Médaille|2|NA}} Finaliste
+!width=16%|{{Médaille|3|NA}} Troisième
+!width=9%|Score
+!width=16%|Quatrième
+|-
+|[[Ligue des nations de la CONCACAF 2019-2020|2019-2020]]<br/><small>([[Phase finale de la Ligue des nations de la CONCACAF 2019-2020|Phase finale]])</small>||{{USA}}<br/>[[Empower Field at Mile High|Denver]]
+|{{USA football}}||'''3''' - 2 {{ap (sport)}}||{{MEX football}}
+|{{HON football}}||2 - 2<br/><small>('''5''' − 4)</small> {{tab (sport)}}||{{CRC football}}
+|-
+|[[Ligue des nations de la CONCACAF 2022-2023|2022-2023]]<br/><small>([[Phase finale de la Ligue des nations de la CONCACAF 2022-2023|Phase finale]])</small>||{{USA}}<br/>[[Allegiant Stadium|Paradise]]
+|{{USA football}}||'''2''' - 0||{{CAN football}}
+|{{MEX football}}||'''1''' - 0||{{PAN football}}
+|-
+|[[Ligue des nations de la CONCACAF 2023-2024|2023-2024]]<br/><small>([[Phase finale de la Ligue des nations de la CONCACAF 2023-2024|Phase finale]])</small>||{{USA}}<br/>[[AT&T Stadium|Arlington]]
+|{{USA football}}||'''2''' - 0||{{MEX football}}
+|{{JAM football}}||'''1''' - 0||{{PAN football}}
+|-
+|[[Ligue des nations de la CONCACAF 2024-2025|2024-2025]]<br/><small>([[Phase finale de la Ligue des nations de la CONCACAF 2024-2025|Phase finale]])</small>||{{USA}}<br/>[[SoFi Stadium|Inglewood]]
+|{{MEX football}}||'''2''' - 1||{{PAN football}}
+|{{CAN football}}||'''2''' - 1||{{USA football}}
+|-
+|[[Ligue des nations de la CONCACAF 2026-2027|2026-2027]]<br/><small>([[Phase finale de la Ligue des nations de la CONCACAF 2026-2027|Phase finale]])</small>||{{USA}}<br/>[[SoFi Stadium|Inglewood]]
+|{{-d}}||-||{{-d}}
+|{{-d}}||-||{{-d}}
+|}
+</center>
+
+== Fin ==
