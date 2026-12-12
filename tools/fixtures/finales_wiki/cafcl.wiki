@@ -1,0 +1,145 @@
+=== Palmarès par édition ===
+La première finale de [[1965 en football|1965]] s'est déroulée en un seul match sur terrain neutre. Durant les éditions qui ont suivi, les finales se sont déroulées en matchs aller et retour. À partir de 2020, la finale se joue sur un seul match<ref name=":0">{{Lien web |titre=Les finales de la Ligue des champions CAF et de la Coupe de la Confédération se joueront sur un match |url=https://www.rfi.fr/fr/afrique-foot/20190717-finales-ligue-champions-caf-coupe-confederation-joueront-match |site=RFI |date=17 juillet 2019}}</ref>. Le {{date|3 juillet 2022}}, la confédération africaine de football décide de revenir au format des finales aller-retour.
+
+{| class="wikitable alternance" style="font-size:95%;"
+|+Palmarès par édition
+! scop=col| N°
+! scop=col| Édition
+! scop=col style="background:{{fc|or}}"| Vainqueur
+! scop="col" | Score
+! style="background:{{fc|argent}}" scop="col" | Finaliste
+! scop=col| Lieu de la finale
+|-
+! scop=col colspan="7" style="background:#CCCCCC"| Coupe des clubs champions africains
+|-
+| 1|| [[Coupe des clubs champions africains 1964-1965|1964-65]] || {{CMR-d}} [[Oryx Douala]] || align="center" | 2-1 || {{MLI-d}} [[Stade malien]]|| [[Accra]], [[Ghana]] 
+|-
+| 2|| [[Coupe des clubs champions africains 1966|1966]] || {{CIV-d}} [[Stade d'Abidjan]] || align="center" | 1-3, puis 4-1 || {{MLI-d}} [[AS Real Bamako]] || [[Bamako]], puis [[Abidjan]] 
+|-
+| 3|| [[Coupe des clubs champions africains 1967|1967]] || {{COD (1966-1971)-d}} [[Tout Puissant Mazembe|TP Mazembe]] || align="center" | 1-1, puis 2-2<br><small>(forfait)</small> || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko]] || [[Kumasi]], puis [[Kinshasa]] 
+|-
+| 4|| [[Coupe des clubs champions africains 1968|1968]] || {{COD (1966-1971)-d}} [[Tout Puissant Mazembe|TP Mazembe]] (2) || align="center" | 5-0, puis 1-4 || {{TOG-d}} [[Étoile Filante de Lomé]] || [[Kinshasa]], puis [[Lomé]] 
+|-
+| 5|| [[Coupe des clubs champions africains 1969|1969]] || {{EGY-d}} [[Ismaily SC]] || align="center" | 2-2, puis 3-1 || {{COD (1966-1971)-d}} [[Tout Puissant Mazembe|TP Mazembe]] || [[Kinshasa]], puis [[Le Caire]] 
+|-
+| 6|| [[Coupe des clubs champions africains 1970|1970]] || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko]] || align="center" | 1-1, puis 2-1 || {{COD (1966-1971)-d}} [[Tout Puissant Mazembe|TP Mazembe]] || [[Kumasi]], puis [[Kinshasa]] 
+|-
+| 7|| [[Coupe des clubs champions africains 1971|1971]] || {{CMR-d}} [[Canon Yaoundé]] || align="center" | 3-0, 0-2, puis 1-0 || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko]] || [[Kumasi]], puis [[Yaoundé]] 
+|-
+| 8|| [[Coupe des clubs champions africains 1972|1972]] || {{GUI-d}} [[Hafia FC]] || align="center" | 4-2, puis 3-2 || {{UGA-d}} [[Simba FC]] || [[Conakry]], puis [[Kampala]] 
+|-
+| 9|| [[Coupe des clubs champions africains 1973|1973]] || {{ZAI-d}} [[AS Vita Club]] || align="center" | 2-4, puis 3-0 || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko]] || [[Kumasi]], puis [[Kinshasa]] 
+|-
+| 10|| [[Coupe des clubs champions africains 1974|1974]] || {{CGO-d}} [[CARA Brazzaville]] || align="center" | 4-2, puis 2-1 || {{EGY-d}} [[Ghazl El Mahallah]] || [[Brazzaville]], puis [[Mahalla]] 
+|-
+| 11|| [[Coupe des clubs champions africains 1975|1975]] || {{GUI-d}} [[Hafia FC]] (2) || align="center" | 1-0, puis 2-1 || {{NGA-d}} [[Enugu Rangers]] || [[Conakry]], puis [[Lagos (Nigeria)|Lagos]] 
+|-
+| 12|| [[Coupe des clubs champions africains 1976|1976]] || {{ALG-d}} [[Mouloudia Club Alger (football)|MC Alger]] || align="center" | 0-3, puis 3-0 (3 - 1 {{tab (football)}}) || {{GUI-d}} [[Hafia FC]] || [[Conakry]], puis [[Alger]] 
+|-
+| 13|| [[Coupe des clubs champions africains 1977|1977]] || {{GUI-d}} [[Hafia FC]] (3) || align="center" | 1-0, puis 3-2 || {{GHA-d}} [[Hearts of Oak Sporting Club|Hearts of Oak]] || [[Accra]], puis [[Conakry]] 
+|-
+| 14|| [[Coupe des clubs champions africains 1978|1978]] || {{CMR-d}} [[Canon Yaoundé]] (2) || align="center" | 0-0, puis 2-0 || {{GUI-d}} [[Hafia FC]] || [[Conakry]], puis [[Yaoundé]] 
+|-
+| 15|| [[Coupe des clubs champions africains 1979|1979]] || {{CMR-d}} [[Union Douala]] || align="center" | 0-1, puis 1-0 (5 - 3 {{tab (football)}}) || {{GHA-d}} [[Hearts of Oak Sporting Club|Hearts of Oak]] || [[Accra]], puis [[Le Caire]] 
+|-
+| 16|| [[Coupe des clubs champions africains 1980|1980]] || {{CMR-d}} [[Canon Yaoundé]] (3) || align="center" | 2-2, puis 3-0 || {{ZAI-d}} [[AS Dragons]] || [[Garoua]], puis [[Kinshasa]] 
+|-
+| 17|| [[Coupe des clubs champions africains 1981|1981]] || {{ALG-d}} [[Jeunesse sportive de Kabylie|JS Kabylie]] || align="center" | 4-0, puis 1-0 || {{ZAI-d}} [[AS Vita Club]] || [[Tizi Ouzou]], puis [[Kinshasa]] 
+|-
+| 18|| [[Coupe des clubs champions africains 1982|1982]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]]|| align="center" | 3-0, puis 1-1 || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko FC]] || [[Le Caire]], puis [[Kumasi]] 
+|-
+| 19|| [[Coupe des clubs champions africains 1983|1983]] || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko FC]] (2) || align="center" | 0-0, puis 1-0 || {{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]|| [[Le Caire]], puis [[Kumasi]] 
+|-
+| 20|| [[Coupe des clubs champions africains 1984|1984]] || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]]|| align="center" | 2-0, puis 1-0 || {{NGA-d}} [[Shooting Stars Sports Club|Shooting Stars]]||[[Le Caire]], puis [[Lagos (Nigeria)|Lagos]] 
+|-
+| 21|| [[Coupe des clubs champions africains 1985|1985]] || {{MAR-d}} [[Association sportive des forces armées royales (football)|AS FAR]] || align="center" | 5-2, puis 1-1 || {{ZAI-d}} [[AS Dragons]] || [[Rabat]], puis [[Lubumbashi]] 
+|-
+| 22|| [[Coupe des clubs champions africains 1986|1986]] || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] (2) || align="center" | 2-0, puis 0-2 (4 - 2 {{tab (football)}}) || {{CIV-d}} [[Africa Sports National|Africa Sports]] || [[Le Caire]], puis [[Abidjan]] 
+|-
+| 23|| [[Coupe des clubs champions africains 1987|1987]] || {{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]] (2) || align="center" | 0-0, puis 2-0 ||  {{SUD-d}} [[Al Hilal Omdurman]]  || [[Khartoum]], puis [[Le Caire]] 
+|-
+| 24|| [[Coupe des clubs champions africains 1988|1988]] || {{ALG-d}} [[Entente sportive de Sétif|ES Sétif]] || align="center" | 0-1, puis 4-0 || {{NGA-d}} [[Heartland Football Club|Iwuanyanwu Nationale]] || [[Ibadan]], puis [[Constantine (Algérie)|Constantine]] 
+|-
+| 25|| [[Coupe des clubs champions africains 1989|1989]] || {{MAR-d}} [[Raja CA]] || align="center" | 1-0, puis 0-1 (4 - 2 {{tab (football)}}) || {{ALG-d}} [[Mouloudia Club d'Oran (football)|MC Oran]] || [[Casablanca]], puis [[Oran]] 
+|-
+| 26|| [[Coupe des clubs champions africains 1990|1990]] || {{ALG-d}} [[Jeunesse sportive de Kabylie|JS Kabylie]] (2) || align="center" | 1-0, puis 0-1 (5 - 3 {{tab (football)}}) || {{ZAM-d}} [[Nkana FC|Nkana Red Devils]] || [[Alger]], puis [[Lusaka]] 
+|-
+| 27|| [[Coupe des clubs champions africains 1991|1991]] || {{TUN-d}} [[Club africain (football)|Club africain]] || align="center" | 6-2, puis 1-1 || {{UGA-d}} [[Villa SC]] || [[Tunis]], puis [[Kampala]] 
+|-
+| 28|| [[Coupe des clubs champions africains 1992|1992]] || {{MAR-d}} [[Wydad Athletic Club (football)|Wydad AC]] || align="center" | 2-0, puis 0-0 || {{SUD-d}} [[Al Hilal Omdurman]] || [[Casablanca]], puis [[Khartoum]] 
+|-
+| 29|| [[Coupe des clubs champions africains 1993|1993]] || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] (3) || align="center" | 0-0, puis 0-0 (7 - 6 {{tab (football)}})  || {{GHA-d}} [[Asante Kotoko Football Club|Asante Kotoko]] || [[Kumasi]], puis [[Le Caire]] 
+|-
+| 30|| [[Coupe des clubs champions africains 1994|1994]] || {{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] || align="center" | 0-0, puis 3-1 || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] || [[Le Caire]], puis [[Tunis]] 
+|-
+| 31|| [[Coupe des clubs champions africains 1995|1995]] || {{RSA-d}} [[Orlando Pirates Football Club|Orlando Pirates]] || align="center" | 2-2, puis 1-0 || {{CIV-d}} [[ASEC Mimosas]] || [[Johannesbourg]], puis [[Abidjan]] 
+|-
+| 32|| [[Coupe des clubs champions africains 1996|1996]] || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] (4) || align="center" | 1-2, puis 2-1 (5 - 4 {{tab (football)}}) ||  {{NGA-d}} [[Shooting Stars Sports Club|Shooting Stars]] || [[Ibadan]], puis [[Le Caire]] 
+|-
+! scop=col colspan="7" style="background:#CCCCCC"| Ligue des champions de la CAF
+|-
+| 33|| [[Ligue des Champions de la CAF 1997|1997]] || {{MAR-d}} [[Raja Club Athletic|Raja CA]] (2) || align="center" |[[Finale de la Ligue des champions de la CAF 1997|0-1, puis 1-0]] (5 - 4 {{tab (football)}})  || {{GHA-d}} [[Ashanti Gold Sporting Club|Ashanti Gold SC]]|| [[Obuasi]], puis [[Casablanca]] 
+|-
+| 34|| [[Ligue des champions de la CAF 1998|1998]] || {{CIV-d}} [[ASEC Mimosas]] || align="center" | [[Finale de la Ligue des champions de la CAF 1998|0-0, puis 4-2]] || {{ZIM-d}} [[Dynamos Football Club (Zimbabwe)|Dynamos FC]] || [[Harare]], puis [[Abidjan]] 
+|-
+| 35|| [[Ligue des Champions de la CAF 1999|1999]] || {{MAR-d}} [[Raja CA]] (3) || align="center" | [[Finale de la Ligue des champions de la CAF 1999|0-0, puis 0-0]] (4 - 3 {{tab (football)}}) ||{{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] || [[Casablanca]], puis [[Tunis]] 
+|-
+| 36|| [[Ligue des Champions de la CAF 2000|2000]] || {{GHA-d}} [[Hearts of Oak Sporting Club|Hearts of Oak]] || align="center" | 2-1, puis 3-1 || {{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] || [[Tunis]], puis [[Accra]] 
+|-
+| 37|| [[Ligue des Champions de la CAF 2001|2001]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (3) || align="center" | 1-1, puis 3-0 || {{RSA-d}} [[Mamelodi Sundowns Football Club|Mamelodi Sundowns]] || [[Pretoria]], puis [[Le Caire]] 
+|-
+| 38|| [[Ligue des Champions de la CAF 2002|2002]] || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] (5) || align="center" | 0-0, puis 1-0 || {{MAR-d}} [[Raja Club Athletic|Raja CA]] || [[Casablanca]], puis [[Le Caire]] 
+|-
+| 39|| [[Ligue des Champions de la CAF 2003|2003]] || {{NGA-d}} [[Enyimba International Football Club|Enyimba FC]] || align="center" | 2-0, puis 0-1 || {{EGY-d}} [[Ismaily SC]] || [[Abuja]], puis [[Ismailia]] 
+|-
+| 40|| [[Ligue des Champions de la CAF 2004|2004]] || {{NGA-d}} [[Enyimba International Football Club|Enyimba FC]] (2) || align="center" | 1-2, puis 2-1 (5 - 3 {{tab (football)}}) ||{{TUN-d}} [[Étoile sportive du Sahel (football)|ES Sahel]] || [[Sousse]], puis [[Abuja]] 
+|-
+| 41|| [[Ligue des Champions de la CAF 2005|2005]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (4) || align="center" | 0-0, puis 3-0 || {{TUN-d}} [[Étoile sportive du Sahel (football)|ES Sahel]] || [[Sousse]], puis [[Le Caire]]
+|-
+| 42|| [[Ligue des Champions de la CAF 2006|2006]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (5) || align="center" | 1-1, puis 1-0 ||{{TUN-d}} [[Club sportif sfaxien (football)|CS Sfaxien]] ||[[Le Caire]], puis [[Tunis]] 
+|-
+| 43|| [[Ligue des Champions de la CAF 2007|2007]] || {{TUN-d}} [[Étoile sportive du Sahel (football)|ES Sahel]] || align="center" | 0-0, puis 3-1 || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]]|| [[Sousse]], puis [[Le Caire]] 
+|- 
+| 44|| [[Ligue des Champions de la CAF 2008|2008]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (6) || align="center" | 2-0, puis 2-2 || {{CMR-d}} [[Coton Sport Football Club de Garoua|Coton Sport]]|| [[Le Caire]], puis [[Garoua]] 
+|- 
+| 45|| [[Ligue des Champions de la CAF 2009|2009]] || {{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]] (3) || align="center" | 1-2, puis 1-0 || {{NGA-d}} [[Heartland Football Club|Heartland FC]]|| [[Owerri]], puis [[Lubumbashi]] 
+|-
+| 46|| [[Ligue des Champions de la CAF 2010|2010]] || {{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]] (4) || align="center" | 5-0, puis 1-1 ||{{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] ||  |[[Lubumbashi]], puis [[Tunis]] 
+|-
+| 47|| [[Ligue des Champions de la CAF 2011|2011]] || {{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] (2) || align="center" | 0-0, puis 1-0 || {{MAR-d}} [[Wydad Athletic Club (football)|Wydad AC]] || [[Casablanca]], puis [[Tunis]] 
+|-
+| 48|| [[Ligue des champions de la CAF 2012|2012]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (7) || align="center" | 1-1, puis 2-1 ||{{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] || [[Alexandrie]], puis [[Tunis]] 
+|-
+| 49|| [[Ligue des champions de la CAF 2013|2013]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (8) || align="center" | 1-1, puis 2-0 ||{{RSA-d}} [[Orlando Pirates Football Club|Orlando Pirates]] || [[Johannesbourg]], puis [[Le Caire]] 
+|-
+| 50|| [[Ligue des champions de la CAF 2014|2014]] || {{ALG-d}} [[Entente sportive de Sétif|ES Sétif]] (2) || align="center" | 2-2, puis 1-1 || {{COD-d}} [[AS Vita Club]] || [[Kinshasa]], puis [[Blida]] 
+|-
+| 51|| [[Ligue des champions de la CAF 2015|2015]] || {{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]] (5) || align="center" | 2-1, puis 2-0 || {{ALG-d}} [[Union sportive de la médina d'Alger|USM Alger]] ||[[Alger]], puis [[Lubumbashi]] 
+|-
+| 52|| [[Ligue des champions de la CAF 2016|2016]] || {{RSA-d}} [[Mamelodi Sundowns Football Club|Mamelodi Sundowns]] || align="center" | 3-0, puis 0-1 || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]] || [[Pretoria]], puis [[Alexandrie]] 
+|-
+| 53|| [[Ligue des champions de la CAF 2017|2017]] || {{MAR-d}} [[Wydad Athletic Club (football)|Wydad AC]] (2) || align="center" | 1-1, puis 1-0 || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]]|| [[Le Caire]], puis [[Casablanca]] 
+|-
+| 54|| [[Ligue des champions de la CAF 2018|2018]] || {{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] (3) || align="center" | 1-3, puis 3-0 || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]]|| [[Le Caire]], puis [[Tunis]] 
+|-
+|55|| [[Ligue des champions de la CAF 2019|2018-19]] || {{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] (4) || align="center" |1-1, puis 1-0 || {{MAR-d}} [[Wydad Athletic Club (football)|Wydad AC]] || [[Rabat]], puis [[Tunis]]
+|-
+| 56|| [[Ligue des champions de la CAF 2019-2020|2019-20]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (9) || align="center" | 2-1 || {{EGY-d}} [[Zamalek Sporting Club|Zamalek SC]]|| [[Le Caire]], [[Égypte]] 
+|-
+| 57|| [[Ligue des champions de la CAF 2020-2021|2020-21]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (10) || align="center" | 3-0 || {{ZAF-d}} [[Kaizer Chiefs Football Club|Kaizer Chiefs]] || [[Casablanca]], [[Maroc]]
+|-
+| 58|| [[Ligue des champions de la CAF 2021-2022|2021-22]] || {{MAR-d}} [[Wydad Athletic Club (football)|Wydad AC]] (3) || align="center" | 2-0 || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]]|| [[Casablanca]], [[Maroc]]
+|-
+|59
+|[[Ligue des champions de la CAF 2022-2023|2022-23]] || {{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (11) || align="center" | 2-1, puis 1-1 || {{MAR-d}} [[Wydad Athletic Club (football)|Wydad AC]] || [[Le Caire]], puis [[Casablanca]]
+|-
+|60
+|[[Ligue des champions de la CAF 2023-2024|2023-24]] ||{{EGY-d}} [[Al Ahly Sporting Club (football)|Al Ahly SC]] (12) || align="center" | 0-0, puis 1-0 ||{{TUN-d}} [[Espérance sportive de Tunis (football)|ES Tunis]] ||[[Tunis]], puis [[Le Caire]]
+|-
+|61
+|[[Ligue des champions de la CAF 2024-2025|2024-25]] ||{{EGY-d}} [[Pyramids FC]] || align="center" | 1-1, puis 2-1 || {{RSA-d}} [[Mamelodi Sundowns]] ||[[Pretoria]], puis [[Le Caire]]
+|-
+|62
+|[[Ligue des champions de la CAF 2025-2026|2025-26]] ||{{RSA-d}} [[Mamelodi Sundowns]] (2) || align="center" | 1-0, puis 1-1 || {{MAR-d}} [[Association sportive des forces armées royales (football)|AS FAR]] || [[Pretoria]], puis [[Rabat]]
+|}
+

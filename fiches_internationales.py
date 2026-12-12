@@ -66,6 +66,9 @@ JOURS_CACHE_EFFECTIFS = 7
 ESSAIS_WIKI = 2              # tentatives par requête Wikimedia (une réponse HTTP 429 attend `Retry-After`, jusqu'à 90 s)
 REGLE_CLUBS = 2              # version de la règle de rapprochement des clubs (1 : P31/P279* ; 2 : P31 direct) : un bloc d'une règle plus ancienne est refait
 PAUSE_RECHERCHE = 1.0        # entre deux recherches Wikidata de nom de club (Wikimedia répond HTTP 429 au-delà)
+SLUGS_ESPN = {"cdm": "fifa.world", "euro": "uefa.euro", "ldn": "uefa.nations", "cdmc": "fifa.cwc", "ci": "fifa.intercontinental_cup",
+              "cafcl": "caf.champions", "cafcc": "caf.confed", "can": "caf.nations", "lib": "conmebol.libertadores",
+              "sud": "conmebol.sudamericana", "copa": "conmebol.america"}   # = `espn` de internationales.COMPETITIONS (copie)
 UEFA_COMP = {"cdm": 17, "euro": 3, "ldn": 2014}          # = internationales.COMPETITIONS (copie : ce module n'importe pas le collecteur)
 POURCENTAGES = {"ball_possession", "passes_accuracy", "ppda"}   # moyennes (jamais additionnées)
 MAXIMUMS = {"top_speed"}                                          # records (maximum)
@@ -1016,7 +1019,7 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
     raw = entrees_joueurs(matchs)
     info_espn: Dict[str, Dict[Tuple[str, str], Dict[str, str]]] = defaultdict(dict)
     for m in matchs:
-        slug = {"cdm": "fifa.world", "euro": "uefa.euro", "ldn": "uefa.nations", "cdmc": "fifa.cwc", "ci": "fifa.intercontinental_cup"}.get(m["comp"], "")
+        slug = SLUGS_ESPN.get(m["comp"], "")
         for pid, p in m["joueurs"].items():
             if pid in raw and pid.startswith("espn-") and p["cote"] in ("home", "away") and m[p["cote"]]["espn_id"] and slug:
                 info_espn[pid][(m["comp"], m[p["cote"]]["cle"])] = {"slug": slug, "espn_id": m[p["cote"]]["espn_id"]}

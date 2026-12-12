@@ -34,6 +34,7 @@
       --accent-cdf: #60a5fa; --accent-tdc: #fcd34d;
       /* Compétitions internationales : sélections (CdM, Euro, Ligue des nations) et compétitions mondiales de clubs */
       --accent-cdm: #f472b6; --accent-euro: #818cf8; --accent-ldn: #2dd4bf; --accent-cdmc: #e0a96d; --accent-ci: #c4b5fd; --accent-ccc: #fb923c; --accent-gold: #facc15; --accent-cnl: #34d399;
+      --accent-cafcl: #f59e0b; --accent-cafcc: #a3e635; --accent-can: #22c55e; --accent-lib: #eab308; --accent-sud: #60a5fa; --accent-copa: #38bdf8;
       --zone-ucl: #38bdf8;
       --zone-uel: #fb923c;
       --zone-uecl: #34d399;
@@ -1632,12 +1633,16 @@
       por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League (Belgique)', tur: 'Süper Lig', aut: 'Bundesliga (Autriche)',
       gre: 'Super League (Grèce)', nor: 'Eliteserien', cdf: 'Coupe de France', tdc: 'Trophée des champions',
       cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', cdmc: 'Coupe du monde des clubs', ci: 'Coupe intercontinentale',
-      ccc: 'Coupe des champions de la CONCACAF', gold: 'Gold Cup', cnl: 'Ligue des nations de la CONCACAF' };
+      ccc: 'Coupe des champions de la CONCACAF', gold: 'Gold Cup', cnl: 'Ligue des nations de la CONCACAF',
+      cafcl: 'Ligue des champions de la CAF', cafcc: 'Coupe de la Confédération de la CAF', can: "Coupe d'Afrique des nations",
+      lib: 'Copa Libertadores', sud: 'Copa Sudamericana', copa: 'Copa América' };
     const COMP_NAMES = { ucl: 'LDC', uel: 'Ligue Europa', uecl: 'Ligue Conférence', cdmc: 'CdM des clubs', ci: 'Intercontinentale',
-      cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', ccc: 'Champions Cup', gold: 'Gold Cup', cnl: 'LdN CONCACAF' };
+      cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', ccc: 'Champions Cup', gold: 'Gold Cup', cnl: 'LdN CONCACAF',
+      cafcl: 'LdC CAF', cafcc: 'C. Confédération', can: 'CAN', lib: 'Libertadores', sud: 'Sudamericana', copa: 'Copa América' };
     // Compétitions internationales (étape 2) : sélections (espace propre) et compétitions mondiales de clubs (rangées avec les coupes d'Europe)
-    const SEL_KEYS = ['cdm', 'euro', 'ldn', 'gold', 'cnl'];   // gold / cnl : CONCACAF (plateforme officielle, accord du 12/12/2026)
-    const CLUB_MONDE = ['cdmc', 'ci', 'ccc'];
+    // gold / cnl / ccc : CONCACAF (plateforme officielle, accord du 12/12/2026) ; can / copa / cafcl / cafcc / lib / sud : CAF et CONMEBOL (FIFA + ESPN, 12/12/2026)
+    const SEL_KEYS = ['cdm', 'euro', 'ldn', 'can', 'copa', 'gold', 'cnl'];
+    const CLUB_MONDE = ['cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'ccc'];
     const INTL_KEYS = [...SEL_KEYS, ...CLUB_MONDE];
     const COUPES_KEYS = [...COMP_KEYS, ...CLUB_MONDE];
     const estIntl = (k) => INTL_KEYS.includes(k);
@@ -2249,7 +2254,7 @@
     const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR' };
     const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, NOR: 14, AUT: 17 };
     const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : toujours en bas, dans cet ordre
-    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'ccc'];
+    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'ccc'];
     const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
     let coefPays = null;   // {rangs, maj, source: 'fichier' | 'repli'}
     async function chargerCoefficients() {
@@ -2290,7 +2295,8 @@
     const ESPN_LOGO_CLAIR = (id) => `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500/${id}.png&w=64&h=64`; // pas de variante « dark » chez ESPN
     const LOGO_COMP = { ucl: ESPN_LOGO(2), uel: ESPN_LOGO(2310), uecl: ESPN_LOGO(20296), cdmc: ESPN_LOGO(1932), cdm: ESPN_LOGO(4), euro: ESPN_LOGO(74),
       ldn: ESPN_LOGO(2395), ci: 'https://api.fifa.com/api/v3/picture/tournaments-sq-4/292989',
-      ccc: ESPN_LOGO(2298), gold: ESPN_LOGO(59), cnl: ESPN_LOGO_CLAIR(2406) };
+      ccc: ESPN_LOGO(2298), gold: ESPN_LOGO(59), cnl: ESPN_LOGO_CLAIR(2406),
+      cafcl: ESPN_LOGO(2391), can: ESPN_LOGO(76), lib: ESPN_LOGO(58), sud: ESPN_LOGO(1208), copa: ESPN_LOGO(83) };   // Coupe de la Confédération : aucun logo chez ESPN
     // Le logo FIFA n'existe qu'en PNG sur fond blanc (aucune variante transparente ni sombre, vérifié le 11/12/2026) : détouré au chargement
     // dans un canevas (CORS « * » de l'API FIFA) : blanc -> transparent (bords adoucis), texte bleu marine -> clair pour le fond sombre ; résultat
     // gardé en mémoire. Échec (canevas indisponible) : image d'origine, coins arrondis.
@@ -2322,7 +2328,9 @@
     const SIGLES_COMP = { ucl: 'ldc c1 champions league', uel: 'c3 europa league', uecl: 'c4 conference league', cdmc: 'cdm des clubs club world cup mondial des clubs',
       ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1', fl2: 'l2', cdf: 'cdf', tdc: 'tdc supercoupe',
       pl: 'epl', liga: 'laliga', sa: 'calcio', bl: 'bundesliga', ned: 'pays-bas', por: 'liga portugal',
-      ccc: 'concacaf champions cup ligue des champions', gold: 'concacaf gold cup', cnl: 'concacaf nations league' };
+      ccc: 'concacaf champions cup ligue des champions', gold: 'concacaf gold cup', cnl: 'concacaf nations league',
+      cafcl: 'caf champions league afrique', cafcc: 'caf confederation cup afrique', can: 'can afcon afrique africa cup of nations',
+      lib: 'conmebol libertadores amerique du sud', sud: 'conmebol sudamericana amerique du sud', copa: 'conmebol copa america amerique du sud' };
     const normRech = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     let rechComp = '';
     function compCorrespond(k, q) {
@@ -3271,6 +3279,7 @@
       sa: 'ita.1', bl: 'ger.1', por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1',
       cdm: 'fifa.world', euro: 'uefa.euro', ldn: 'uefa.nations', cdmc: 'fifa.cwc', ci: 'fifa.intercontinental_cup',
       ccc: 'concacaf.champions', gold: 'concacaf.gold', cnl: 'concacaf.nations.league',
+      cafcl: 'caf.champions', cafcc: 'caf.confed', can: 'caf.nations', lib: 'conmebol.libertadores', sud: 'conmebol.sudamericana', copa: 'conmebol.america',
       cdf: 'fra.coupe_de_france', tdc: 'fra.super_cup' };
     // Actions Opta complètes (~1 400-1 900 par match) : seulement l'API core d'ESPN (le résumé n'en donne que ~100). En-tête CORS « * » vérifié
     // le 11/12/2026 (OPTIONS inutile : requête simple). Championnats à flux d'actions réduit (= ligues.py `flux: reduit`) : pas de momentum.
@@ -3764,7 +3773,7 @@
       return d;
     }
     // ===== PALMARÈS DES FINALES (Wikipédia : coupes/palmares/<cdf|cdmc|ci>.json, finales_wiki.py) =====
-    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'], FINALES_INTL = ['ccc', 'gold', 'cnl'];
+    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'], FINALES_INTL = ['ccc', 'gold', 'cnl', 'cafcl', 'cafcc', 'can', 'lib', 'sud', 'copa'];
     // Palmarès Wikipédia d'une compétition sans historique de matchs (CONCACAF) : équipes les plus titrées + éditions (époque, finale ou poule finale)
     function palmaresWikiHtml(k, d) {
       const sel = estSelection(k);

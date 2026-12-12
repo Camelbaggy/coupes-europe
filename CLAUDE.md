@@ -597,6 +597,21 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   sélections : `acronymName`), noms français des sélections `PAYS_FR`. Jamais nommées dans la notification commune ; aucune alerte en direct. `run_internationales.EDITIONS` : ccc 2027 / 2026, cnl 2027 / 2025,
   gold 2025. Page : `CLUB_MONDE` / `CLUBS_INTL_KEYS` (ccc), `SEL_KEYS` (gold, cnl), logos ESPN 2298 / 59 / 2406, direct ESPN `concacaf.champions` / `concacaf.gold` / `concacaf.nations.league`.
   Tests : `python concacaf.py --test` (fixtures réelles allégées `tools/fixtures/concacaf/` : finale CC 2026, listes CC 2026 et Gold Cup 2023) ; `python concacaf.py --liste ccc:2026`.
+- **CAF et CONMEBOL par la FIFA + ESPN** (demande du propriétaire du 12/12/2026, en attendant un accès serveur aux données Opta des confédérations) : `cafcl` (Ligue des champions de la CAF,
+  FIFA `cse5oqqt2pzfcy8uz6yz3tkbj`), `cafcc` (Coupe de la Confédération, `bx57cmq1edfq53ckfk791supi`), `can` (Coupe d'Afrique des nations, 400132623), `lib` (Copa Libertadores, 2000001035),
+  `sud` (Copa Sudamericana, 2000001042), `copa` (Copa América, 400125862) dans `internationales.COMPETITIONS` (identifiants FIFA récents = chaînes) ; détail ESPN (`caf.champions`, `caf.confed`,
+  `caf.nations`, `conmebol.libertadores`, `conmebol.sudamericana`, `conmebol.america`) : flux réduit (13-300 actions) SAUF la Libertadores (flux Opta complet : momentum, notes). Secondaires : jamais nommées
+  dans la notification, aucune alerte en direct. Édition : `cafcl` / `cafcc` = année de FIN (`edition_saison`, saison FIFA « 2026/2027 » cherchée par `AAAA-1/AAAA`, saison ESPN des classements = année de début) ;
+  CAN = année du nom (CAN 2025 jouée jusqu'au 18/01/2026 : `run_internationales.ANNEES_PRECEDENTES`). Tours FIFA ramenés aux libellés communs (`TOURS_FIFA_FR`) ; tours préliminaires = phase `qualification`
+  (`QUALIF_FIFA`) ; statut FIFA 9 = « Forfait » (jamais compté ni « à venir » ; score attribué gardé à part, `score_forfait`). **Liste FIFA figée** (CAF : plus mise à jour après les tours préliminaires,
+  constaté le 12/12/2026) : `espn_liste` -> `entrees_espn` lit ESPN `scoreboard?dates=AAAAMM` (un mois par requête, l'intervalle de dates n'est pas servi ; cache 10 min par processus) et ajoute les matchs
+  ABSENTS de la FIFA (`source: "espn"`, tour d'après le slug ESPN, `TOURS_ESPN`) ; un événement rapproché d'un match FIFA (deux équipes, ou une seule + jour ±1 + même score : `meme_match_fifa`, un seul candidat)
+  ne crée rien mais complète le match FIFA resté « à venir » (`score_source: "ESPN"`) ; un match FIFA « à venir » depuis plus de 3 jours et absent d'ESPN est retiré. **Classements de groupe** = ESPN CONTRÔLÉ
+  (`classement_concorde` : matchs joués / 2 et buts marqués = nos matchs de groupe terminés + forfaits ; sinon non publié). **Palmarès** de toutes les éditions = Wikipédia (`finales_wiki.PAGES` : `cafcl`
+  62 éditions depuis 1965, `cafcc` 23, `lib` 67, `sud` 25 ; `can` 35 et `copa` 48 (sélections : drapeau `{{XXX-d}}` + lien « Équipe de … », code d'ÉPOQUE tel quel (UAR, ZAI), code d'un drapeau en image lu sur
+  les autres rangées de la page, `CODES_WIKI` NGR / BUR / LBA ; vainqueur en gras obligatoire, édition future ignorée ; score en italique = poule finale ; Copa América 1959 : deux éditions ; époques
+  « Championnat sud-américain » jusqu'en 1967)). Page : `CLUB_MONDE` / `CLUBS_INTL_KEYS` (lib, sud, cafcl, cafcc), `SEL_KEYS` (can, copa), logos ESPN (2391, 76, 58, 1208, 83 ; Coupe de la Confédération sans logo).
+  Fixture : `tools/fixtures/continentales/` ; palmarès : `tools/fixtures/finales_wiki/{cafcl,cafcc,can,lib,sud,copa}.wiki`.
 - À faire (étude § 5) : résumés (IA pour les nouveaux matchs de la France, déterministes pour les anciens), classements de groupe des éditions passées (à publier côté Python), éliminatoires de
   l'Euro 2028 / Coupe du monde 2030 dès leur publication.
 

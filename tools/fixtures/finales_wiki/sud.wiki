@@ -1,0 +1,167 @@
+== Palmarès ==
+
+{| class="wikitable alternance" style="text-align:center"
+|- bgcolor={{Foot couleur|Amérique du Sud titre}}
+! rowspan=2 scope="col" | Édition
+|- bgcolor={{Foot couleur|Amérique du Sud titre}}
+! scope="col" style="background:{{fc|or}}" | Vainqueur
+! scope="col" | Score
+! scope="col" style="background:{{fc|argent}}" | Finaliste
+! scope="col" | Lieu(x) de la finale
+|-
+|[[Copa Sudamericana 2002|2002]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético San Lorenzo de Almagro|San Lorenzo]]''' 
+|4 - 0<br />0 - 0 
+|style="text-align:left"|{{COL-d}} [[Corporación Deportiva Club Atlético Nacional|Atlético Nacional]]
+|style="text-align:left"|{{COL-d}} [[Complexe sportif Atanasio-Girardot|Estadio Atanasio-Girardot]] ([[Medellín]])<br />{{ARG-d}} [[Stade Pedro-Bidegain|Estadio Pedro Bidegain]] ([[Buenos Aires]])
+|- 
+|[[Copa Sudamericana 2003|2003]]
+|style="text-align:left"|{{PER-d}} '''[[Cienciano del Cusco]]'''
+|3 - 3<br />1 - 0
+|style="text-align:left"|{{ARG-d}} [[Club Atlético River Plate|River Plate]]
+|style="text-align:left"|{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Antonio V. Liberti]] ([[Buenos Aires]])<br />{{PER-d}} [[Estadio Monumental Virgen de Chapi|Estadio de la UNSA]] ([[Arequipa]])
+|-
+|[[Copa Sudamericana 2004|2004]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]'''
+|0 - 1<br />2 - 0 
+|style="text-align:left"|{{BOL-d}} [[Club Bolívar|Bolívar]]
+|style="text-align:left"|{{BOL-d}} [[Estadio Hernando Siles]] ([[La Paz]])<br />{{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])
+|- 
+|[[Copa Sudamericana 2005|2005]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]'''
+|1 - 1 <br /> 1 - 1 (tab 4-3) 
+|style="text-align:left"|{{MEX-d}} [[Club Universidad Nacional|UNAM Pumas]]
+|style="text-align:left"|{{MEX-d}} [[Stade olympique universitaire (Mexico)|Estadio Olímpico Universitario]] ([[Mexico]])<br />{{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])
+|-
+|[[Copa Sudamericana 2006|2006]]
+|style="text-align:left"|{{MEX-d}} '''[[Club de Fútbol Pachuca|Pachuca]]'''
+|1 - 1<br />2 - 1
+|style="text-align:left"|{{CHI-d}} [[Club Social y Deportivo Colo-Colo|Colo-Colo]]
+|style="text-align:left"|{{MEX-d}} [[Estadio Hidalgo]] ([[Pachuca]])<br />{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|- 
+|[[Copa Sudamericana 2007|2007]]
+|style="text-align:left"|{{ARG-d}} '''[[Arsenal de Sarandi|Arsenal]]'''
+|3 - 2<br />1 - 2
+|style="text-align:left"|{{MEX-d}} [[Club América|América]]
+|style="text-align:left"|{{MEX-d}} [[Stade Azteca|Estadio Azteca]] ([[Mexico]])<br />{{ARG-d}} [[Stade Président Juan Domingo Perón|Estadio Juan Domingo Perón]] ([[Avellaneda]])
+|-
+|[[Copa Sudamericana 2008|2008]]
+|style="text-align:left"|{{BRA-d}} '''[[Sport Club Internacional|Internacional]]'''
+|1 - 0<br />1 - 1 ap
+|style="text-align:left"|{{ARG-d}} [[Estudiantes de La Plata|Estudiantes]]
+|style="text-align:left"|{{ARG-d}} [[Stade Ciudad de La Plata|Estadio Ciudad de La Plata]] ([[La Plata]])<br />{{BRA-d}} [[Stade José-Pinheiro-Borda|Estádio Beira-Rio]] ([[Porto Alegre]])
+|- 
+|[[Copa Sudamericana 2009|2009]]
+|style="text-align:left"|{{ECU-d}} '''[[Liga Deportiva Universitaria de Quito|LDU Quito]]'''
+|5 - 1<br />0 - 3
+|style="text-align:left"|{{BRA-d}} [[Fluminense Football Club|Fluminense]]
+|style="text-align:left"|{{ECU-d}} [[Stade de Liga Deportiva Universitaria|Casa Blanca]] ([[Quito]])<br />{{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])
+|-
+|[[Copa Sudamericana 2010|2010]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]'''
+|3 - 1<br />0 - 2 (tab 5-3)
+|style="text-align:left"|{{BRA-d}} [[Goiás Esporte Clube|Goiás]]
+|style="text-align:left"|{{BRA-d}} [[Stade Serra-Dourada|Estádio Serra-Dourada]] ([[Goiânia]])<br />{{ARG-d}}   ([[Avellaneda]])
+|- 
+|[[Copa Sudamericana 2011|2011]]
+|style="text-align:left"|{{CHI-d}} '''[[Corporación de Fútbol de la Universidad de Chile|Universidad de Chile]]'''
+|3 - 0<br />1 - 0
+|style="text-align:left"|{{ECU-d}} [[Liga Deportiva Universitaria de Quito|LDU Quito]]
+|style="text-align:left"|{{ECU-d}} [[Stade de Liga Deportiva Universitaria|Casa Blanca]] ([[Quito]])<br />{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|[[Copa Sudamericana 2012|2012]]
+|style="text-align:left"|{{BRA-d}} '''[[São Paulo Futebol Clube|São Paulo]]'''
+||2 - 0<br />0 - 0
+|style="text-align:left"|{{ARG-d}} [[Club Atlético Tigre|Tigre]]
+|style="text-align:left"|{{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])<br />{{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])
+|- 
+|[[Copa Sudamericana 2013|2013]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético Lanús|Lanús]]'''
+||1 - 1<br />2 - 0
+|style="text-align:left"|{{BRA-d}} [[Associação Atlética Ponte Preta|Ponte Preta]]
+|style="text-align:left"|{{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])<br />{{ARG-d}} [[Stade Ciudad de Lanús - Néstor Díaz Pérez|Estadio Ciudad de Lanús]] ([[Lanús]])
+|-
+|[[Copa Sudamericana 2014|2014]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético River Plate|River Plate]]'''
+||1 - 1<br />2 - 0
+|style="text-align:left"|{{COL-d}} [[Corporación Deportiva Club Atlético Nacional|Atlético Nacional]]
+|style="text-align:left"|{{COL-d}} [[Complexe sportif Atanasio-Girardot|Estadio Atanasio-Girardot]] ([[Medellín]])<br />{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Antonio V. Liberti]] ([[Buenos Aires]])
+|- 
+|[[Copa Sudamericana 2015|2015]]
+|style="text-align:left"|{{COL-d}} '''[[Club Independiente Santa Fe|Santa Fe]]'''
+||0 - 0<br />0 - 0 (tab 3-1)
+|style="text-align:left"|{{ARG-d}} [[Club Atlético Huracán|Huracán]]
+|style="text-align:left"|{{ARG-d}} [[Stade Tomás-Adolfo-Ducó|Estadio Tomás-Adolfo-Ducó]] ([[Buenos Aires]])<br />{{COL-d}} [[Stade Nemesio Camacho El Campín|Estadio El Campín]] ([[Bogotá]])
+|-
+|[[Copa Sudamericana 2016|2016]]
+|style="text-align:left"|{{BRA-d}} '''[[Associação Chapecoense de Futebol|Chapecoense]]'''
+|—{{note|groupe=n|''Vainqueur désigné pour cause exceptionnelle''}}
+|style="text-align:left"|{{COL-d}} [[Corporación Deportiva Club Atlético Nacional|Atlético Nacional]]
+|style="text-align:left"|{{COL-d}} [[Complexe sportif Atanasio-Girardot|Estadio Atanasio-Girardot]] ([[Medellín]])<br />{{BRA-d}} [[Stade Major-Antônio-Couto-Pereira|Estádio Couto Pereira]] ([[Curitiba]])
+|- 
+|[[Copa Sudamericana 2017|2017]]
+|style="text-align:left"|{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' 
+||2 - 1<br />1 - 1
+|style="text-align:left"|{{BRA-d}} [[Clube de Regatas do Flamengo|Flamengo]]
+|style="text-align:left"|{{ARG-d}} [[Stade Libertadores de América|Estadio Libertadores de América]] ([[Avellaneda]])<br />{{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])
+|-
+|[[Copa Sudamericana 2018|2018]]
+|style="text-align:left"|{{BRA-d}} '''[[Club Athletico Paranaense|Athletico Paranaense]]''' 
+||1 - 1<br />1 - 1 (tab 4-3)
+|style="text-align:left"|{{COL-d}} [[Atlético Junior]]
+|style="text-align:left"|{{COL-d}} [[Stade Metropolitano Roberto Meléndez|Estadio Metropolitano]] ([[Barranquilla]])<br />{{BRA-d}} [[Stade Joaquim-Américo-Guimarães|Arena da Baixada]] ([[Curitiba]])
+|-
+! colspan="6" |Finale unique
+|-
+|-
+|[[Copa Sudamericana 2019|2019]]
+|style="text-align:left"|{{ECU-d}} '''[[Independiente del Valle]]''' 
+|3 - 1 
+|style="text-align:left"|{{ARG-d}} [[Club Atlético Colón|CA Colón]]
+|style="text-align:left"|{{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asuncion]])
+|-
+|[[Copa Sudamericana 2020|2020]]
+|style="text-align:left"|{{ARG-d}} '''[[Defensa y Justicia]]''' 
+| 3 - 0 
+|style="text-align:left"|{{ARG-d}} [[Club Atlético Lanús|Lanús]] 
+|style="text-align:left"|{{ARG-d}} [[Stade Mario-Alberto-Kempes|Estadio Mario Alberto Kempes]] ([[Córdoba (Argentine)|Córdoba]])
+|-
+|[[Copa Sudamericana 2021|2021]]
+|style="text-align:left"|{{BRA-d}} '''[[Club Athletico Paranaense|Athletico Paranaense]]''' 
+| 1 - 0
+|style="text-align:left"|{{BRA-d}} [[Red Bull Bragantino]]  
+|style="text-align:left"|{{URU-d}} [[Stade Centenario]] ([[Montevideo]])
+|- 
+|[[Copa Sudamericana 2022|2022]]
+|style="text-align:left"|{{ECU-d}} '''[[Independiente del Valle]]''' 
+| 2 - 0
+|style="text-align:left"|{{BRA-d}} [[São Paulo Futebol Clube|São Paulo]] 
+|style="text-align:left"|{{ARG-d}} [[Stade Mario Alberto Kempes|Estadio Mario Alberto Kempes]] ([[Córdoba (Argentine)|Córdoba]])
+|-
+|[[Copa Sudamericana 2023|2023]]
+|style="text-align:left"|{{ECU-d}} '''[[LDU Quito]]''' 
+| 1 - 1 (tab 4-3)
+|style="text-align:left"|{{BRA-d}} [[Fortaleza Esporte Clube|Fortaleza]]
+|style="text-align:left"|{{URU-d}} [[Stade Domingo Burgueño Miguel]] ([[Maldonado (ville)|Maldonado]])
+|-
+|[[Copa Sudamericana 2024|2024]]
+|style="text-align:left"|{{ARG-d}} '''[[Racing Club (Argentine)|Racing Club]]''' 
+|3 - 1
+|style="text-align:left"|{{BRA-d}} [[Cruzeiro Esporte Clube|Cruzeiro]]
+|style="text-align:left"|{{PAR-d}} [[Stade Général Pablo Rojas]] ([[Asuncion]])
+|-
+|[[Copa Sudamericana 2025|2025]]
+|style="text-align:left"| {{ARG-d}} '''[[Club Atlético Lanús|Lanús]]'''
+|0 - 0 (tab 5-4)
+|style="text-align:left"|{{BRA-d}} [[Clube Atlético Mineiro|Atlético Mineiro]]
+|style="text-align:left"|{{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asuncion]])
+|-
+|[[Copa Sudamericana 2026|2026]]
+|style="text-align:left"| {{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]'''
+|2 - 0
+|style="text-align:left"|{{BRA-d}}[[Clube Atlético Mineiro|Atlético Mineiro]] 
+|style="text-align:left"|{{COL-d}} [[Stade Metropolitano Roberto Meléndez|Estadio Metropolitano]] ([[Barranquilla]])
+|}
+
+<references group="n"/>
+

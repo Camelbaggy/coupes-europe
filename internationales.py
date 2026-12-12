@@ -25,10 +25,11 @@ les compétitions FIFA : année du tournoi (Coupe du monde des clubs 2025 -> 202
 
 import argparse
 import json
+import os
 import re
 import time
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import collector
 import espn
@@ -54,6 +55,21 @@ COMPETITIONS: Dict[str, Dict[str, Any]] = {
     "gold": {"nom": "Gold Cup", "court": "Gold Cup", "famille": "selections", "sdp": "gold", "confederation": "CONCACAF"},
     "cnl": {"nom": "Ligue des nations de la CONCACAF", "court": "LdN CONCACAF", "famille": "selections", "sdp": "cnl",
             "edition_saison": True, "confederation": "CONCACAF"},
+    # CAF et CONMEBOL (12/12/2026) : liste officielle FIFA (identifiants de compétition FIFA en chaînes pour les plus récentes) + détail ESPN
+    # (flux réduit sauf la Libertadores : flux Opta complet mesuré, 1 285 actions) ; secondaires comme la CONCACAF (jamais nommées dans la
+    # notification commune, aucune alerte en direct). Ligue des champions / Coupe de la Confédération : édition = année de FIN (« 2026/2027 » -> 2027).
+    "cafcl": {"nom": "Ligue des champions de la CAF", "court": "LdC CAF", "famille": "clubs", "fifa": ["cse5oqqt2pzfcy8uz6yz3tkbj"],
+              "espn": "caf.champions", "edition_saison": True, "confederation": "CAF", "espn_liste": True},
+    "cafcc": {"nom": "Coupe de la Confédération de la CAF", "court": "C. Confédération", "famille": "clubs", "fifa": ["bx57cmq1edfq53ckfk791supi"],
+              "espn": "caf.confed", "edition_saison": True, "confederation": "CAF", "espn_liste": True},
+    "can": {"nom": "Coupe d'Afrique des nations", "court": "CAN", "famille": "selections", "fifa": [400132623], "espn": "caf.nations",
+            "confederation": "CAF"},
+    "lib": {"nom": "Copa Libertadores", "court": "Libertadores", "famille": "clubs", "fifa": [2000001035], "espn": "conmebol.libertadores",
+            "confederation": "CONMEBOL"},
+    "sud": {"nom": "Copa Sudamericana", "court": "Sudamericana", "famille": "clubs", "fifa": [2000001042], "espn": "conmebol.sudamericana",
+            "confederation": "CONMEBOL"},
+    "copa": {"nom": "Copa América", "court": "Copa América", "famille": "selections", "fifa": [400125862], "espn": "conmebol.america",
+             "confederation": "CONMEBOL"},
 }
 SEUIL_FLUX_COMPLET = 500       # actions ESPN : au-dessous, ancien flux / actions clés seulement (mesuré : 20-290 contre 1 340-1 970)
 FIFA = "https://api.fifa.com/api/v3"
@@ -70,7 +86,10 @@ except Exception:  # pragma: no cover
 TOURS_ESPN = {"group-stage": ("Phase de groupes", "groupes"), "round-of-32": ("Seizièmes de finale", "finale"),
               "round-of-16": ("Huitièmes de finale", "finale"), "quarterfinals": ("Quarts de finale", "finale"),
               "semifinals": ("Demi-finales", "finale"), "3rd-place-match": ("Match pour la 3e place", "finale"),
-              "final": ("Finale", "finale")}
+              "final": ("Finale", "finale"),
+              # tours de qualification des coupes de clubs CAF / CONMEBOL (slugs ESPN mesurés le 12/12/2026)
+              "first-preliminary-round": ("1er tour préliminaire", "qualification"), "second-preliminary-round": ("2e tour préliminaire", "qualification"),
+              "first-stage": ("1er tour", "qualification"), "second-stage": ("2e tour", "qualification"), "third-stage": ("3e tour", "qualification")}
 
 
 def cle_ligue(comp: str) -> str:
@@ -111,7 +130,7 @@ def _fr_liste(v: Any) -> str:
 # ------------------------------------------------------------------------------
 # FIFA : liste officielle des matchs d'une édition
 # ------------------------------------------------------------------------------
-def fifa_saison(comp: str, edition: int) -> Optional[Tuple[int, str]]:
+def fifa_saison(comp: str, edition: int) -> Optional[Tuple[Any, str]]:
     """(identifiant de compétition FIFA, identifiant de saison) de l'édition : nom de saison contenant l'année (et le motif de la
     compétition quand l'identifiant FIFA en regroupe plusieurs, ex. 107 = Coupe du monde des clubs ET Coupe intercontinentale)."""
     motif = COMPETITIONS[comp].get("fifa_motif", "")
@@ -119,12 +138,15 @@ def fifa_saison(comp: str, edition: int) -> Optional[Tuple[int, str]]:
         d = fetch_json(f"{FIFA}/seasons?idCompetition={idc}&language=fr&count=100")
         for s in (d or {}).get("Results") or []:
             nom = _fr_liste(s.get("Name"))
-            if re.search(rf"\b{edition}\b", nom) and (not motif or motif.lower() in nom.lower()):
+            # saison à cheval (« 2026/2027 ») : l'édition est l'année de FIN, jamais l'année de début d'une autre saison
+            ok = (re.search(rf"\b{edition - 1}\s*[/-]\s*{edition}\b", nom) if COMPETITIONS[comp].get("edition_saison")
+                  else re.search(rf"\b{edition}\b", nom))
+            if ok and (not motif or motif.lower() in nom.lower()):
                 return idc, str(s.get("IdSeason"))
     return None
 
 
-def fifa_matchs(idc: int, ids: str) -> Optional[List[Dict[str, Any]]]:
+def fifa_matchs(idc: Any, ids: str) -> Optional[List[Dict[str, Any]]]:
     time.sleep(PAUSE_FIFA_S)
     d = fetch_json(f"{FIFA}/calendar/matches?language=fr&count=500&idCompetition={idc}&idSeason={ids}")
     if not isinstance(d, dict) or not isinstance(d.get("Results"), list):
@@ -132,7 +154,7 @@ def fifa_matchs(idc: int, ids: str) -> Optional[List[Dict[str, Any]]]:
     return d["Results"]
 
 
-STATUT_FIFA = {0: "Terminé", 1: "À venir", 3: "En cours", 4: "Abandonné", 7: "Reporté", 8: "Annulé", 12: "Programmé"}
+STATUT_FIFA = {0: "Terminé", 1: "À venir", 3: "En cours", 4: "Abandonné", 7: "Reporté", 8: "Annulé", 9: "Forfait", 12: "Programmé"}   # 9 : sans score
 
 
 def equipe_fifa(t: Optional[Dict[str, Any]], club: bool) -> Optional[Dict[str, Any]]:
@@ -151,7 +173,13 @@ def equipe_fifa(t: Optional[Dict[str, Any]], club: bool) -> Optional[Dict[str, A
 # en anglais, du match pour la 3e place, mesuré le 26/11/2026 sur la Coupe du monde 2026)
 TOURS_FIFA_FR = {"Bronze final": "Match pour la 3e place", "Match pour la troisième place": "Match pour la 3e place",
                  "Huitième de finale": "Huitièmes de finale", "Quart de finale": "Quarts de finale", "Demi-finale": "Demi-finales",
-                 "Seizième de finale": "Seizièmes de finale"}
+                 "Seizième de finale": "Seizièmes de finale",
+                 # CAF / CONMEBOL (libellés FIFA mesurés le 12/12/2026)
+                 "8èmes de finale": "Huitièmes de finale", "16èmes de finale": "Seizièmes de finale", "Match pour la 3ème place": "Match pour la 3e place",
+                 "1e Tour préliminaire": "1er tour préliminaire", "2e Tour préliminaire": "2e tour préliminaire", "2ème tour": "2e tour", "3ème tour": "3e tour"}
+# Tours de QUALIFICATION des coupes de clubs continentales (avant la phase de poules) : phase « qualification », jamais « finale »
+QUALIF_FIFA = {"cafcl": ("1er tour préliminaire", "2e tour préliminaire"), "cafcc": ("1er tour préliminaire", "2e tour préliminaire"),
+               "lib": ("1er tour", "2e tour", "3e tour"), "sud": ("1er tour",)}
 
 
 def entree_fifa(comp: str, m: Dict[str, Any]) -> Dict[str, Any]:
@@ -161,18 +189,22 @@ def entree_fifa(comp: str, m: Dict[str, Any]) -> Dict[str, Any]:
     stage = TOURS_FIFA_FR.get(stage, stage)
     groupe = _fr_liste(m.get("GroupName"))
     ko = not groupe
+    qualif = stage in QUALIF_FIFA.get(comp, ())
     statut = m.get("MatchStatus")
     h, a = equipe_fifa(m.get("Home"), club), equipe_fifa(m.get("Away"), club)
     fini = statut == 0 and m.get("HomeTeamScore") is not None and m.get("AwayTeamScore") is not None
     stade = m.get("Stadium") or {}
     return {"source": "fifa", "fifa_id": str(m.get("IdMatch")), "debut": m.get("Date") or "", "jour": jour_paris(m.get("Date") or ""),
-            "phase": "finale" if ko else "groupes", "tour": stage, "groupe": groupe or None,
+            "phase": "qualification" if qualif else ("finale" if ko else "groupes"), "tour": stage, "groupe": groupe or None,
             "home_team": h, "away_team": a,
             "attente": [m.get("PlaceHolderA") or "", m.get("PlaceHolderB") or ""],
             "score": (int(m["HomeTeamScore"]), int(m["AwayTeamScore"])) if fini else None,
             "tab": (m.get("HomeTeamPenaltyScore"), m.get("AwayTeamPenaltyScore"))
             if fini and (m.get("HomeTeamPenaltyScore") or m.get("AwayTeamPenaltyScore")) else None,
             "fini": fini, "statut": STATUT_FIFA.get(statut, "À venir"),
+            # forfait (statut 9) : score ATTRIBUÉ par la FIFA quand il est donné (Medellín - Flamengo 0-3, Libertadores 2026) ; jamais un match joué
+            **({"score_forfait": (int(m["HomeTeamScore"]), int(m["AwayTeamScore"]))}
+               if statut == 9 and m.get("HomeTeamScore") is not None and m.get("AwayTeamScore") is not None else {}),
             "stade": _fr_liste(stade.get("Name")), "ville": _fr_liste(stade.get("CityName"))}
 
 
@@ -260,10 +292,113 @@ def liste_edition(comp: str, edition: int) -> Optional[List[Dict[str, Any]]]:
             es = [concacaf.entree(comp, m, cfg["famille"] == "clubs") for m in ms]
             concacaf.nommer_tours(es)
             out += es
-    out.sort(key=lambda e: (e["debut"], e.get("uefa_id") or e.get("fifa_id") or e.get("sdp_id") or ""))
+    if cfg.get("espn_liste"):
+        es = entrees_espn(comp, edition, out)
+        if es is None:
+            return None
+        # match FIFA resté « à venir » plus de 3 jours après son coup d'envoi et absent d'ESPN : liste FIFA figée, retiré (ESPN fait foi)
+        perime = (datetime.now(timezone.utc) - timedelta(days=3)).strftime("%Y-%m-%dT%H:%M")
+        out = [e for e in out if not (e["source"] == "fifa" and not e["fini"] and e["statut"] == "À venir" and (e["debut"] or "9") < perime)]
+        out += es
+    out.sort(key=lambda e: (e["debut"], e.get("uefa_id") or e.get("fifa_id") or e.get("sdp_id") or e.get("espn_id") or ""))
     journees_fifa(out)
     for e in out:
         e["tour_court"] = tour_court(e["phase"], e["tour"], e.get("num_journee"))
+    return out
+
+
+_ESPN_MOIS: Dict[Tuple[str, str], Tuple[float, Optional[List[Dict[str, Any]]]]] = {}
+TTL_ESPN_MOIS_S = 600
+
+
+def mois_edition(comp: str, edition: int) -> List[str]:
+    """Mois (AAAAMM) d'une édition : juillet -> juin pour une saison à cheval, janvier -> décembre sinon."""
+    debut = date(edition - 1, 7, 1) if COMPETITIONS[comp].get("edition_saison") else date(edition, 1, 1)
+    return [f"{debut.year + (debut.month - 1 + k) // 12}{(debut.month - 1 + k) % 12 + 1:02d}" for k in range(12)]
+
+
+def meme_match_fifa(comp: str, ev: Dict[str, Any], m: Dict[str, Any], fifa: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Match FIFA d'un événement ESPN dont une seule équipe est reconnue (orthographes ESPN / FIFA différentes : « Al-Merrikh » / « Al
+    Merreikh ») : jour ±1, équipe reconnue présente, même score si les deux sont terminés ; UN SEUL candidat, sinon None."""
+    club = COMPETITIONS[comp]["famille"] == "clubs"
+    equipes = {t["fifa_id"]: t for e in fifa for t in (e.get("home_team"), e.get("away_team")) if t}
+    cs = (ev.get("competitions") or [{}])[0].get("competitors") or []
+    connus = {c.get("homeAway"): f["fifa_id"] for c in cs for f in [equipe_fifa_de_espn(c, list(equipes.values()), club)] if f}
+    if not connus or not m.get("date"):
+        return None
+    sc = (m["home_team"].get("score"), m["away_team"].get("score")) if m.get("finished") else None
+    cand = []
+    for e in fifa:
+        if not e.get("home_team") or not e.get("away_team") or not e.get("jour"):
+            continue
+        if abs((date.fromisoformat(e["jour"]) - date.fromisoformat(m["date"])).days) > 1:
+            continue
+        ids = (e["home_team"]["fifa_id"], e["away_team"]["fifa_id"])
+        cotes = {side: ids.index(fid) for side, fid in connus.items() if fid in ids}
+        if not cotes:
+            continue
+        inv = any((side == "home") != (i == 0) for side, i in cotes.items())
+        if sc and e["fini"] and e["score"] and (e["score"] if not inv else e["score"][::-1]) != sc:
+            continue
+        cand.append((e, inv))
+    if len(cand) != 1:
+        return None
+    return cand[0][0]
+
+
+def entrees_espn(comp: str, edition: int, fifa: List[Dict[str, Any]], lire: Optional[Callable[[str], Optional[List[Dict[str, Any]]]]] = None
+                 ) -> Optional[List[Dict[str, Any]]]:
+    """Matchs ESPN de l'édition ABSENTS de la liste FIFA (la FIFA n'a plus mis à jour la Ligue des champions et la Coupe de la
+    Confédération de la CAF après les tours préliminaires, constaté le 12/12/2026). ESPN : `scoreboard?dates=AAAAMM` (un mois par requête ;
+    l'intervalle de dates n'est pas servi pour ces compétitions). Un événement rapproché d'un match FIFA (mêmes équipes, jour ±1 :
+    `match_espn`) est ignoré ; sinon entrée `source: "espn"` (tour d'après le slug ESPN, vide si inconnu). None si un mois est illisible."""
+    slug = COMPETITIONS[comp]["espn"]
+
+    def lire_mois(mois: str) -> Optional[List[Dict[str, Any]]]:
+        cle = (slug, mois)
+        t, v = _ESPN_MOIS.get(cle, (0.0, None))
+        if v is not None and time.time() - t < TTL_ESPN_MOIS_S:
+            return v
+        d = fetch_json(f"{ligues.SITE}/{slug}/scoreboard?dates={mois}&limit=500")
+        v = d.get("events") if isinstance(d, dict) and isinstance(d.get("events"), list) else None
+        if v is not None:
+            _ESPN_MOIS[cle] = (time.time(), v)
+        return v
+    lire = lire or lire_mois
+    out: List[Dict[str, Any]] = []
+    vus = set()
+    for mois in mois_edition(comp, edition):
+        evs = lire(mois)
+        if evs is None:
+            return None
+        for ev in evs:
+            if str(ev.get("id")) in vus:
+                continue
+            vus.add(str(ev.get("id")))
+            m = match_espn(comp, ev, fifa)
+            if not m.get("fifa_id"):
+                fm = meme_match_fifa(comp, ev, m, fifa)
+                if fm:
+                    m["fifa_id"] = fm["fifa_id"]
+            if m.get("fifa_id"):
+                fm = next((e for e in fifa if e.get("fifa_id") == m["fifa_id"]), None)
+                if fm and m["finished"] and not fm["fini"] and fm["statut"] not in ("Forfait", "Annulé"):
+                    # liste FIFA figée « à venir » : le match est terminé chez ESPN (score orienté comme la liste FIFA)
+                    hs, as_ = m["home_team"].get("score"), m["away_team"].get("score")
+                    if hs is not None and as_ is not None:
+                        hid, aid, fh = m["home_team"].get("fifa_id"), m["away_team"].get("fifa_id"), fm["home_team"]["fifa_id"]
+                        inv = bool((hid and hid != fh) or (not hid and aid and aid == fh))
+                        fm.update({"fini": True, "statut": "Terminé", "score": (as_, hs) if inv else (hs, as_), "score_source": "ESPN"})
+                continue
+            if not m.get("home_team") or not m.get("away_team"):
+                continue
+            h, a = m["home_team"], m["away_team"]
+            out.append({"source": "espn", "espn_id": m["espn_id"], "debut": m.get("date_utc") or "", "jour": m["date"],
+                        "phase": m["phase"], "tour": m["round"]["name"], "groupe": m.get("groupe"),
+                        "home_team": h, "away_team": a, "attente": ["", ""],
+                        "score": (h["score"], a["score"]) if m["finished"] and h.get("score") is not None and a.get("score") is not None else None,
+                        "tab": None, "fini": bool(m["finished"]), "statut": "Terminé" if m["finished"] else (m.get("status") or "À venir"),
+                        "stade": m.get("venue") or ""})
     return out
 
 
@@ -360,6 +495,7 @@ def match_espn(comp: str, ev: Dict[str, Any], liste: List[Dict[str, Any]]) -> Di
     else:
         tour, phase = TOURS_ESPN.get(((ev.get("season") or {}).get("slug") or ""), ("", "finale"))
         g = ((ev.get("competitions") or [{}])[0].get("group") or {}).get("name") or ""
+        g = g.rsplit(" - ", 1)[-1]   # « 2026-27 CAF Champions League - Group A » -> « Group A »
         m.update({"phase": "groupes" if g else phase, "groupe": g.replace("Group", "Groupe") or None,
                   "round": {"name": tour, "type": ""}, "tour_court": tour, "journee": None})
     m["stage"] = "league" if m["phase"] == "groupes" else "qualifying" if m["phase"] == "qualification" else "knockout"
@@ -465,7 +601,7 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
             incomplet = True
         m.pop("_saison", None)
         matchs.append(m)
-    if any(e["source"] == "fifa" for e in du_jour) or (not cfg.get("uefa") and not cfg.get("sdp") and cfg.get("espn")):
+    if any(e["source"] in ("fifa", "espn") for e in du_jour) or (not cfg.get("uefa") and not cfg.get("sdp") and cfg.get("espn")):
         veille = (date.fromisoformat(jour) - timedelta(days=1)).isoformat()
         vus = set()
         for j in (veille, jour):
@@ -576,7 +712,8 @@ ZONES_ESPN = [("best", "meilleur_troisieme"), ("advance", "qualifie"), ("elimina
 
 
 def classements_espn(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Optional[List[Dict[str, Any]]]:
-    data, st = ligues._get(f"{ligues.STANDINGS}/{COMPETITIONS[comp]['espn']}/standings?season={edition}")
+    saison_espn = edition - 1 if COMPETITIONS[comp].get("edition_saison") else edition   # ESPN : année de DÉBUT (« 2026-27 » -> 2026)
+    data, st = ligues._get(f"{ligues.STANDINGS}/{COMPETITIONS[comp]['espn']}/standings?season={saison_espn}")
     if st != "ok":
         return None
     club = COMPETITIONS[comp]["famille"] == "clubs"
@@ -605,8 +742,18 @@ def classements_espn(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Op
                            **({"zone": zone} if zone else {})})
         lignes.sort(key=lambda r: r["rank"])
         out.append({"id": ch.get("abbreviation") or ch.get("name") or "",
-                    "nom": (ch.get("name") or "").replace("Group", "Groupe"), "phase": "groupes", "lignes": lignes})
+                    "nom": (ch.get("name") or "").rsplit(" - ", 1)[-1].replace("Group", "Groupe"), "phase": "groupes", "lignes": lignes})
     return out
+
+
+def classement_concorde(groupes: List[Dict[str, Any]], liste: List[Dict[str, Any]]) -> bool:
+    """Contrôle d'un classement ESPN d'une compétition continentale (le paramètre `season` d'ESPN est parfois mal étiqueté, vu sur la
+    CONCACAF) : matchs joués (somme / 2) ET buts marqués du classement = ceux des matchs de groupe terminés de notre liste."""
+    scores = [e["score"] if e.get("fini") else e["score_forfait"] for e in liste if e.get("phase") == "groupes"
+              and ((e.get("fini") and e.get("score")) or e.get("score_forfait"))]   # un forfait sur tapis vert compte au classement
+    j = sum(l["played"] for g in groupes for l in g["lignes"])
+    bp = sum(l["gf"] for g in groupes for l in g["lignes"])
+    return j == 2 * len(scores) and bp == sum(a + b for a, b in scores)
 
 
 def classements(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -620,11 +767,14 @@ def classements(comp: str, edition: int, liste: List[Dict[str, Any]]) -> Dict[st
         if g:
             groupes += [x for x in g if not (cfg.get("uefa_qualif_seulement") and x["phase"] != "qualification")]
             sources.append("UEFA")
-    if cfg.get("fifa") and any(e["source"] == "fifa" and e["phase"] == "groupes" for e in liste):
+    if cfg.get("fifa") and any(e["source"] in ("fifa", "espn") and e["phase"] == "groupes" for e in liste):
         g = classements_espn(comp, edition, liste)
+        if g and cfg.get("confederation") and not classement_concorde(g, liste):
+            print(f"[WARN] {cfg['court']} {edition} : classement ESPN non concordant avec nos matchs de groupe (saison ESPN ?) : non publié")
+            g = None
         if g:
             groupes += g
-            sources.append("ESPN")
+            sources.append("ESPN" if not cfg.get("confederation") else "ESPN (contrôlé par nos résultats)")
     if cfg.get("sdp"):   # CONCACAF : ESPN seulement s'il concorde avec les résultats de la plateforme
         g = concacaf.classements(comp, edition, liste)
         if g:
@@ -640,11 +790,12 @@ def programme(comp: str, liste: List[Dict[str, Any]], maintenant: datetime) -> L
     seuil = (maintenant - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")
     out = []
     for e in liste:
-        if e["fini"] or e["statut"] in ("Annulé", "Abandonné", "Arrêté"):
+        if e["fini"] or e["statut"] in ("Annulé", "Abandonné", "Arrêté", "Forfait"):
             continue
         if e["statut"] != "Reporté" and (e["debut"] or "") < seuil:
             continue
-        x = {"id": e.get("uefa_id") or (f"concacaf-{concacaf._hex(e['sdp_id'])}" if e.get("sdp_id") else f"fifa-{e.get('fifa_id')}"), "debut": e["debut"], "date": e["jour"],
+        x = {"id": e.get("uefa_id") or (f"concacaf-{concacaf._hex(e['sdp_id'])}" if e.get("sdp_id") else
+                                        f"espn-{e['espn_id']}" if e.get("espn_id") else f"fifa-{e.get('fifa_id')}"), "debut": e["debut"], "date": e["jour"],
              "phase": e["phase"], "tour": e["tour"], "tour_court": e.get("tour_court") or e["tour"], "statut": e["statut"]}
         for side, att in (("home_team", 0), ("away_team", 1)):
             if e.get(side):
@@ -716,6 +867,31 @@ def _test() -> None:
          ((1, 2), (3, 4), (1, 3), (2, 4), (4, 1), (2, 3), (5, 1))]
     journees_fifa(L)
     assert [e["num_journee"] for e in L] == [1, 1, 2, 2, 3, 3, None]
+    # CAF / CONMEBOL (12/12/2026)
+    assert mois_edition("cafcl", 2027)[0] == "202607" and mois_edition("cafcl", 2027)[-1] == "202706" and mois_edition("lib", 2026) == [f"2026{m:02d}" for m in range(1, 13)]
+    tf = lambda d: {"StageName": [{"Locale": "fr-FR", "Description": d}], "GroupName": []}
+    assert entree_fifa("cafcl", tf("1e Tour préliminaire"))["phase"] == "qualification" and entree_fifa("lib", tf("2ème tour"))["tour"] == "2e tour"
+    assert entree_fifa("lib", tf("8èmes de finale"))["tour"] == "Huitièmes de finale" and entree_fifa("lib", tf("8èmes de finale"))["phase"] == "finale"
+    ff = {**tf("Phase de poules"), "GroupName": [{"Locale": "fr-FR", "Description": "Groupe A"}], "MatchStatus": 9, "HomeTeamScore": 0, "AwayTeamScore": 3}
+    e9 = entree_fifa("lib", ff)
+    assert e9["statut"] == "Forfait" and not e9["fini"] and e9["score"] is None and e9["score_forfait"] == (0, 3)
+    racine = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "continentales")
+    evs = json.load(open(os.path.join(racine, "caf_champions_202612.json"), encoding="utf-8"))["events"]
+    eq = lambda i, nom, pays: {"fifa_id": i, "name": nom, "short": "", "country": pays, "flag": "", "country_name": "", "official_name": nom,
+                               "is_french": False, "_noms": [nom]}
+    # Horoya - Pyramids connu de la FIFA (une seule équipe reconnue : « Pyramids »), Colombe - Simba inconnu : seule entrée ESPN
+    fifa = [{"source": "fifa", "fifa_id": "F1", "jour": "2026-12-06", "debut": "2026-12-06T14:00:00Z", "fini": False, "statut": "À venir", "score": None,
+             "phase": "groupes", "tour": "Phase de poules", "groupe": "Groupe D", "home_team": eq("1", "Horoya AC Conakry", "GUI"),
+             "away_team": eq("2", "Pyramids", "EGY")}]
+    es = entrees_espn("cafcl", 2027, fifa, lire=lambda mois: evs if mois == "202612" else [])
+    assert len(es) == 1 and es[0]["source"] == "espn" and es[0]["groupe"] == "Groupe C" and es[0]["jour"] == "2026-12-06" and es[0]["fini"], es
+    assert fifa[0]["fini"] and fifa[0]["score"] == (0, 3) and fifa[0]["score_source"] == "ESPN", fifa[0]   # liste FIFA figée complétée
+    assert entrees_espn("cafcl", 2027, [], lire=lambda mois: None) is None   # mois illisible : liste illisible
+    gr = [{"lignes": [{"played": 1, "gf": 3}, {"played": 1, "gf": 0}]}]
+    assert classement_concorde(gr, [fifa[0]]) and not classement_concorde(gr, [])
+    assert classement_concorde(gr, [{"phase": "groupes", "fini": False, "score_forfait": (0, 3)}])     # forfait sur tapis vert compté
+    import fiches_internationales   # copie des slugs ESPN (ce module n'importe pas le collecteur)
+    assert all(fiches_internationales.SLUGS_ESPN.get(k) == c["espn"] for k, c in COMPETITIONS.items() if c.get("espn")), "SLUGS_ESPN"
     print("[OK] internationales : tests passés")
 
 

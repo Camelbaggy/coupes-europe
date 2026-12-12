@@ -1,0 +1,158 @@
+== Palmarès ==
+{{article détaillé|Statistiques et records de la Copa Libertadores}}
+
+{| class="wikitable sortable alternance centre" style="font-size:90%; text-align:center"
+|+
+|-
+! scope="col" | #
+! scope="col" | Édition
+! scope="col" style="background:{{fc|or}}" | Vainqueur
+! scope="col" | Score
+! scope="col" style="background:{{fc|argent}}" | Finaliste
+! scope="col" | {{abréviation|Part.|Nombre de participants}}
+! scope="col" | Lieu(x) de la finale
+|-
+! colspan="7" |Copa de Campeones
+|-
+|1 ||[[Copa de Campeones de América 1960|1960]]||{{URU-d}} '''[[Club Atlético Peñarol|Peñarol]]'''||1-0<br />1-1 ||{{PAR-d}} [[Club Olimpia]]|| 7 || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{PAR-d}} [[Estadio Defensores del Chaco|Estadio de Puerto Sajonia]] ([[Asunción]])
+|-
+|2 ||[[Copa de Campeones de América 1961|1961]]||{{URU-d}} '''[[Club Atlético Peñarol|Peñarol]]''' (2) ||1-0<br />1-1 ||{{BRA-d}} [[Sociedade Esportiva Palmeiras|Palmeiras]]|| 9 || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])
+|-
+|3 ||[[Copa de Campeones de América 1962|1962]]||{{BRA-d}} '''[[Santos Futebol Clube (Santos)|Santos]]'''||2-1<br />2-3<br />3-0 * ||{{URU-d}} [[Club Atlético Peñarol|Peñarol]]|| 10 || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{BRA-d}} [[Stade Urbano-Caldeira|Vila Belmiro]] ([[Santos]])<br/>{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])
+|-
+|4 ||[[Copa de Campeones de América 1963|1963]]||{{BRA-d}} '''[[Santos Futebol Clube (Santos)|Santos]]''' (2) ||3-2<br />2-1 ||{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]]|| 9 || {{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])<br/>{{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])
+|-
+|5 ||[[Copa de Campeones de América 1964|1964]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]'''||0-0<br />1-0 ||{{URU-d}} [[Club Nacional de Football|Nacional]]|| 11 || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])
+|-
+! colspan="7" |Copa Libertadores
+|-
+|6 ||[[Copa Libertadores 1965|1965]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' (2) ||1-0<br />1-3<br />4-1 * ||{{URU-d}} [[Club Atlético Peñarol|Peñarol]]|| 10 || {{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|7 ||[[Copa Libertadores 1966|1966]]||{{URU-d}} '''[[Club Atlético Peñarol|Peñarol]]''' (3) ||2-0<br />2-3<br />4-2 * ap ||{{ARG-d}} [[Club Atlético River Plate|River Plate]]|| 17 ||{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|8 ||[[Copa Libertadores 1967|1967]]||{{ARG-d}} '''[[Racing Club (Argentine)|Racing Club]]'''||0-0<br />0-0<br />2-1 * ||{{URU-d}} [[Club Nacional de Football|Nacional]]|| 20 || {{ARG-d}} [[Stade Président-Perón (Avellaneda)|El Cilindro]] ([[Avellaneda]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|9 ||[[Copa Libertadores 1968|1968]]||{{ARG-d}} '''[[Club Estudiantes de La Plata|Estudiantes]]'''||2-1<br />1-3<br />2-0 * ||{{BRA-d}} [[Sociedade Esportiva Palmeiras|Palmeiras]]|| 21 || {{ARG-d}} [[Stade Jorge Luis Hirschi|Estadio Jorge Luis Hirschi]] ([[La Plata]])<br/>{{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|10 ||[[Copa Libertadores 1969|1969]]||{{ARG-d}} '''[[Club Estudiantes de La Plata|Estudiantes]]''' (2) ||1-0<br />2-0 ||{{URU-d}} [[Club Nacional de Football|Nacional]]|| 17 || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{ARG-d}} [[Stade Jorge Luis Hirschi|Estadio Jorge Luis Hirschi]] ([[La Plata]])
+|-
+|11 ||[[Copa Libertadores 1970|1970]]||{{ARG-d}} '''[[Club Estudiantes de La Plata|Estudiantes]]''' (3) ||1-0<br />0-0 ||{{URU-d}} [[Club Atlético Peñarol|Peñarol]]|| 19 || {{ARG-d}} [[Stade Jorge Luis Hirschi|Estadio Jorge Luis Hirschi]] ([[La Plata]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|12 ||[[Copa Libertadores 1971|1971]]||{{URU-d}} '''[[Club Nacional de Football|Nacional]]'''||0-1<br />1-0<br />2-0 * ||{{ARG-d}} [[Club Estudiantes de La Plata|Estudiantes]]|| 21 || {{ARG-d}} [[Stade Jorge Luis Hirschi|Estadio Jorge Luis Hirschi]] ([[La Plata]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{PER-d}} [[Estadio Nacional (Lima)|Estadio Nacional]] ([[Lima]])
+|-
+|13 ||[[Copa Libertadores 1972|1972]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' (3) ||0-0<br />2-1 ||{{PER-d}} [[Universitario de Deportes]]|| 20 || {{PER-d}} [[Estadio Nacional (Lima)|Estadio Nacional]] ([[Lima]])<br/>{{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])
+|-
+|14 ||[[Copa Libertadores 1973|1973]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' (4) ||1-1<br />0-0<br />2-1 * ||{{CHI-d}} [[Club Social y Deportivo Colo Colo|Colo Colo]]|| 19 || {{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|15 ||[[Copa Libertadores 1974|1974]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' (5) ||1-2<br />2-0<br />1-0 * ||{{BRA-d}} [[São Paulo Futebol Clube|São Paulo]]|| rowspan="12" |21 || {{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])<br/>{{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|16 ||[[Copa Libertadores 1975|1975]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' (6) ||0-1<br />3-1<br />2-0 * ||{{CHI-d}} [[Club de Deportes Union Española|Union Española]]||{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])<br/>{{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])<br/>{{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])
+|-
+|17 ||[[Copa Libertadores 1976|1976]]||{{BRA-d}} '''[[Cruzeiro Esporte Clube|Cruzeiro]]'''||4-1<br />1-2<br />3-2 * ||{{ARG-d}} [[Club Atlético River Plate|River Plate]]|| {{BRA-d}} [[Mineirão]] ([[Belo Horizonte]])<br/>{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|18 ||[[Copa Libertadores 1977|1977]]||{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]'''||1-0<br />0-1<br />0-0 * (5-4 tab) ||{{BRA-d}} [[Cruzeiro Esporte Clube|Cruzeiro]]|| {{ARG-d}} [[La Bombonera|Estadio Boca Juniors]] ([[Buenos Aires]])<br/>{{BRA-d}} [[Mineirão]] ([[Belo Horizonte]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|19 ||[[Copa Libertadores 1978|1978]]||{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]''' (2) ||0-0<br />4-0 ||{{COL-d}} [[Asociación Deportivo Cali|Deportivo Cali]]|| {{COL-d}} [[Stade olympique Pascual-Guerrero|Estadio Olímpico Pascual Guerrero]] ([[Cali]])<br/>{{ARG-d}} [[La Bombonera|Estadio Boca Juniors]] ([[Buenos Aires]])
+|-
+|20 ||[[Copa Libertadores 1979|1979]]||{{PAR-d}} '''[[Club Olimpia]]'''||2-0<br />0-0 ||{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]]|| {{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])<br/>{{ARG-d}} [[La Bombonera|Estadio Boca Juniors]] ([[Buenos Aires]])
+|-
+|21 ||[[Copa Libertadores 1980|1980]]||{{URU-d}} '''[[Club Nacional de Football|Nacional]]''' (2) ||0-0<br />1-0 ||{{BRA-d}} [[Sport Club Internacional|Internacional]]|| {{BRA-d}} [[Stade Beira-Rio|Estádio Beira-Rio]] ([[Porto Alegre]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|22 ||[[Copa Libertadores 1981|1981]]||{{BRA-d}} '''[[Clube de Regatas do Flamengo|Flamengo]]'''||2-1<br />0-1<br />2-0 * ||{{CHI-d}} [[Club de Deportes Cobreloa|Cobreloa]]|| {{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|23 ||[[Copa Libertadores 1982|1982]]||{{URU-d}} '''[[Club Atlético Peñarol|Peñarol]]''' (4) ||0-0<br />1-0 ||{{CHI-d}} [[Club de Deportes Cobreloa|Cobreloa]]|| {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|24 ||[[Copa Libertadores 1983|1983]]||{{BRA-d}} '''[[Grêmio Foot-Ball Porto Alegrense|Grêmio]]'''||1-1<br />2-1 ||{{URU-d}} [[Club Atlético Peñarol|Peñarol]]|| {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{BRA-d}} [[Stade Olímpico Monumental|Estádio Olímpico Monumental]] ([[Porto Alegre]])
+|-
+|25 ||[[Copa Libertadores 1984|1984]]||{{ARG-d}} '''[[Club Atlético Independiente|Independiente]]''' (7) ||1-0<br />0-0 ||{{BRA-d}} [[Grêmio Foot-Ball Porto Alegrense|Grêmio]]|| {{BRA-d}} [[Stade Olímpico Monumental|Estádio Olímpico Monumental]] ([[Porto Alegre]])<br/>{{ARG-d}} [[Stade Libertadores de América-Ricardo Enrique Bochini|La Doble Visera]] ([[Avellaneda]])
+|-
+|26 ||[[Copa Libertadores 1985|1985]]||{{ARG-d}} '''[[Asociación Atlética Argentinos Juniors|Argentinos Juniors]]'''||1-0<br />0-1<br />1-1 * (5-4 tab) ||{{COL-d}} [[Corporación Deportiva América Cali|América Cali]]|| {{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])<br/>{{COL-d}} [[Stade olympique Pascual-Guerrero|Estadio Olímpico Pascual Guerrero]] ([[Cali]])<br/>{{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])
+|-
+|27 ||[[Copa Libertadores 1986|1986]]||{{ARG-d}} '''[[Club Atlético River Plate|River Plate]]'''||2-1<br />1-0 |||{{COL-d}} [[Corporación Deportiva América Cali|América Cali]]||19 || {{COL-d}} [[Stade olympique Pascual-Guerrero|Estadio Olímpico Pascual Guerrero]] ([[Cali]])<br/>{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])
+|-
+|28 ||[[Copa Libertadores 1987|1987]]||{{URU-d}} '''[[Club Atlético Peñarol|Peñarol]]''' (5) ||0-2<br />2-1<br />1-0 *||{{COL-d}} [[Corporación Deportiva América Cali|América Cali]]
+| rowspan="3" |21 || {{COL-d}} [[Stade olympique Pascual-Guerrero|Estadio Olímpico Pascual Guerrero]] ([[Cali]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|29 ||[[Copa Libertadores 1988|1988]]||{{URU-d}} '''[[Club Nacional de Football|Nacional]]''' (3) ||0-1<br />3-0 ap ||{{ARG-d}} [[Newell's Old Boys]]|| {{ARG-d}} [[Stade Gigante de Arroyito|Gigante de Arroyito]] ([[Rosario]])<br/>{{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|30 ||[[Copa Libertadores 1989|1989]]||{{COL-d}} '''[[Corporación Deportiva Club Atlético Nacional|Atlético Nacional]]'''||0-2<br />2-0 (5-4 tab) |||{{PAR-d}} [[Club Olimpia]]|| {{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])<br/>{{COL-d}} [[Stade Nemesio Camacho El Campín|Estadio El Campín]] ([[Bogotá]])
+|-
+|31 ||[[Copa Libertadores 1990|1990]]||{{PAR-d}} '''[[Club Olimpia]]''' (2) |||2-0<br />1-1 |||{{ECU-d}} [[Barcelona Sporting Club|Barcelona]]||19 || {{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])<br/>{{ECU-d}} [[Estadio Monumental Isidro Romero Carbo|Estadio Monumental de Barcelona]] ([[Guayaquil]])
+|-
+|32 ||[[Copa Libertadores 1991|1991]]||{{CHI-d}} '''[[Club Social y Deportivo Colo Colo|Colo Colo]]'''||0-0<br />3-0 |||{{PAR-d}} [[Club Olimpia]]|| rowspan="7" |21 || {{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|33 ||[[Copa Libertadores 1992|1992]]||{{BRA-d}} '''[[São Paulo Futebol Clube|São Paulo]]'''|||0-1<br />1-0 (3-2 tab) |||{{ARG-d}} [[Newell's Old Boys]]|| {{ARG-d}} [[Stade Marcelo Bielsa|El Coloso del Parque]] ([[Rosario]])<br/>{{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])
+|-
+|34 ||[[Copa Libertadores 1993|1993]]||{{BRA-d}} '''[[São Paulo Futebol Clube|São Paulo]]''' (2) ||5-1<br />0-2 ||{{CHI-d}} [[Club Deportivo Universidad Católica|Universidad Católica]]|| {{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])<br/>{{CHI-d}} [[Stade national (Chili)|Estadio Nacional]] ([[Santiago]])
+|-
+|35 ||[[Copa Libertadores 1994|1994]]||{{ARG-d}} '''[[Club Atlético Vélez Sársfield|Vélez Sársfield]]'''||1-0<br />0-1 (5-3 tab) |||{{BRA-d}} [[São Paulo Futebol Clube|São Paulo]]|| {{ARG-d}} [[Stade José Amalfitani|Estadio José Amalfitani]] ([[Buenos Aires]])<br/>{{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])
+|-
+|36 ||[[Copa Libertadores 1995|1995]]||{{BRA-d}}''' [[Grêmio Foot-Ball Porto Alegrense|Grêmio]]''' (2) ||3-1<br />1-1 ||{{COL-d}} [[Corporación Deportiva Club Atlético Nacional|Atlético Nacional]]|| {{BRA-d}} [[Stade Olímpico Monumental|Estádio Olímpico Monumental]] ([[Porto Alegre]])<br/>{{COL-d}} [[Complexe sportif Atanasio-Girardot|Estadio Atanasio Girardot]] ([[Medellín]])
+|-
+|37 ||[[Copa Libertadores 1996|1996]]||{{ARG-d}} '''[[Club Atlético River Plate|River Plate]]''' (2) ||0-1<br />2-0 ||{{COL-d}} [[Corporación Deportiva América Cali|América Cali]]|| {{COL-d}} [[Stade olympique Pascual-Guerrero|Estadio Olímpico Pascual Guerrero]] ([[Cali]])<br/>{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])
+|-
+|38 ||[[Copa Libertadores 1997|1997]]||{{BRA-d}} '''[[Cruzeiro Esporte Clube|Cruzeiro]]''' (2) ||0-0<br />1-0 ||{{PER-d}} [[Sporting Cristal]]|| {{PER-d}} [[Stade Monumental (Lima)|Estadio Monumental]] ([[Lima]])<br/>{{BRA-d}} [[Mineirão]] ([[Belo Horizonte]])
+|-
+|39 ||[[Copa Libertadores 1998|1998]]||{{BRA-d}} '''[[Club de Regatas Vasco da Gama|Vasco da Gama]]'''||2-0<br />2-1 ||{{ECU-d}} [[Barcelona Sporting Club|Barcelona]]|| rowspan="2" |23 || {{BRA-d}} [[Stade São Januário|Estádio São Januário]] ([[Rio de Janeiro]])<br/>{{ECU-d}} [[Estadio Monumental Isidro Romero Carbo]] ([[Guayaquil]])
+|-
+|40 ||[[Copa Libertadores 1999|1999]]||{{BRA-d}} '''[[Sociedade Esportiva Palmeiras|Palmeiras]]'''||0-1<br />2-1 (4-3 tab) ||{{COL-d}} [[Asociación Deportivo Cali|Deportivo Cali]]|| {{COL-d}} [[Stade olympique Pascual-Guerrero|Estadio Olímpico Pascual Guerrero]] ([[Cali]])<br/>{{BRA-d}} [[Stade Palestra Itália|Estádio Palestra Itália]] ([[São Paulo]])
+|-
+|41 ||[[Copa Libertadores 2000|2000]]||{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]''' (3) ||2-2<br />0-0 (4-2 tab) ||{{BRA-d}} [[Sociedade Esportiva Palmeiras|Palmeiras]]|| rowspan="4" |34 || {{ARG-d}} [[La Bombonera|Estadio Camilo Cichero]] ([[Buenos Aires]])<br/>{{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])
+|-
+|42 ||[[Copa Libertadores 2001|2001]]||{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]''' (4) ||1-0<br />0-1 (3-1 tab) ||{{MEX-d}} [[Cruz Azul Fútbol Club|Cruz Azul]]|| {{MEX-d}} [[Stade Azteca|Estadio Azteca]] ([[Mexico]])<br/>{{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])
+|-
+|43 ||[[Copa Libertadores 2002|2002]]||{{PAR-d}} '''[[Club Olimpia]]''' (3) ||0-1<br />2-1 (4-2 tab) ||{{BRA-d}} [[Associação Desportiva São Caetano|São Caetano]]|| {{PAR-d}} [[Estadio Defensores del Chaco|Estadio de Puerto Sajonia]] ([[Asunción]])<br/>{{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])
+|-
+|44 ||[[Copa Libertadores 2003|2003]]||{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]''' (5) ||2-0<br />3-1 ||{{BRA-d}} [[Santos Futebol Clube (Santos)|Santos]]|| {{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])<br/>{{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])
+|-
+|45 ||[[Copa Libertadores 2004|2004]]||{{COL-d}} '''[[Corporación Deportiva Once Caldas|Once Caldas]]'''||0-0<br />1-1 (2-0 tab) ||{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]]|| 36 || {{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])<br/>{{COL-d}} [[Stade Palogrande|Estadio Palogrande]] ([[Manizales]])
+|-
+|46 ||[[Copa Libertadores 2005|2005]]||{{BRA-d}} '''[[São Paulo Futebol Clube|São Paulo]]''' (3) ||1-1<br />4-0 ||{{BRA-d}} [[Club Athletico Paranaense|Athletico Paranaense]]|| rowspan="5" |38 || {{BRA-d}} [[Stade Beira-Rio|Estádio Beira-Rio]] ([[Porto Alegre]])<br/>{{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])
+|-
+|47 ||[[Copa Libertadores 2006|2006]]||{{BRA-d}} '''[[Sport Club Internacional|Internacional]]'''||2-1<br />2-2 ||{{BRA-d}} [[São Paulo Futebol Clube|São Paulo]]|| {{BRA-d}} [[Stade Cícero-Pompeu-de-Toledo|Estádio do Morumbi]] ([[São Paulo]])<br/>{{BRA-d}} [[Stade Beira-Rio|Estádio Beira-Rio]] ([[Porto Alegre]])
+|-
+|48 ||[[Copa Libertadores 2007|2007]]||{{ARG-d}} '''[[Club Atlético Boca Juniors|Boca Juniors]]''' (6) || 3-0<br />2-0 ||{{BRA-d}} [[Grêmio Foot-Ball Porto Alegrense|Grêmio]]|| {{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])<br/>{{BRA-d}} [[Stade Olímpico Monumental|Estádio Olímpico Monumental]] ([[Porto Alegre]])
+|-
+|49 ||[[Copa Libertadores 2008|2008]]||{{ECU-d}} '''[[Liga Deportiva Universitaria (Quito)|LDU Quito]]'''|| 4-2<br />1-3 ap (3-1 tab) ||{{BRA-d}} [[Fluminense Football Club|Fluminense]]|| {{ECU-d}} [[Stade de Liga Deportiva Universitaria|Estadio Casa Blanca]] ([[Quito]])<br/>{{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])
+|-
+|50 ||[[Copa Libertadores 2009|2009]]||{{ARG-d}} '''[[Club Estudiantes de La Plata|Estudiantes]]''' (4) || 0-0<br />2-1 ||{{BRA-d}} [[Cruzeiro Esporte Clube|Cruzeiro]]|| {{ARG-d}} [[Stade Ciudad de La Plata|Estadio Ciudad de La Plata]] ([[La Plata]])<br/>{{BRA-d}} [[Mineirão]] ([[Belo Horizonte]])
+|-
+|51 ||[[Copa Libertadores 2010|2010]]||{{BRA-d}} '''[[Sport Club Internacional|Internacional]]''' (2) || 2-1<br />3-2 ||{{MEX-d}} [[Club Deportivo Guadalajara (Mexique)|Chivas de Guadalajara]]|| 40 || {{MEX-d}} [[Estadio Akron|Estadio Chivas]] ([[Guadalajara (Mexique)|Guadalajara]])<br/>{{BRA-d}} [[Stade Beira-Rio|Estádio Beira-Rio]] ([[Porto Alegre]])
+|-
+|52 ||[[Copa Libertadores 2011|2011]]||{{BRA-d}} '''[[Santos Futebol Clube (Santos)|Santos]]''' (3) || 0-0<br />2-1 ||{{URU-d}} [[Club Atlético Peñarol|Peñarol]]|| rowspan="6" |38 || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])<br/>{{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])
+|-
+|53 ||[[Copa Libertadores 2012|2012]]||{{BRA-d}} '''[[Sport Club Corinthians Paulista|Corinthians]]'''|| 1-1<br />2-0 ||{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]]|| {{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])<br/>{{BRA-d}} [[Stade du Pacaembu|Estádio do Pacaembu]] ([[São Paulo]])
+|-
+|54 ||[[Copa Libertadores 2013|2013]]||{{BRA-d}} '''[[Clube Atlético Mineiro|Atlético Mineiro]]'''|| 0-2<br />2-0 ap (4-3 tab) ||{{PAR-d}} [[Club Olimpia]]|| {{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])<br/>{{BRA-d}} [[Mineirão]] ([[Belo Horizonte]])
+|-
+|55 ||[[Copa Libertadores 2014|2014]]||{{ARG-d}} '''[[Club Atlético San Lorenzo de Almagro|San Lorenzo]]'''|| 1-1<br />1-0 ||{{PAR-d}} [[Club Nacional]]|| {{PAR-d}} [[Estadio Defensores del Chaco]] ([[Asunción]])<br/>{{ARG-d}} [[Stade Pedro-Bidegain|Estadio Pedro Bidegain]] ([[Buenos Aires]])
+|-
+|56 ||[[Copa Libertadores 2015|2015]]||{{ARG-d}} '''[[Club Atlético River Plate|River Plate]]''' (3) || 0-0<br />3-0 ||{{MEX-d}} [[Tigres de la Universidad Autónoma de Nuevo León|Tigres UANL]]|| {{MEX-d}} [[Estadio Universitario]] ([[San Nicolás de los Garza]])<br/>{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Monumental]] ([[Buenos Aires]])
+|-
+|57 ||[[Copa Libertadores 2016|2016]]||{{COL-d}} '''[[Corporación Deportiva Club Atlético Nacional|Atlético Nacional]]''' (2) || 1-1<br />1-0 ||{{ECU-d}} [[Independiente del Valle]]|| {{ECU-d}} [[Estadio Olímpico Atahualpa]] ([[Quito]])<br/>{{COL-d}} [[Complexe sportif Atanasio-Girardot|Estadio Atanasio Girardot]] ([[Medellín]])
+|-
+! colspan="7" |Copa CONMEBOL Libertadores
+|-
+|58 ||[[Copa Libertadores 2017|2017]]||{{BRA-d}} '''[[Grêmio Foot-Ball Porto Alegrense|Grêmio]]''' (3) || 1-0<br />2-1 ||{{ARG-d}} [[Club Atlético Lanús|Lanús]]|| rowspan="2" |47 || {{BRA-d}} [[Arena do Grêmio]] ([[Porto Alegre]])<br/>{{ARG-d}} [[Stade Ciudad de Lanús - Néstor Díaz Pérez|Estadio Ciudad de Lanús]] ([[Lanús]])
+|-
+|59 ||[[Copa Libertadores 2018|2018]]||{{ARG-d}} '''[[Club Atlético River Plate|River Plate]]''' (4) || 2-2<br />3-1 ap ||{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]]|| {{ARG-d}} [[La Bombonera|Estadio Alberto J. Armando]] ([[Buenos Aires]])<br/>{{ESP-d}} [[Stade Santiago-Bernabéu|Estadio Santiago-Bernabéu]] ([[Madrid]])<ref>{{lien web |titre=Copa Libertadores : la finale retour River Plate - Boca Juniors jouée au stade Santiago-Bernabeu |url=https://www.lequipe.fr/Football/Actualites/Copa-libertadores-la-finale-retour-river-plate-boca-juniors-jouee-au-stade-santiago-bernabeu/963726 |site=[[L'Équipe|lequipe.fr]] |date=29-11-2018 |consulté le=30-11-2018}}.</ref>
+|-
+! colspan="7" |Finale unique
+|-
+|60 ||[[Copa Libertadores 2019|2019]]||{{BRA-d}} '''[[Clube de Regatas do Flamengo|Flamengo]]''' (2) || 2-1 ||{{ARG-d}} [[Club Atlético River Plate|River Plate]]|| rowspan="8" |47 || {{PER-d}} [[Stade Monumental (Lima)|Estadio Monumental]] ([[Lima]])<ref>{{lien web |titre=La finale de la Copa Libertadores 2019 déplacée de Santiago du Chili à Lima |url=https://www.lequipe.fr/Football/Actualites/La-finale-de-la-copa-libertadores-2019-deplacee-de-santiago-du-chili-a-lima/1077174 |site=[[L'Équipe|lequipe.fr]] |date=06-11-2019 |consulté le=19-11-2023}}.</ref>
+|-
+|61 ||[[Copa Libertadores 2020|2020]]||{{BRA-d}} '''[[Sociedade Esportiva Palmeiras|Palmeiras]]''' (2) || 1-0 ||{{BRA-d}} [[Santos Futebol Clube (Santos)|Santos]] || {{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])
+|-
+|62 ||[[Copa Libertadores 2021|2021]]||{{BRA-d}} '''[[Sociedade Esportiva Palmeiras|Palmeiras]]''' (3)  || 2-1 ap ||{{BRA-d}} [[Clube de Regatas do Flamengo|Flamengo]] || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|-
+|63 ||[[Copa Libertadores 2022|2022]]||{{BRA-d}} '''[[Clube de Regatas do Flamengo|Flamengo]]''' (3) || 1-0 ||{{BRA-d}} [[Club Athletico Paranaense|Athletico Paranaense]] || {{ECU-d}} [[Estadio Monumental Isidro Romero Carbo|Estadio Monumental Banco Pichincha]] ([[Guayaquil]])
+|-
+|64 ||[[Copa Libertadores 2023|2023]] ||{{BRA-d}} '''[[Fluminense Football Club|Fluminense]]''' || 2-1 ap ||{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]] || {{BRA-d}} [[Stade Maracanã|Maracanã]] ([[Rio de Janeiro]])
+|-
+|65 ||[[Copa Libertadores 2024|2024]] ||{{BRA-d}} '''[[Botafogo de Futebol e Regatas|Botafogo]]'''|| 3-1 ||  {{BRA-d}} [[Clube Atlético Mineiro|Atlético Mineiro]]||{{ARG-d}} [[Stade Monumental Antonio Vespucio Liberti|Estadio Mâs Monumental]] ([[Buenos Aires]])
+|-
+|66 ||[[Copa Libertadores 2025|2025]] || {{BRA-d}} '''[[Clube de Regatas do Flamengo|Flamengo]]''' (4) || 1-0 || {{BRA-d}} [[Sociedade Esportiva Palmeiras|Palmeiras]]|| {{PER-d}} [[Stade Monumental (Lima)|Stade Monumental]] ([[Lima]])
+|-
+|67 ||[[Copa Libertadores 2026|2026]]||{{BRA-d}} '''[[Sociedade Esportiva Palmeiras|Palmeiras]]''' (4)||1-0||{{ARG-d}} [[Estudiantes de La Plata|Estudiantes]] || {{URU-d}} [[Stade Centenario|Estadio Centenario]] ([[Montevideo]])
+|}
+
