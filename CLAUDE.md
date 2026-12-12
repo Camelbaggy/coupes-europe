@@ -421,6 +421,15 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   MÊME JOUR (P569 à précision 11 : une date à l'année, stockée au 1er janvier, ne compte pas) dont un libellé / alias contient tous les mots du nom
   le plus court ; UN seul candidat. Cache 30 jours, `qid: null` retenté après 30 jours. Les photos Commons ne sont affichées que sur la fiche
   joueur, avec leur crédit (pas dans la liste de l'effectif).
+  Carrière (`REGLE_CARRIERE` 2, 12/12/2026) : chaque passage porte aussi `qid` (élément du club) et `debut_mois` / `fin_mois` quand la date Wikidata est précise au mois ;
+  une entrée d'une règle plus ancienne est relue.
+- **Palmarès des joueurs** (`palmares_joueurs.py`, `fiches_ligues.palmares_effectifs`, fin de `construire`, jamais bloquant ; décision du propriétaire du 12/12/2026 : « saisons sûres
+  + rapprochements logiques ») : champ `palm` {regle, titres[], honneurs[], saisons[{s, club, fiche?, en_cours?, r[{comp, nom, lib, rang?, cl titre|honneur|resultat}]}], fiches {qid: id de fiche}}
+  de chaque joueur relié à Wikidata. Saisons attribuées d'après la carrière (passage « 2017–2023 » = 2017-18 à 2022-23 ; arrivée janvier-avril = saison en cours comptée ; départ
+  janvier-avril = saison non comptée ; deux clubs sur une saison : le passage le plus court (prêt) l'emporte, même durée = écartée ; saison en cours : le club où il a joué d'après nos
+  matchs). Résultats = classement final de championnat (`championnats_hist`, mention = ni titre ni place d'honneur) + parcours européen (historique UEFA) des clubs dont l'élément
+  Wikidata est celui d'une fiche (élément porté par deux fiches = rien). Titres : champion, C1, C2, C3, LC, Supercoupe ; places d'honneur : 2e / 3e, finale perdue. Pas encore de coupes
+  nationales ni de CdM des clubs. Mesuré le 12/12/2026 : 2 828 joueurs, 1 607 titres (Marquinhos : 11 titres de Ligue 1, contrôlés).
 - **Historique des classements** (`historique_classements.py`, `docs/historique_classements.md`, workflow `historique_classements.yml` de
   donnees-football) : classement FINAL de chaque saison de première division (ESPN depuis 2002-03, Wikipédia FR puis page locale avant ;
   `championnats/historique/<ligue>.json` + `index.json`), publié tel quel (rang de la source, mentions, pénalités ; jamais re-trié ni décompté en
@@ -561,7 +570,7 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   `couverture` en « (sur N m.) » + info-bulle), Effectif (calculé, `openJoueurIntl`), Histoire (`nationHistoireHtml` : palmarès, bilans phase finale / éliminatoires, meilleur parcours, lignée) ; une
   équipe sans fiche (RFA, URSS…) n'a que l'onglet Histoire. (C) **Joueur international** : `openJoueurIntl(id)` lit le fichier `joueurs/<NN>.json` (`NN = crc32(id) mod 64`, `crc32` en JS = zlib),
   sinon l'`alias` de `joueurs/index.json` (1,1 Mo, chargé seulement dans ce cas) ; fiche réduite dans `#player-sheet` (équipes, club seulement si `liens` prouvés par identifiant, cumuls, matchs, photo
-  Commons avec crédit via `encJoueur`) ; `lienJoueurIntl` ajoute « Fiche internationale du joueur » sur les fiches de match / de club quand le MÊME identifiant a une fiche. (D) **Regroupement des
+  Commons avec crédit via `encJoueur`) ; la fiche internationale du MÊME identifiant est fusionnée dans la fiche joueur (§ Fiche joueur). (D) **Regroupement des
   fiches d'équipes** : `equipeLien(t, html)` selon `ctxComp` (compétition du match affiché) : sélection -> `nationLink(code)` ; club du monde -> `cibleClub(t)` = fiche FUSIONNÉE d'après
   `correspondances.json` (ids de fiche publiés, jamais un nom), sinon fiche `clubs/<id>.json` du club du monde (`hasClub` inclut `source: 'intl'`, `loadClub` / `adapterClubIntl`) ; id `fifa-<n>`
   d'un programme ou d'un historique relié à l'id ESPN SEULEMENT par une paire prouvée (`fifa_id` des correspondances, de l'index des clubs ou d'un match qui porte les deux : `noterPaire`,
@@ -916,6 +925,17 @@ Chromium/Playwright préinstallé et un `data.json` de test servi en local.
   supprime la transition (`.slide-l` / `.slide-r`). `html, body { overscroll-behavior-x: none }` empêche le retour arrière du navigateur par-dessus un balayage.
   `main` a une hauteur minimale (`--app-h`) pour que la zone de glissement couvre l'écran. Les feuilles (fiche de match, fiche joueur) sont hors de `<main>` : un geste
   dans une feuille ne change jamais la coupe de l'accueil.
+
+### Fiche joueur : 5 onglets (bloc `FICHE JOUEUR`, 12/12/2026)
+
+Demande du propriétaire : même modèle que les fiches d'équipe. `#player-sheet` = `#player-head` (en-tête : photo, nom, nationalité, âge, note du match ou note moyenne) + `#player-tabs` +
+`#player-body`, onglets **Aperçu · Matchs · Stats · Carrière · Palmarès** (`attachTabSwipe`, un onglet sans donnée n'est pas affiché : `pjVues`). UN modèle (`pjOuvrir(M)`) bâti par chaque entrée :
+`openPlayer(pid, match)` (fiche de match : bloc « Ce match » de l'Aperçu = note, facteurs, statistiques du match), `openPlayerFromClub` / `ficheJoueurSaison` (effectif), `openJoueurIntl` (fiche
+internationale) ; puis `pjCompleter` ajoute sans bloquer la fiche du club (joueur de l'effectif au MÊME identifiant, `ids` des fiches fusionnées) et la fiche internationale (même identifiant
+ou alias publié). Aperçu : club, identité, saison CALCULÉE sur les matchs collectés (championnat + sélection depuis le 1er juillet), 5 derniers matchs, nombre de titres, extrait Wikipédia ;
+Matchs : un menu par compétition ; Stats : tableau par compétition (cumuls UEFA des coupes d'Europe, sélection calculée sur ses matchs de la saison), éditions internationales collectées ;
+Carrière : clubs et sélections Wikidata (club cliquable si `palm.fiches` relie son élément à une fiche) ; Palmarès : titres puis places d'honneur groupés (club nommé une fois s'il est
+unique), sélection (édition où il a JOUÉ un match collecté ET palmarès publié de la sélection : V / F / 3e, `pjPalmIntl`), puis « Saison par saison ». `fusionnerFiches` reporte `palm`.
 
 ### Fiche de match : onglets, compos, stats, gestes
 

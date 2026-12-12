@@ -1125,6 +1125,16 @@
     .ps-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
     .ps-tag { font-size: 0.72rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 99px; padding: 2px 9px; }
     .ps-section { margin-top: 14px; }
+    .pj-head { touch-action: none; padding: 4px 16px 10px; background: var(--bg-card); }
+    #player-tabs { grid-template-columns: repeat(5, 1fr); }
+    #player-tabs .subtab-btn { padding-left: 2px; padding-right: 2px; }
+    .ps-credit { font-size: 0.68rem; color: var(--text-muted); margin-top: 6px; }
+    .pj-pal { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.84rem; }
+    .pj-pal .n { min-width: 30px; color: var(--accent-ucl); }
+    .pj-pal small { display: block; color: var(--text-muted); font-size: 0.74rem; margin-top: 2px; line-height: 1.5; }
+    .pj-sai { padding: 8px 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; }
+    .pj-sai .r { color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
+    .pj-sai .r.t { color: #facc15; font-weight: 700; } .pj-sai .r.h { color: var(--text-main, #e2e8f0); }
     .ps-section h4 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
     .ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .ps-stat { background: rgba(255, 255, 255, 0.03); border-radius: 8px; padding: 7px 9px; display: flex; justify-content: space-between;
@@ -1425,6 +1435,8 @@
   <div class="player-backdrop" id="player-modal" onclick="if (event.target.id === 'player-modal') closePlayer()">
     <div class="player-sheet" id="player-sheet">
       <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="pj-head" id="player-head"></div>
+      <div class="modal-subtabs" id="player-tabs"></div>
       <div class="player-body" id="player-body"></div>
     </div>
   </div>
@@ -4624,7 +4636,7 @@
       sheet.addEventListener('touchcancel', end, { passive: true });
     }
     attachSheetDrag(document.getElementById('modal-sheet'), document.getElementById('modal-body-content'), '.sheet-handle, .modal-header', () => closeMatchModal());
-    attachSheetDrag(document.getElementById('player-sheet'), document.getElementById('player-body'), '.sheet-handle, .ps-head', () => closePlayer());
+    attachSheetDrag(document.getElementById('player-sheet'), document.getElementById('player-body'), '.sheet-handle, .pj-head', () => closePlayer());
     attachSheetDrag(document.getElementById('tour-sheet'), document.getElementById('tour-list'), '.sheet-handle, .tour-head', () => closeTourMenu());
     attachSheetDrag(document.getElementById('nation-sheet'), document.getElementById('nation-body'), '.sheet-handle, .club-head', () => closeNation());
     attachSheetDrag(document.getElementById('club-sheet'), document.getElementById('club-body'), '.sheet-handle, .club-head', () => closeClub());
@@ -5744,49 +5756,12 @@
         if (fid) { sh = await fcJson(shardJoueur(fid)); j = sh && sh.joueurs && sh.joueurs[fid]; }
       }
       if (!j) { toast('Pas de fiche internationale pour ce joueur.'); return; }
-      const enc = encJoueur(j), src = j.photo || enc.photo;
-      const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : '<div class="ps-photo"></div>';
-      const tags = [j.poste_fr, j.numero ? 'N° ' + j.numero : '', j.naissance ? 'Né le ' + dateLongue(j.naissance) : '', ...enc.tags].filter(Boolean).map(x => `<span class="ps-tag">${esc(x)}</span>`).join('');
-      const libs = {};
-      Object.entries(j.cumuls || {}).forEach(([k, c]) => { libs[k] = k; });
-      const eq = (j.equipes || []).map(e => e.type === 'selection' ? nationLink(String(e.id), `${flag({ flag: e.drapeau, country_name: e.nom })} ${esc(e.nom)}`)
-        : (cibleClub({ id: e.id }) ? clubBtn(cibleClub({ id: e.id }), esc(e.nom)) : `<span>${esc(e.nom)}</span>`)).join(' · ');
-      const liens = (j.liens || []).map(l => {
-        const cid = String(l.club_id || '');
-        return cid && hasClub(cid) ? `<div class="ie-det">Club : ${clubBtn(cid, esc(l.club || cid))} <span style="color:var(--text-muted)">(${esc(l.preuve || 'identifiant identique')})</span></div>` : '';
-      }).join('');
-      const cumuls = Object.entries(j.cumuls || {}).sort((a, b) => b[0].localeCompare(a[0])).map(([k, c]) =>
-        `<div class="pj-car"><span class="a">${esc(k.replace('-', ' '))}</span><span>${esc(c.equipe || '')} · ${esc(c.matchs)} m. · ${esc(nf(c.minutes || 0))}′${c.jaunes ? ' · 🟨' + esc(c.jaunes) : ''}</span><span class="m">${c.note_moyenne != null ? 'note ' + esc(Number(c.note_moyenne).toFixed(1)) : ''}</span></div>`).join('');
-      const matchs = (j.matchs || []).slice().sort((a, b) => String(b.jour).localeCompare(String(a.jour))).map(m =>
-        `<button type="button" class="cl-match pj-m" style="width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left" onclick="openMatchIntl('${esc(m.comp)}', '${esc(m.edition)}', '${esc(m.jour)}', '${esc(m.match_id)}')">
-          <span class="cl-date">${esc(jourCourt(m.jour))}</span><span class="cl-opp"><span class="cl-loc">${m.domicile ? 'D' : 'E'}</span><span class="nm">${esc(m.adversaire || '')}</span></span>
-          <span class="cl-score">${esc(m.pour ?? '')}-${esc(m.contre ?? '')}</span>
-          <span style="font-size:0.75rem;color:var(--text-muted)">${esc(m.minutes ?? '')}′${m.buts ? ' · ⚽' + (m.buts > 1 ? '×' + esc(m.buts) : '') : ''}${m.passes ? ' · 🅰' : ''}${m.jaunes ? ' · 🟨' : ''}</span>
-          ${m.note != null ? `<span class="rating-badge ${ratingClass(m.note)}">${esc(Number(m.note).toFixed(1))}</span>` : '<span></span>'}</button>`).join('');
-      const info = infoBtn('<p>Fiche <b>réduite</b> de joueur international : identité d\'après les inscrits UEFA / ESPN, cumuls et matchs <b>calculés</b> sur les feuilles de match collectées (notes sur 10 pour les matchs d\'au moins 10 minutes). Un joueur n\'est relié à son club que par un identifiant identique (jamais par le nom).</p>', 'À propos de la fiche');
-      document.getElementById('player-body').innerHTML = `
-        <div class="modal-close-row"><span class="section-sub">Joueur international</span><button class="btn-close" onclick="closePlayer()">✕</button></div>
-        <div class="ps-head">${photo}<div><div class="ps-name">${j.numero ? `<span style="color:var(--text-muted)">${esc(j.numero)}</span> ` : ''}${esc(j.nom)}</div>
-          <div class="ps-meta">${j.drapeau ? flag({ flag: j.drapeau, country_name: j.nationalite }) : ''} ${esc(j.nationalite || '')}</div></div></div>
-        ${enc.credit ? `<div class="ps-credit">${enc.credit}</div>` : ''}<div class="ps-tags">${tags}</div>
-        ${eq || liens ? `<div class="ps-section"><h4>Équipes</h4><div>${eq}</div>${liens}</div>` : ''}
-        ${cumuls ? `<div class="ps-section"><h4>Compétitions internationales ${info}</h4>${cumuls}</div>` : ''}
-        ${matchs ? `<div class="ps-section"><h4>Matchs</h4>${matchs}</div>` : ''}${enc.sections}`;
-      document.getElementById('player-modal').classList.add('open');
-      bringToFront(document.getElementById('player-modal'));
-      document.getElementById('player-body').scrollTop = 0;
+      const ids = [id, String(j.id), ...(j.ids || []).map(x => String(x.id))].filter((x, i, a) => x && a.indexOf(x) === i);
+      const lien = (j.liens || []).map(l => String(l.club_id || '')).find(c => c && hasClub(c));
+      const sel = (j.equipes || []).find(e => e.type === 'selection');
+      pjOuvrir({ ids, intl: j, clubId: lien || null, sous: sel ? `${flag({ flag: sel.drapeau, country_name: sel.nom })} ${esc(sel.nom)}` : 'Joueur international',
+        clubLien: lien ? clubBtn(lien, esc(((j.liens || []).find(l => String(l.club_id) === lien) || {}).club || 'Club')) : '' });
     }
-    // Depuis la fiche d'un joueur d'un match international : lien vers sa fiche internationale si elle existe (identifiant identique, jamais le nom)
-    async function lienJoueurIntl(pid) {
-      pid = String(pid);
-      const sh = await fcJson(shardJoueur(pid));
-      let ok = !!(sh && sh.joueurs && sh.joueurs[pid]);
-      if (!ok && frCache.has(IF + 'joueurs/index.json')) { const ix = await frCache.get(IF + 'joueurs/index.json'); ok = !!(ix && ix.alias && ix.alias[pid]); }
-      const pb = document.getElementById('player-body');
-      if (!ok || pb.dataset.pid !== pid || pb.querySelector('.ie-lien')) return;
-      pb.insertAdjacentHTML('beforeend', `<div class="ps-section ie-lien"><button type="button" class="club-link" onclick="openJoueurIntl('${esc(pid)}')">Fiche internationale du joueur ›</button></div>`);
-    }
-
 
     const jourCourt = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
     const jourLong = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
@@ -5828,7 +5803,7 @@
       (l.effectif || []).forEach(e => {
         const mots = motsNom(e.nom);
         const j = e.naissance && eff.find(x => x.naissance === e.naissance && [...motsNom(x.nom)].some(w => mots.has(w)));
-        if (j) { j.stats = { ...(e.stats || {}), ...(j.stats || {}) }; j.matchs = e.matchs; j.joue = j.joue || e.joue; j.ids = [j.id, e.id]; j.wd = j.wd || e.wd; j.wp = j.wp || e.wp; }
+        if (j) { j.stats = { ...(e.stats || {}), ...(j.stats || {}) }; j.matchs = e.matchs; j.joue = j.joue || e.joue; j.ids = [j.id, e.id]; j.wd = j.wd || e.wd; j.wp = j.wp || e.wp; j.palm = j.palm || e.palm; }
         else eff.push(e);
       });
       return { ...u, ligue: l.ligue, espn_id: l.espn_id, competitions: [...(l.competitions || []), ...(u.competitions || [])],
@@ -6322,7 +6297,7 @@
     function openPlayerFromClub(pid) {
       const f = activeClub;
       const j = f && (f.effectif || []).find(x => x.id === pid);
-      if (!j || !(j.stats && Object.keys(j.stats).some(estLigue))) {   // joueur de coupe seulement : comportement d'origine
+      if (!j || !(j.stats && Object.keys(j.stats).some(estLigue))) {   // joueur de coupe seulement : fiche du match de la soirée affichée
         for (const k of Object.keys((appData && appData.competitions) || {})) {
           const comp = appData.competitions[k] || {};
           const m = (comp.matches || []).find(x => x.players && x.players[pid]);
@@ -6330,31 +6305,18 @@
         }
       }
       if (!j) return;
-      if (j.stats && Object.keys(j.stats).some(estLigue)) { ficheJoueurSaison(f, j); return; }
-      const t = sommeStats(j);
-      const items = [['matches_appearance', 'Matchs'], ['minutes_played_official', 'Minutes'], ['goals', 'Buts'], ['assists', 'Passes décisives'],
-        ['yellow_cards', 'Cartons jaunes'], ['red_cards', 'Cartons rouges']];
-      if (j.poste === 'GOALKEEPER') items.push(['saves', 'Arrêts'], ['clean_sheet', 'Matchs sans encaisser'], ['goals_conceded', 'Buts encaissés']);
-      const cells = items.filter(([k]) => t[k] != null && (j.joue || k === 'yellow_cards' || k === 'red_cards') && (t[k] || k === 'goals' || k === 'matches_appearance'))
-        .map(([k, l]) => `<div class="ps-stat"><span>${esc(l)}</span><b>${esc(nf(t[k]))}</b></div>`).join('');
-      const tags = [j.poste_fr, j.numero ? 'N° ' + j.numero : '', j.taille ? j.taille + ' cm' : '', j.naissance ? 'Né le ' + new Date(j.naissance + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''].filter(Boolean)
-        .map(x => `<span class="ps-tag">${esc(x)}</span>`).join('');
-      const photo = j.photo ? `<img class="ps-photo" src="${esc(j.photo)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
-      const info = infoBtn('<p>Fiche réduite : ce joueur ne figure pas dans la soirée affichée. Identité : liste des joueurs inscrits UEFA ; statistiques : cumuls officiels UEFA de la saison (toutes compétitions UEFA du club). La note sur 10 se calcule match par match : ouvrez la fiche d\'un match du club (onglet Matchs) pour la voir.</p>', 'Aide de la fiche réduite');
-      document.getElementById('player-body').innerHTML = `
-        <div class="modal-close-row">
-          <span class="section-sub">${flag({ flag: f.drapeau, country_name: f.pays })} ${esc(f.nom)}</span>
-          <button class="btn-close" onclick="closePlayer()">✕</button>
-        </div>
-        <div class="ps-head">${photo}<div>
-          <div class="ps-name">${j.numero ? `<span style="color:var(--text-muted)">${esc(j.numero)}</span> ` : ''}${esc(j.nom)}</div>
-          <div class="ps-meta">${j.drapeau ? flag({ flag: j.drapeau, country_name: j.nationalite }) : ''} ${esc(j.nationalite || '')}${j.age ? ` · ${esc(j.age)} ans` : ''}</div></div></div>
-        <div class="ps-tags">${tags}</div>
-        ${cells ? `<div class="ps-section"><h4>Statistiques de la saison ${info}</h4><div class="ps-grid">${cells}</div></div>` : `<div class="empty-state" style="margin-top:12px">Aucune statistique : ce joueur n'a pas encore joué.<div class="info-row">${info}</div></div>`}`;
-      document.getElementById('player-modal').classList.add('open');
-      bringToFront(document.getElementById('player-modal'));
-      document.getElementById('player-body').scrollTop = 0;
-      document.getElementById('player-body').dataset.pid = String(j.id); lienJoueurIntl(j.id);   // fiche internationale du même joueur (même identifiant)
+      let uefaCumul = '';
+      if (!(j.stats && Object.keys(j.stats).some(estLigue))) {
+        const t = sommeStats(j);
+        const items = [['matches_appearance', 'Matchs'], ['minutes_played_official', 'Minutes'], ['goals', 'Buts'], ['assists', 'Passes décisives'],
+          ['yellow_cards', 'Cartons jaunes'], ['red_cards', 'Cartons rouges']];
+        if (j.poste === 'GOALKEEPER') items.push(['saves', 'Arrêts'], ['clean_sheet', 'Matchs sans encaisser'], ['goals_conceded', 'Buts encaissés']);
+        const cells = items.filter(([k]) => t[k] != null && (j.joue || k === 'yellow_cards' || k === 'red_cards') && (t[k] || k === 'goals' || k === 'matches_appearance'))
+          .map(([k, l]) => `<div class="ps-stat"><span>${esc(l)}</span><b>${esc(nf(t[k]))}</b></div>`).join('');
+        const info = infoBtn('<p>Cumuls officiels UEFA de la saison (toutes compétitions UEFA du club), d\'après la liste des joueurs inscrits. La note sur 10 se calcule match par match : ouvrez la fiche d\'un match du club pour la voir.</p>', 'Source des cumuls');
+        if (cells) uefaCumul = `<div class="ps-section"><h4>Coupes d'Europe ${info}</h4><div class="ps-grid">${cells}</div></div>`;
+      }
+      ficheJoueurSaison(f, j, uefaCumul);
     }
 
     // Fiche de SAISON d'un joueur (championnat, et coupes s'il y joue aussi) : une ligne par compétition (matchs, minutes, buts,
@@ -6383,45 +6345,277 @@
         <div class="cl-credit">Source : ${lienSur(wp.url) ? `<a href="${esc(wp.url)}" target="_blank" rel="noopener noreferrer">Wikipédia</a>` : 'Wikipédia'} (${esc(wp.licence || 'CC BY-SA 4.0')}), article « ${esc(wp.titre || '')} » ; auteurs : voir l'historique de l'article.</div></div>`;
       return out;
     }
-    function ficheJoueurSaison(f, j) {
-      const lignes = Object.entries(j.stats || {}).map(([comp, s]) => `<tr><td>${esc(COMP_FULL[comp] || comp)}</td>
-        <td>${esc(nf(s.matches_appearance || 0))}</td><td>${esc(nf(s.minutes_played_official || 0))}</td>
-        <td>${esc(nf(j.poste === 'GOALKEEPER' ? (s.clean_sheet || 0) : (s.goals || 0)))}</td><td>${esc(nf(j.poste === 'GOALKEEPER' ? (s.goals_conceded || 0) : (s.assists || 0)))}</td>
-        <td><b>${s.note_moyenne != null ? esc(Number(s.note_moyenne).toFixed(1)) : '–'}</b></td></tr>`).join('');
-      const xg = Object.values(j.stats || {}).reduce((t, s) => t + (s.xg || 0), 0), xa = Object.values(j.stats || {}).reduce((t, s) => t + (s.xa || 0), 0);
-      const matchs = (j.matchs || []).slice().reverse().map(m => `<button type="button" class="cl-match pj-m" style="width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left" onclick="openMatchFromClub('${esc(m.match_id)}', '${esc(m.date)}', '${esc(m.comp)}')">
-          <span class="cl-date">${esc(jourCourt(m.date))}</span>
-          <span class="cl-opp"><span class="cl-loc">${m.domicile ? 'D' : 'E'}</span><span class="nm">${esc(m.adversaire || '')}</span></span>
-          <span class="cl-score">${esc(m.score || '')}</span>
-          <span style="font-size:0.75rem;color:var(--text-muted)">${esc(m.minutes)}′${m.buts ? ' · ⚽' + (m.buts > 1 ? '×' + esc(m.buts) : '') : ''}${m.passes ? ' · 🅰' : ''}</span>
-          ${m.note != null ? `<span class="rating-badge ${ratingClass(m.note)}">${esc(Number(m.note).toFixed(1))}</span>` : '<span></span>'}</button>`).join('');
-      const notes = Object.values(j.stats || {}).filter(s => s.note_moyenne != null);
-      const moy = notes.length ? notes.reduce((t, s) => t + s.note_moyenne * (s.matchs_notes || 1), 0) / notes.reduce((t, s) => t + (s.matchs_notes || 1), 0) : null;
-      const enc = encJoueur(j), src = j.photo || enc.photo;
-      const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
-      const tags = [j.poste_fr, j.numero ? 'N° ' + j.numero : '', j.naissance ? 'Né le ' + new Date(j.naissance + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '', ...enc.tags, j.parti ? 'A quitté le club' : '']
-        .filter(Boolean).map(x => `<span class="ps-tag">${esc(x)}</span>`).join('');
-      const info = infoBtn('<p>Fiche de saison. Championnat : statistiques <b>calculées</b> sur les matchs collectés (ESPN / Opta), note moyenne = moyenne des notes de ses matchs d\'au moins 10 minutes ; coupes : cumuls officiels UEFA. Gardiens : matchs sans encaisser et buts encaissés à la place des buts et passes décisives.</p><p>Touchez un match pour sa fiche détaillée.</p>', 'Aide de la fiche de saison');
-      document.getElementById('player-body').innerHTML = `
-        <div class="modal-close-row">
-          <span class="section-sub">${flag({ flag: f.drapeau, country_name: f.pays, logo: (f.logos || {})['70'] })} ${esc(f.nom)}</span>
-          <button class="btn-close" onclick="closePlayer()">✕</button>
-        </div>
-        <div class="ps-head">${photo}<div>
-          <div class="ps-name">${j.numero ? `<span style="color:var(--text-muted)">${esc(j.numero)}</span> ` : ''}${esc(j.nom)}</div>
-          <div class="ps-meta">${j.drapeau ? flag({ flag: j.drapeau, country_name: nationaliteFr(j) }) : ''} ${esc(nationaliteFr(j))}${j.age ? ` · ${esc(j.age)} ans` : ''}</div></div>
-          <div class="ps-rating">${moy != null ? `<span class="rating-badge ${ratingClass(moy)}">${esc(moy.toFixed(1))}</span><small>note moy.</small>` : '<small>non noté</small>'}</div></div>
-        ${enc.credit ? `<div class="ps-credit">${enc.credit}</div>` : ''}
-        <div class="ps-tags">${tags}</div>
-        <div class="ps-section"><h4>Saison ${info}</h4>
-          <table class="cl-table"><thead><tr><th>Compétition</th><th>M.</th><th>Min.</th><th>${j.poste === 'GOALKEEPER' ? 'CS' : 'Buts'}</th><th>${j.poste === 'GOALKEEPER' ? 'BE' : 'PD'}</th><th>Note</th></tr></thead><tbody>${lignes}</tbody></table>
-          ${xg || xa ? `<p class="momentum-note">Championnat : xG ${esc(xg.toLocaleString('fr-FR', { maximumFractionDigits: 2 }))} · xA ${esc(xa.toLocaleString('fr-FR', { maximumFractionDigits: 2 }))}</p>` : ''}</div>
-        ${matchs ? `<div class="ps-section"><h4>Matchs de championnat</h4>${matchs}</div>` : ''}${enc.sections}`;
-      document.getElementById('player-modal').classList.add('open');
-      bringToFront(document.getElementById('player-modal'));
-      document.getElementById('player-body').scrollTop = 0;
-      document.getElementById('player-body').dataset.pid = String(j.id); lienJoueurIntl(j.id);
+    function ficheJoueurSaison(f, j, uefaCumul) {
+      const ids = [String(j.id), ...((j.ids || []).map(String))].filter((x, i, a) => a.indexOf(x) === i);
+      const logo = (f.logos || {})['70'];
+      pjOuvrir({ ids, j, club: f, uefaCumul: uefaCumul || '', clubLien: `${logo ? `<img src="${esc(logo)}" alt="" width="20" height="20" style="vertical-align:middle;object-fit:contain"> ` : ''}${esc(f.nom)}`,
+        sous: `${flag({ flag: f.drapeau, country_name: f.pays, logo: (f.logos || {})['70'] })} ${esc(f.nom)}` });
     }
+
+    // ===== FICHE JOUEUR : 5 onglets (Aperçu · Matchs · Stats · Carrière · Palmarès), 12/12/2026 =====
+    // Un MODÈLE commun est bâti depuis chaque point d'entrée (match, effectif d'un club, fiche internationale), puis complété
+    // sans bloquer : fiche du club (effectif, par identifiant), fiche internationale (même identifiant). Rien n'est deviné : un onglet sans donnée n'est pas affiché.
+    const PJ_VUES = [['apercu', 'Aperçu'], ['matchs', 'Matchs'], ['stats', 'Stats'], ['carriere', 'Carrière'], ['palmares', 'Palmarès']];
+    let pjM = null, pjVue = 'apercu', pjJeton = 0;
+    const pjDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    function pjVues(M) {
+      const intl = M.intl, j = M.j || {};
+      const ok = {
+        apercu: true,
+        matchs: !!((j.matchs || []).length || (intl && (intl.matchs || []).length)),
+        stats: !!(Object.keys(j.stats || {}).length || (intl && Object.keys(intl.cumuls || {}).length) || M.uefaCumul),
+        carriere: !!(((j.wd || {}).carriere || []).length || ((intl && intl.wd) || {}).carriere && intl.wd.carriere.length || (intl && (intl.equipes || []).length)),
+        palmares: !!(j.palm || M.palmIntl && M.palmIntl.length),
+      };
+      return PJ_VUES.filter(([v]) => ok[v]);
+    }
+    function pjEnc(M) { const j = M.j || {}; return encJoueur(j.wd && j.wd.qid ? j : (M.intl && M.intl.wd ? M.intl : j)); }
+    function pjTete(M) {
+      const j = M.j || {}, p = M.p, enc = pjEnc(M);
+      const src = (p && p.photo) || j.photo || (M.intl && M.intl.photo) || enc.photo;
+      const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
+      const nom = (p && p.name) || j.nom || (M.intl && M.intl.nom) || '';
+      const num = (p && p.number) || j.numero || '';
+      const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : (M.intl && M.intl.nationalite)) || '';
+      const natDr = p ? p.flag : j.drapeau || (M.intl && M.intl.drapeau);
+      const age = (p && p.age) || j.age;
+      const note = M.match ? (p.rating != null ? `<span class="rating-badge ${ratingClass(p.rating)}">${esc(Number(p.rating).toFixed(1))}</span><small>ce match</small>` : '<small>non noté<br>(moins de 10 min)</small>')
+        : (M.moy != null ? `<span class="rating-badge ${ratingClass(M.moy)}">${esc(M.moy.toFixed(1))}</span><small>note moy.</small>` : '');
+      return `<div class="modal-close-row"><span class="section-sub">${M.sous || ''}</span><button class="btn-close" onclick="closePlayer()" aria-label="Fermer">✕</button></div>
+        <div class="ps-head">${photo}<div>
+          <div class="ps-name">${num ? `<span style="color:var(--text-muted)">${esc(num)}</span> ` : ''}${esc(nom)}</div>
+          <div class="ps-meta">${natDr ? flag({ flag: natDr, country_name: natNom }) : ''} ${esc(natNom)}${age ? ` · ${esc(age)} ans` : ''}</div></div>
+          ${note ? `<div class="ps-rating">${note}</div>` : ''}</div>
+        ${enc.credit && !(p && p.photo) && !j.photo ? `<div class="ps-credit">${enc.credit}</div>` : ''}`;
+    }
+    function pjOuvrir(M) {
+      pjM = M; pjVue = 'apercu';
+      const j = M.j || {};
+      if (!M.moy && j.stats) {
+        const notes = Object.values(j.stats).filter(s => s.note_moyenne != null);
+        M.moy = notes.length ? notes.reduce((t, s) => t + s.note_moyenne * (s.matchs_notes || 1), 0) / notes.reduce((t, s) => t + (s.matchs_notes || 1), 0) : null;
+      }
+      pjRendre(true);
+      const mod = document.getElementById('player-modal');
+      mod.classList.add('open'); bringToFront(mod);
+      const pb = document.getElementById('player-body');
+      pb.dataset.pid = String(M.ids[0] || '');
+      pjCompleter(M);
+    }
+    function pjRendre(tout) {
+      const M = pjM; if (!M) return;
+      const vues = pjVues(M);
+      if (!vues.some(([v]) => v === pjVue)) pjVue = 'apercu';
+      document.getElementById('player-head').innerHTML = pjTete(M);
+      const tabs = document.getElementById('player-tabs');
+      tabs.style.gridTemplateColumns = `repeat(${vues.length}, 1fr)`;
+      tabs.style.display = vues.length > 1 ? '' : 'none';
+      tabs.innerHTML = vues.map(([v, l]) => `<button class="subtab-btn${v === pjVue ? ' active' : ''}" data-pview="${v}" onclick="pjAller('${v}')">${l}</button>`).join('');
+      const pb = document.getElementById('player-body'), y = pb.scrollTop;
+      pb.innerHTML = pjCorps(M, pjVue);
+      pb.scrollTop = tout ? 0 : y;
+    }
+    function pjAller(v, slide) {
+      pjVue = v;
+      document.querySelectorAll('#player-tabs .subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.pview === v));
+      const pb = document.getElementById('player-body');
+      pb.innerHTML = pjCorps(pjM, v); pb.scrollTop = 0; slideIn(pb, slide);
+    }
+    attachTabSwipe({
+      zone: () => document.getElementById('player-body'),
+      stop: () => document.getElementById('player-sheet'),
+      tabs: () => pjM ? pjVues(pjM).map(([v]) => v) : [], current: () => pjVue, go: pjAller,
+    });
+    function pjCorps(M, v) {
+      try {
+        return v === 'matchs' ? pjMatchs(M) : v === 'stats' ? pjStats(M) : v === 'carriere' ? pjCarriere(M) : v === 'palmares' ? pjPalmares(M) : pjApercu(M);
+      } catch (e) { console.error(e); return '<div class="empty-state">Affichage impossible.</div>'; }
+    }
+    // Complète le modèle en arrière-plan : fiche du club (joueur de l'effectif, MÊME identifiant), fiche internationale (même identifiant ou alias publié)
+    async function pjCompleter(M) {
+      const jeton = ++pjJeton;
+      try {
+        if (!M.j && M.clubId) {
+          const f = await loadClub(M.clubId);
+          const j = f && (f.effectif || []).find(x => [String(x.id), ...((x.ids || []).map(String))].some(i => M.ids.includes(i)));
+          if (j && jeton === pjJeton) { M.j = j; M.club = M.club || f; (j.ids || [j.id]).forEach(i => { if (!M.ids.includes(String(i))) M.ids.push(String(i)); }); }
+        }
+        if (!M.intl) {
+          for (const id of M.ids) {
+            let sh = await fcJson(shardJoueur(id)), x = sh && sh.joueurs && sh.joueurs[id];
+            if (!x && frCache.has(IF + 'joueurs/index.json')) {
+              const ix = await frCache.get(IF + 'joueurs/index.json'), fid = ix && ix.alias && ix.alias[id];
+              if (fid) { sh = await fcJson(shardJoueur(fid)); x = sh && sh.joueurs && sh.joueurs[fid]; }
+            }
+            if (x) { M.intl = x; break; }
+          }
+        }
+        if (M.intl) M.palmIntl = await pjPalmIntl(M.intl);
+      } catch (e) { console.warn('[joueur]', e); }
+      if (jeton === pjJeton && pjM === M && document.getElementById('player-modal').classList.contains('open')) pjRendre(false);
+    }
+    // Places d'honneur en sélection : seulement les éditions où le joueur a JOUÉ un match (fiche internationale) ET que le palmarès publié de la sélection donne (vainqueur, finaliste, 3e)
+    async function pjPalmIntl(x) {
+      const par = new Map();
+      (x.matchs || []).forEach(m => { if (m.equipe && /^[A-Z]{3}$/.test(m.equipe)) par.set(m.equipe + '|' + m.comp + '|' + m.edition, m); });
+      const out = [];
+      for (const code of new Set([...par.keys()].map(k => k.split('|')[0]))) {
+        const h = await fcJson(IH + 'equipes/' + code + '.json');
+        (h && h.palmares || []).forEach(r => {
+          if (par.has(code + '|' + r.comp + '|' + r.edition)) out.push({ code, nom: h.nom, drapeau: h.drapeau, comp: r.comp, edition: r.edition, rang: r.rang });
+        });
+      }
+      return out;
+    }
+    const pjLigneMatch = (m) => {
+      const det = `${esc(m.minutes ?? '')}′${m.buts ? ' · ⚽' + (m.buts > 1 ? '×' + esc(m.buts) : '') : ''}${m.passes ? ' · 🅰' : ''}${m.jaunes ? ' · 🟨' : ''}`;
+      const inner = `<span class="cl-date">${esc(jourCourt(m.date))}</span><span class="cl-opp"><span class="cl-loc">${m.domicile ? 'D' : 'E'}</span><span class="nm">${esc(m.adversaire || '')}</span></span>
+        <span class="cl-score">${esc(m.score || '')}</span><span style="font-size:0.75rem;color:var(--text-muted)">${det}</span>
+        ${m.note != null ? `<span class="rating-badge ${ratingClass(m.note)}">${esc(Number(m.note).toFixed(1))}</span>` : '<span></span>'}`;
+      return m.ouvrir ? `<button type="button" class="cl-match pj-m" style="width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left" onclick="${m.ouvrir}">${inner}</button>` : `<div class="cl-match pj-m">${inner}</div>`;
+    };
+    // Matchs de la saison : championnat / coupes (fiche du club) + sélection (fiche internationale), saison = depuis le 1er juillet
+    function pjListeMatchs(M) {
+      const j = M.j || {}, deb = debutSaisonClub(), out = [];
+      (j.matchs || []).forEach(m => out.push({ date: m.date, comp: m.comp, adversaire: m.adversaire, domicile: m.domicile, score: m.score, minutes: m.minutes, note: m.note,
+        buts: m.buts, passes: m.passes, ouvrir: `openMatchFromClub('${esc(m.match_id)}', '${esc(m.date)}', '${esc(m.comp)}')` }));
+      ((M.intl && M.intl.matchs) || []).filter(m => String(m.jour || '') >= deb).forEach(m => out.push({ date: m.jour, comp: m.comp, edition: m.edition, adversaire: (m.adversaire || {}).nom || m.adversaire,
+        domicile: m.domicile, score: `${m.pour ?? ''}-${m.contre ?? ''}`, minutes: m.minutes, note: m.note, buts: m.buts, passes: m.passes, jaunes: m.jaunes,
+        ouvrir: `openMatchIntl('${esc(m.comp)}', '${esc(m.edition)}', '${esc(m.jour)}', '${esc(m.match_id)}')` }));
+      return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    }
+    function pjApercu(M) {
+      const j = M.j || {}, p = M.p, enc = pjEnc(M), parts = [];
+      const tags = [p ? p.pos_fr : j.poste_fr, j.naissance ? 'Né le ' + pjDate(j.naissance) : (M.intl && M.intl.naissance ? 'Né le ' + pjDate(M.intl.naissance) : ''),
+        ...enc.tags, j.parti ? 'A quitté le club' : ''].filter(Boolean);
+      if (M.club || M.clubLien) parts.push(`<div class="ps-section"><h4>Club</h4><div>${M.clubLien || ''}</div></div>`);
+      if (tags.length) parts.push(`<div class="ps-tags">${[...new Set(tags)].map(x => `<span class="ps-tag">${esc(x)}</span>`).join('')}</div>`);
+      if (M.match) parts.push(pjCeMatch(M));
+      const l = pjListeMatchs(M), joues = l.filter(m => (m.minutes || 0) > 0);
+      if (joues.length) {
+        const buts = joues.reduce((t, m) => t + (m.buts || 0), 0), pd = joues.reduce((t, m) => t + (m.passes || 0), 0), min = joues.reduce((t, m) => t + (m.minutes || 0), 0);
+        const notes = joues.filter(m => m.note != null), moy = notes.length ? notes.reduce((t, m) => t + Number(m.note), 0) / notes.length : null;
+        const info = infoBtn('<p>Saison en cours (depuis le 1er juillet), <b>calculée</b> sur les matchs collectés du joueur : championnat, et sélection nationale quand il a une fiche internationale. Les matchs de coupes d\'Europe ne sont pas encore détaillés joueur par joueur (voir l\'onglet Stats pour leurs cumuls UEFA).</p>', 'À propos de la saison');
+        parts.push(`<div class="ps-section"><h4>Saison ${info}</h4><div class="ps-grid">
+          <div class="ps-stat"><span>Matchs</span><b>${joues.length}</b></div><div class="ps-stat"><span>Minutes</span><b>${esc(nf(min))}</b></div>
+          <div class="ps-stat"><span>Buts</span><b>${buts}</b></div><div class="ps-stat"><span>Passes décisives</span><b>${pd}</b></div>
+          ${moy != null ? `<div class="ps-stat"><span>Note moyenne</span><b>${esc(moy.toFixed(2).replace('.', ','))}</b></div>` : ''}</div></div>`);
+        parts.push(`<div class="ps-section"><h4>Derniers matchs</h4>${joues.slice(0, 5).map(pjLigneMatch).join('')}
+          ${l.length > 5 ? `<button type="button" class="club-link" onclick="pjAller('matchs')">Tous les matchs (${l.length}) ›</button>` : ''}</div>`);
+      }
+      const t = (j.palm && j.palm.titres) || [];
+      if (t.length || (M.palmIntl || []).some(x => x.rang === 'V')) {
+        const n = t.length + (M.palmIntl || []).filter(x => x.rang === 'V').length;
+        parts.push(`<div class="ps-section"><h4>Palmarès</h4><button type="button" class="club-link" onclick="pjAller('palmares')">🏆 ${n} titre${n > 1 ? 's' : ''} ›</button></div>`);
+      }
+      const wp = j.wp || (M.intl && M.intl.wp);
+      if (wp && wp.extrait) parts.push(`<div class="ps-section"><h4>Présentation</h4><p class="cl-extract">${esc(wp.extrait)}</p>
+        <div class="cl-credit">Source : ${lienSur(wp.url) ? `<a href="${esc(wp.url)}" target="_blank" rel="noopener noreferrer">Wikipédia</a>` : 'Wikipédia'} (${esc(wp.licence || 'CC BY-SA 4.0')}), article « ${esc(wp.titre || '')} » ; auteurs : voir l'historique de l'article.</div></div>`);
+      return parts.join('') || '<div class="empty-state">Aucune information sur ce joueur.</div>';
+    }
+    function pjCeMatch(M) {
+      const m = M.match, p = M.p, st = p.stats || {};
+      const fmt = (v) => (typeof v === 'number' && !Number.isInteger(v)) ? v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : v;
+      const groups = PLAYER_STAT_GROUPS.filter(([title]) => title !== 'Gardien' || p.pos === 'GOALKEEPER').map(([title, items]) => {
+        const cells = items.filter(it => st[it.k] || (it.always && p.pos === 'GOALKEEPER')).map(it => {
+          let val = (it.dec ? Number(st[it.k] || 0).toLocaleString('fr-FR', { minimumFractionDigits: it.dec, maximumFractionDigits: it.dec }) : fmt(st[it.k] || 0)) + (it.unit || '');
+          if (it.of && st[it.of]) val = `${fmt(st[it.k] || 0)} / ${fmt(st[it.of])}`;
+          return `<div class="ps-stat"><span>${esc(it.l)}</span><b>${esc(val)}</b></div>`;
+        }).join('');
+        return cells ? `<div class="ps-section"><h4>${esc(title)}</h4><div class="ps-grid">${cells}</div></div>` : '';
+      }).join('');
+      const factors = (p.factors || []).map(f => `<div class="ps-factor"><span>${esc(f.label)}</span><span class="${f.value >= 0 ? 'pos' : 'neg'}">${f.value >= 0 ? '+' : '−'}${Math.abs(f.value).toFixed(2)}</span></div>`).join('');
+      const tags = [p.starter ? 'Titulaire' : (p.subbed_in ? `Entré à la ${p.subbed_in}` : 'Remplaçant'), p.subbed_out ? `Remplacé à la ${p.subbed_out}` : '', `${p.minutes || 0} min jouées`,
+        p.captain ? 'Capitaine' : '', p.potm ? '⭐ Homme du match UEFA' : ''].filter(Boolean).map(t => `<span class="ps-tag">${esc(t)}</span>`).join('');
+      const noteInfo = infoBtn(`<p>Note sur 10 (échelle de 3 à 10, moyenne autour de 6,9) calculée à partir des statistiques ${m.source ? 'Opta (ESPN), standardisées par championnat et par jour' : 'officielles UEFA'} : pondérations issues de l'étude de Ball, Huynh & Varley (2025) sur les notes FotMob, Sofascore et WhoScored, bonus pour les buts et passes décisives, composante « résultat pendant le temps de jeu » (Wolf et al., 2020).</p><p>Les valeurs + / − de « Ce qui fait la note » sont la contribution de chaque facteur à la note.</p>`, 'Méthode de la note');
+      const titre = `${esc(m.home_team.name)} ${esc(m.home_team.score ?? '')}-${esc(m.away_team.score ?? '')} ${esc(m.away_team.name)}`;
+      return `<div class="ps-section pj-cematch"><h4>Ce match · ${titre}</h4><div class="ps-tags">${tags}</div></div>
+        ${factors ? `<div class="ps-section"><h4>Ce qui fait la note ${noteInfo}</h4>${factors}</div>` : `<div class="info-row">${noteInfo}</div>`}
+        ${groups || '<div class="empty-state" style="margin-top:12px">Statistiques individuelles indisponibles.</div>'}`;
+    }
+    function pjMatchs(M) {
+      const l = pjListeMatchs(M);
+      if (!l.length) return '<div class="empty-state">Aucun match collecté cette saison.</div>';
+      const par = new Map();
+      l.forEach(m => { const k = m.comp || '?'; if (!par.has(k)) par.set(k, []); par.get(k).push(m); });
+      const premier = l[0].comp;
+      return [...par.entries()].map(([k, ms]) => {
+        const joues = ms.filter(m => (m.minutes || 0) > 0).length, buts = ms.reduce((t, m) => t + (m.buts || 0), 0);
+        return menuClm(nomCompetition(k) || COMP_FULL[k] || k, `${joues} match${joues > 1 ? 's' : ''} joué${joues > 1 ? 's' : ''}${buts ? ` · ${buts} but${buts > 1 ? 's' : ''}` : ''}`,
+          ms.map(pjLigneMatch).join(''), k === premier, marqueComp(k));
+      }).join('');
+    }
+    function pjStats(M) {
+      const j = M.j || {}, parts = [];
+      const g = j.poste === 'GOALKEEPER';
+      const lignes = Object.entries(j.stats || {}).map(([comp, s]) => `<tr><td>${esc(nomCompetition(comp) || COMP_FULL[comp] || comp)}</td>
+        <td>${esc(nf(s.matches_appearance || 0))}</td><td>${esc(nf(s.minutes_played_official || 0))}</td>
+        <td>${esc(nf(g ? (s.clean_sheet || 0) : (s.goals || 0)))}</td><td>${esc(nf(g ? (s.goals_conceded || 0) : (s.assists || 0)))}</td>
+        <td><b>${s.note_moyenne != null ? esc(Number(s.note_moyenne).toFixed(1)) : '–'}</b></td></tr>`);
+      const intl = M.intl;
+      const debJ = debutSaisonClub(), parEd = new Map();   // sélection : lignes CALCULÉES sur ses matchs de la saison (depuis le 1er juillet)
+      ((intl && intl.matchs) || []).filter(m => String(m.jour || '') >= debJ && (m.minutes || 0) > 0).forEach(m => {
+        const k = m.comp + ' ' + m.edition; if (!parEd.has(k)) parEd.set(k, { comp: m.comp, ed: m.edition, m: 0, min: 0, b: 0, p: 0, n: [] });
+        const x = parEd.get(k); x.m++; x.min += m.minutes || 0; x.b += m.buts || 0; x.p += m.passes || 0; if (m.note != null) x.n.push(Number(m.note));
+      });
+      parEd.forEach(x => {
+        const note = x.n.length ? x.n.reduce((t, v) => t + v, 0) / x.n.length : null;
+        lignes.push(`<tr><td>${esc((nomCompetition(x.comp) || x.comp) + ' ' + x.ed)}</td><td>${x.m}</td><td>${esc(nf(x.min))}</td><td>${esc(g ? '–' : x.b)}</td><td>${esc(g ? '–' : x.p)}</td>
+          <td><b>${note != null ? esc(note.toFixed(1)) : '–'}</b></td></tr>`);
+      });
+      if (lignes.length) {
+        const info = infoBtn('<p>Saison en cours. Championnat et sélection : statistiques <b>calculées</b> sur les matchs collectés (note moyenne = moyenne des notes de ses matchs d\'au moins 10 minutes) ; coupes d\'Europe : cumuls officiels UEFA. Gardiens : matchs sans encaisser (CS) et buts encaissés (BE).</p>', 'Aide des statistiques');
+        const xg = Object.values(j.stats || {}).reduce((t, s) => t + (s.xg || 0), 0), xa = Object.values(j.stats || {}).reduce((t, s) => t + (s.xa || 0), 0);
+        parts.push(`<div class="ps-section"><h4>Par compétition ${info}</h4><table class="cl-table"><thead><tr><th>Compétition</th><th>M.</th><th>Min.</th><th>${g ? 'CS' : 'Buts'}</th><th>${g ? 'BE' : 'PD'}</th><th>Note</th></tr></thead><tbody>${lignes.join('')}</tbody></table>
+          ${xg || xa ? `<p class="momentum-note">Championnat : xG ${esc(xg.toLocaleString('fr-FR', { maximumFractionDigits: 2 }))} · xA ${esc(xa.toLocaleString('fr-FR', { maximumFractionDigits: 2 }))}</p>` : ''}</div>`);
+      }
+      if (M.uefaCumul) parts.push(M.uefaCumul);
+      const anc = Object.entries((intl && intl.cumuls) || {}).sort((a, b) => b[0].localeCompare(a[0]));
+      if (anc.length) parts.push(menuClm('Sélection : toutes les éditions collectées', `${anc.length} édition${anc.length > 1 ? 's' : ''}`, anc.map(([k, c]) =>
+        `<div class="pj-car"><span class="a">${esc(k.replace('-', ' '))}</span><span>${esc(c.matchs)} m. · ${esc(nf(c.minutes || 0))}′${c.buts ? ' · ' + esc(c.buts) + ' b.' : ''}</span><span class="m">${c.note_moyenne != null ? 'note ' + esc(Number(c.note_moyenne).toFixed(1)) : ''}</span></div>`).join(''), false));
+      return parts.join('') || '<div class="empty-state">Aucune statistique.</div>';
+    }
+    function pjCarriere(M) {
+      const j = M.j || {}, wd = (j.wd && j.wd.qid) ? j.wd : (M.intl && M.intl.wd) || {}, fiches = (j.palm && j.palm.fiches) || {};
+      const per = (e) => e.debut && e.fin ? (e.debut === e.fin ? String(e.debut) : e.debut + '–' + e.fin) : e.debut ? 'depuis ' + e.debut : e.fin ? 'jusqu\'en ' + e.fin : '';
+      const det = (e) => [e.matchs != null ? e.matchs + ' m.' : '', e.buts != null ? e.buts + ' b.' : ''].filter(Boolean).join(' · ');
+      const nomClub = (e) => { const fid = e.qid && fiches[e.qid]; return fid && hasClub(String(fid)) ? clubBtn(String(fid), esc(e.club)) : esc(e.club); };
+      const ligne = (e) => `<div class="pj-car"><span class="a">${esc(per(e))}</span><span>${nomClub(e)}</span><span class="m">${esc(det(e))}</span></div>`;
+      const car = (wd.carriere || []).slice().sort((a, b) => (b.debut || 0) - (a.debut || 0) || (b.fin || 9999) - (a.fin || 9999));
+      const clubs = car.filter(e => !e.selection), sel = car.filter(e => e.selection), parts = [];
+      const src = wd.qid ? `<p>Source : <b>Wikidata</b> (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, CC0), relié ${wd.preuve === 'P3681' ? 'par l\'identifiant ESPN du joueur enregistré dans Wikidata' : 'par la date de naissance (au jour près) et le nom, seul footballeur de Wikidata à correspondre'}. Années de début et de fin, matchs (m.) et buts (b.) seulement quand Wikidata les donne ; les prêts apparaissent comme des passages distincts. Un club est cliquable quand son élément Wikidata est celui d'une de nos fiches. Wikidata peut être en retard sur les derniers transferts.</p>` : '';
+      if (clubs.length) parts.push(`<div class="ps-section"><h4>Clubs ${infoBtn(src, 'Source de la carrière')}</h4>${clubs.map(ligne).join('')}</div>`);
+      if (sel.length) parts.push(`<div class="ps-section"><h4>Sélections</h4>${sel.map(ligne).join('')}</div>`);
+      const eq = ((M.intl && M.intl.equipes) || []).filter(e => e.type === 'selection');
+      if (eq.length) parts.push(`<div class="ps-section"><h4>Équipe nationale (matchs collectés)</h4><div>${eq.map(e => nationLink(String(e.id), `${flag({ flag: e.drapeau, country_name: e.nom })} ${esc(e.nom)}`)).join(' · ')}</div></div>`);
+      return parts.join('') || '<div class="empty-state">Carrière inconnue.</div>';
+    }
+    function pjPalmares(M) {
+      const j = M.j || {}, P = j.palm || { titres: [], honneurs: [], saisons: [] }, parts = [];
+      const lienClub = (x) => x.fiche && hasClub(String(x.fiche)) ? clubBtn(String(x.fiche), esc(x.club)) : esc(x.club || '');
+      const groupe = (l) => {
+        const g = new Map();
+        l.forEach(x => { const k = x.nom + '|' + x.lib; if (!g.has(k)) g.set(k, { nom: x.nom, lib: x.lib, l: [] }); g.get(k).l.push(x); });
+        return [...g.values()].sort((a, b) => b.l.length - a.l.length);
+      };
+      const ligneG = (gr) => {   // un seul club : nommé une fois ; plusieurs : le club après chaque saison
+        const un = new Set(gr.l.map(x => x.club)).size === 1;
+        const det = un ? `${lienClub(gr.l[0])} : ${gr.l.map(x => esc(x.s)).join(' · ')}` : gr.l.map(x => `${esc(x.s)} (${lienClub(x)})`).join(' · ');
+        return `<div class="pj-pal"><b class="n">${gr.l.length}×</b><span><b>${esc(gr.nom)}</b> · ${esc(gr.lib)}<small>${det}</small></span></div>`;
+      };
+      const intlV = (M.palmIntl || []).filter(x => x.rang === 'V'), intlH = (M.palmIntl || []).filter(x => x.rang !== 'V');
+      const ligneI = (x) => `<div class="pj-pal"><b class="n">${x.rang === 'V' ? '🏆' : x.rang === 'F' ? '2e' : '3e'}</b><span><b>${esc(nomCompetition(x.comp) || x.comp)} ${esc(x.edition)}</b> · ${x.rang === 'V' ? 'Vainqueur' : x.rang === 'F' ? 'Finaliste' : '3e place'}<small>${nationLink(x.code, `${flag({ flag: x.drapeau, country_name: x.nom })} ${esc(x.nom)}`)}</small></span></div>`;
+      const info = infoBtn('<p>Palmarès <b>calculé</b> : saisons du joueur d\'après sa carrière Wikidata (années de début et de fin ; une saison à cheval sur un départ ou une arrivée n\'est attribuée que si les mois la tranchent ; prêt : le passage le plus court l\'emporte ; saison en cours : le club où il a joué d\'après nos matchs), résultats de ses clubs d\'après les classements finaux de championnat et les finales UEFA. Titres : champion, Ligue des champions, C2, Ligue Europa, Ligue Conférence, Supercoupe ; places d\'honneur : 2e / 3e de championnat, finale perdue. Sélection : seulement les éditions où il a joué au moins un match collecté. Coupes nationales (Coupe de France…) : pas encore d\'historique.</p>', 'Méthode du palmarès');
+      const tit = groupe(P.titres || []);
+      parts.push(`<div class="ps-section"><h4>Titres ${info}</h4>${tit.length || intlV.length ? tit.map(ligneG).join('') + intlV.map(ligneI).join('') : '<p class="momentum-note">Aucun titre connu.</p>'}</div>`);
+      const hon = groupe(P.honneurs || []);
+      if (hon.length || intlH.length) parts.push(`<div class="ps-section"><h4>Places d'honneur</h4>${hon.map(ligneG).join('')}${intlH.map(ligneI).join('')}</div>`);
+      if ((P.saisons || []).length) parts.push(menuClm('Saison par saison', `${P.saisons.length} saison${P.saisons.length > 1 ? 's' : ''}`, P.saisons.map(s =>
+        `<div class="pj-sai"><div class="h"><b>${esc(s.s)}</b> ${lienClub(s)}${s.en_cours ? ' <small>(en cours)</small>' : ''}</div>${(s.r || []).map(r =>
+          `<div class="r${r.cl === 'titre' ? ' t' : r.cl === 'honneur' ? ' h' : ''}">${esc(r.nom)} : ${esc(r.lib)}</div>`).join('') || '<div class="r vide">Aucun résultat connu</div>'}</div>`).join(''), true));
+      return parts.join('');
+    }
+    // ===== FICHE JOUEUR : fin =====
 
     // ---------- Joueurs : liens, notes, fiche individuelle ----------
     function ratingClass(r) {
@@ -6483,50 +6677,10 @@
       const p = m && m.players && m.players[pid];
       if (!p) return;
       const team = p.team === 'home' ? m.home_team : m.away_team;
-      const st = p.stats || {};
-      const fmt = (v) => (typeof v === 'number' && !Number.isInteger(v)) ? v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : v;
-      const groups = PLAYER_STAT_GROUPS
-        .filter(([title]) => title !== 'Gardien' || p.pos === 'GOALKEEPER')
-        .map(([title, items]) => {
-          const cells = items.filter(it => st[it.k] || (it.always && p.pos === 'GOALKEEPER')).map(it => {
-            let val = (it.dec ? Number(st[it.k] || 0).toLocaleString('fr-FR', { minimumFractionDigits: it.dec, maximumFractionDigits: it.dec }) : fmt(st[it.k] || 0)) + (it.unit || '');
-            if (it.of && st[it.of]) val = `${fmt(st[it.k] || 0)} / ${fmt(st[it.of])}`;
-            return `<div class="ps-stat"><span>${esc(it.l)}</span><b>${esc(val)}</b></div>`;
-          }).join('');
-          return cells ? `<div class="ps-section"><h4>${esc(title)}</h4><div class="ps-grid">${cells}</div></div>` : '';
-        }).join('');
-      const factors = (p.factors || []).map(f => `
-        <div class="ps-factor"><span>${esc(f.label)}</span><span class="${f.value >= 0 ? 'pos' : 'neg'}">${f.value >= 0 ? '+' : '−'}${Math.abs(f.value).toFixed(2)}</span></div>`).join('');
-      const tags = [
-        p.pos_fr, p.starter ? 'Titulaire' : (p.subbed_in ? `Entré à la ${p.subbed_in}` : 'Remplaçant'),
-        p.subbed_out ? `Remplacé à la ${p.subbed_out}` : '', `${p.minutes || 0} min jouées`,
-        p.captain ? 'Capitaine' : '', p.potm ? '⭐ Homme du match UEFA' : '',
-      ].filter(Boolean).map(t => `<span class="ps-tag">${esc(t)}</span>`).join('');
-      const noteInfo = infoBtn(`<p>Note sur 10 (échelle de 3 à 10, moyenne autour de 6,9) calculée à partir des statistiques ${m.source ? 'Opta (ESPN), standardisées par championnat et par jour' : 'officielles UEFA'} : pondérations issues de l'étude de Ball, Huynh & Varley (2025) sur les notes FotMob, Sofascore et WhoScored, bonus pour les buts et passes décisives, composante « résultat pendant le temps de jeu » (Wolf et al., 2020).</p><p>Les valeurs + / − de « Ce qui fait la note » sont la contribution de chaque facteur à la note.</p>`, 'Méthode de la note');
-      const photo = p.photo ? `<img class="ps-photo" src="${esc(p.photo)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
-      document.getElementById('player-body').innerHTML = `
-        <div class="modal-close-row">
-          <span class="section-sub">${flag(team)} ${equipeLien(team, esc(team.name))}</span>
-          <button class="btn-close" onclick="closePlayer()">✕</button>
-        </div>
-        <div class="ps-head">
-          ${photo}
-          <div>
-            <div class="ps-name">${p.number ? `<span style="color:var(--text-muted)">${esc(p.number)}</span> ` : ''}${esc(p.name)}</div>
-            <div class="ps-meta">${flag({ flag: p.flag, country_name: p.nationality })} ${esc(p.nationality || '')}${p.age ? ` · ${esc(p.age)} ans` : ''}</div>
-          </div>
-          <div class="ps-rating">
-            ${p.rating != null ? `<span class="rating-badge ${ratingClass(p.rating)}">${esc(Number(p.rating).toFixed(1))}</span><small>note /10</small>` : `<small>non noté<br>(moins de 10 min)</small>`}
-          </div>
-        </div>
-        <div class="ps-tags">${tags}</div>
-        ${factors ? `<div class="ps-section"><h4>Ce qui fait la note ${noteInfo}</h4>${factors}</div>` : `<div class="info-row">${noteInfo}</div>`}
-        ${groups || '<div class="empty-state" style="margin-top:12px">Statistiques individuelles indisponibles.</div>'}`;
-      document.getElementById('player-modal').classList.add('open');
-      bringToFront(document.getElementById('player-modal'));
-      document.getElementById('player-body').scrollTop = 0;
-      document.getElementById('player-body').dataset.pid = String(pid);
-      if (estIntl(ctxComp)) lienJoueurIntl(pid);
+      const sel = estSelection(ctxComp);
+      const clubId = sel ? null : (cibleClub(team) || (team && hasClub(String(team.id)) ? String(team.id) : null));
+      pjOuvrir({ ids: [String(pid)], match: m, p, clubId, sous: `${flag(team)} ${equipeLien(team, esc(team.name))}`,
+        clubLien: clubId ? clubBtn(clubId, `${flag(team)} ${esc(team.name)}`) : '' });
     }
 
     function closePlayer() {

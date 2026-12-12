@@ -34,6 +34,7 @@ import clubs
 FOOTBALLEUR = "Q937857"
 SELECTION = "Q6979593"          # équipe nationale de football (et sous-classes : espoirs, jeunes…)
 JOURS_CACHE = 30
+REGLE_CARRIERE = 2              # 2 : élément Wikidata du club (`qid`) et mois de début / fin quand la date est précise au mois (12/12/2026)
 
 
 # ------------------------------------------------------------------------------
@@ -146,11 +147,14 @@ def _an(v: str) -> Optional[int]:
 
 
 def parse_carriere(lignes: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
-    """{qid: [{club, debut, fin, matchs, buts, selection}]} : une entrée par déclaration P54 (prêts compris), triée par début."""
+    """{qid: [{club, qid, debut, debut_mois, fin, fin_mois, matchs, buts, selection}]} : une entrée par déclaration P54 (prêts compris), triée
+    par début. `qid` = élément Wikidata du club ; `debut_mois` / `fin_mois` seulement quand la date est précise au mois ou au jour (précision >= 10)."""
     par: Dict[str, Dict[str, Dict[str, Any]]] = {}
     for b in lignes:
         q, st = _qid(b["p"]["value"]), b["st"]["value"]
         e = par.setdefault(q, {}).setdefault(st, {"club": None, "selection": False})
+        if b.get("team"):
+            e["qid"] = _qid(b["team"]["value"])
         nom = (b.get("teamLabel") or {}).get("value")
         if nom and not re.fullmatch(r"Q\d+", nom):
             e["club"] = nom
@@ -159,6 +163,10 @@ def parse_carriere(lignes: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any
             a = _an((b.get(k) or {}).get("value", ""))
             if a:
                 e[champ] = a
+                pr = (b.get(k + "p") or {}).get("value")
+                mo = re.match(r"^\+?\d{4}-(\d{2})", (b.get(k) or {}).get("value", ""))
+                if pr and pr.isdigit() and int(pr) >= 10 and mo and 1 <= int(mo.group(1)) <= 12:
+                    e[champ + "_mois"] = int(mo.group(1))
         for k, champ in (("mj", "matchs"), ("bu", "buts")):
             v = (b.get(k) or {}).get("value")
             if v and re.fullmatch(r"[+]?\d+(\.0+)?", v):
@@ -220,8 +228,9 @@ def q_identite(qids: List[str]) -> str:
 
 
 def q_carriere(qids: List[str]) -> str:
-    return ('SELECT ?p ?st ?teamLabel ?deb ?fin ?mj ?bu ?nat WHERE { VALUES ?p { %s } ?p p:P54 ?st . ?st ps:P54 ?team . '
-            'OPTIONAL { ?st pq:P580 ?deb } OPTIONAL { ?st pq:P582 ?fin } OPTIONAL { ?st pq:P1350 ?mj } OPTIONAL { ?st pq:P1351 ?bu } '
+    return ('SELECT ?p ?st ?team ?teamLabel ?deb ?debp ?fin ?finp ?mj ?bu ?nat WHERE { VALUES ?p { %s } ?p p:P54 ?st . ?st ps:P54 ?team . '
+            'OPTIONAL { ?st pqv:P580 [ wikibase:timeValue ?deb ; wikibase:timePrecision ?debp ] } '
+            'OPTIONAL { ?st pqv:P582 [ wikibase:timeValue ?fin ; wikibase:timePrecision ?finp ] } OPTIONAL { ?st pq:P1350 ?mj } OPTIONAL { ?st pq:P1351 ?bu } '
             'BIND(EXISTS { ?team wdt:P31/wdt:P279* wd:%s } AS ?nat) '
             'SERVICE wikibase:label { bd:serviceParam wikibase:language "fr,en". } }' % (" ".join("wd:" + q for q in qids), SELECTION))
 
@@ -262,7 +271,8 @@ def enrichir(fiches: Dict[str, Dict[str, Any]], anciens: Dict[str, Dict[str, Any
             for k in ("wd", "wp"):
                 if a.get(k):
                     j[k] = a[k]
-            if clubs.a_rafraichir(j.get("wd"), auj, JOURS_CACHE):
+            w = j.get("wd") or {}
+            if clubs.a_rafraichir(j.get("wd"), auj, JOURS_CACHE) or (w.get("qid") and w.get("regle_carriere") != REGLE_CARRIERE):
                 joueurs[j["id"][5:]] = j
     n = {"demandes": len(joueurs), "relies": 0, "photos": 0, "extraits": 0}
     if joueurs:
@@ -329,7 +339,8 @@ def relier(joueurs: Dict[str, Dict[str, Any]], maintenant: str, requete, n: Dict
         ancien = j.get("wd") or {}
         if ancien.get("photo") and ancien.get("image") == i.get("image"):
             i["photo"] = ancien["photo"]                  # même fichier : crédit déjà lu
-        j["wd"] = {"qid": x["qid"], "preuve": x["preuve"], **i, **({"carriere": carr[x["qid"]]} if carr.get(x["qid"]) else {}), "maj": maintenant}
+        j["wd"] = {"qid": x["qid"], "preuve": x["preuve"], **i, **({"carriere": carr[x["qid"]]} if carr.get(x["qid"]) else {}),
+                   "regle_carriere": REGLE_CARRIERE, "maj": maintenant}
         if ancien.get("qid") != x["qid"]:
             j.pop("wp", None)
         n["relies"] += 1
@@ -393,11 +404,14 @@ def _test() -> None:
                           {"p": v(E + "Q1"), "h": v("1.78"), "lieuLabel": v("Bondy")}])
     assert idt["Q1"] == {"taille": 178, "image": "Kylian Mbappé.jpg", "titre_wikipedia": "Kylian Mbappé"}, idt   # deux lieux : aucun
     c = parse_carriere([{"p": v(E + "Q1"), "st": v("s1"), "teamLabel": v("AS Monaco"), "deb": v("+2015-01-01T00:00:00Z"),
-                         "fin": v("+2018-01-01T00:00:00Z"), "mj": v("41"), "bu": v("16"), "nat": v("false")},
+                         "fin": v("+2018-01-01T00:00:00Z"), "mj": v("41"), "bu": v("16"), "nat": v("false"), "debp": v("9")},
+                        {"p": v(E + "Q1"), "st": v("s3"), "team": v(E + "Q483020"), "teamLabel": v("Paris Saint-Germain FC"),
+                         "deb": v("+2017-08-31T00:00:00Z"), "debp": v("11"), "fin": v("+2024-06-30T00:00:00Z"), "finp": v("10"), "nat": v("false")},
                         {"p": v(E + "Q1"), "st": v("s0"), "teamLabel": v("équipe de France de football"), "deb": v("+2017-01-01T00:00:00Z"),
                          "nat": v("true")},
                         {"p": v(E + "Q1"), "st": v("s2"), "teamLabel": v("Q123"), "nat": v("false")}])
     assert c["Q1"] == [{"club": "AS Monaco", "debut": 2015, "fin": 2018, "matchs": 41, "buts": 16},
+                       {"club": "Paris Saint-Germain FC", "qid": "Q483020", "debut": 2017, "debut_mois": 8, "fin": 2024, "fin_mois": 6},
                        {"club": "équipe de France de football", "debut": 2017, "selection": True}], c
     cm = parse_commons({"query": {"normalized": [{"from": "File:Kylian_Mbappé.jpg", "to": "File:Kylian Mbappé.jpg"}],
                                   "pages": [{"title": "File:Kylian Mbappé.jpg", "imageinfo": [{"thumburl": "https://u/240px.jpg",
@@ -429,7 +443,7 @@ def _test() -> None:
                                  {"id": "espn-200", "nom": "Bernardo Silva", "naissance": "1994-08-10"},
                                  {"id": "espn-300", "nom": "Inconnu", "naissance": "2001-02-03"},
                                  {"id": "espn-400", "nom": "Récent"}]}}
-    anciens = {"c": {"effectif": [{"id": "espn-400", "wd": {"qid": "Q7", "maj": "2026-11-20T00:00:00Z"}}]}}
+    anciens = {"c": {"effectif": [{"id": "espn-400", "wd": {"qid": "Q7", "regle_carriere": REGLE_CARRIERE, "maj": "2026-11-20T00:00:00Z"}}]}}
     n = enrichir(fiches, anciens, "2026-11-25T00:00:00Z", requete=req, get=get)
     clubs.PAUSE_WIKIPEDIA = pause
     e = {j["id"]: j for j in fiches["c"]["effectif"]}
