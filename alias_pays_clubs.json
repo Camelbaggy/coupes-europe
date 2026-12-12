@@ -1,0 +1,16 @@
+{
+  "_note": "Pays des clubs du monde que la recherche automatique (championnat ESPN, puis Wikidata sur le nom complet) ne rattache pas. MANUEL : une entrée par identifiant d'équipe, avec sa preuve. Validé par le propriétaire le 12/12/2026.",
+  "espn-110": {"code": "ITA", "nom": "Internazionale", "preuve": "FIFA, Coupe du monde des clubs 2025 : « FC Internazionale Milano », IdCountry ITA"},
+  "espn-131549": {"code": "TAN", "nom": "Singida Black Stars", "preuve": "FIFA, Coupe de la Confédération CAF 2026-27 : « Singida Black Stars », IdCountry TAN"},
+  "espn-133111": {"code": "GNB", "nom": "UD Internacional", "preuve": "FIFA, Coupe de la Confédération CAF 2026-27 : « UDIB » (GNB) contre El Kanemi Warriors les 6 et 13/09/2026, mêmes matchs chez ESPN"},
+  "espn-133117": {"code": "SDN", "nom": "Al Ahli Wad Medani", "preuve": "FIFA, Coupe de la Confédération CAF 2026-27 : « Al Ahli Wad Medani », IdCountry SDN"},
+  "espn-133123": {"code": "SDN", "nom": "Al Hilal Port Sudan", "preuve": "FIFA, Coupe de la Confédération CAF 2026-27 : « Hilal Alsahil SC Port Sudan », IdCountry SDN"},
+  "espn-133216": {"code": "GAM", "nom": "Medina United", "preuve": "FIFA, Ligue des champions CAF 2026-27 : « Medina United », IdCountry GAM"},
+  "espn-18827": {"code": "LBY", "nom": "Al Ahli Tripoli", "preuve": "FIFA, Coupe de la Confédération CAF 2026-27 : « Al Ahli Tripoli », IdCountry LBY"},
+  "espn-18831": {"code": "SDN", "nom": "Al-Merrikh", "preuve": "FIFA, Ligue des champions CAF 2026-27 : « Al-Merreikh Al-Sudan » (SDN) contre Power Dynamos les 5 et 12/09/2026, mêmes matchs chez ESPN (pas El Merriekh Bentiu, SSD)"},
+  "espn-19221": {"code": "MAR", "nom": "RSB Berkane", "preuve": "FIFA, Ligue des champions CAF 2026-27 : « Renaissance de Berkane », IdCountry MAR"},
+  "espn-382": {"code": "ENG", "nom": "Manchester City", "preuve": "FIFA, Coupe du monde des clubs 2025 : « Manchester City », IdCountry ENG"},
+  "espn-7279": {"code": "NZL", "nom": "Auckland City", "preuve": "FIFA, Ligue des champions de l'OFC 2026 : « Auckland City FC », IdCountry NZL"},
+  "espn-790": {"code": "UAE", "nom": "Shabab Al Ahli", "preuve": "Wikidata Q424943 « Shabab AlAhli Dubai Club », club de football émirien (Dubaï)"},
+  "espn-86": {"code": "ESP", "nom": "Real Madrid", "preuve": "FIFA, Coupe intercontinentale 2024 : « Real Madrid C.F. », IdCountry ESP"}
+}

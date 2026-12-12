@@ -95,7 +95,7 @@ SLUG_PAYS = {"arg": "ARG", "bol": "BOL", "bra": "BRA", "chi": "CHI", "col": "COL
              "alg": "ALG", "tun": "TUN", "gha": "GHA", "ken": "KEN", "uga": "UGA", "zam": "ZAM", "zim": "ZIM", "idn": "IDN", "ind": "IND",
              "vie": "VIE", "uzb": "UZB", "crc": "CRC", "hon": "HON", "gua": "GUA", "slv": "SLV", "pan": "PAN", "jam": "JAM", "can": "CAN"}
 # Noms français des pays des clubs du monde absents des noms des sélections collectées
-NOMS_PAYS = {"SDN": "Soudan", "SUD": "Soudan", "TAN": "Tanzanie", "SOM": "Somalie", "BOT": "Botswana", "LBY": "Libye", "GAM": "Gambie", "MAR": "Maroc",
+NOMS_PAYS = {"GNB": "Guinée-Bissau", "ITA": "Italie", "ESP": "Espagne", "ENG": "Angleterre", "SDN": "Soudan", "SUD": "Soudan", "TAN": "Tanzanie", "SOM": "Somalie", "BOT": "Botswana", "LBY": "Libye", "GAM": "Gambie", "MAR": "Maroc",
              "ALG": "Algérie", "MOZ": "Mozambique", "COD": "RD Congo", "RSA": "Afrique du Sud", "NGA": "Nigeria", "EGY": "Égypte",
              "TUN": "Tunisie", "ANG": "Angola", "CIV": "Côte d'Ivoire", "SEN": "Sénégal", "MLI": "Mali", "CMR": "Cameroun", "GHA": "Ghana",
              "KEN": "Kenya", "UGA": "Ouganda", "ZAM": "Zambie", "ZIM": "Zimbabwe", "ETH": "Éthiopie", "RWA": "Rwanda", "BDI": "Burundi",
@@ -914,19 +914,35 @@ def lire_equipe_espn(slug: str, espn_id: str, get=ligues._get) -> Optional[Dict[
     return {"ligue": lg.get("slug") or "", "nom": d.get("location") or d.get("displayName") or ""}
 
 
+ALIAS_PAYS_CLUBS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alias_pays_clubs.json")
+
+
+def charger_alias_pays(chemin: str = ALIAS_PAYS_CLUBS) -> Dict[str, Any]:
+    """Table MANUELLE {id équipe: {code, nom, preuve}} (clés « _ » ignorées) ; absente ou illisible = {}."""
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return {k: v for k, v in d.items() if not k.startswith("_") and isinstance(v, dict) and re.fullmatch(r"[A-Z]{3}", v.get("code") or "")}
+
+
 # version de la règle : un échec d'une règle plus ancienne est retenté aussitôt (2 : pays unique parmi les clubs candidats)
 REGLE_PAYS_CLUBS = 2
 
 
 def pays_clubs_espn(sans_pays: Dict[str, Tuple[str, str]], cache: Dict[str, Any], maintenant: str, auj: dt.date,
                     lire=lire_equipe_espn, chercher=chercher_clubs_wikidata, requete=_sparql, get=_get_wiki,
-                    fin: float = float("inf")) -> Dict[str, Tuple[str, str]]:
-    """{id équipe: (code FIFA, source)} des clubs `sans_pays` ({id: (slug ESPN, id ESPN)}) ; `cache` (id -> {code, source, maj}) mis à jour ;
+                    fin: float = float("inf"), alias: Optional[Dict[str, Any]] = None) -> Dict[str, Tuple[str, str]]:
+    """{id équipe: (code FIFA, source)} des clubs `sans_pays` (`alias` = table manuelle `alias_pays_clubs.json`, prioritaire) ({id: (slug ESPN, id ESPN)}) ; `cache` (id -> {code, source, maj}) mis à jour ;
     un échec (code None) est retenté après JOURS_CACHE jours."""
     out: Dict[str, Tuple[str, str]] = {}
     iso = iso2_vers_fifa()
     a_chercher: Dict[str, str] = {}
     for tid, (slug, eid) in sorted(sans_pays.items()):
+        if (alias or {}).get(tid, {}).get("code"):
+            out[tid] = (alias[tid]["code"], "table manuelle")
+            continue
         c = cache.get(tid)
         if c and (c.get("code") or (c.get("regle") == REGLE_PAYS_CLUBS and not clubs.a_rafraichir(c, auj, JOURS_CACHE))):
             if c.get("code"):
@@ -1173,9 +1189,11 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
             sans_pays[tid] = (slug, e["espn_id"])
     if sans_pays:
         try:
+            alias_p = charger_alias_pays()
             trouves = pays_clubs_espn(sans_pays, cache_pays, maintenant, auj, fin=time.time() + (180 if avec_wiki else 0),
-                                      requete=requete, get=get, chercher=chercher) if avec_wiki else {
-                t: (c["code"], c["source"]) for t, c in cache_pays.items() if t in sans_pays and c.get("code")}
+                                      requete=requete, get=get, chercher=chercher, alias=alias_p) if avec_wiki else {
+                **{t: (c["code"], c["source"]) for t, c in cache_pays.items() if t in sans_pays and c.get("code")},
+                **{t: (a["code"], "table manuelle") for t, a in alias_p.items() if t in sans_pays and a.get("code")}}
         except Exception as ex:   # jamais bloquant
             print(f"[WARN] pays des clubs ESPN non lus : {ex}")
             trouves = {}
@@ -1558,6 +1576,10 @@ def _test() -> None:
     assert r == {"1": ("ARG", "ESPN (championnat)"), "2": ("MAR", "Wikidata (nom complet ESPN)")}, r
     assert cache_p["3"]["code"] is None and cache_p["3"]["candidats"] == 2 and cache_p["4"]["code"] is None
     # relecture : le cache suffit, aucune lecture ESPN
+    al = charger_alias_pays()
+    assert al["espn-18831"]["code"] == "SDN" and len(al) == 13 and all(v.get("preuve") for v in al.values())
+    assert pays_clubs_espn({"espn-86": ("x", "86")}, {}, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: 1 / 0,
+                           alias=al) == {"espn-86": ("ESP", "table manuelle")}
     r2 = pays_clubs_espn({k: ("x", k) for k in lus}, cache_p, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: 1 / 0)
     assert r2 == r
     import tempfile
