@@ -1335,6 +1335,16 @@
     .cl-match.pj-m .rating-badge { width: 34px; min-width: 0; padding: 2px 0; text-align: center; }
     .pj-car { display: grid; grid-template-columns: 82px 1fr auto; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05);
       font-size: 0.82rem; font-variant-numeric: tabular-nums; align-items: baseline; }
+    .tm-kpi { display: flex; gap: 18px; margin: 4px 0 8px; } .tm-kpi b { display: block; font-size: 1.15rem; } .tm-kpi small { color: var(--text-muted); font-size: 0.74rem; }
+    .tm-graph { position: relative; touch-action: pan-y; } .tm-graph svg { width: 100%; height: auto; display: block; }
+    .tm-ligne { fill: none; stroke: var(--accent-ucl); stroke-width: 2; stroke-linejoin: round; } .tm-aire { fill: var(--accent-ucl); opacity: 0.12; }
+    .tm-grille { stroke: var(--border); stroke-width: 1; } .tm-ax { fill: var(--text-muted); font-size: 10px; }
+    .tm-pt { fill: var(--accent-ucl); stroke: var(--bg-card); stroke-width: 2; } .tm-cur { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+    .tm-bulle { position: absolute; top: -6px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-size: 0.78rem; white-space: nowrap; pointer-events: none; }
+    .tm-tab { margin-top: 6px; font-size: 0.8rem; } .tm-tab summary { color: var(--text-muted); cursor: pointer; }
+    .tm-tr { display: grid; grid-template-columns: 82px 1fr auto; gap: 6px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; align-items: center; }
+    .tm-tr .a { color: var(--text-muted); font-size: 0.76rem; } .tm-tr .i { text-align: right; } .tm-tr .i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
+    .tm-nc { color: var(--text-muted); font-size: 0.76rem; } .tm-fl { color: var(--text-muted); }
     .pj-car .a { color: var(--text-muted); } .pj-car .m { color: var(--text-muted); font-size: 0.74rem; text-align: right; }
     .ps-credit { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
     .ps-credit a { color: var(--accent-ucl); }
@@ -6467,8 +6477,8 @@
       const ok = {
         apercu: true,
         matchs: !!((j.matchs || []).length || (intl && (intl.matchs || []).length)),
-        stats: !!(Object.keys(j.stats || {}).length || (intl && Object.keys(intl.cumuls || {}).length) || M.uefaCumul),
-        carriere: !!(((j.wd || {}).carriere || []).length || ((intl && intl.wd) || {}).carriere && intl.wd.carriere.length || (intl && (intl.equipes || []).length)),
+        stats: !!(Object.keys(j.stats || {}).length || (intl && Object.keys(intl.cumuls || {}).length) || M.uefaCumul || (M.tm && (M.tm.saisons || []).length)),
+        carriere: !!((M.tm && (M.tm.transferts || []).length) || ((j.wd || {}).carriere || []).length || ((intl && intl.wd) || {}).carriere && intl.wd.carriere.length || (intl && (intl.equipes || []).length)),
         palmares: !!(j.palm || M.palmIntl && M.palmIntl.length),
       };
       return PJ_VUES.filter(([v]) => ok[v]);
@@ -6555,6 +6565,7 @@
           }
         }
         if (M.intl) M.palmIntl = await pjPalmIntl(M.intl);
+        if (!M.tm) M.tm = await tmJoueur(M);
       } catch (e) { console.warn('[joueur]', e); }
       if (jeton === pjJeton && pjM === M && document.getElementById('player-modal').classList.contains('open')) pjRendre(false);
     }
@@ -6607,6 +6618,7 @@
         parts.push(`<div class="ps-section"><h4>Derniers matchs</h4>${joues.slice(0, 5).map(pjLigneMatch).join('')}
           ${l.length > 5 ? `<button type="button" class="club-link" onclick="pjAller('matchs')">Tous les matchs (${l.length}) ›</button>` : ''}</div>`);
       }
+      if (M.tm && (M.tm.valeurs || []).length) parts.push(tmValeurHtml(M.tm));
       const t = (j.palm && j.palm.titres) || [];
       if (t.length || (M.palmIntl || []).some(x => x.rang === 'V')) {
         const n = t.length + (M.palmIntl || []).filter(x => x.rang === 'V').length;
@@ -6675,18 +6687,21 @@
       }
       if (M.uefaCumul) parts.push(M.uefaCumul);
       const anc = Object.entries((intl && intl.cumuls) || {}).sort((a, b) => b[0].localeCompare(a[0]));
+      if (M.tm && (M.tm.saisons || []).length) parts.push(tmSaisonsHtml(M.tm));
       if (anc.length) parts.push(menuClm('Sélection : toutes les éditions collectées', `${anc.length} édition${anc.length > 1 ? 's' : ''}`, anc.map(([k, c]) =>
         `<div class="pj-car"><span class="a">${esc(k.replace('-', ' '))}</span><span>${esc(c.matchs)} m. · ${esc(nf(c.minutes || 0))}′${c.buts ? ' · ' + esc(c.buts) + ' b.' : ''}</span><span class="m">${c.note_moyenne != null ? 'note ' + esc(Number(c.note_moyenne).toFixed(1)) : ''}</span></div>`).join(''), false));
       return parts.join('') || '<div class="empty-state">Aucune statistique.</div>';
     }
     function pjCarriere(M) {
+      const parts = [];
       const j = M.j || {}, wd = (j.wd && j.wd.qid) ? j.wd : (M.intl && M.intl.wd) || {}, fiches = (j.palm && j.palm.fiches) || {};
       const per = (e) => e.debut && e.fin ? (e.debut === e.fin ? String(e.debut) : e.debut + '–' + e.fin) : e.debut ? 'depuis ' + e.debut : e.fin ? 'jusqu\'en ' + e.fin : '';
       const det = (e) => [e.matchs != null ? e.matchs + ' m.' : '', e.buts != null ? e.buts + ' b.' : ''].filter(Boolean).join(' · ');
       const nomClub = (e) => { const fid = e.qid && fiches[e.qid]; return fid && hasClub(String(fid)) ? clubBtn(String(fid), esc(e.club)) : esc(e.club); };
       const ligne = (e) => `<div class="pj-car"><span class="a">${esc(per(e))}</span><span>${nomClub(e)}</span><span class="m">${esc(det(e))}</span></div>`;
+      if (M.tm && (M.tm.transferts || []).length) parts.push(tmTransfertsHtml(M.tm));
       const car = (wd.carriere || []).slice().sort((a, b) => (b.debut || 0) - (a.debut || 0) || (b.fin || 9999) - (a.fin || 9999));
-      const clubs = car.filter(e => !e.selection), sel = car.filter(e => e.selection), parts = [];
+      const clubs = car.filter(e => !e.selection), sel = car.filter(e => e.selection);
       const src = wd.qid ? `<p>Source : <b>Wikidata</b> (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, CC0), relié ${wd.preuve === 'P3681' ? 'par l\'identifiant ESPN du joueur enregistré dans Wikidata' : 'par la date de naissance (au jour près) et le nom, seul footballeur de Wikidata à correspondre'}. Années de début et de fin, matchs (m.) et buts (b.) seulement quand Wikidata les donne ; les prêts apparaissent comme des passages distincts. Un club est cliquable quand son élément Wikidata est celui d'une de nos fiches. Wikidata peut être en retard sur les derniers transferts.</p>` : '';
       if (clubs.length) parts.push(`<div class="ps-section"><h4>Clubs ${infoBtn(src, 'Source de la carrière')}</h4>${clubs.map(ligne).join('')}</div>`);
       if (sel.length) parts.push(`<div class="ps-section"><h4>Sélections</h4>${sel.map(ligne).join('')}</div>`);
@@ -6709,7 +6724,7 @@
       };
       const intlV = (M.palmIntl || []).filter(x => x.rang === 'V'), intlH = (M.palmIntl || []).filter(x => x.rang !== 'V');
       const ligneI = (x) => `<div class="pj-pal"><b class="n">${x.rang === 'V' ? '🏆' : x.rang === 'F' ? '2e' : '3e'}</b><span><b>${esc(nomCompetition(x.comp) || x.comp)} ${esc(x.edition)}</b> · ${x.rang === 'V' ? 'Vainqueur' : x.rang === 'F' ? 'Finaliste' : '3e place'}<small>${nationLink(x.code, `${flag({ flag: x.drapeau, country_name: x.nom })} ${esc(x.nom)}`)}</small></span></div>`;
-      const info = infoBtn('<p>Palmarès <b>calculé</b> : saisons du joueur d\'après sa carrière Wikidata (années de début et de fin ; une saison à cheval sur un départ ou une arrivée n\'est attribuée que si les mois la tranchent ; prêt : le passage le plus court l\'emporte ; saison en cours : le club où il a joué d\'après nos matchs), résultats de ses clubs d\'après les classements finaux de championnat et les finales UEFA. Titres : champion, Ligue des champions, C2, Ligue Europa, Ligue Conférence, Supercoupe ; places d\'honneur : 2e / 3e de championnat, finale perdue. Sélection : seulement les éditions où il a joué au moins un match collecté. Coupes nationales (Coupe de France…) : pas encore d\'historique.</p>', 'Méthode du palmarès');
+      const info = infoBtn('<p>Palmarès <b>calculé</b> : saisons du joueur d\'après sa carrière Wikidata (années de début et de fin ; une saison à cheval sur un départ ou une arrivée n\'est attribuée que si les mois la tranchent ; prêt : le passage le plus court l\'emporte ; saison en cours : le club où il a joué d\'après nos matchs), résultats de ses clubs d\'après les classements finaux de championnat et les finales UEFA. Titres : champion, Ligue des champions, C2, Ligue Europa, Ligue Conférence, Supercoupe ; places d\'honneur : 2e / 3e de championnat, finale perdue. Sélection : seulement les éditions où il a joué au moins un match collecté. Coupe de France, Trophée des champions, Coupe du monde des clubs et Coupe intercontinentale : d\'après leurs palmarès Wikipédia.</p>', 'Méthode du palmarès');
       const tit = groupe(P.titres || []);
       parts.push(`<div class="ps-section"><h4>Titres ${info}</h4>${tit.length || intlV.length ? tit.map(ligneG).join('') + intlV.map(ligneI).join('') : '<p class="momentum-note">Aucun titre connu.</p>'}</div>`);
       const hon = groupe(P.honneurs || []);
@@ -6718,6 +6733,85 @@
         `<div class="pj-sai"><div class="h"><b>${esc(s.s)}</b> ${lienClub(s)}${s.en_cours ? ' <small>(en cours)</small>' : ''}</div>${(s.r || []).map(r =>
           `<div class="r${r.cl === 'titre' ? ' t' : r.cl === 'honneur' ? ' h' : ''}">${esc(r.nom)} : ${esc(r.lib)}</div>`).join('') || '<div class="r vide">Aucun résultat connu</div>'}</div>`).join(''), true));
       return parts.join('');
+    }
+    // ----- Transfermarkt (jeu de données transfermarkt-datasets, CC0, arrêté en juin 2026 ; accord de Transfermarkt du 12/12/2026) -----
+    // Lien joueur -> Transfermarkt publié par transfermarkt.py : élément Wikidata (P2446) ou, à défaut, date de naissance + nom (un seul candidat). Rien n'est deviné ici.
+    const TM = 'championnats/transfermarkt/';
+    const TM_INFO = '<p>Source : <b>Transfermarkt</b>, d\'après le jeu de données public <i>transfermarkt-datasets</i> (licence CC0), <b>arrêté en juin 2026</b> : les valeurs et transferts plus récents n\'y figurent pas encore. Joueur relié par son identifiant Transfermarkt enregistré dans Wikidata, sinon par la date de naissance et le nom (seul candidat).</p>';
+    async function tmJoueur(M) {
+      const L = await fcJson(TM + 'liens.json');
+      if (!L) return null;
+      const j = M.j || {}, qid = (j.wd && j.wd.qid) || (M.intl && M.intl.wd && M.intl.wd.qid);
+      let t = qid && L.q && L.q[qid];
+      if (!t) for (const id of M.ids) { if (L.j && L.j[id]) { t = L.j[id]; break; } }
+      if (!t) return null;
+      const sh = await fcJson(TM + 'joueurs/' + String(Number(t) % 64).padStart(2, '0') + '.json');
+      const x = sh && sh[t];
+      return x ? { id: t, ...x } : null;
+    }
+    function euros(v) {
+      if (v == null) return '';
+      if (v >= 1e6) return (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: v >= 1e7 ? 0 : 1 }) + ' M€';
+      if (v >= 1e3) return (v / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' k€';
+      return v.toLocaleString('fr-FR') + ' €';
+    }
+    const tmMois = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    function tmValeurHtml(T) {
+      const v = T.valeurs.slice().sort((a, b) => a[0].localeCompare(b[0]));
+      const der = v[v.length - 1], max = v.reduce((m, x) => x[1] > m[1] ? x : m, v[0]);
+      const W = 340, H = 150, g = 34, d = 8, h0 = 18, b = 22;
+      const t0 = Date.parse(v[0][0]), t1 = Date.parse(der[0]), span = Math.max(t1 - t0, 1);
+      const vmax = max[1] || 1;
+      const X = (x) => v.length === 1 ? (g + W - d) / 2 : g + (Date.parse(x[0]) - t0) / span * (W - g - d);
+      const Y = (x) => h0 + (1 - x[1] / vmax) * (H - h0 - b);
+      const pts = v.map(x => [X(x), Y(x)]);
+      const ligne = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const aire = ligne + ` L${pts[pts.length - 1][0].toFixed(1)} ${H - b} L${pts[0][0].toFixed(1)} ${H - b} Z`;
+      const graduations = [0, 0.5, 1].map(f => { const y = h0 + (1 - f) * (H - h0 - b); return `<line x1="${g}" x2="${W - d}" y1="${y}" y2="${y}" class="tm-grille"/><text x="${g - 4}" y="${y + 3}" class="tm-ax" text-anchor="end">${esc(euros(vmax * f).replace(' €', '').replace(' ', ''))}</text>`; }).join('');
+      const a0 = v[0][0].slice(0, 4), a1 = der[0].slice(0, 4);
+      const pm = pts[v.indexOf(max)];
+      const donnees = esc(JSON.stringify(v.map((x, i) => [x[0], x[1], +pts[i][0].toFixed(1), +pts[i][1].toFixed(1)])));
+      const tableau = v.slice().reverse().map(x => `<tr><td>${esc(pjDate(x[0]))}</td><td>${esc(euros(x[1]))}</td></tr>`).join('');
+      return `<div class="ps-section"><h4>Valeur marchande ${infoBtn(TM_INFO + '<p>Estimations de la communauté Transfermarkt, pas des montants de transfert. Toucher le graphique affiche la valeur à chaque date.</p>', 'Source de la valeur marchande')}</h4>
+        <div class="tm-kpi"><div><b>${esc(euros(der[1]))}</b><small>${esc(pjDate(der[0]))}</small></div><div><b>${esc(euros(max[1]))}</b><small>maximum · ${esc(tmMois(max[0]))}</small></div></div>
+        <div class="tm-graph" data-noswipe><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur marchande de ${esc(euros(v[0][1]))} (${esc(a0)}) à ${esc(euros(der[1]))} (${esc(a1)}), maximum ${esc(euros(max[1]))}" data-v="${donnees}"
+          onpointermove="tmSurvol(event, this)" onpointerdown="tmSurvol(event, this)" onpointerleave="tmSurvol(null, this)">
+          ${graduations}<path d="${aire}" class="tm-aire"/><path d="${ligne}" class="tm-ligne"/>
+          <circle cx="${pm[0].toFixed(1)}" cy="${pm[1].toFixed(1)}" r="4" class="tm-pt"/><circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="4" class="tm-pt"/>
+          <text x="${g}" y="${H - 6}" class="tm-ax">${esc(a0)}</text><text x="${W - d}" y="${H - 6}" class="tm-ax" text-anchor="end">${esc(a1)}</text>
+          <g class="tm-sv" style="display:none"><line class="tm-cur" y1="${h0}" y2="${H - b}"/><circle r="5" class="tm-pt tm-on"/></g></svg>
+          <div class="tm-bulle" hidden></div></div>
+        <details class="tm-tab"><summary>Voir les ${v.length} valeurs</summary><table class="cl-table"><thead><tr><th>Date</th><th>Valeur</th></tr></thead><tbody>${tableau}</tbody></table></details></div>`;
+    }
+    function tmSurvol(ev, svg) {
+      const sv = svg.querySelector('.tm-sv'), bulle = svg.parentNode.querySelector('.tm-bulle');
+      if (!ev) { sv.style.display = 'none'; bulle.hidden = true; return; }
+      const v = JSON.parse(svg.dataset.v), r = svg.getBoundingClientRect(), k = 340 / r.width, x = (ev.clientX - r.left) * k;
+      const p = v.reduce((m, q) => Math.abs(q[2] - x) < Math.abs(m[2] - x) ? q : m, v[0]);
+      sv.style.display = ''; sv.querySelector('line').setAttribute('x1', p[2]); sv.querySelector('line').setAttribute('x2', p[2]);
+      sv.querySelector('circle').setAttribute('cx', p[2]); sv.querySelector('circle').setAttribute('cy', p[3]);
+      bulle.hidden = false; bulle.innerHTML = `<b>${esc(euros(p[1]))}</b> · ${esc(pjDate(p[0]))}`;
+      const px = p[2] / k, w = bulle.offsetWidth;
+      bulle.style.left = Math.max(0, Math.min(r.width - w, px - w / 2)) + 'px';
+    }
+    function tmTransfertsHtml(T) {
+      const l = T.transferts.slice().sort((a, b) => b[0].localeCompare(a[0]));
+      const ind = (x) => x == null ? '<span class="tm-nc">non communiqué</span>' : x === 0 ? '<span class="tm-nc">libre ou prêt</span>' : `<b>${esc(euros(x))}</b>`;
+      const info = infoBtn(TM_INFO + '<p>Indemnité : montant publié par Transfermarkt. « Libre ou prêt » : la source donne 0 € sans dire s\'il s\'agit d\'un transfert libre, d\'un prêt ou d\'un retour de prêt ; « non communiqué » : montant inconnu. Valeur : valeur marchande du joueur à la date du transfert.</p>', 'Source des transferts');
+      return `<div class="ps-section"><h4>Transferts ${info}</h4>${l.map(x => `<div class="tm-tr"><span class="a">${esc(pjDate(x[0]))}</span>
+        <span class="c">${esc(x[2] || '?')} <span class="tm-fl">→</span> ${esc(x[3] || '?')}</span><span class="i">${ind(x[4])}${x[5] != null ? `<small>valeur ${esc(euros(x[5]))}</small>` : ''}</span></div>`).join('')}</div>`;
+    }
+    function tmSaisonsHtml(T) {
+      const par = new Map();
+      T.saisons.forEach(x => { if (!par.has(x[0])) par.set(x[0], []); par.get(x[0]).push(x); });
+      const ss = [...par.keys()].sort().reverse();
+      const corps = ss.map(s => {
+        const l = par.get(s), tot = l.reduce((t, x) => [t[0] + (x[3] || 0), t[1] + (x[4] || 0), t[2] + (x[5] || 0), t[3] + (x[6] || 0)], [0, 0, 0, 0]);
+        return `<div class="pj-sai"><div class="h"><b>${esc(s)}</b> <small>${tot[0]} m. · ${esc(nf(tot[1]))}′ · ${tot[2]} b. · ${tot[3]} pd</small></div>${l.map(x =>
+          `<div class="r">${esc(x[1])}${x[2] ? ` <small>(${esc(x[2])})</small>` : ''} : ${esc(x[3])} m., ${esc(nf(x[4] || 0))}′, ${esc(x[5])} b., ${esc(x[6])} pd${x[7] ? `, ${esc(x[7])} 🟨` : ''}${x[8] ? `, ${esc(x[8])} 🟥` : ''}</div>`).join('')}</div>`;
+      }).join('');
+      const info = infoBtn(TM_INFO + '<p>Matchs, minutes, buts et passes décisives (pd) par saison et par compétition, comptés sur les feuilles de match recensées par Transfermarkt pour les championnats et coupes couverts par le jeu de données (surtout l\'Europe) ; d\'autres compétitions peuvent manquer.</p>', 'Source des saisons passées');
+      return `<div class="ps-section"><h4>Saisons passées ${info}</h4>${menuClm('Saison par saison (Transfermarkt)', `${ss.length} saison${ss.length > 1 ? 's' : ''}`, corps, false)}</div>`;
     }
     // ===== FICHE JOUEUR : fin =====
 
