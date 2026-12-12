@@ -459,6 +459,71 @@ def stats_coupes(donnees: str, cles: List[str]) -> None:
         print(f"[STATS] coupes nationales : erreur {type(e).__name__} : {e}")
 
 
+def _entree_club(m: Dict[str, Any], cote: str, cle: str, jour: str, fichier: bool) -> Dict[str, Any]:
+    """Un match vu d'un club, au format de `saison.matchs` des fiches (fiches_ligues.py) ; score du point de vue du club."""
+    autre = "away" if cote == "home" else "home"
+    t, a = m.get(cote + "_team") or {}, m.get(autre + "_team") or {}
+    x: Dict[str, Any] = {"match_id": m.get("match_id") or m.get("id"), "date": jour, "heure_utc": m.get("date_utc") or m.get("debut") or "",
+                         "comp": cle, "stage": "knockout", "tour": m.get("tour_court") or m.get("tour") or "", "domicile": cote == "home",
+                         "adversaire": {"id": a.get("id") or "", "nom": a.get("name") or "?", "logo": a.get("logo") or "",
+                                        "pays": a.get("country") or "", "drapeau": a.get("flag") or "",
+                                        **({"niveau": a["niveau"]} if a.get("niveau") else {})},
+                         "statut": m.get("status") or m.get("statut") or ""}
+    if fichier and m.get("finished") and t.get("score") is not None and a.get("score") is not None:
+        p, c = int(t["score"]), int(a["score"])
+        x.update(pour=p, contre=c, soiree=jour)
+        tab = m.get("tab")
+        if isinstance(tab, list) and len(tab) == 2:
+            tp, tc = (tab[0], tab[1]) if cote == "home" else (tab[1], tab[0])
+            x["tab"] = {"pour": tp, "contre": tc}
+            x["resultat"] = "V" if tp > tc else "D"
+        else:
+            x["resultat"] = "V" if p > c else "N" if p == c else "D"
+    return x
+
+
+def matchs_clubs(dossier: str, cle: str) -> Dict[str, List[Dict[str, Any]]]:
+    """{id d'équipe: [matchs de l'édition vus du club]} d'après les fichiers de jour (matchs joués, ouvrables) et `programme.json`
+    (à venir) ; un match déjà dans un fichier de jour n'est pas repris du programme. Rien n'est inventé : champs de la source seulement."""
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    vus = set()
+    for nom in sorted(os.listdir(dossier)):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", nom):
+            continue
+        for m in (((_lire(os.path.join(dossier, nom)) or {}).get("competitions") or {}).get(cle) or {}).get("matches") or []:
+            if not m.get("match_id") or m["match_id"] in vus:
+                continue
+            vus.add(m["match_id"])
+            for cote in ("home", "away"):
+                tid = (m.get(cote + "_team") or {}).get("id")
+                if tid:
+                    out.setdefault(tid, []).append(_entree_club(m, cote, cle, nom[:10], True))
+    for m in (_lire(os.path.join(dossier, "programme.json")) or {}).get("matchs") or []:
+        if not m.get("id") or m["id"] in vus:
+            continue
+        for cote in ("home", "away"):
+            tid = (m.get(cote + "_team") or {}).get("id")
+            if tid:
+                out.setdefault(tid, []).append(_entree_club(m, cote, cle, m.get("date") or "", False))
+    for l in out.values():
+        l.sort(key=lambda x: (x["heure_utc"] or x["date"], x["match_id"]))
+    return dict(sorted(out.items()))
+
+
+def ecrire_matchs_clubs(donnees: str, cles: List[str]) -> None:
+    """`coupes/<cle>/<édition>/clubs.json` {maj, clubs: {id: [matchs]}} (onglet Matchs des fiches de club). Jamais bloquant."""
+    try:
+        for cle in cles:
+            base = os.path.join(donnees, "coupes", cle)
+            for ed in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+                d = os.path.join(base, ed)
+                if os.path.isdir(d):
+                    ecrire_si_change(os.path.join(d, "clubs.json"), {"cle": cle, "edition": ed, "maj": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                                                    "clubs": matchs_clubs(d, cle)})
+    except Exception as e:
+        print(f"[WARN] matchs des clubs (coupes nationales) non écrits : {type(e).__name__} : {e}")
+
+
 def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, maintenant: Optional[datetime] = None,
                  avec_programme: bool = True, avec_niveaux: bool = True, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
                  pro: Optional[Dict[str, str]] = None, lecture_pro: Optional[Callable[[str], Dict[str, List[str]]]] = None
@@ -473,6 +538,7 @@ def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, main
     if avec_niveaux:
         completer_niveaux(donnees, cles, maintenant)
     stats_coupes(donnees, cles)
+    ecrire_matchs_clubs(donnees, cles)
     return bilan
 
 
@@ -537,6 +603,7 @@ def reconstituer(donnees: str, cles: List[str], budget_min: float, du: Optional[
     if faits:
         completer_niveaux(donnees, cles)
         stats_coupes(donnees, cles)
+        ecrire_matchs_clubs(donnees, cles)
     print(f"[RECONSTITUTION] {faits} fait(s), {restants} restant(s)")
     sortie = os.environ.get("GITHUB_OUTPUT")
     if sortie:
@@ -625,6 +692,11 @@ def _test() -> None:
             assert sum(1 for m in ms if m.get("tab")) == 2 and f["competitions"]["cdf"]["standings_source"] == "absent"
             idx = _lire(os.path.join(d, "coupes", "cdf", "2026-27", "index.json"))
             assert idx[0]["par_tour"] == {"7e tour": 6} and idx[0]["pro"] is True and idx[0]["termines"] == 6
+            ecrire_matchs_clubs(d, ["cdf"])
+            mc = _lire(os.path.join(d, "coupes", "cdf", "2026-27", "clubs.json"))["clubs"]
+            assert sum(len(v) for v in mc.values()) == 12 and all(len(v) == 1 for v in mc.values()), mc
+            un = next(iter(mc.values()))[0]
+            assert un["comp"] == "cdf" and un["tour"] == "7e tour" and un["soiree"] == "2026-11-15" and un["resultat"] in "VND", un
             assert _lire(os.path.join(d, "coupes", "index.json")) == {"cdf": {"nom": "Coupe de France", "editions": ["2026-27"],
                                                                               "defaut": "2026-27"}}
             n = len(appels)

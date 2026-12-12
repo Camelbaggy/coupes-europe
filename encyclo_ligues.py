@@ -402,6 +402,45 @@ def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[
     return n
 
 
+def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]],
+                           ordre: List[str]) -> Dict[str, List[Dict[str, Any]]]:
+    """Parcours d'un club dans TOUS les championnats dont on a l'historique (club relégué : ses saisons en Ligue 1 ET en Ligue 2).
+    Mêmes règles que `parcours_championnat` : ligne ESPN = `espn_id`, ligne Wikipédia = élément Wikidata (`cache`) = celui de la fiche ;
+    deux lignes du même club dans une saison = saison ignorée. `fiches` = {id ESPN: fiche}. Renvoie {id ESPN: [{ligue, nom, saisons}]}
+    dans l'ordre `ordre` des championnats (inconnus à la fin)."""
+    qid_de = {cid: (f.get("wikidata") or {}).get("qid") for cid, f in fiches.items()}
+    par_qid: Dict[str, Optional[str]] = {}
+    for cid, q in qid_de.items():
+        if q:
+            par_qid[q] = cid if par_qid.get(q, cid) == cid else None
+    out: Dict[str, List[Dict[str, Any]]] = {}
+    rang_lg = {lg: i for i, lg in enumerate(ordre)}
+    for lg in sorted(hists, key=lambda x: (rang_lg.get(x, len(ordre)), x)):
+        hist = hists[lg]
+        lignes: Dict[str, List[List[Any]]] = {}
+        for saison, sv in sorted((hist.get("saisons") or {}).items()):
+            if sv.get("statut") == "illisible" or not sv.get("rows"):
+                continue
+            lang = LANG_SOURCES.get(sv.get("source"))
+            trouves: Dict[str, List[Dict[str, Any]]] = {}
+            for r in sv["rows"]:
+                cid = None
+                if sv.get("source") == "ESPN" and r.get("espn_id") in fiches:
+                    cid = r["espn_id"]
+                elif lang and r.get("club_wiki"):
+                    q = (cache.get(f"{lang}|{r['club_wiki']}") or {}).get("qid")
+                    cid = par_qid.get(q) if q else None
+                if cid:
+                    trouves.setdefault(cid, []).append(r)
+            for cid, rs in trouves.items():
+                if len(rs) == 1:
+                    r = rs[0]
+                    lignes.setdefault(cid, []).append([saison, r.get("rang"), len(sv["rows"]), r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
+        for cid, l in lignes.items():
+            out.setdefault(cid, []).append({"ligue": hist.get("ligue") or lg, "nom": hist.get("nom"), "saisons": l})
+    return out
+
+
 def historiques(fiches: List[Dict[str, Any]], base: str, ids_coupes: set, budget_s: float = 480,
                 collecter: Optional[Callable[..., int]] = None, aujourdhui: Optional[date] = None) -> int:
     """Historique européen des clubs de championnat SANS fiche UEFA (id UEFA Wikidata) : `<base>/historique/<id>.json`. Pose
@@ -550,6 +589,12 @@ def _test() -> None:
                                                                                             {"rang": 3, "club": "OM", "club_wiki": "OM (club)"}]}}}
     assert liens_toutes_ligues({"fl1": h2}, cache, {"Q5": "175", "Q6": None, "Q9": "999"}, lh) == 1
     assert lh["fl1"]["ASSE"] == "espn-175" and "Double" not in lh["fl1"] and lh["fl1"]["OM (club)"] == "espn-176"
+    # parcours dans tous les championnats : ASSE (Q5) a une saison en fl1 (Wikipédia) ; ordre des championnats respecté
+    pt = parcours_toutes_ligues({"175": {"wikidata": {"qid": "Q5"}}, "176": {"wikidata": {"qid": "Q9"}}},
+                                {"fl2": {"ligue": "fl2", "nom": "Ligue 2", "saisons": {"2000-01": {"source": "ESPN", "rows": [{"rang": 3, "espn_id": "175", "pts": 60}]}}},
+                                 "fl1": dict(h2, ligue="fl1", nom="Ligue 1")}, cache, ["fl1", "fl2"])
+    assert [x["ligue"] for x in pt["175"]] == ["fl1", "fl2"] and pt["175"][0]["saisons"] == [["1975-76", 1, 3, None]], pt
+    assert pt["176"][0]["saisons"] == [["1975-76", 3, 3, None]], pt
 
     # historiques
     import tempfile

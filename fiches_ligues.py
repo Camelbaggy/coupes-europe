@@ -390,6 +390,21 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                  if nom.endswith(".json") and nom != "index.json"} if os.path.isdir(dh) else {}
         n = encyclo_ligues.liens_toutes_ligues(hists, qid_cache, par_qid, liens_hist)
         print(f"[HISTORIQUE] {n} lien(s) vers la fiche d'un club d'un autre championnat")
+        # parcours de chaque club dans TOUS les championnats (club relégué : ses saisons dans la division supérieure aussi)
+        fichiers = {nom[5:-5]: _lire(os.path.join(base, nom)) or {} for nom in sorted(os.listdir(base)) if nom.startswith("espn-") and nom.endswith(".json")}
+        tous = encyclo_ligues.parcours_toutes_ligues(fichiers, hists, qid_cache, list(ligues.LIGUES))
+        n2 = 0
+        for cid, f in fichiers.items():
+            p = tous.get(cid) or []
+            if p == (f.get("championnats_hist") or []) or (not p and "championnats_hist" not in f):
+                continue
+            if p:
+                f["championnats_hist"] = p
+            else:
+                f.pop("championnats_hist", None)
+            _ecrire(os.path.join(base, f"espn-{cid}.json"), f)
+            n2 += 1
+        print(f"[HISTORIQUE] {sum(1 for p in tous.values() if len(p) > 1)} club(s) passés par plusieurs championnats ; {n2} fiche(s) réécrite(s)")
     except Exception as e:
         print(f"[WARN] liens de l'historique vers les autres championnats non calculés ({e})")
     _ecrire(os.path.join(base, "wiki_qid.json"), qid_cache)
