@@ -3755,7 +3755,7 @@
       return d;
     }
     // ===== PALMARÈS DES FINALES (Wikipédia : coupes/palmares/<cdf|cdmc|ci>.json, finales_wiki.py) =====
-    const FINALES = {};
+    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'];
     async function chargerFinales(cle) {
       if (!(cle in FINALES)) FINALES[cle] = await fetchJson(`${DONNEES}coupes/palmares/${cle}.json`);
       return FINALES[cle];
@@ -3799,14 +3799,14 @@
       sec.hidden = false;
       const passees = editionsNat(k).filter(e => e !== saisonDe[k]);
       document.getElementById('hist-title').innerHTML = `${drapeauLigue(k)} ${esc(nomLigue(k))} · éditions passées ${infoBtn(`<p>Résultats des éditions précédentes, tels que relevés sur ESPN : scores, tirs au but et, quand ESPN les publie, buteurs, cartons et remplacements. Aucune statistique n'est inventée : un match sans détail n'affiche que son score.</p>`, 'Source des éditions passées')}`;
-      if (!passees.length && k !== 'cdf') { document.getElementById('hist-container').innerHTML = '<div class="empty-state">Aucune édition passée disponible.</div>'; return; }
+      if (!passees.length && !FINALES_NAT.includes(k)) { document.getElementById('hist-container').innerHTML = '<div class="empty-state">Aucune édition passée disponible.</div>'; return; }
       if (histNatChoix[k] !== GENERAL && !passees.includes(histNatChoix[k])) histNatChoix[k] = GENERAL;
       const ed = histNatChoix[k];
       const opts = `<option value="${GENERAL}"${ed === GENERAL ? ' selected' : ''}>Général</option>` + passees.map(y => `<option value="${esc(y)}"${y === ed ? ' selected' : ''}>${esc(y)}</option>`).join('');
       document.getElementById('hist-container').innerHTML = `<div class="hs-bar"><label for="hn-sel" class="section-sub">Édition</label>
         <select id="hn-sel" onchange="choisirEditionNat('${esc(k)}', this.value)">${opts}</select></div><div id="hn-corps"><div class="empty-state">Chargement…</div></div>`;
       if (ed === GENERAL) {
-        const pal = k === 'cdf' ? await chargerFinales('cdf') : null;
+        const pal = FINALES_NAT.includes(k) ? await chargerFinales(k) : null;
         if (tok !== histTok || currentComp !== k || histNatChoix[k] !== GENERAL) return;
         const palHtml = pal && (pal.editions || []).length ? `<div class="gn-bloc"><h4 style="display:flex;align-items:center;gap:6px">Clubs les plus titrés ${infoBtn(finalesSource(pal), 'Source du palmarès')}</h4>${finalesPlusTitres(pal)}</div>
           <details class="gn-bloc hn-tour"><summary><span class="tour-t">Palmarès · ${pal.editions.length} finales</span><span class="tour-d">${esc(pal.editions[pal.editions.length - 1].annee)} – ${esc(pal.editions[0].annee)}</span></summary>${finalesLignes(pal)}</details>` : '';
@@ -4772,7 +4772,7 @@
     async function histoDispo(k) {
       try {
         if (COMP_KEYS.includes(k)) return !!(await chargerPalmares(k));
-        if (estNat(k)) { await chargerCoupesNat(); return editionsNat(k).filter(e => e !== saisonDe[k]).length > 0 || (k === 'cdf' && !!((await chargerFinales('cdf')) || {}).editions); }
+        if (estNat(k)) { await chargerCoupesNat(); return editionsNat(k).filter(e => e !== saisonDe[k]).length > 0 || (FINALES_NAT.includes(k) && !!((await chargerFinales(k)) || {}).editions); }
         if (estIntl(k)) { const d = await fcJson(IH + k + '.json'); return !!(d && (d.editions || []).length); }
         if (estLigue(k)) { const v = await loadHistLigue(k); return !!(v && histSaisons(v.d).length); }
       } catch (e) { /* historique indisponible : onglet masqué */ }
@@ -6113,12 +6113,13 @@
         ? `<div class="empty-state">Aucun historique européen pour ce club (pas d'identifiant UEFA dans Wikidata).</div>`
         : `<div class="empty-state">L'historique européen de ce club n'est pas encore disponible.</div>`;
       const champ = parcoursChampionnatHtml(f), monde = mondialesClub(f);
-      const [finCdf, finMonde] = await Promise.all([finalesClubHtml(f, ['cdf']), finalesClubHtml(f, ['cdmc', 'ci'])]);
+      const [finCdf, finTdc, finMonde] = await Promise.all([finalesClubHtml(f, ['cdf']), finalesClubHtml(f, ['tdc']), finalesClubHtml(f, ['cdmc', 'ci'])]);
       if (tok !== histoToken || currentClubView !== 'histoire' || !activeClub || String(activeClub.id) !== id) return;
       const nCh = parcoursListe(f).reduce((t, ch) => t + ch.saisons.length, 0);
       body.innerHTML = (champ ? menuClm('Championnat', `${nCh} saison${nCh > 1 ? 's' : ''}`, champ, true) : '')
         + menuClm('Coupes européennes', h && h.ed ? `${h.ed.length} saison${h.ed.length > 1 ? 's' : ''} européenne${h.ed.length > 1 ? 's' : ''}` : '', europe, !champ)
         + (finCdf ? menuClm('Coupe de France', `${finCdf.titres} titre${finCdf.titres > 1 ? 's' : ''} · finales jouées`, String(finCdf), false) : '')
+        + (finTdc ? menuClm('Trophée des champions', `${finTdc.titres} titre${finTdc.titres > 1 ? 's' : ''} · finales jouées`, String(finTdc), false) : '')
         + (monde.length || finMonde ? menuClm('Coupes mondiales', `Coupe du monde des clubs, Coupe intercontinentale${monde.length ? ` · ${monde.length} match${monde.length > 1 ? 's' : ''}` : ''}`,
           String(finMonde) + (!monde.length ? '' : `<div style="display:flex;justify-content:flex-end">${infoBtn('<p>Matchs des éditions passées de la Coupe du monde des clubs et de la Coupe intercontinentale (FIFA), rattachés à la fiche par identifiant. Un score encadré ouvre la fiche du match quand elle existe ; sinon résultat seul (historique publié).</p>', 'Source des coupes mondiales')}</div>` + matchsClubIntlHtml(f, monde)), false) : '');
     }
