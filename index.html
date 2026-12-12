@@ -5589,21 +5589,23 @@
       const ajouter = (c, e, x) => { ((out[c] = out[c] || {})[e] = out[c][e] || []).push(x); };
       fiche.filter(x => (x.comp === 'cdm' || x.comp === 'euro') && /^(Éliminatoires|Barrages)/.test(x.tour || '')).forEach(x => ajouter(x.comp, String(x.edition), x));
       try {
-        const h = (n.hist && n.hist.bilans && n.hist.bilans.euro && n.hist.bilans.euro.elim) ? await fcJson(IH + 'euro.json') : null;
+        for (const c of ['euro', 'cdm']) {
+        const h = (n.hist && n.hist.bilans && n.hist.bilans[c] && n.hist.bilans[c].elim) ? await fcJson(IH + c + '.json').catch(() => null) : null;
         (h && h.editions || []).forEach(ed => {
-          const e = String(ed.edition), deja = new Set((out.euro && out.euro[e] || []).map(x => 'uefa:' + x.match_id));
+          const e = String(ed.edition), deja = new Set((out[c] && out[c][e] || []).map(x => 'uefa:' + x.match_id));
           (ed.matchs || []).forEach(m => {
             if (m[1] !== 'q' || (m[4] !== code && m[5] !== code) || deja.has(m[11])) return;
             const dom = m[4] === code, adv = dom ? m[5] : m[4], eq = (ed.equipes || {})[adv] || [adv, ''];
             const fini = m[10] === 'T' && m[6] != null, pour = fini ? (dom ? m[6] : m[7]) : null, contre = fini ? (dom ? m[7] : m[6]) : null;
             const tp = m[8] != null ? (dom ? m[8] : m[9]) : null, tc = m[8] != null ? (dom ? m[9] : m[8]) : null;
             const tour = [(ed.tours || [])[m[2]], m[3] != null ? (ed.groupes || [])[m[3]] : null].filter(Boolean).join(' · ');
-            ajouter('euro', e, { comp: 'euro', edition: ed.edition, jour: m[0], tour, domicile: dom, adversaire: { id: adv, nom: eq[0], drapeau: eq[1] }, pour, contre,
+            ajouter(c, e, { comp: c, edition: ed.edition, jour: m[0], tour, domicile: dom, adversaire: { id: adv, nom: eq[0], drapeau: eq[1] }, pour, contre,
               tab: tp != null ? { pour: tp, contre: tc } : null, statut: fini ? '' : (ST_HIST[m[10]] || ''),
               resultat: !fini ? null : pour > contre ? 'V' : pour < contre ? 'D' : (tp != null ? (tp > tc ? 'V' : 'D') : 'N') });
           });
         });
-      } catch (err) { /* éliminatoires de l'Euro illisibles : ceux de la fiche seulement */ }
+        }
+      } catch (err) { /* historique illisible : éliminatoires de la fiche seulement */ }
       n._elim = out;
     }
     // Sous-menu « Éliminatoires » d'une édition (replié par défaut)

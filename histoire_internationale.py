@@ -146,7 +146,7 @@ TOURS_FINAL_LDN = ("Demi-finales", "Match pour la 3e place", "Finale")     # tou
 
 # Source et identifiants par compétition (noms, familles : internationales.COMPETITIONS)
 SOURCES: Dict[str, Dict[str, Any]] = {
-    "cdm": {"source": "FIFA", "fifa": [17], "motif": ""},
+    "cdm": {"source": "FIFA", "fifa": [17], "motif": "", "uefa_q": 17},   # + éliminatoires de la zone Europe (UEFA, phase QUALIFYING)
     "euro": {"source": "UEFA", "uefa": 3, "premiere": 1960, "pas": 4, "deux_manches_q": True},
     "ldn": {"source": "UEFA", "uefa": 2014, "premiere": 2019, "pas": 2},
     "cdmc": {"source": "FIFA", "fifa": [107, 10005], "motif": "clubs"},
@@ -682,6 +682,31 @@ def collecter_uefa(comp: str, edition: int, cache: Optional[str]) -> Optional[Di
     return {"matchs": norm, "hotes": hotes_uefa(comp, edition, norm)}
 
 
+def collecter_uefa_q(comp: str, edition: int, cache: Optional[str]) -> Optional[List[Dict[str, Any]]]:
+    """Éliminatoires d'une édition FIFA lus à l'UEFA (`SOURCES[comp]["uefa_q"]`) : matchs de phase QUALIFYING (la phase finale reste celle
+    de la FIFA) où joue AU MOINS UNE équipe de l'UEFA (`confederationType`) : avant 2010 l'UEFA liste aussi les autres zones, avec des statuts
+    faux (matchs joués « UPCOMING » ou « CANCELED ») ; ces matchs sans équipe européenne sont écartés. Un match « CANCELED » qui porte
+    pourtant un score est contradictoire : statut inconnu « X » (ni annulé ni compté). None si une page est illisible ; [] si rien."""
+    chemin = _cache_chemin(cache, f"uefa_q_{comp}_{edition}")
+    brut = _cache_lire(chemin)
+    if brut is None:
+        ms = uefa_liste(SOURCES[comp]["uefa_q"], edition)
+        if ms is None:
+            return None
+        brut = {"matchs": [m for m in ms if ((m.get("round") or {}).get("phase") or "") == "QUALIFYING"
+                           and any(((m.get(t) or {}).get("confederationType") or "") == "UEFA" for t in ("homeTeam", "awayTeam"))]}
+        if brut["matchs"]:
+            _cache_ecrire(chemin, brut)
+    out = []
+    for m in brut["matchs"]:
+        n = normaliser_uefa(comp, m)
+        tot = ((m.get("score") or {}).get("total") or {})
+        if m.get("status") == "CANCELED" and tot.get("home") is not None:
+            n["statut"] = "X"
+        out.append(n)
+    return out
+
+
 def annees_uefa(comp: str, aujourdhui: Optional[date] = None) -> List[int]:
     """Éditions UEFA possibles (formule documentée : Euro tous les 4 ans depuis 1960, Ligue des nations tous les 2 ans depuis 2019),
     jusqu'à 6 ans après aujourd'hui (éliminatoires publiés d'avance) ; récentes d'abord."""
@@ -716,7 +741,8 @@ def collecter_comp(comp: str, donnees: str, cache: Optional[str], budget_s: floa
         ancienne = existantes.get(edition)
         attendues = set(corrections_edition(comp, edition, corrections))
         deja = set(ancienne.get("corrections", [])) | set(ancienne.get("corrections_ignorees", [])) if ancienne else set()
-        if ancienne and not ancienne.get("en_cours") and not relire and attendues == deja:
+        elim_a_lire = bool(cfg.get("uefa_q")) and not (ancienne or {}).get("elim_source")
+        if ancienne and not ancienne.get("en_cours") and not relire and attendues == deja and not elim_a_lire:
             continue                                     # édition finie, corrections à jour (une nouvelle correction rouvre l'édition)
         if time.time() - debut > budget_s:
             restantes.append(edition)
@@ -728,8 +754,20 @@ def collecter_comp(comp: str, donnees: str, cache: Optional[str], budget_s: floa
             continue
         if not res["matchs"]:
             continue                                     # édition pas encore publiée (Euro 2028…)
+        elim_source = None
+        if cfg.get("uefa_q"):
+            q = collecter_uefa_q(comp, edition, cache)
+            if q is None:
+                journal.append(f"[WARN] {comp} {edition} : éliminatoires UEFA illisibles, édition non remplacée")
+                restantes.append(edition)
+                continue
+            vus = {m["id"] for m in res["matchs"]}
+            res = dict(res, matchs=res["matchs"] + [m for m in q if m["id"] not in vus])
+            elim_source = "UEFA (matchs des équipes européennes)"
         appl = appliquer_corrections(comp, edition, res["matchs"], corrections, journal)
         ed = construire_edition(comp, edition, I.libelle_edition(comp, edition), res["matchs"], res["hotes"], appl)
+        if elim_source:
+            ed["elim_source"] = elim_source
         if ancienne and len(ancienne["matchs"]) > len(ed["matchs"]):
             journal.append(f"[WARN] {comp} {edition} : liste réduite ({len(ed['matchs'])} < {len(ancienne['matchs'])} matchs), conservée")
             continue
