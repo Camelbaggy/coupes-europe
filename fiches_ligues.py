@@ -419,6 +419,13 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         print(f"[PALMARES] {n['joueurs']} joueur(s) avec un palmarès, {n['titres']} titre(s), {n['fiches']} fiche(s) réécrite(s)")
     except Exception as e:
         print(f"[WARN] palmarès des joueurs non calculés ({e}), valeurs précédentes conservées")
+    if avec_encyclo:
+        try:
+            import transfermarkt                         # valeurs marchandes et transferts (jeu CC0 ; jamais bloquant)
+            r = transfermarkt.mettre_a_jour(donnees)
+            print(f"[TRANSFERMARKT] {r}")
+        except Exception as e:
+            print(f"[WARN] Transfermarkt non mis à jour ({e}), fichiers précédents conservés")
     _ecrire(os.path.join(base, "wiki_qid.json"), qid_cache)
     _ecrire(os.path.join(base, "liens_historique.json"), liens_hist)
     _ecrire(os.path.join(base, "index.json"), {"saison": lib, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),

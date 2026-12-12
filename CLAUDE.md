@@ -439,6 +439,16 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   lecture illisible ou réduite de plus de 20 % = fichier précédent gardé). Mesuré : 108 + 21 + 2 éditions, tous les vainqueurs reliés à Wikidata, 23/23 éditions FIFA concordantes. Page : onglet Historique de la Coupe
   de France (« Général » : clubs les plus titrés + palmarès repliable ; l'onglet existe dès que le fichier est publié), fiche de club, onglet Histoire : menus « Coupe de France » / « Trophée des champions » (finales du club ; l'onglet Historique du Trophée a aussi « Général ») et finales dans
   « Coupes mondiales » (`chargerFinales`, `finalesLignes`, `finalesClubHtml`, élément `wikidata.qid` de la fiche ; crédit CC BY-SA dans l'info-bulle) ; fiche joueur : automatique (`palm`).
+- **Transfermarkt** (`transfermarkt.py`, accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 ; fin de `fiches_ligues.construire` quand l'encyclopédie tourne, jamais bloquant) : le SITE est protégé
+  (AWS WAF : CAPTCHA après 2 pages avec un robot honnête) et ses données d'évolution / transferts passent par `/ceapi`, interdit par robots.txt ; l'outil `2scraper/transfermarkt-scraper` (résolution de CAPTCHA
+  2Captcha, empreinte de navigateur, proxys) est REFUSÉ, `dcaribou/transfermarkt-scraper` n'est pas lancé (débloqueur Bright Data, `/ceapi`). Source = jeu PUBLIÉ par dcaribou `transfermarkt-datasets`
+  (licence CC0, `pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/<table>.csv.gz`, version = `Last-Modified`, figé en juin 2026) : `players`, `player_valuations`, `transfers` (pas de drapeau de prêt :
+  0 € = « libre ou prêt », vide = « non communiqué »), `appearances`, `clubs`, `competitions`. Lien joueur : P2446 Wikidata (refusé si la naissance le contredit), sinon naissance au jour + `nom_concorde`, UN seul
+  candidat (`REGLE` 1). Sortie donnees-football `championnats/transfermarkt/` : `liens.json` {q: {QID: id TM}, j: {notre id: id TM}}, `joueurs/<NN>.json` (NN = id TM mod 64 : {nom, url, valeurs [[date, €]],
+  transferts [[date, saison, de, vers, indemnité|null, valeur|null]], saisons [[saison, compétition, club, m, min, b, pd, j, r]]}), `etat.json`, `cache_wikidata.json` (P2446, 30 jours) ; tables relues seulement
+  si la version change ou qu'un nouveau joueur est relié, liens recalculés au plus toutes les 20 h. Mesuré le 12/12/2026 : 1 258 joueurs sur 1 782 reliés (1 213 par Wikidata, 45 par naissance + nom), 0 ambigu, 2 Mo.
+  Page (fiche joueur) : `tmJoueur` (liens puis fichier), Aperçu = `tmValeurHtml` (valeur actuelle, maximum, courbe SVG avec survol, tableau des valeurs), Carrière = `tmTransfertsHtml`, Stats = `tmSaisonsHtml` ; crédit
+  « Transfermarkt (transfermarkt-datasets, CC0) » dans les info-bulles. Tests : `python transfermarkt.py --test`.
 - **Historique des classements** (`historique_classements.py`, `docs/historique_classements.md`, workflow `historique_classements.yml` de
   donnees-football) : classement FINAL de chaque saison de première division (ESPN depuis 2002-03, Wikipédia FR puis page locale avant ;
   `championnats/historique/<ligue>.json` + `index.json`), publié tel quel (rang de la source, mentions, pénalités ; jamais re-trié ni décompté en
