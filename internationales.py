@@ -33,6 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import collector
 import espn
 import ligues
+import concacaf
 import ratings
 import uefa
 from netutil import FLAG_CODES, fetch_json, fr
@@ -47,6 +48,12 @@ COMPETITIONS: Dict[str, Dict[str, Any]] = {
              "fifa_motif": "Clubs", "espn": "fifa.cwc"},
     "ci": {"nom": "Coupe intercontinentale", "court": "CI", "famille": "clubs", "fifa": [107],
            "fifa_motif": "Intercontinentale", "espn": "fifa.intercontinental_cup"},
+    # CONCACAF : plateforme officielle (accord du 12/12/2026, concacaf.py) ; compétitions secondaires (jamais nommées dans la
+    # notification commune, aucune alerte en direct)
+    "ccc": {"nom": "Coupe des champions de la CONCACAF", "court": "CCC", "famille": "clubs", "sdp": "ccc", "confederation": "CONCACAF"},
+    "gold": {"nom": "Gold Cup", "court": "Gold Cup", "famille": "selections", "sdp": "gold", "confederation": "CONCACAF"},
+    "cnl": {"nom": "Ligue des nations de la CONCACAF", "court": "LdN CONCACAF", "famille": "selections", "sdp": "cnl",
+            "edition_saison": True, "confederation": "CONCACAF"},
 }
 SEUIL_FLUX_COMPLET = 500       # actions ESPN : au-dessous, ancien flux / actions clés seulement (mesuré : 20-290 contre 1 340-1 970)
 FIFA = "https://api.fifa.com/api/v3"
@@ -244,7 +251,16 @@ def liste_edition(comp: str, edition: int) -> Optional[List[Dict[str, Any]]]:
             if ms is None:
                 return None
             out += [entree_fifa(comp, m) for m in ms]
-    out.sort(key=lambda e: (e["debut"], e.get("uefa_id") or e.get("fifa_id") or ""))
+    if cfg.get("sdp"):
+        sid = concacaf.saison(cfg["sdp"], edition, bool(cfg.get("edition_saison")))
+        if sid:
+            ms = concacaf.matchs_saison(sid)
+            if ms is None:
+                return None
+            es = [concacaf.entree(comp, m, cfg["famille"] == "clubs") for m in ms]
+            concacaf.nommer_tours(es)
+            out += es
+    out.sort(key=lambda e: (e["debut"], e.get("uefa_id") or e.get("fifa_id") or e.get("sdp_id") or ""))
     journees_fifa(out)
     for e in out:
         e["tour_court"] = tour_court(e["phase"], e["tour"], e.get("num_journee"))
@@ -416,7 +432,40 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
         print(f"[INFO] {cfg['court']} {m['home_team']['name']} {m['home_team']['score']}-{m['away_team']['score']} "
               f"{m['away_team']['name']} (UEFA) : {len(m['events'])} actions, {len(m['players'])} joueurs, {time.time() - t0:.0f} s")
         matchs.append(m)
-    if any(e["source"] == "fifa" for e in du_jour) or (not cfg.get("uefa") and cfg.get("espn")):
+    for e in du_jour:
+        if e["source"] != "sdp" or not e.get("home_team") or not e.get("away_team"):
+            continue
+        if not e["fini"] and e["statut"] in ("À venir", "Reporté", "Annulé", ""):
+            continue
+        mid = f"concacaf-{concacaf._hex(e['sdp_id'])}"
+        if mid in deja:
+            matchs.append(deja[mid])
+            continue
+        m = concacaf.match_de_base(comp, e)
+        m.update({"phase": e["phase"], "groupe": e["groupe"], "round": {"name": e["tour"], "type": ""},
+                  "tour_court": e["tour_court"], "journee": e.get("num_journee"),
+                  "stage": "league" if e["phase"] == "groupes" else "knockout"})
+        if e.get("num_journee"):
+            m["matchday_short"] = f"J{e['num_journee']}"
+        if e["fini"] and _trop_tot(e["debut"], maintenant):
+            m["en_attente"] = True
+            incomplet = True
+        elif e["fini"] and (max_matchs is None or n < max_matchs):
+            n += 1
+            t0 = time.time()
+            r = concacaf.completer(m)
+            print(f"[INFO] {cfg['court']} {m['home_team']['name']} {m['home_team']['score']}-{m['away_team']['score']} "
+                  f"{m['away_team']['name']} (CONCACAF) : {r}, {m.get('actions_sdp', 0)} actions, {len(m['players'])} joueurs, "
+                  f"{time.time() - t0:.0f} s")
+            if r != "ok":
+                m["detail_manquant"] = True
+                incomplet = True
+        elif e["fini"]:
+            m["detail_manquant"] = True
+            incomplet = True
+        m.pop("_saison", None)
+        matchs.append(m)
+    if any(e["source"] == "fifa" for e in du_jour) or (not cfg.get("uefa") and not cfg.get("sdp") and cfg.get("espn")):
         veille = (date.fromisoformat(jour) - timedelta(days=1)).isoformat()
         vus = set()
         for j in (veille, jour):
@@ -458,8 +507,10 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
             incomplet = True
     # Notes : par source (stats UEFA et ESPN différentes), seulement les matchs au flux complet
     notes: Dict[str, Any] = {}
-    for src in ("uefa", "espn"):
-        lot = [m for m in matchs if m.get("players") and not m.get("flux") and bool(m.get("espn_id")) == (src == "espn")]
+    def src_de(m: Dict[str, Any]) -> str:
+        return "espn" if m.get("espn_id") else "sdp" if m.get("sdp_id") else "uefa"
+    for src in ("uefa", "espn", "sdp"):
+        lot = [m for m in matchs if m.get("players") and not m.get("flux") and src_de(m) == src]
         if lot:
             notes[src] = ratings.rate_matches(lot)
     for m in matchs:
@@ -588,7 +639,7 @@ def programme(comp: str, liste: List[Dict[str, Any]], maintenant: datetime) -> L
             continue
         if e["statut"] != "Reporté" and (e["debut"] or "") < seuil:
             continue
-        x = {"id": e.get("uefa_id") or f"fifa-{e.get('fifa_id')}", "debut": e["debut"], "date": e["jour"],
+        x = {"id": e.get("uefa_id") or (f"concacaf-{concacaf._hex(e['sdp_id'])}" if e.get("sdp_id") else f"fifa-{e.get('fifa_id')}"), "debut": e["debut"], "date": e["jour"],
              "phase": e["phase"], "tour": e["tour"], "tour_court": e.get("tour_court") or e["tour"], "statut": e["statut"]}
         for side, att in (("home_team", 0), ("away_team", 1)):
             if e.get(side):

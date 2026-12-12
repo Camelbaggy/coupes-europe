@@ -37,7 +37,8 @@ from run_ligues import GARDE_JOURS, _lire, _sans_horodatage, ecrire_si_change
 # récente à la plus ancienne. Une édition future (éliminatoires de l'Euro 2028…) s'ajoute ici quand l'UEFA la publie.
 FORMAT = 3   # 3 : libellés de tour FIFA = ceux de l'UEFA (jours FIFA refaits seulement) ; 2 : `tour_court` / `journee` des matchs, `par_tour` de l'index ; un fichier d'un format plus ancien est refait
 
-EDITIONS: List[Tuple[str, int]] = [("ci", 2026), ("ldn", 2027), ("cdm", 2026), ("cdmc", 2025), ("ldn", 2025), ("euro", 2024)]
+EDITIONS: List[Tuple[str, int]] = [("ci", 2026), ("ldn", 2027), ("cdm", 2026), ("cdmc", 2025), ("ldn", 2025), ("euro", 2024),
+                                   ("ccc", 2027), ("cnl", 2027), ("ccc", 2026), ("gold", 2025), ("cnl", 2025)]   # CONCACAF : 12/12/2026
 ETAT = "etat_internationales.json"   # racine du dépôt de données ; lu par la veille et par notification_jour.py (dépôt de code)
 EXCLUS_COMPTE = ("Reporté", "Annulé", "Arrêté", "Abandonné")  # statuts des matchs jamais comptés (comme ligne_index)
 ANNEES_SUIVANTES = {"cdm": 4, "euro": 4}   # éliminatoires joués jusqu'à 4 ans avant le tournoi (édition = année du tournoi)
@@ -106,7 +107,8 @@ def collecter(comp: str, edition: int, jour: str, donnees: str, liste: Optional[
     reconstituee = reconstituee or bool(precedent.get("reconstituee"))
     sortie = {"format": FORMAT, "last_updated": _horo(maintenant), "target_dates": [jour], "edition": edition,
               "edition_libelle": I.libelle_edition(comp, edition),
-              "source": "UEFA" if I.COMPETITIONS[comp].get("uefa") and not I.COMPETITIONS[comp].get("fifa")
+              "source": "CONCACAF (Opta)" if I.COMPETITIONS[comp].get("sdp")
+              else "UEFA" if I.COMPETITIONS[comp].get("uefa") and not I.COMPETITIONS[comp].get("fifa")
               else "FIFA (liste) + ESPN (Opta)" if not I.COMPETITIONS[comp].get("uefa") else "UEFA ; phase finale : FIFA + ESPN (Opta)",
               "competitions": {comp: bloc}}
     if reconstituee:
@@ -132,7 +134,7 @@ def annexes(comp: str, edition: int, donnees: str, liste: List[Dict[str, Any]], 
         ecrire_si_change(os.path.join(dossier, "classements.json"), {**k, "maj": _horo(maintenant)})
     prog = I.programme(comp, liste, maintenant)
     ecrire_si_change(os.path.join(dossier, "programme.json"),
-                     {"source": "UEFA" if I.COMPETITIONS[comp].get("uefa") else "FIFA", "maj": _horo(maintenant), "matchs": prog})
+                     {"source": "UEFA" if I.COMPETITIONS[comp].get("uefa") else "CONCACAF" if I.COMPETITIONS[comp].get("sdp") else "FIFA", "maj": _horo(maintenant), "matchs": prog})
     chemin = os.path.join(donnees, "internationales", "index.json")
     idx = _lire(chemin) or {"competitions": {}}
     cfg = I.COMPETITIONS[comp]
@@ -148,7 +150,7 @@ def annexes(comp: str, edition: int, donnees: str, liste: List[Dict[str, Any]], 
     ecrire_si_change(chemin, idx)
     try:   # statistiques de l'édition + équipes types (stats.json) : jamais bloquant
         import stats_competition
-        stats_competition.mettre_a_jour_dossier(dossier, comp, "intl", str(edition), source="UEFA / FIFA + ESPN (Opta)")
+        stats_competition.mettre_a_jour_dossier(dossier, comp, "intl", str(edition), source="CONCACAF (Opta)" if I.COMPETITIONS[comp].get("sdp") else "UEFA / FIFA + ESPN (Opta)")
     except Exception as e:
         print(f"[STATS] {comp} {edition} : erreur {type(e).__name__} : {e}")
 

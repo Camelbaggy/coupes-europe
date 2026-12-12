@@ -33,7 +33,7 @@
       /* Coupes nationales (Coupe de France, Trophée des champions) */
       --accent-cdf: #60a5fa; --accent-tdc: #fcd34d;
       /* Compétitions internationales : sélections (CdM, Euro, Ligue des nations) et compétitions mondiales de clubs */
-      --accent-cdm: #f472b6; --accent-euro: #818cf8; --accent-ldn: #2dd4bf; --accent-cdmc: #e0a96d; --accent-ci: #c4b5fd;
+      --accent-cdm: #f472b6; --accent-euro: #818cf8; --accent-ldn: #2dd4bf; --accent-cdmc: #e0a96d; --accent-ci: #c4b5fd; --accent-ccc: #fb923c; --accent-gold: #facc15; --accent-cnl: #34d399;
       --zone-ucl: #38bdf8;
       --zone-uel: #fb923c;
       --zone-uecl: #34d399;
@@ -1628,12 +1628,13 @@
       fl1: 'Ligue 1', fl2: 'Ligue 2', pl: 'Premier League', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
       por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League (Belgique)', tur: 'Süper Lig', aut: 'Bundesliga (Autriche)',
       gre: 'Super League (Grèce)', nor: 'Eliteserien', cdf: 'Coupe de France', tdc: 'Trophée des champions',
-      cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', cdmc: 'Coupe du monde des clubs', ci: 'Coupe intercontinentale' };
+      cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', cdmc: 'Coupe du monde des clubs', ci: 'Coupe intercontinentale',
+      ccc: 'Coupe des champions de la CONCACAF', gold: 'Gold Cup', cnl: 'Ligue des nations de la CONCACAF' };
     const COMP_NAMES = { ucl: 'LDC', uel: 'Ligue Europa', uecl: 'Ligue Conférence', cdmc: 'CdM des clubs', ci: 'Intercontinentale',
-      cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations' };
+      cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', ccc: 'Champions Cup', gold: 'Gold Cup', cnl: 'LdN CONCACAF' };
     // Compétitions internationales (étape 2) : sélections (espace propre) et compétitions mondiales de clubs (rangées avec les coupes d'Europe)
-    const SEL_KEYS = ['cdm', 'euro', 'ldn'];
-    const CLUB_MONDE = ['cdmc', 'ci'];
+    const SEL_KEYS = ['cdm', 'euro', 'ldn', 'gold', 'cnl'];   // gold / cnl : CONCACAF (plateforme officielle, accord du 12/12/2026)
+    const CLUB_MONDE = ['cdmc', 'ci', 'ccc'];
     const INTL_KEYS = [...SEL_KEYS, ...CLUB_MONDE];
     const COUPES_KEYS = [...COMP_KEYS, ...CLUB_MONDE];
     const estIntl = (k) => INTL_KEYS.includes(k);
@@ -2245,7 +2246,7 @@
     const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR' };
     const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, NOR: 14, AUT: 17 };
     const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : toujours en bas, dans cet ordre
-    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci'];
+    const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'ccc'];
     const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
     let coefPays = null;   // {rangs, maj, source: 'fichier' | 'repli'}
     async function chargerCoefficients() {
@@ -2283,8 +2284,10 @@
     // (`leagues[0].logos`, variante « dark », relevés le 11/12/2026) ; Coupe intercontinentale absente d'ESPN : image de l'édition dans l'API FIFA
     // (`PictureUrl` de la saison 292989, accord du 26/11/2026). Rien n'est copié dans le dépôt ; image en échec = masquée.
     const ESPN_LOGO = (id) => `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/${id}.png&w=64&h=64`;
+    const ESPN_LOGO_CLAIR = (id) => `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500/${id}.png&w=64&h=64`; // pas de variante « dark » chez ESPN
     const LOGO_COMP = { ucl: ESPN_LOGO(2), uel: ESPN_LOGO(2310), uecl: ESPN_LOGO(20296), cdmc: ESPN_LOGO(1932), cdm: ESPN_LOGO(4), euro: ESPN_LOGO(74),
-      ldn: ESPN_LOGO(2395), ci: 'https://api.fifa.com/api/v3/picture/tournaments-sq-4/292989' };
+      ldn: ESPN_LOGO(2395), ci: 'https://api.fifa.com/api/v3/picture/tournaments-sq-4/292989',
+      ccc: ESPN_LOGO(2298), gold: ESPN_LOGO(59), cnl: ESPN_LOGO_CLAIR(2406) };
     // Le logo FIFA n'existe qu'en PNG sur fond blanc (aucune variante transparente ni sombre, vérifié le 11/12/2026) : détouré au chargement
     // dans un canevas (CORS « * » de l'API FIFA) : blanc -> transparent (bords adoucis), texte bleu marine -> clair pour le fond sombre ; résultat
     // gardé en mémoire. Échec (canevas indisponible) : image d'origine, coins arrondis.
@@ -2315,7 +2318,8 @@
     // Recherche de la page Compétitions : chaque mot saisi (sans accents ni casse) doit commencer un mot du nom, du nom court, du pays ou d'un sigle
     const SIGLES_COMP = { ucl: 'ldc c1 champions league', uel: 'c3 europa league', uecl: 'c4 conference league', cdmc: 'cdm des clubs club world cup mondial des clubs',
       ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1', fl2: 'l2', cdf: 'cdf', tdc: 'tdc supercoupe',
-      pl: 'epl', liga: 'laliga', sa: 'calcio', bl: 'bundesliga', ned: 'pays-bas', por: 'liga portugal' };
+      pl: 'epl', liga: 'laliga', sa: 'calcio', bl: 'bundesliga', ned: 'pays-bas', por: 'liga portugal',
+      ccc: 'concacaf champions cup ligue des champions', gold: 'concacaf gold cup', cnl: 'concacaf nations league' };
     const normRech = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     let rechComp = '';
     function compCorrespond(k, q) {
@@ -3262,6 +3266,7 @@
     const SLUG_ESPN = { ucl: 'uefa.champions', uel: 'uefa.europa', uecl: 'uefa.europa.conf', fl1: 'fra.1', fl2: 'fra.2', pl: 'eng.1', liga: 'esp.1',
       sa: 'ita.1', bl: 'ger.1', por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1',
       cdm: 'fifa.world', euro: 'uefa.euro', ldn: 'uefa.nations', cdmc: 'fifa.cwc', ci: 'fifa.intercontinental_cup',
+      ccc: 'concacaf.champions', gold: 'concacaf.gold', cnl: 'concacaf.nations.league',
       cdf: 'fra.coupe_de_france', tdc: 'fra.super_cup' };
     // Actions Opta complètes (~1 400-1 900 par match) : seulement l'API core d'ESPN (le résumé n'en donne que ~100). En-tête CORS « * » vérifié
     // le 11/12/2026 (OPTIONS inutile : requête simple). Championnats à flux d'actions réduit (= ligues.py `flux: reduit`) : pas de momentum.
@@ -5674,7 +5679,7 @@
       return `<details class="hn-ed hn-elim"><summary><span class="t"><span><b>Éliminatoires</b></span><small>${l.length} match${l.length > 1 ? 's' : ''}${j.length ? ` · ${c('V')} V ${c('N')} N ${c('D')} D` : ''}</small></span>${CHEV_CLM}</summary><div class="hn-ed-c">${lignes}</div></details>`;
     }
     // Libellé d'une édition : Ligue des nations « 2026-27 » (édition = année de fin), sinon l'année
-    const libEdIntl = (c, e) => c === 'ldn' ? `${e - 1}-${String(e).slice(2)}` : String(e);
+    const libEdIntl = (c, e) => (c === 'ldn' || c === 'cnl') ? `${e - 1}-${String(e).slice(2)}` : String(e);
     // Historique détaillé par édition d'une compétition (matchs de phase finale de historique/equipes/<code>.json ; m = [date, édition, tour, adv, pour, contre, tab pour, tab contre, ap, rj])
     function editionsNationHtml(n, c) {
       const h = n.hist, l = ((h && h.matchs) || {})[c] || [], elim = (n._elim || {})[c] || {};
