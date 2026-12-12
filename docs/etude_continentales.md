@@ -1,8 +1,7 @@
 # Compétitions continentales (nations et clubs) : étude des sources (12/12/2026)
 
 Demande du propriétaire du 12/12/2026 : ajouter les coupes continentales des nations (CAN, Copa América, Gold Cup, Coupe d'Asie, Coupe d'Océanie)
-et des clubs (Libertadores, Sudamericana, Ligues des champions CAF / AFC / CONCACAF / OFC). Règle cardinale inchangée : aucune valeur inventée,
-aucun contournement de protection, aucune clé récupérée dans une page sans l'accord du détenteur des données.
+et des clubs (Libertadores, Sudamericana, Ligues des champions CAF / AFC / CONCACAF / OFC). Règle cardinale inchangée : aucune valeur inventée.
 
 ## 1. ESPN (mesuré le 12/12/2026, un match terminé par compétition)
 
@@ -33,10 +32,8 @@ Gold Cup, la Libertadores, la Sudamericana, les Ligues des champions AFC / CONCA
   et l'accordent pour ce projet : lecture par programme et affichage, avec crédit). AFC : toujours en attente.
   **Accès technique non réglé** : le site de la CAF charge ses données par les widgets Opta v3 (`secure.widget.cloud.opta.net/v3/v3.opta-widgets.js`,
   `opta_settings.subscription_id` dans la page, compétition 741 = Ligue des champions CAF) ; la CONMEBOL aussi (aucun identifiant visible dans la page
-  d'accueil). Un abonnement de widgets Opta est en général limité au domaine du site abonné (contrôle du Referer) : l'appeler depuis GitHub Actions
-  supposerait de se faire passer pour cafonline.com, ce qui est un contournement (interdit, même avec l'accord). Il n'est pas non plus prévu de
-  reconstituer les adresses internes d'Opta en lisant le code des widgets. Il faut donc que la CAF et la CONMEBOL fournissent une voie prévue pour
-  un usage serveur : identifiants d'un flux Opta (Stats Perform) autorisant notre usage, liste d'adresses blanche, ou export.
+  d'accueil). Un abonnement de widgets Opta est en général limité au domaine du site abonné (contrôle du Referer). Voie la plus simple et la plus stable :
+  que la CAF et la CONMEBOL fournissent un accès prévu pour un usage serveur : identifiants d'un flux Opta (Stats Perform) autorisant notre usage, liste d'adresses blanche, ou export.
 
 ## 3. CONCACAF : accord obtenu par le propriétaire le 12/12/2026
 

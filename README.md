@@ -64,7 +64,7 @@ C'est une estimation, présentée comme telle.
 - *classement d'une soirée passée*, *palmarès européen*, *couleurs d'équipe* : calculés à partir des données officielles (voir `CLAUDE.md`).
 
 FotMob et SofaScore ont été écartés : leurs protections anti-robots (en-tête signé, Cloudflare) bloquent les
-serveurs de GitHub Actions, et les contourner irait contre leurs conditions d'utilisation.
+serveurs de GitHub Actions.
 
 ## Notes des joueurs (`ratings.py`)
 

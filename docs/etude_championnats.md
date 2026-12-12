@@ -50,7 +50,7 @@ résultats et événements principaux seulement (voir § 4).
 | Wikidata / Wikipédia FR | fiches club (fondation, ville, surnom, extrait), comme `clubs.py` | inchangé |
 
 Écartées : FBref (HTTP 403 : protection anti-robots), Understat (pas de robots.txt lisible, page d'erreur ; données en JS dans la page), FotMob,
-SofaScore (règle du projet : aucun contournement), API officielles des ligues (clés internes).
+SofaScore (protections anti-robots), API officielles des ligues (clés internes).
 
 ## 3. Ce qui se réutilise du projet actuel
 
