@@ -172,6 +172,9 @@ def reconstituer(editions: List[Tuple[str, int]], donnees: str, budget_min: floa
             print(f"[WARN] {comp} {ed} : liste de l'édition illisible ; rien ce passage")
             restants += 1
             continue
+        if not liste:   # édition annoncée par la source mais encore sans match : rien à écrire (l'index garderait une édition vide)
+            print(f"[RECONSTITUTION] {I.COMPETITIONS[comp]['nom']} {I.libelle_edition(comp, ed)} : aucun match publié pour l'instant")
+            continue
         todo = a_faire(comp, ed, donnees, liste, debut)
         print(f"[RECONSTITUTION] {I.COMPETITIONS[comp]['nom']} {I.libelle_edition(comp, ed)} : {len(todo)} jour(s) à faire")
         for j in todo:

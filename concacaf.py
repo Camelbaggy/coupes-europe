@@ -128,10 +128,15 @@ def saison(comp: str, edition: int, edition_saison: bool = False) -> Optional[st
 
 
 def matchs_saison(sid: str) -> Optional[List[Dict[str, Any]]]:
+    """Matchs de la saison ; None = illisible. Une saison encore VIDE (Coupe des champions 2027, mesuré le 12/12/2026) répond HTTP 500 sur
+    `matches` : elle n'est déclarée vide (liste vide) que si `matchdays` répond normalement avec une liste VIDE ; sinon illisible."""
     d, st = _get(f"seasons/{_q(sid)}/matches")
-    if st != "ok" or not isinstance((d or {}).get("matches"), list):
-        return None
-    return d["matches"]
+    if st == "ok" and isinstance((d or {}).get("matches"), list):
+        return d["matches"]
+    j, stj = _get(f"seasons/{_q(sid)}/matchdays", essais=1)
+    if stj == "ok" and isinstance((j or {}).get("matchdays"), list) and not j["matchdays"]:
+        return []
+    return None
 
 
 def _jour_paris(iso: str) -> str:
