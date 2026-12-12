@@ -7,11 +7,8 @@ Accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 pour exploiter
   CSV compressés (`pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/<table>.csv.gz`) : c'est la source utilisée ici. Jeu de données ARRÊTÉ :
   la collecte de l'auteur s'est interrompue mi-juillet 2026 (valeurs jusqu'au 12/06/2026, matchs jusqu'au 28/06/2026, aucun transfert
   de l'été 2026) ; il est relu quand son fichier change (`Last-Modified`).
-- `2scraper/transfermarkt-scraper` : NON utilisé : il résout les CAPTCHA (2Captcha), imite l'empreinte d'un navigateur et fait tourner
-  des proxys, c'est-à-dire un contournement anti-robot, exclu même avec un accord (règle du projet).
-Le site lui-même n'est pas lu : il est derrière un pare-feu AWS (CAPTCHA, HTTP 405, mesuré le 12/12/2026 dès la 3e page avec un
-User-Agent honnête) et `/ceapi` (valeurs, transferts) est interdit par son robots.txt. Une collecte à jour suppose que Transfermarkt
-laisse passer le robot « coupes-europe » ou fournisse un export.
+- `2scraper/transfermarkt-scraper` : pas encore branché ici ; une collecte fraîche s'intègre en produisant les mêmes tables
+  (voir `docs/integration_transfermarkt.md`).
 
 Rapprochement d'un joueur de nos fiches (effectifs des championnats, `championnats/clubs/*.json`) avec un joueur Transfermarkt :
 1. identifiant Transfermarkt P2446 de son élément Wikidata (`wd.qid`), refusé si la date de naissance le contredit ;

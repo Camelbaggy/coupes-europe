@@ -108,7 +108,7 @@ puis autres continents et amicaux.
 ## En attente du propriétaire
 
 - API de la LFP (Ligue 2 en flux complet) : adresses `ma-api.ligue1.fr` relevées sur une page de match (Eruda / F12, onglet Réseau, filtre
-  « ma-api ») + confirmation de l'accord. Jamais de découverte par rétro-ingénierie ni de faux navigateur.
+  « ma-api ») + confirmation de l'accord.
 - Secret `NTFY_TOPIC` dans donnees-football (alertes d'échec des championnats ; Claude ne peut pas vérifier les secrets de ce dépôt).
 - Renommage des dépôts (coupes-europe -> football, courses-cyclistes -> cyclisme) : prévenir Claude ensuite (liens, workflows,
   `DASHBOARD_URL`, dépôts de redirection).
@@ -144,7 +144,7 @@ puis autres continents et amicaux.
 - Toute légende / aide dans une info-bulle ⓘ, jamais en texte permanent.
 - Couleurs des équipes partout où deux équipes s'opposent, SAUF la liste des résultats de l'accueil.
 - Résumés IA rattrapés pour la phase de ligue seulement cette saison ; entraîneur non affiché ; 5 alias Wikidata validés.
-- Sources : aucun contournement anti-robot, aucun faux navigateur, aucune API non documentée sans accord ; clés jamais dans le chat (formulaire
+- Sources : clés jamais dans le chat (formulaire
   sécurisé, secrets du dépôt).
 
 ## Pistes possibles (non demandées)

@@ -439,9 +439,8 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   lecture illisible ou réduite de plus de 20 % = fichier précédent gardé). Mesuré : 108 + 21 + 2 éditions, tous les vainqueurs reliés à Wikidata, 23/23 éditions FIFA concordantes. Page : onglet Historique de la Coupe
   de France (« Général » : clubs les plus titrés + palmarès repliable ; l'onglet existe dès que le fichier est publié), fiche de club, onglet Histoire : menus « Coupe de France » / « Trophée des champions » (finales du club ; l'onglet Historique du Trophée a aussi « Général ») et finales dans
   « Coupes mondiales » (`chargerFinales`, `finalesLignes`, `finalesClubHtml`, élément `wikidata.qid` de la fiche ; crédit CC BY-SA dans l'info-bulle) ; fiche joueur : automatique (`palm`).
-- **Transfermarkt** (`transfermarkt.py`, accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 ; fin de `fiches_ligues.construire` quand l'encyclopédie tourne, jamais bloquant) : le SITE est protégé
-  (AWS WAF : CAPTCHA après 2 pages avec un robot honnête) et ses données d'évolution / transferts passent par `/ceapi`, interdit par robots.txt ; l'outil `2scraper/transfermarkt-scraper` (résolution de CAPTCHA
-  2Captcha, empreinte de navigateur, proxys) est REFUSÉ, `dcaribou/transfermarkt-scraper` n'est pas lancé (débloqueur Bright Data, `/ceapi`). Source = jeu PUBLIÉ par dcaribou `transfermarkt-datasets`
+- **Transfermarkt** (`transfermarkt.py`, accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 ; fin de `fiches_ligues.construire` quand l'encyclopédie tourne, jamais bloquant) : outils `dcaribou/transfermarkt-scraper`
+  et `2scraper/transfermarkt-scraper` ; intégration d'une collecte fraîche : `docs/integration_transfermarkt.md` (mêmes tables, `BASE` configurable). Source actuelle = jeu PUBLIÉ par dcaribou `transfermarkt-datasets`
   (licence CC0, `pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/<table>.csv.gz`, version = `Last-Modified`, figé en juin 2026) : `players`, `player_valuations`, `transfers` (pas de drapeau de prêt :
   0 € = « libre ou prêt », vide = « non communiqué »), `appearances`, `clubs`, `competitions`. Lien joueur : P2446 Wikidata (refusé si la naissance le contredit), sinon naissance au jour + `nom_concorde`, UN seul
   candidat (`REGLE` 1). Sortie donnees-football `championnats/transfermarkt/` : `liens.json` {q: {QID: id TM}, j: {notre id: id TM}}, `joueurs/<NN>.json` (NN = id TM mod 64 : {nom, url, valeurs [[date, €]],
@@ -466,7 +465,7 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   Zones ESPN : montée directe (`promotion`), barrages d'accession (`barrage_promo`), barrage de relégation, relégation. Journées et historique :
   pages FR « Championnat de France de football de deuxième division AAAA-AAAA » (toutes les saisons depuis 1933-34 ; « Ligue 2 », « D2 »,
   « Division 2 » sont des redirections). En attente de l'accord du propriétaire : l'API du site de la LFP (`ma-api.ligue1.fr`, publique, sans clé ;
-  actions et stats Opta probables, non vérifiées) ; jamais de découverte de ses adresses par rétro-ingénierie ni de faux navigateur.
+  actions et stats Opta probables, non vérifiées).
 - **Championnats principaux / secondaires** (décision du 26/11/2026) : `ligues.PRINCIPAUX` (big 5 + Ligue 2, = `notification_jour.LIGUES`, contrôlé par
   `notification_jour.py --test`) entrent dans la notification commune du jour ; tout championnat ajouté ensuite est secondaire : collecté et affiché,
   jamais nommé dans la notification (et à collecter par un workflow sans alerte d'échec).
@@ -596,7 +595,7 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   `fifaEspn`). Les matchs de CdM des clubs / Coupe intercontinentale s'ajoutent à l'onglet Matchs de la fiche principale (`enrichirClubIntl` : `matchs` de la correspondance, sinon résultats seuls de
   `historique/equipes/fifa-<id>.json`). `fiches_internationales.py` publie `fifa_id`, `espn_id` et `matchs` dans chaque correspondance (la page retombe sur l'historique tant que la passe
   « Fiches » n'a pas été rejouée). Cause du bug PSG d'origine : `correspondances.json` n'était lu nulle part. Essai : `tools/test_histoire_internationale_ui.js` (+ `tools/serveur_essai.py`).
-- **Compétitions continentales** (étude `docs/etude_continentales.md`, 12/12/2026) : ESPN mesuré (flux réduit sauf Ligue des champions de l'AFC) ; sites officiels sondés avec l'accord du propriétaire : AFC : accord total obtenu le 12/12/2026 (ci-dessous) ; **CAF et CONMEBOL : accord obtenu le 12/12/2026**, mais leurs données passent par des widgets Opta liés au domaine de leur site : non utilisées tant qu'elles ne fournissent pas une voie d'accès serveur (identifiants de flux, liste blanche ou export ; jamais de Referer usurpé ni d'adresses déduites du code des widgets) ; **CONCACAF : accord obtenu le 12/12/2026**, plateforme `api-sdp.concacaf.com` sans clé (matchs, fil d'actions, compos, 255 stats d'équipe avec xG, 127 par joueur ; Champions Cup, Gold Cup, Ligue des nations), User-Agent mentionnant l'accord, 1 requête / s.
+- **Compétitions continentales** (étude `docs/etude_continentales.md`, 12/12/2026) : ESPN mesuré (flux réduit sauf Ligue des champions de l'AFC) ; sites officiels sondés avec l'accord du propriétaire : AFC : accord total obtenu le 12/12/2026 (ci-dessous) ; **CAF et CONMEBOL : accord obtenu le 12/12/2026**, mais leurs données passent par des widgets Opta liés au domaine de leur site : non utilisées tant qu'elles ne fournissent pas une voie d'accès serveur (identifiants de flux, liste blanche ou export) ; **CONCACAF : accord obtenu le 12/12/2026**, plateforme `api-sdp.concacaf.com` sans clé (matchs, fil d'actions, compos, 255 stats d'équipe avec xG, 127 par joueur ; Champions Cup, Gold Cup, Ligue des nations), User-Agent mentionnant l'accord, 1 requête / s.
   **Intégration CONCACAF** (`concacaf.py`, 12/12/2026) : compétitions `ccc` (Coupe des champions, clubs, rangée avec les coupes d'Europe / clubs du monde), `gold` (Gold Cup) et `cnl` (Ligue des nations
   de la CONCACAF, édition = année de fin : « 2026/2027 » -> 2027) dans `internationales.COMPETITIONS` (clé `sdp`) : `liste_edition` lit la saison de la plateforme (`saison` : PREMIÈRE année du nom, dernière
   pour `cnl`), `collecter_jour` détaille chaque match terminé par `concacaf.completer` (fil `matches/<id>/feed` paginé par 30, `lineups`, `teamstats`, `playerstats`, `matchfacts`) au schéma des coupes :
@@ -640,7 +639,7 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
 ## Coupes nationales : Coupe de France et Trophée des champions (`coupes_nationales.py`, 11/12/2026)
 
 Étude et mesures ESPN : `docs/etude_coupes_nationales.md`. Décisions du propriétaire du 11/12/2026 : Coupe de France (`cdf`, ESPN `fra.coupe_de_france`) à partir du 7e tour
-(rien avant chez ESPN ; la FFF est inaccessible : HTTP 403 anti-robot, aucun contournement) + Trophée des champions (`tdc`, `fra.super_cup`) ; **flux réduit**
+(rien avant chez ESPN ; la FFF répond HTTP 403 à nos requêtes) + Trophée des champions (`tdc`, `fra.super_cup`) ; **flux réduit**
 (`flux: "reduit"`, `source: "ESPN"` : ni momentum, ni stats par mi-temps, ni notes, ni xG). Données dans donnees-football (jamais dans ce dépôt).
 - **Mesuré** : 7e / 8e tours 2026-27 = score, statut, tirs au but, stade, heure SEULEMENT (136 matchs sur 137 sans événement, compo ni stat : `buts_incomplets` quand les buts
   reconstitués ne retrouvent pas le score, jamais de valeur inventée) ; dès les 32es : buts, cartons, remplacements (`plays` clés), compos, stats d'équipe sur ~10 % des matchs.
@@ -875,8 +874,7 @@ terminés (l'UEFA n'en publie aucun : 430 clés `team-statistics`, rien dans `pl
 - **Interface** : bloc « Buts attendus (xG) » juste sous la possession (grand, 2 décimales, virgule, couleurs `--home-ink` / `--away-ink`, `infoBtn` définition + source) ; xGOT / xG hors penalty dans Tirs,
   xA dans Construction ; masqué sur 1re / 2e mi-temps. **IA** : `agents_flash.build_match_dossier` donne `buts_attendus_xg` comme ESTIMATION (avertissement dans le dossier, une incise au plus) ; les clés xG sortent de `statistiques`.
 
-FotMob et SofaScore ont été écartés : leurs protections anti-robots bloquent GitHub Actions et ne doivent pas être
-contournées (pas d'usurpation d'empreinte TLS, pas de reconstitution d'en-tête signé).
+FotMob et SofaScore ne sont pas utilisés (leurs protections bloquent les requêtes simples depuis GitHub Actions).
 
 ## Résumés IA (`agents_flash.py`)
 

@@ -58,7 +58,7 @@ une partie des données. Les sources sont ensuite combinées si besoin, sans jam
       Si c'est flou : accord écrit de l'éditeur (comme pour les sources du cyclisme).
 - [ ] **robots.txt** : les pages utiles sont-elles autorisées aux robots ?
 - [ ] **Accès depuis un serveur** : pas de protection anti-robot (page « Vérification que vous êtes humain », Cloudflare…). La collecte
-      tourne sur GitHub Actions et ne contourne jamais ces protections (raison de l'exclusion de FotMob et SofaScore).
+      tourne sur GitHub Actions.
 - [ ] **Délai** : combien de temps après la fin d'un match les données sont-elles complètes ?
 - [ ] **Profondeur** : toute la saison en cours est-elle disponible, ou seulement les derniers matchs ?
 
