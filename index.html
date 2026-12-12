@@ -1696,7 +1696,12 @@
       if (dates.length === 1 || dates[0] === dates[dates.length - 1]) return `${a.j} ${a.m}`;
       return a.m === b.m ? `${a.j}-${b.j} ${a.m}` : `${a.j} ${a.m}-${b.j} ${b.m}`;
     }
-    const tourSousTitre = (t) => (estIntl(t.comp) ? t.edLib + ' · ' : '') + (t.dates.length ? datesCourtes(t.dates) : '') + (t.matchs ? ` · ${t.matchs} match${t.matchs > 1 ? 's' : ''}` : '');
+    // Journée en partie jouée : dates et nombre de matchs comptent aussi ceux du programme (t.avenir)
+    const tourSousTitre = (t) => {
+      const av = !t.futur ? (t.avenir || []).length : 0;
+      const dates = av ? [...new Set([...t.dates, ...(t.datesProg || [])])].sort() : t.dates, n = t.matchs + av;
+      return (estIntl(t.comp) ? t.edLib + ' · ' : '') + (dates.length ? datesCourtes(dates) : '') + (n ? ` · ${n} match${n > 1 ? 's' : ''}` : '');
+    };
 
     function buildTours() {
       toursByComp = {};
@@ -3640,13 +3645,15 @@
     // « Général » d'un championnat : champions (rang 1 DE LA SOURCE), clubs les plus titrés, records. Tout est calculé sur les classements finaux publiés.
     function generalLigueHtml(k, v) {
       const saisons = histSaisons(v.d);   // récente d'abord
-      const idClub = (sv, r) => sv.source === 'ESPN' && r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
-      const cle = (sv, r) => r.espn_id ? 'e' + r.espn_id : r.club_wiki ? 'w' + r.club_wiki : 'n' + r.club;
+      const idClub = (sv, r) => r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
+      // identité d'un club : fiche ESPN (ligne ESPN, ou article Wikipédia relié par liens_historique.json), sinon article, sinon nom ; le nom affiché est le plus récent
+      const cle = (sv, r) => idClub(sv, r) || (r.club_wiki ? 'w' + r.club_wiki : 'n' + r.club);
       const champs = [], titres = new Map();
       saisons.forEach(y => {
         const sv = v.d.saisons[y], r = (sv.rows || []).find(z => z.rang === 1);
         if (!r) return;
         champs.push({ y, r, id: idClub(sv, r) });
+        if (/d[ée]class|retir/i.test(r.mention || '')) return;   // titre retiré (mention de la source) : listé, jamais compté
         const t = titres.get(cle(sv, r)) || { n: 0, nom: r.club, id: idClub(sv, r) };
         t.n++; titres.set(cle(sv, r), t);
       });
@@ -4669,11 +4676,21 @@
       return `${DONNEES}internationales/${k}/${ed}/stats.json`;
     }
     // stats.json de la compétition (une fois par compétition / édition) ; null si absent ou illisible : la page fonctionne sans
+    // Joueur dont la source ne publie pas le nom (« — ») : retiré des classements de joueurs (une ligne sans nom n'apprend rien), rangs renumérotés (ex æquo gardés).
+    function sansAnonymes(d) {
+      d.classements = d.classements.map(c => {
+        if (c.cible !== 'joueurs' || !(c.lignes || []).some(l => l.nom === '—')) return c;
+        const lignes = c.lignes.filter(l => l.nom !== '—');
+        lignes.forEach((l, i) => { l.rang = i && lignes[i - 1].valeur === l.valeur ? lignes[i - 1].rang : i + 1; });
+        return Object.assign({}, c, { lignes });
+      }).filter(c => (c.lignes || []).length);
+      return d;
+    }
     function chargerStats(k) {
       const ref = tourRef(k), ed = estIntl(k) ? (ref && ref.edition) : '';
       if (estIntl(k) && !ed) return Promise.resolve(null);
       const cle = k + '|' + ed;
-      if (!statsCache.has(cle)) statsCache.set(cle, fetchJson(statsUrl(k, ed)).then(d => d && Array.isArray(d.classements) ? d : null));
+      if (!statsCache.has(cle)) statsCache.set(cle, fetchJson(statsUrl(k, ed)).then(d => d && Array.isArray(d.classements) ? sansAnonymes(d) : null));
       return statsCache.get(cle);
     }
     async function histoDispo(k) {
