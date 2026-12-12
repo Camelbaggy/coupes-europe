@@ -377,6 +377,21 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                              if not f.get("uefa_id") and (f.get("wikidata") or {}).get("uefa_id") else {}),
                           **({"couleurs": f["couleurs"]} if f.get("couleurs") else {})})
         print(f"[FICHES] {meta['name']} : {len(fiches)} fiches, {sum(1 for f in fiches.values() if f.get('uefa_id'))} rapprochée(s) d'une fiche UEFA")
+    try:   # historique : clubs passés dans un autre championnat (relégués…) reliés à leur fiche, quel que soit leur championnat actuel
+        par_qid: Dict[str, Optional[str]] = {}
+        for nom in sorted(os.listdir(base)):
+            if nom.startswith("espn-") and nom.endswith(".json"):
+                q = ((_lire(os.path.join(base, nom)) or {}).get("wikidata") or {}).get("qid")
+                if q:
+                    cid = nom[5:-5]
+                    par_qid[q] = cid if par_qid.get(q, cid) == cid else None
+        dh = os.path.join(donnees, "championnats", "historique")
+        hists = {nom[:-5]: _lire(os.path.join(dh, nom)) or {} for nom in sorted(os.listdir(dh))
+                 if nom.endswith(".json") and nom != "index.json"} if os.path.isdir(dh) else {}
+        n = encyclo_ligues.liens_toutes_ligues(hists, qid_cache, par_qid, liens_hist)
+        print(f"[HISTORIQUE] {n} lien(s) vers la fiche d'un club d'un autre championnat")
+    except Exception as e:
+        print(f"[WARN] liens de l'historique vers les autres championnats non calculés ({e})")
     _ecrire(os.path.join(base, "wiki_qid.json"), qid_cache)
     _ecrire(os.path.join(base, "liens_historique.json"), liens_hist)
     _ecrire(os.path.join(base, "index.json"), {"saison": lib, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),
