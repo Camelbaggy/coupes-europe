@@ -1,0 +1,24 @@
+== Palmarès ==
+=== Palmarès par édition ===
+{{Article connexe|amorce=Voir aussi|Coupe du monde des clubs de la FIFA#Palmarès par édition{{!}}Palmarès des éditions 2000 à 2023}}
+
+Ce tableau présente le palmarès de la Coupe intercontinentale de la FIFA depuis 2024.
+{| class="wikitable" style="font-size:95%; text-align:center;"
+|- align=center 
+!scope=col| Année 
+!scope=col| Hôte
+!scope=col| Vainqueur
+!scope=col| Score 
+!scope=col| Finaliste 
+|-
+|[[Coupe intercontinentale de la FIFA 2024|2024]]|| rowspan="3" |{{QAT}}
+|{{ESP-d}} '''[[Real Madrid Club de Fútbol|Real Madrid]]'''||3 - 0||{{MEX-d}} [[Club de Fútbol Pachuca|CF Pachuca]]
+|-
+|[[Coupe intercontinentale de la FIFA 2025|2025]]
+|{{FRA-d}} '''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]'''||1 - 1 {{ap (football)}} (<small>2 - 1 {{tab (football)}})</small>||{{BRA-d}} [[Clube de Regatas do Flamengo|CR Flamengo]]
+|-
+|[[Coupe intercontinentale de la FIFA 2026|2026]]
+|''à définir''
+|
+|''à définir''
+|}

@@ -42,6 +42,7 @@ from typing import Any, Dict, List, Optional
 import classement_ligue
 import encyclo_joueurs
 import encyclo_ligues
+import finales_wiki
 import ligues
 import palmares_joueurs
 from netutil import FLAG_CODES
@@ -408,6 +409,11 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         print(f"[HISTORIQUE] {sum(1 for p in tous.values() if len(p) > 1)} club(s) passés par plusieurs championnats ; {n2} fiche(s) réécrite(s)")
     except Exception as e:
         print(f"[WARN] liens de l'historique vers les autres championnats non calculés ({e})")
+    if avec_encyclo:
+        try:
+            finales_wiki.mettre_a_jour(donnees)          # palmarès Wikipédia (7 jours de cache, un échec garde le fichier précédent)
+        except Exception as e:
+            print(f"[WARN] palmarès Wikipédia non relus ({e})")
     try:
         n = palmares_effectifs(donnees, base, annee)
         print(f"[PALMARES] {n['joueurs']} joueur(s) avec un palmarès, {n['titres']} titre(s), {n['fiches']} fiche(s) réécrite(s)")
@@ -450,13 +456,18 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
         if h.get("fichier") and h["fichier"] not in europes:
             europes[h["fichier"]] = _lire(os.path.join(racine if h.get("ou") == "coupes" else donnees, h["fichier"]))
         return {"id": v["id"], "nom": v["nom"], "champ": v["champ"], "europe": europes.get(h.get("fichier")) if h.get("fichier") else None}
+    try:
+        autres = finales_wiki.par_qid(donnees)          # Coupe de France, CdM des clubs, Coupe intercontinentale (Wikipédia)
+    except Exception as ex:                             # jamais bloquant
+        print(f"[WARN] palmarès des finales illisible : {ex}")
+        autres = {}
     n = {"joueurs": 0, "titres": 0, "fiches": 0}
     for cid, f in fichiers.items():
         moi = (f.get("wikidata") or {}).get("qid")
         change = False
         for j in f.get("effectif") or []:
             car = (j.get("wd") or {}).get("carriere") or []
-            p = palmares_joueurs.palmares(car, courante, moi if j.get("joue") else None, fiche_de) if car else None
+            p = palmares_joueurs.palmares(car, courante, moi if j.get("joue") else None, fiche_de, autres) if car else None
             if p:
                 lien = {e["qid"]: par_qid[e["qid"]]["id"] for e in car if e.get("qid") and par_qid.get(e["qid"])}
                 if lien:
@@ -472,6 +483,10 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
         if change:
             _ecrire(os.path.join(base, f"espn-{cid}.json"), f)
             n["fiches"] += 1
+    try:
+        finales_wiki.relier_fiches(donnees, {q: v["id"] for q, v in par_qid.items() if v})   # clubs cliquables des palmarès Wikipédia
+    except Exception as ex:
+        print(f"[WARN] fiches des palmarès Wikipédia non reliées : {ex}")
     return n
 
 

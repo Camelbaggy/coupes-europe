@@ -1,0 +1,796 @@
+== Palmarès ==
+=== Palmarès par édition ===
+{| class="wikitable alternance" style="font-size:95%"
+|+Palmarès par édition<ref>{{Lien web|titre=Le nombre de spectateurs ayant assisté à chaque finale de Coupe de France|url=https://www.fff.fr/604-coupe-de-france-nombre-de-spectateurs-par-finale.html|site=fff.fr}}.</ref>
+! N°
+! Édition
+! style="background:{{fc|or}}"|Vainqueur
+! Score de la finale
+! Finaliste
+! Lieu de la finale
+! Affluence<ref>{{Lien web|titre=Nombre de spectateurs par finale|url=https://www.fff.fr/coupes/fff/federation-francaise-de-football/2020/377097-finale-cdf-1920/details-articles/7889-1834-nombre-de-spectateurs-par-finale|site=fff.fr}}.</ref>
+|-
+!1
+|[[Coupe de France de football 1917-1918|1918]]
+|'''[[Olympique (football)|Olympique]]'''
+|align="center"|3 - 0
+|[[Football Club de Lyon (football)|FC Lyon]]
+|[[Stade de la Légion Saint-Michel|Stade de la rue Olivier-de-Serres]]
+|align="center"|{{formatnum:2000}}
+|-
+!2
+|[[Coupe de France de football 1918-1919|1919]]
+|'''[[Club athlétique des sports généraux (football)|CA Sports généraux]]'''
+|align="center"|3 - 2 [[prolongation|a.p.]]
+|[[Olympique (football)|Olympique]]
+|[[Parc des Princes]]
+|align="center"|{{formatnum:10000}}
+|-
+!3
+|[[Coupe de France de football 1919-1920|1920]]
+|'''[[Cercle athlétique de Paris-Charenton|CA Paris]]'''
+|align="center"|2 - 1
+|[[Le Havre Athletic Club (football)|Le Havre AC]]
+|[[Stade Bergeyre]]
+|align="center"|{{formatnum:7000}}
+|-
+!4
+|[[Coupe de France de football 1920-1921|1921]]
+|'''[[Red Star Football Club|Red Star AC]]'''
+|align="center"|2 - 1
+|[[Olympique (football)|Olympique]]
+|rowspan="4"|[[Stade Pershing]]
+|align="center"|{{formatnum:18000}}
+|-
+!5
+|[[Coupe de France de football 1921-1922|1922]]
+|'''[[Red Star Football Club|Red Star AC]]''' (2)
+|align="center"|2 - 0
+|[[Stade rennais Football Club|Stade rennais UC]]
+|align="center"|{{formatnum:25000}}
+|-
+!6
+|[[Coupe de France de football 1922-1923|1923]]
+|'''[[Red Star Football Club|Red Star AC]]''' (3)
+|align="center"|4 - 2
+|[[Football Club de Sète|FC Sète]]
+|align="center"|{{formatnum:20000}}
+|-
+!7
+|[[Coupe de France de football 1923-1924|1924]]
+|'''[[Olympique de Marseille]]'''
+|align="center"|3 - 2 [[prolongation|a.p.]]
+|[[Football Club de Sète|FC Sète]]
+|align="center"|{{formatnum:20000}}
+|-
+!8
+|[[Coupe de France de football 1924-1925|1925]]
+|'''[[Club athlétique des sports généraux (football)|CA Sports généraux]]''' (2)
+|align="center"|1 - 1 [[prolongation|a.p.]]<br>3 - 2{{note|group=n|name="r"|Match rejoué.}}
+|[[Football Club de Rouen 1899|FC Rouen]]
+|rowspan="13"|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]
+|align="center"|{{formatnum:20000}}<br>{{formatnum:18000}}
+|-
+!9
+|[[Coupe de France de football 1925-1926|1926]]
+|'''[[Olympique de Marseille]]''' (2)
+|align="center"|4 - 1
+|[[Association sportive de Valentigney|AS Valentigney]]
+|align="center"|{{formatnum:30000}}
+|-
+!10
+|[[Coupe de France de football 1926-1927|1927]]
+|'''[[Olympique de Marseille]]''' (3)
+|align="center"|3 - 0
+|[[Union sportive Quevilly Rouen Métropole|US Quevilly]]
+|align="center"|{{formatnum:23800}}
+|-
+!11
+|[[Coupe de France de football 1927-1928|1928]]
+|'''[[Red Star Football Club|Red Star Olympique]]''' (4)
+|align="center"|3 - 1
+|[[Cercle athlétique de Paris-Charenton|CA Paris]]
+|align="center"|{{formatnum:30000}}
+|-
+!12
+|[[Coupe de France de football 1928-1929|1929]]
+|'''[[Montpellier Hérault Sport Club|SO montpelliérain]]'''
+|align="center"|2 - 0
+|[[Football Club de Sète|FC Sète]]
+|align="center"|{{formatnum:25000}}
+|-
+!13
+|[[Coupe de France de football 1929-1930|1930]]
+|'''[[Football Club de Sète|FC Sète]]'''
+|align="center"|3 - 1 [[prolongation|a.p.]]
+|[[Racing Club de France (football)|RC France]]
+|align="center"|{{formatnum:35000}}
+|-
+!14
+|[[Coupe de France de football 1930-1931|1931]]
+|'''[[Club français]]'''
+|align="center"|3 - 0
+|[[Montpellier Hérault Sport Club|SO montpelliérain]]
+|align="center"|{{formatnum:30000}}
+|-
+!15
+|[[Coupe de France de football 1931-1932|1932]]
+|'''[[Association sportive de Cannes (football)|AS Cannes]]'''
+|align="center"|1 - 0
+|[[Racing Club de Roubaix|RC Roubaix]]
+|align="center"|{{formatnum:36143}}
+|-
+!16
+|[[Coupe de France de football 1932-1933|1933]]
+|'''[[Excelsior Athletic Club|Excelsior AC]]'''
+|align="center"|3 - 1
+|[[Racing Club de Roubaix|RC Roubaix]]
+|align="center"|{{formatnum:38000}}
+|-
+!17
+|[[Coupe de France de football 1933-1934|1934]]
+|'''[[Football Club de Sète|FC Sète]]''' (2)
+|align="center"|2 - 1
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:40600}}
+|-
+!18
+|[[Coupe de France de football 1934-1935|1935]]
+|'''[[Olympique de Marseille]]''' (4)
+|align="center"|3 - 0
+|[[Stade rennais Football Club|Stade rennais UC]]
+|align="center"|{{formatnum:40008}}
+|-
+!19
+|[[Coupe de France de football 1935-1936|1936]]
+|'''[[Racing Club de France (football)|RC Paris]]'''
+|align="center"|1 - 0
+|[[Football Club Olympique de Charleville-Mézières|FCO Charleville]]
+|align="center"|{{formatnum:39725}}
+|-
+!20
+|[[Coupe de France de football 1936-1937|1937]]
+|'''[[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]]'''
+|align="center"|2 - 1
+|[[Racing Club de Strasbourg Alsace|RC Strasbourg]]
+|align="center"|{{formatnum:39538}}
+|-
+!21
+|[[Coupe de France de football 1937-1938|1938]]
+|'''[[Olympique de Marseille]]''' (5)
+|align="center"|2 - 1 [[prolongation|a.p.]]
+|[[Football Club de Metz|FC Metz]]
+|[[Parc des Princes]]
+|align="center"|{{formatnum:33044}}
+|-
+!22
+|[[Coupe de France de football 1938-1939|1939]]
+|'''[[Racing Club de France (football)|RC Paris]]''' (2)
+|align="center"|3 - 1
+|[[Olympique lillois (football)|Olympique lillois]]
+|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]
+|align="center"|{{formatnum:52431}}
+|-
+!23
+|[[Coupe de France de football 1939-1940|1940]]
+|'''[[Racing Club de France (football)|RC Paris]]''' (3)
+|align="center"|2 - 1
+|[[Olympique de Marseille]]
+|[[Parc des Princes]]
+|align="center"|{{formatnum:25969}}
+|-
+!24
+|[[Coupe de France de football 1940-1941|1941]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins AS Port]]'''
+|align="center"|2 - 0
+|[[Sporting Club fivois|SC Fives]]
+|[[Stade Bauer]]
+|align="center"|{{formatnum:15230}}
+|-
+!25
+|[[Coupe de France de football 1941-1942|1942]]
+|'''[[Red Star Football Club|Red Star Olympique]]''' (5)
+|align="center"|2 - 0
+|[[Football Club de Sète|FC Sète]]
+|rowspan="2"|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]
+|align="center"|{{formatnum:44654}}
+|-
+!26
+|[[Coupe de France de football 1942-1943|1943]]
+|'''[[Olympique de Marseille]]''' (6)
+|align="center"|2 - 2 [[prolongation|a.p.]]<br>4 - 0{{note|group=n|name="r"|Match rejoué.}}
+|[[Football Club des Girondins de Bordeaux|Girondins AS Port]]
+|align="center"|{{formatnum:32005}}<br>{{formatnum:32212}}
+|-
+!27
+|[[Coupe de France de football 1943-1944|1944]]
+|'''[[Équipe fédérale Nancy-Lorraine|É.F. Nancy-Lorraine]]'''
+|align="center"|4 - 0
+|[[Championnat de France fédéral de football 1943-1944|É.F. Reims-Champagne]]
+|[[Parc des Princes]]
+|align="center"|{{formatnum:31995}}
+|-
+!28
+|[[Coupe de France de football 1944-1945|1945]]
+|'''[[Racing Club de France (football)|RC Paris]]''' (4)
+|align="center"|3 - 0
+|[[LOSC Lille]]
+|rowspan="18"|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]
+|align="center"|{{formatnum:49983}}
+|-
+!29
+|[[Coupe de France de football 1945-1946|1946]]
+|'''[[LOSC Lille]]'''
+|align="center"|4 - 2
+|[[Red Star Football Club|Red Star Olympique]]
+|align="center"|{{formatnum:59692}}
+|-
+!30
+|[[Coupe de France de football 1946-1947|1947]]
+|'''[[LOSC Lille]]''' (2)
+|align="center"|2 - 0
+|[[Racing Club de Strasbourg Alsace|RC Strasbourg]]
+|align="center"|{{formatnum:59852}}
+|-
+!31
+|[[Coupe de France de football 1947-1948|1948]]
+|'''[[LOSC Lille]]''' (3)
+|align="center"|3 - 2
+|[[Racing Club de Lens|RC Lens]]
+|align="center"|{{formatnum:60739}}
+|-
+!32
+|[[Coupe de France de football 1948-1949|1949]]
+|'''[[Racing Club de France (football)|RC Paris]]''' (5)
+|align="center"|5 - 2
+|[[LOSC Lille]]
+|align="center"|{{formatnum:61473}}
+|-
+!33
+|[[Coupe de France de football 1949-1950|1950]]
+|'''[[Stade de Reims]]'''
+|align="center"|2 - 0
+|[[Racing Club de France (football)|RC Paris]]
+|align="center"|{{formatnum:61722}}
+|-
+!34
+|[[Coupe de France de football 1950-1951|1951]]
+|'''[[Racing Club de Strasbourg Alsace|RC Strasbourg]]'''
+|align="center"|3 - 0
+|[[Valenciennes Football Club|US Valenciennes]]
+|align="center"|{{formatnum:61492}}
+|-
+!35
+|[[Coupe de France de football 1951-1952|1952]]
+|'''[[Olympique Gymnaste Club de Nice|OGC Nice]]'''
+|align="center"|5 - 3
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|align="center"|{{formatnum:61485}}
+|-
+!36
+|[[Coupe de France de football 1952-1953|1953]]
+|'''[[LOSC Lille]]''' (4)
+|align="center"|2 - 1
+|[[Football Club de Nancy|FC Nancy]]
+|align="center"|{{formatnum:58993}}
+|-
+!37
+|[[Coupe de France de football 1953-1954|1954]]
+|'''[[Olympique Gymnaste Club de Nice|OGC Nice]]''' (2)
+|align="center"|2 - 1
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:56803}}
+|-
+!38
+|[[Coupe de France de football 1954-1955|1955]]
+|'''[[LOSC Lille]]''' (5)
+|align="center"|5 - 2
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|align="center"|{{formatnum:49411}}
+|-
+!39
+|[[Coupe de France de football 1955-1956|1956]]
+|'''[[Club sportif Sedan Ardennes|UA Sedan-Torcy]]'''
+|align="center"|3 - 1
+|[[Association sportive troyenne et savinienne|AS Troyes-Savinienne]]
+|align="center"|{{formatnum:47258}}
+|-
+!40
+|[[Coupe de France de football 1956-1957|1957]]
+|'''[[Toulouse Football Club (1937-1967)|Toulouse FC <small>(1937-1967)</small>]]'''{{note|group=note|name="TFC1957"|La commission de la Coupe de France de la [[Fédération française de football]] fait la distinction entre le [[Toulouse Football Club (1937-1967)|Toulouse Football Club]] créé en 1937 et disparu en 1967 et le [[Toulouse Football Club]] fondé en 1970, qui ont deux numéros d'affiliation distincts. Le club actuel du TFC revendique quant à lui le palmarès du premier Toulouse FC<ref>{{Lien web|titre=Quel âge a vraiment le club de Toulouse ?|url=https://www.lequipe.fr/Football/Actualites/Quel-age-a-vraiment-le-club-de-toulouse/1393658|site=lequipe.fr|date=28/04/2023|auteur=Hugues Sionis|consulté le=29/04/2023}}.</ref>.}}
+|align="center"|6 - 3
+|[[Angers Sporting Club de l'Ouest|Angers SCO]]
+|align="center"|{{formatnum:43125}}
+|-
+!41
+|[[Coupe de France de football 1957-1958|1958]]
+|'''[[Stade de Reims]]''' (2)
+|align="center"|3 - 1
+|[[Nîmes Olympique]]
+|align="center"|{{formatnum:56523}}
+|-
+!42
+|[[Coupe de France de football 1958-1959|1959]]
+|'''[[Le Havre Athletic Club (football)|Le Havre AC]]'''
+|align="center"|2 - 2 [[prolongation|a.p.]]<br>3 - 0{{note|group=n|name="r"|Match rejoué.}}
+|[[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]]
+|align="center"|{{formatnum:50778}}<br>{{formatnum:36655}}
+|-
+!43
+|[[Coupe de France de football 1959-1960|1960]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]'''
+|align="center"|4 - 2 [[prolongation|a.p.]]
+|[[Association sportive de Saint-Étienne|AS Saint-Étienne]]
+|align="center"|{{formatnum:38298}}
+|-
+!44
+|[[Coupe de France de football 1960-1961|1961]]
+|'''[[Club sportif Sedan Ardennes|UA Sedan-Torcy]]''' (2)
+|align="center"|3 - 1
+|[[Nîmes Olympique]]
+|align="center"|{{formatnum:39070}}
+|-
+!45
+|[[Coupe de France de football 1961-1962|1962]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]'''
+|align="center"|1 - 0
+|[[Football Club de Nancy|FC Nancy]]
+|align="center"|{{formatnum:30654}}
+|-
+!46
+|[[Coupe de France de football 1962-1963|1963]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (2)
+|align="center"|0 - 0 [[prolongation|a.p.]]<br>2 - 0{{note|group=n|name="r"|Match rejoué.}}
+|[[Olympique lyonnais]]
+|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]<br>[[Parc des Princes]]
+|align="center"|{{formatnum:32923}}<br>{{formatnum:24910}}
+|-
+!47
+|[[Coupe de France de football 1963-1964|1964]]
+|'''[[Olympique lyonnais]]'''
+|align="center"|2 - 0
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]
+|align="center"|{{formatnum:32777}}
+|-
+!48
+|[[Coupe de France de football 1964-1965|1965]]
+|'''[[Stade rennais Football Club|Stade rennais UC]]'''
+|align="center"|2 - 2 [[prolongation|a.p.]]<br>3 - 1{{note|group=n|name="r"|Match rejoué.}}
+|[[Club sportif Sedan Ardennes|UA Sedan-Torcy]]
+|rowspan="3"|[[Parc des Princes]]
+|align="center"|{{formatnum:36789}}<br>{{formatnum:26792}}
+|-
+!49
+|[[Coupe de France de football 1965-1966|1966]]
+|'''[[Racing Club de Strasbourg Alsace|RC Strasbourg]]''' (2)
+|align="center"|1 - 0
+|[[Football Club de Nantes|FC Nantes]]
+|align="center"|{{formatnum:36285}}
+|-
+!50
+|[[Coupe de France de football 1966-1967|1967]]
+|'''[[Olympique lyonnais]]''' (2)
+|align="center"|3 - 1
+|[[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]]
+|align="center"|{{formatnum:32523}}
+|-
+!51
+|[[Coupe de France de football 1967-1968|1968]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (2)
+|align="center"|2 - 1
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|rowspan="4"|[[Stade départemental Yves-du-Manoir|Stade olympique Yves-du-Manoir]]
+|align="center"|{{formatnum:33959}}
+|-
+!52
+|[[Coupe de France de football 1968-1969|1969]]
+|'''[[Olympique de Marseille]]''' (7)
+|align="center"|2 - 0
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|align="center"|{{formatnum:39460}}
+|-
+!53
+|[[Coupe de France de football 1969-1970|1970]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (3)
+|align="center"|5 - 0
+|[[Football Club de Nantes|FC Nantes]]
+|align="center"|{{formatnum:32894}}
+|-
+!54
+|[[Coupe de France de football 1970-1971|1971]]
+|'''[[Stade rennais Football Club|Stade rennais UC]]''' (2)
+|align="center"|1 - 0
+|[[Olympique lyonnais]]
+|align="center"|{{formatnum:46801}}
+|-
+!55
+|[[Coupe de France de football 1971-1972|1972]]
+|'''[[Olympique de Marseille]]''' (8)
+|align="center"|2 - 1
+|[[Sporting Club de Bastia|SEC Bastia]]
+|rowspan="20"|[[Parc des Princes]]
+|align="center"|{{formatnum:44069}}
+|-
+!56
+|[[Coupe de France de football 1972-1973|1973]]
+|'''[[Olympique lyonnais]]''' (3)
+|align="center"|2 - 1
+|[[Football Club de Nantes|FC Nantes]]
+|align="center"|{{formatnum:45734}}
+|-
+!57
+|[[Coupe de France de football 1973-1974|1974]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (4)
+|align="center"|2 - 1
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|align="center"|{{formatnum:45813}}
+|-
+!58
+|[[Coupe de France de football 1974-1975|1975]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (5)
+|align="center"|2 - 0
+|[[Racing Club de Lens|RC Lens]]
+|align="center"|{{formatnum:44725}}
+|-
+!59
+|[[Coupe de France de football 1975-1976|1976]]
+|'''[[Olympique de Marseille]]''' (9)
+|align="center"|2 - 0
+|[[Olympique lyonnais]]
+|align="center"|{{formatnum:45661}}
+|-
+!60
+|[[Coupe de France de football 1976-1977|1977]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (6)
+|align="center"|2 - 1
+|[[Stade de Reims]]
+|align="center"|{{formatnum:45454}}
+|-
+!61
+|[[Coupe de France de football 1977-1978|1978]]
+|'''[[Association sportive Nancy-Lorraine|AS Nancy-Lorraine]]'''
+|align="center"|1 - 0
+|[[Olympique Gymnaste Club de Nice|OGC Nice]]
+|align="center"|{{formatnum:45998}}
+|-
+!62
+|[[Coupe de France de football 1978-1979|1979]]
+|'''[[Football Club de Nantes|FC Nantes]]'''
+|align="center"|4 - 1 [[prolongation|a.p.]]
+|[[Association de la jeunesse auxerroise|AJ Auxerre]]
+|align="center"|{{formatnum:46070}}
+|-
+!63
+|[[Coupe de France de football 1979-1980|1980]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (3)
+|align="center"|3 - 1
+|[[Union sportive Orléans Loiret football|US Orléans]]
+|align="center"|{{formatnum:46136}}
+|-
+!64
+|[[Coupe de France de football 1980-1981|1981]]
+|'''[[Sporting Club de Bastia|SEC Bastia]]'''
+|align="center"|2 - 1
+|[[Association sportive de Saint-Étienne|AS Saint-Étienne]]
+|align="center"|{{formatnum:46155}}
+|-
+!65
+|[[Coupe de France de football 1981-1982|1982]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]'''
+|align="center"|2 - 2 [[prolongation|a.p.]] <small>(6 - 5 [[Tirs au but|t.a.b]])</small>
+|[[Association sportive de Saint-Étienne|AS Saint-Étienne]]
+|align="center"|{{formatnum:46160}}
+|-
+!66
+|[[Coupe de France de football 1982-1983|1983]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (2)
+|align="center"|3 - 2
+|[[Football Club de Nantes|FC Nantes]]
+|align="center"|{{formatnum:46203}}
+|-
+!67
+|[[Coupe de France de football 1983-1984|1984]]
+|'''[[Football Club de Metz|FC Metz]]'''
+|align="center"|2 - 0 [[prolongation|a.p.]]
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|align="center"|{{formatnum:45384}}
+|-
+!68
+|[[Coupe de France de football 1984-1985|1985]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (4)
+|align="center"|1 - 0
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|align="center"|{{formatnum:45711}}
+|-
+!69
+|[[Coupe de France de football 1985-1986|1986]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]''' (2)
+|align="center"|2 - 1 [[prolongation|a.p.]]
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:45429}}
+|-
+!70
+|[[Coupe de France de football 1986-1987|1987]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]''' (3)
+|align="center"|2 - 0
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:45145}}
+|-
+!71
+|[[Coupe de France de football 1987-1988|1988]]
+|'''[[Football Club de Metz|FC Metz]]''' (2)
+|align="center"|1 - 1 [[prolongation|a.p.]] <small>(5 - 4 [[Tirs au but|t.a.b]])</small>
+|[[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]]
+|align="center"|{{formatnum:44531}}
+|-
+!72
+|[[Coupe de France de football 1988-1989|1989]]
+|'''[[Olympique de Marseille]]''' (10)
+|align="center"|4 - 3
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|align="center"|{{formatnum:44448}}
+|-
+!73
+|[[Coupe de France de football 1989-1990|1990]]
+|'''[[Montpellier Hérault Sport Club|Montpellier HSC]]''' (2)
+|align="center"|2 - 1 [[prolongation|a.p.]]
+|[[Racing Club de France (football)|RC Paris]]
+|align="center"|{{formatnum:44067}}
+|-
+!74
+|[[Coupe de France de football 1990-1991|1991]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (5)
+|align="center"|1 - 0
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:44123}}
+|-
+!75
+|[[Coupe de France de football 1991-1992|1992]]
+|colspan="5" align="center"|''Coupe non attribuée : la finale fut annulée en raison de la [[catastrophe de Furiani]].''
+|-
+!76
+|[[Coupe de France de football 1992-1993|1993]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (3)
+|align="center"|3 - 0
+|[[Football Club de Nantes|FC Nantes]]
+|rowspan="5"|[[Parc des Princes]]
+|align="center"|{{formatnum:48789}}
+|-
+!77
+|[[Coupe de France de football 1993-1994|1994]]
+|'''[[Association de la jeunesse auxerroise|AJ Auxerre]]'''
+|align="center"|3 - 0
+|[[Montpellier Hérault Sport Club|Montpellier HSC]]
+|align="center"|{{formatnum:39932}}
+|-
+!78
+|[[Coupe de France de football 1994-1995|1995]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (4)
+|align="center"|1 - 0
+|[[Racing Club de Strasbourg Alsace|RC Strasbourg]]
+|align="center"|{{formatnum:41278}}
+|-
+!79
+|[[Coupe de France de football 1995-1996|1996]]
+|'''[[Association de la jeunesse auxerroise|AJ Auxerre]]''' (2)
+|align="center"|2 - 1
+|[[Nîmes Olympique]]
+|align="center"|{{formatnum:38916}}
+|-
+!80
+|[[Coupe de France de football 1996-1997|1997]]
+|'''[[Olympique Gymnaste Club de Nice|OGC Nice]]''' (3)
+|align="center"|1 - 1 [[prolongation|a.p.]] <small>(4 - 3 [[Tirs au but|t.a.b]])</small>
+|[[En avant de Guingamp|EA Guingamp]]
+|align="center"|{{formatnum:39378}}
+|-
+!81
+|[[Coupe de France de football 1997-1998|1998]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (5)
+|align="center"|2 - 1
+|[[Racing Club de Lens|RC Lens]]
+|rowspan="26"|[[Stade de France]]
+|align="center"|{{formatnum:76766}}
+|-
+!82
+|[[Coupe de France de football 1998-1999|1999]]
+|'''[[Football Club de Nantes|FC Nantes]]''' (2)
+|align="center"|1 - 0
+|[[Club sportif Sedan Ardennes|CS Sedan Ardennes]]
+|align="center"|{{formatnum:78610}}
+|-
+!83
+|[[Coupe de France de football 1999-2000|2000]]
+|'''[[Football Club de Nantes|FC Nantes]]''' (3)
+|align="center"|2 - 1
+|[[Calais Racing Union football club|Calais RUFC]]
+|align="center"|{{formatnum:78717}}
+|-
+!84
+|[[Coupe de France de football 2000-2001|2001]]
+|'''[[Racing Club de Strasbourg Alsace|RC Strasbourg]]''' (3)
+|align="center"|0 - 0 [[prolongation|a.p.]] <small>(5 - 4 [[Tirs au but|t.a.b]])</small>
+|[[Amiens Sporting Club|Amiens SC]]
+|align="center"|{{formatnum:78641}}
+|-
+!85
+|[[Coupe de France de football 2001-2002|2002]]
+|'''[[Football Club de Lorient|FC Lorient]]'''
+|align="center"|1 - 0
+|[[Sporting Club de Bastia|SC Bastia]]
+|align="center"|{{formatnum:66215}}
+|-
+!86
+|[[Coupe de France de football 2002-2003|2003]]
+|'''[[Association de la jeunesse auxerroise|AJ Auxerre]]''' (3)
+|align="center"|2 - 1
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|align="center"|{{formatnum:78316}}
+|-
+!87
+|[[Coupe de France de football 2003-2004|2004]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (6)
+|align="center"|1 - 0
+|[[La Berrichonne de Châteauroux|LB Châteauroux]]
+|align="center"|{{formatnum:78853}}
+|-
+!88
+|[[Coupe de France de football 2004-2005|2005]]
+|'''[[Association de la jeunesse auxerroise|AJ Auxerre]]''' (4)
+|align="center"|2 - 1
+|[[Club sportif Sedan Ardennes|CS Sedan Ardennes]]
+|align="center"|{{formatnum:77617}}
+|-
+!89
+|[[Coupe de France de football 2005-2006|2006]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (7)
+|align="center"|2 - 1
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:79065}}
+|-
+!90
+|[[Coupe de France de football 2006-2007|2007]]
+|'''[[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]]''' (2)
+|align="center"|2 - 2 [[prolongation|a.p.]] <small>(5 - 4 [[Tirs au but|t.a.b]])</small>
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:79797}}
+|-
+!91
+|[[Coupe de France de football 2007-2008|2008]]
+|'''[[Olympique lyonnais]]''' (4)
+|align="center"|1 - 0 [[prolongation|a.p.]]
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|align="center"|{{formatnum:79087}}
+|-
+!92
+|[[Coupe de France de football 2008-2009|2009]]
+|'''[[En avant de Guingamp|EA Guingamp]]'''
+|align="center"|2 - 1
+|[[Stade rennais Football Club|Stade rennais FC]]
+|align="center"|'''{{formatnum:80056}}'''
+|-
+!93
+|[[Coupe de France de football 2009-2010|2010]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (8)
+|align="center"|1 - 0 [[prolongation|a.p.]]
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|align="center"|{{formatnum:72011}}
+|-
+!94
+|[[Coupe de France de football 2010-2011|2011]]
+|'''[[LOSC Lille]]''' (6)
+|align="center"|1 - 0
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|align="center"|{{formatnum:78023}}
+|-
+!95
+|[[Coupe de France de football 2011-2012|2012]]
+|'''[[Olympique lyonnais]]''' (5)
+|align="center"|1 - 0
+|[[Union sportive Quevilly Rouen Métropole|US Quevilly]]
+|align="center"|{{formatnum:76183}}
+|-
+!96
+|[[Coupe de France de football 2012-2013|2013]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]''' (4)
+|align="center"|3 - 2
+|[[Thonon Évian Grand Genève Football Club|Évian Thonon Gaillard]]
+|align="center"|{{formatnum:72682}}
+|-
+!97
+|[[Coupe de France de football 2013-2014|2014]]
+|'''[[En avant de Guingamp|EA Guingamp]]''' (2)
+|align="center"|2 - 0
+|[[Stade rennais Football Club|Stade rennais FC]]
+|align="center"|{{formatnum:77619}}
+|-
+!98
+|[[Coupe de France de football 2014-2015|2015]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (9)
+|align="center"|1 - 0
+|[[Association de la jeunesse auxerroise|AJ Auxerre]]
+|align="center"|{{formatnum:77542}}
+|-
+!99
+|[[Coupe de France de football 2015-2016|2016]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (10)
+|align="center"|4 - 2
+|[[Olympique de Marseille]]
+|align="center"|{{formatnum:78179}}
+|-
+!100
+|[[Coupe de France de football 2016-2017|2017]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (11)
+|align="center"|1 - 0
+|[[Angers Sporting Club de l'Ouest|Angers SCO]]
+|align="center"|{{formatnum:70866}}
+|-
+!101
+|[[Coupe de France de football 2017-2018|2018]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (12)
+|align="center"|2 - 0
+|[[Vendée Les Herbiers Football|Vendée Les Herbiers]]
+|align="center"|{{formatnum:73772}}
+|-
+!102
+|[[Coupe de France de football 2018-2019|2019]]
+|'''[[Stade rennais Football Club|Stade rennais FC]]''' (3)
+|align="center"|2 - 2 [[prolongation|a.p.]] <small>(6 - 5 [[Tirs au but|t.a.b]])</small>
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|align="center"|{{formatnum:78000}}
+|-
+!103
+|[[Coupe de France de football 2019-2020|2020]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (13)
+|align="center"|1 - 0
+|[[Association sportive de Saint-Étienne|AS Saint-Étienne]]
+|align="center"|{{formatnum:4000}}{{note|group=n|Match limité à 4 000 spectateurs en raison de la [[pandémie de Covid-19]].}}
+|-
+!104
+|[[Coupe de France de football 2020-2021|2021]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (14)
+|align="center"|2 - 0
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|align="center"|{{formatnum:1000}}{{note|group=n|Match limité à 1 000 spectateurs en raison de la [[pandémie de Covid-19]].}}
+|-
+!105
+|[[Coupe de France de football 2021-2022|2022]]
+|'''[[Football Club de Nantes|FC Nantes]]''' (4)
+|align="center"|1 - 0
+|[[Olympique Gymnaste Club de Nice|OGC Nice]]
+|align="center"|{{formatnum:78000}}
+|-
+!106
+|[[Coupe de France de football 2022-2023|2023]]
+|'''[[Toulouse Football Club|Toulouse FC]]'''{{note|group=note|name="TFC1957"}}
+|align="center"|5 - 1
+|[[Football Club de Nantes|FC Nantes]]
+|align="center"|{{formatnum:78038}}
+|-
+!107
+|[[Coupe de France de football 2023-2024|2024]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (15)
+|align="center"| 2 - 1
+|[[Olympique lyonnais]]
+|[[Stade Pierre-Mauroy]]{{note|group=note|En raison des travaux de mise à niveau du [[stade de France]] pour les [[Jeux olympiques d'été de 2024|Jeux olympiques]] et [[Jeux paralympiques d'été de 2024|paralympiques de Paris]], la finale est délocalisée<ref name="travaux"/>.}}
+|align="center"|{{formatnum:46577}}
+|-
+!108
+|[[Coupe de France de football 2024-2025|2025]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (16)
+|align="center"| 3 - 0
+|[[Stade de Reims]]
+|rowspan="2"|[[Stade de France]]
+|align="center"|{{formatnum:77101}}
+|-
+!109
+|[[Coupe de France de football 2025-2026|2026]]
+||'''[[Racing Club de Lens|RC Lens]]'''
+|align="center"| 3 - 1
+|[[Olympique Gymnaste Club de Nice|OGC Nice]]
+|align="center"|{{formatnum:76000}}
+|}
+{{Références|groupe=n}}
+
+{{Article connexe|Arbitres des finales de coupes françaises de football#Coupe de France (1918-){{!}}Arbitres des finales de la Coupe de France}}

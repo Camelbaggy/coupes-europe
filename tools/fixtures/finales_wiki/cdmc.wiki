@@ -1,0 +1,195 @@
+== Palmarès ==
+=== Palmarès par édition ===
+Le tableau suivant retrace pour chaque édition de l'ancienne Coupe du monde des clubs et de l'actuel Coupe du monde des clubs le palmarès du tournoi, le score de la finale, la nation hôte, et le nombre de participants.
+{| class="wikitable center" style="font-size:95%"
+! scope="col" |Année
+! width="180" scope="col" style="background-color:gold" |Vainqueur
+! scope="col" |Score
+! width="180" scope="col" style="background-color:silver" |Finaliste
+! width="180" scope="col" style="background-color:#CC9966" |Troisième
+! scope="col" |Score
+! width="180" scope="col" |Quatrième
+|-
+| align="center" |{{BRA-d}} [[Championnat du monde des clubs de la FIFA 2000|2000]]
+|'''{{BRA-d}} [[Sport Club Corinthians Paulista|SC Corinthians]] <small>(1)</small>'''
+| align="center" |0 - 0 (4-3 {{tab (football)}})
+|{{BRA-d}} [[Club de Regatas Vasco da Gama|CR Vasco da Gama]]
+|{{MEX-d}} [[Club Necaxa]]
+| align="center" |1 - 1 (4-3 {{tab (football)}})
+|{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+| align="center" |{{ESP-d}} <s>[[Championnat du monde des clubs de la FIFA 2001|2001]]</s>
+| colspan="6" align="center" |''Édition annulée''
+|-
+| align="center" |{{JPN-d}} [[Championnat du monde des clubs de la FIFA 2005|2005]]
+|'''{{BRA-d}} [[São Paulo Futebol Clube|São Paulo FC]] <small>(1)</small>'''
+| align="center" |1 - 0
+|{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]
+|{{CRC-d}} [[Deportivo Saprissa]]
+| align="center" |3 - 2
+|{{KSA-d}} [[Al-Ittihad Club|Al-Ittihad]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2006|2006]]
+|'''{{BRA-d}} [[Sport Club Internacional|SC Internacional]] <small>(1)</small>'''
+| align="center" |1 - 0
+|{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|{{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]
+| align="center" |2 - 1
+|{{MEX-d}} [[Club América]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2007|2007]]
+|'''{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]  <small>(1)</small>'''
+| align="center" |4 - 2
+|{{ARG-d}} [[Club Atlético Boca Juniors|Boca Juniors]]
+|{{JPN-d}} [[Urawa Red Diamonds]]
+| align="center" |2 - 2 (4-2 {{tab (football)}})
+|{{TUN-d}} [[Étoile sportive du Sahel (football)|Étoile du Sahel]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2008|2008]]
+|'''{{ENG-d}} [[Manchester United Football Club|Manchester United]] <small>(1)</small>'''
+| align="center" |1 - 0
+|{{ECU-d}} [[Liga Deportiva Universitaria de Quito|LDU Quito]]
+|{{JPN-d}} [[Gamba Osaka]]
+| align="center" |1 - 0
+|{{MEX-d}} [[Club de Fútbol Pachuca|CF Pachuca]]
+|-
+| align="center" |{{UAE-d}} [[Coupe du monde des clubs de la FIFA 2009|2009]]
+|'''{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] <small>(1)</small>'''
+| align="center" |2 - 1 {{ap (football)}}
+|{{ARG-d}} [[Club Estudiantes de La Plata|Estudiantes de La Plata]]
+|{{KOR-d}} [[Football Club Pohang Steelers|Pohang Steelers]]
+| align="center" |1 - 1 (4-3 {{tab (football)}})
+|{{MEX-d}} [[Club de Fútbol Atlante|CF Atlante]]
+|-
+| align="center" |{{UAE-d}} [[Coupe du monde des clubs de la FIFA 2010|2010]]
+|'''{{ITA-d}} [[FC Internazionale Milano|Inter Milan]] <small>(1)</small>'''
+| align="center" |3 - 0
+|{{COD-d}} [[Tout Puissant Mazembe|TP Mazembe]]
+|{{BRA-d}} [[Sport Club Internacional|SC Internacional]]
+| align="center" |4 - 2
+|{{KOR-d}} [[Seongnam Football Club|Seongnam Ilhwa Chunma]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2011|2011]]
+|'''{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] <small>(2)</small>'''
+| align="center" |4 - 0
+|{{BRA-d}} [[Santos Futebol Clube (Santos)|Santos FC]]
+|{{QAT-d}} [[Al-Sadd Sports Club|Al-Sadd SC]]
+| align="center" |0 - 0 (5-3 {{tab (football)}})
+|{{JPN-d}} [[Kashiwa Reysol]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2012|2012]]
+|'''{{BRA-d}} [[Sport Club Corinthians Paulista|SC Corinthians]] <small>(2)</small>'''
+| align="center" |1 - 0
+|{{ENG-d}} [[Chelsea Football Club|Chelsea FC]]
+|{{MEX-d}} [[Club de Fútbol Monterrey|CF Monterrey]]
+| align="center" |2 - 0
+|{{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]
+|-
+| align="center" |{{MAR-d}} [[Coupe du monde des clubs de la FIFA 2013|2013]]
+|'''{{GER-d}} [[Bayern Munich]] <small>(1)</small>'''
+| align="center" |2 - 0
+|{{MAR-d}} [[Raja Club Athletic|Raja CA]]
+|{{BRA-d}} [[Clube Atlético Mineiro|Atlético Mineiro]]
+| align="center" |3 - 2
+|{{CHN-d}} [[Guangzhou Football Club|Guangzhou Evergrande]]
+|-
+| align="center" |{{MAR-d}} [[Coupe du monde des clubs de la FIFA 2014|2014]]
+|'''{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] <small>(1)</small>'''
+| align="center" |2 - 0
+|{{ARG-d}} [[Club Atlético San Lorenzo de Almagro|CA San Lorenzo]]
+|{{NZL-d}} [[Auckland City Football Club|Auckland City]]
+| align="center" |1 - 1 (4-2 {{tab (football)}})
+|{{MEX-d}} [[Cruz Azul Fútbol Club|Cruz Azul FC]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2015|2015]]
+|'''{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] <small>(3)</small>'''
+| align="center" |3 - 0
+|{{ARG-d}} [[Club Atlético River Plate|River Plate]]
+|{{JPN-d}} [[Sanfrecce Hiroshima]]
+| align="center" |2 - 1
+|{{CHN-d}} [[Guangzhou Football Club|Guangzhou Evergrande]]
+|-
+| align="center" |{{JPN-d}} [[Coupe du monde des clubs de la FIFA 2016|2016]]
+|'''{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] <small>(2)</small>'''
+| align="center" |4 - 2 {{ap (football)}}
+|{{JPN-d}} [[Kashima Antlers]]
+|{{COL-d}} [[Atlético Nacional]]
+| align="center" |2 - 2 (4-3 {{tab (football)}})
+|{{MEX-d}} [[Club América]]
+|-
+| align="center" |{{UAE-d}} [[Coupe du monde des clubs de la FIFA 2017|2017]]
+|'''{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] <small>(3)</small>'''
+| align="center" |1 - 0
+|{{BRA-d}} [[Grêmio Foot-Ball Porto Alegrense|Grêmio Porto Alegre]]
+|{{MEX-d}} [[Club de Fútbol Pachuca|CF Pachuca]]
+| align="center" |4 - 1
+|{{UAE-d}} [[Al Jazira Sports & Culture Club|Al-Jazira SC]]
+|-
+| align="center" |{{UAE-d}} [[Coupe du monde des clubs de la FIFA 2018|2018]]
+|'''{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] <small>(4)</small>'''
+| align="center" |4 - 1
+|{{UAE-d}} [[Al-Aïn Football Club|Al-Aïn FC]]
+|{{ARG-d}} [[Club Atlético River Plate|River Plate]]
+| align="center" |4 - 0
+|{{JPN-d}} [[Kashima Antlers]]
+|-
+| align="center" |{{QAT-d}} [[Coupe du monde des clubs de la FIFA 2019|2019]]
+|'''{{ENG-d}} [[Liverpool Football Club|Liverpool FC]] <small>(1)</small>'''
+| align="center" |1 - 0 {{ap (football)}}
+|{{BRA-d}} [[Clube de Regatas do Flamengo|CR Flamengo]]
+|{{MEX-d}} [[Club de Fútbol Monterrey|CF Monterrey]]
+| align="center" |2 - 2 (4-3 {{tab (football)}})
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|-
+| align="center" |{{QAT-d}} [[Coupe du monde des clubs de la FIFA 2020|2020]]
+|'''{{GER-d}} [[Bayern Munich]] <small>(2)</small>'''
+| align="center" |1 - 0
+|{{MEX-d}} [[Tigres de la Universidad Autónoma de Nuevo León|Tigres UANL]]
+|{{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]
+| align="center" |0 - 0 (3-2 {{tab (football)}})
+|{{BRA-d}} [[Sociedade Esportiva Palmeiras|SE Palmeiras]]
+|-
+| align="center" |{{UAE-d}} [[Coupe du monde des clubs de la FIFA 2021|2021]]
+|'''{{ENG-d}} [[Chelsea Football Club|Chelsea FC]] <small>(1)</small>'''
+| align="center" |2 - 1 {{ap (football)}}
+|{{BRA-d}} [[Sociedade Esportiva Palmeiras|SE Palmeiras]]
+|{{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]
+| align="center" |4 - 0
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|-
+| align="center" |{{MAR-d}} [[Coupe du monde des clubs de la FIFA 2022|2022]]
+|'''{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] <small>(5)</small>'''
+| align="center" | 5 - 3
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|{{BRA-d}} [[Clube de Regatas do Flamengo|CR Flamengo]]
+| align="center" |4 - 2
+|{{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]
+|-
+| align="center" |{{KSA-d}} [[Coupe du monde des clubs de la FIFA 2023|2023]]
+|'''{{ENG-d}} [[Manchester City Football Club|Manchester City]] <small>(1)</small>'''
+| align="center" |4 - 0
+|{{BRA-d}} [[Fluminense Football Club|Fluminense FC]]
+|{{EGY-d}} [[Al Ahly Sporting Club|Al Ahly SC]]
+| align="center" |4 - 2
+|{{JPN-d}} [[Urawa Red Diamonds]]
+|-
+! colspan="7" |Passage du format à 32 clubs 
+|-
+! scope="col" |Année
+! width="180" scope="col" style="background-color:gold" |Vainqueur
+! scope="col" |Score
+! width="180" scope="col" style="background-color:silver" |Finaliste
+! width="180" scope="col" style="background-color:#CC9966" colspan="3" align="center" |Demi-finalistes
+|-
+| align="center" |{{USA-d}} [[Coupe du monde des clubs de la FIFA 2025|2025]]
+|'''{{ENG-d}} [[Chelsea Football Club|Chelsea FC]] <small>(2)</small>'''
+| align="center" |3 - 0
+|{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+| colspan="3" align="center" |{{BRA-d}} [[Fluminense Football Club|Fluminense FC]] et {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+| align="center" |{{-d}} [[Coupe du monde des clubs de la FIFA 2029|2029]]
+|'''{{-d}}<small></small>'''
+| align="center" |
+|{{-d}}
+| colspan="3" align="center" |{{-d}}  et {{-d}}
+|}

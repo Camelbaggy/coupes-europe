@@ -27,8 +27,8 @@ intercontinentale (rangées à part par l'UEFA).
 import sys
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-REGLE = 1
-TITRES_UEFA = ("C1", "C2", "C3", "LC", "SE")
+REGLE = 2   # 2 : Coupe de France, CdM des clubs, Coupe intercontinentale (FIFA et UEFA) comptées comme titres
+TITRES_UEFA = ("C1", "C2", "C3", "LC", "SE", "IC")
 NOMS_UEFA = {"C1": "Ligue des champions", "C2": "Coupe des vainqueurs de coupe", "C3": "Ligue Europa", "LC": "Ligue Conférence",
              "SE": "Supercoupe d'Europe", "IT": "Coupe Intertoto", "VF": "Coupe des villes de foires", "IC": "Coupe intercontinentale"}
 
@@ -115,8 +115,10 @@ def resultats_saison(debut: int, champ: List[Dict[str, Any]], europe: Optional[D
 
 
 def palmares(carriere: List[Dict[str, Any]], courante: int, club_courant: Optional[str],
-             fiche_de: Callable[[str], Optional[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+             fiche_de: Callable[[str], Optional[Dict[str, Any]]],
+             autres: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> Optional[Dict[str, Any]]:
     """Palmarès d'un joueur. `fiche_de(qid)` -> {id, nom, champ (championnats_hist), europe (fichier histoire.py ou None)} ou None.
+    `autres` = {élément Wikidata du club: [{s, comp, nom, lib, classe}]} (finales Wikipédia : finales_wiki.par_qid), rattachées par l'élément seul.
     Renvoie {regle, titres, honneurs, saisons} (saisons de la plus récente à la plus ancienne) ou None sans saison attribuée."""
     att = attribuer(carriere or [], courante, club_courant)
     if not att:
@@ -128,6 +130,7 @@ def palmares(carriere: List[Dict[str, Any]], courante: int, club_courant: Option
         res = resultats_saison(s, f.get("champ") or [], f.get("europe")) if f else []
         if s == courante:
             res = [r for r in res if r["classe"] in ("titre", "honneur") and r["comp"] in NOMS_UEFA]   # saison en cours : finales déjà jouées
+        res += [{k: v for k, v in x.items() if k != "s"} for x in (autres or {}).get(e.get("qid") or "", []) if x.get("s") == libelle(s)]
         ligne = {"s": libelle(s), "club": e.get("club"), **({"fiche": f["id"]} if f else {}),
                  **({"en_cours": True} if s == courante else {}), "r": [{k: v for k, v in r.items() if k != "classe"} | {"cl": r["classe"]} for r in res]}
         saisons.append(ligne)
@@ -175,6 +178,11 @@ def _test() -> None:
     p2 = palmares([{"club": "A", "qid": "QA", "debut": 2026}], 2026, "QA", {"QA": {"id": "x", "champ": [], "europe": eu2}}.get)
     assert [(t["comp"], t["lib"]) for t in p2["titres"]] == [("SE", "Vainqueur")] and p2["saisons"][0]["en_cours"]
     assert palmares([], 2026, None, fiches.get) is None
+    # finales Wikipédia (Coupe de France, CdM des clubs) rattachées par l'élément, même sans fiche ; « Réserve » sans élément : rien
+    autres = {"QR": [{"s": "2017-18", "comp": "cdf", "nom": "Coupe de France", "lib": "Vainqueur", "classe": "titre"},
+                     {"s": "2015-16", "comp": "cdf", "nom": "Coupe de France", "lib": "Finaliste", "classe": "honneur"}]}
+    p3 = palmares([{"club": "R", "qid": "QR", "debut": 2017, "fin": 2019}], 2026, None, fiches.get, autres)
+    assert [(t["s"], t["comp"]) for t in p3["titres"]] == [("2017-18", "cdf")] and not p3["honneurs"] and "fiche" not in p3["saisons"][1], p3
     print("[OK] palmares_joueurs : tests passés")
 
 
