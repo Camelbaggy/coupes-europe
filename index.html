@@ -1234,6 +1234,19 @@
     .cl-credit { font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .cl-next { background: var(--bg-main); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; }
     .clm-comp { border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; background: var(--bg-card); }
+    /* Page Équipes : menus déroulants imbriqués (continent > sélections / pays > championnat) */
+    .eq-d { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .eq-d .eq-d { border-radius: 0; border: none; border-top: 1px solid var(--border); margin: 0; background: transparent; }
+    .eq-d > summary { display: flex; align-items: center; gap: 10px; padding: 8px 14px; min-height: 48px; cursor: pointer; list-style: none; }
+    .eq-d > summary::-webkit-details-marker { display: none; }
+    .eq-d > summary b { display: inline-flex; align-items: center; gap: 6px; }
+    .eq-d.n2 > summary { padding-left: 22px; } .eq-d.n3 > summary { padding-left: 30px; }
+    .eq-d.n2 > summary b, .eq-d.n3 > summary b { font-size: 0.9rem; }
+    .eq-d[open] > summary > .clm-chev { transform: rotate(180deg); }
+    .eq-d > summary:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    .eq-c > .comp-row { border-top: 1px solid var(--border); border-bottom: none; }
+    .eq-d.n2 > .eq-c > .comp-row .menu-ligne { padding-left: 28px; } .eq-d.n3 > .eq-c > .comp-row .menu-ligne { padding-left: 36px; }
+    .eq-l { border-left: none; } .eq-l b { display: inline-flex; align-items: center; gap: 6px; }
     .clm-comp > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; min-height: 48px; }
     .clm-comp > summary::-webkit-details-marker { display: none; }
     .clm-comp > summary img { width: 22px; height: 22px; object-fit: contain; }
@@ -2448,6 +2461,145 @@
       if (!LIGUE_KEYS.every(menuPret) || !INTL_KEYS.every(menuPret)) completerSousTitres();
     }
 
+    // ===== PAGE ÉQUIPES (12/12/2026) : toutes les équipes qui ont une fiche, par continent -> sélections / pays -> championnat ; recherche ; favoris =====
+    // Continent = confédération : celle de la fiche de la sélection du pays (Wikidata, index des sélections), à défaut celle des compétitions jouées
+    // (Euro / LdN / coupes d'Europe / championnats = UEFA, CAN / CAF = CAF…). Inconnue = « Autres ». Jamais devinée par le nom.
+    const CONTINENTS = [['UEFA', 'Europe'], ['CONMEBOL', 'Amérique du Sud'], ['CONCACAF', 'Amérique du Nord, centrale et Caraïbes'], ['CAF', 'Afrique'], ['AFC', 'Asie'], ['OFC', 'Océanie'], ['?', 'Autres']];
+    const CONF_COMP = { euro: 'UEFA', ldn: 'UEFA', ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA', can: 'CAF', cafcl: 'CAF', cafcc: 'CAF', copa: 'CONMEBOL', lib: 'CONMEBOL', sud: 'CONMEBOL',
+      gold: 'CONCACAF', cnl: 'CONCACAF', ccc: 'CONCACAF', acup: 'AFC', acle: 'AFC', acl2: 'AFC' };
+    const FAV_EQ = 'favoris-equipes', OUV_EQ = 'equipes-menus-ouverts';
+    let favEq = [], favEqEdit = false, rechEq = '', eqListe = null, eqParCle = new Map();
+    const lsLire = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
+    const lsEcrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
+    const confDeComps = (l) => { for (const x of l || []) { const c = CONF_COMP[String(x).split('-')[0]] || (LIGUE_KEYS.includes(String(x)) ? 'UEFA' : null); if (c) return c; } return null; };
+    function construireEquipes() {
+      const confPays = {}, out = [];
+      nationIdx.forEach(n => { const c = n.confederation || confDeComps(n.competitions); if (c) confPays[n.code] = c; });
+      (clubIndex || new Map()).forEach(c => {   // pays sans confédération connue : celle des coupes continentales que jouent SES clubs
+        const k = c.code_pays; if (k && !confPays[k]) { const x = confDeComps(c.competitions); if (x) confPays[k] = x; }
+      });
+      nationIdx.forEach(n => out.push({ cle: 'n:' + n.code, type: 'nation', id: n.code, nom: n.nom, pays: n.nom, code: n.code, drapeau: n.drapeau, conf: confPays[n.code] || '?' }));
+      (clubIndex || new Map()).forEach((c, id) => {
+        if (c.source !== 'ligue' && c.espn && clubIndex.has(String(c.espn))) return;   // club des deux mondes : une seule ligne (fiche fusionnée)
+        const code = c.code_pays || '';
+        const conf = confPays[code] || confDeComps(c.competitions) || (c.ligue ? 'UEFA' : '?');
+        const u = c.uefa_id && clubIndex.get(String(c.uefa_id));   // même club côté UEFA : ses noms servent à la recherche (« Paris », « Paris Saint-Germain »)
+        const sigle = /^[A-Z0-9]{2,4}$/.test(c.nom || '');          // nom ESPN réduit à un sigle (« PSG ») : nom officiel UEFA à l'affichage
+        out.push({ cle: 'c:' + id, type: 'club', id, nom: (sigle && u && (u.nom_officiel || u.nom)) || c.nom || id,
+          court: [c.nom_court, c.nom, c.nom_officiel, u && u.nom, u && u.nom_officiel].filter(Boolean).join(' '), pays: c.pays || '', code, drapeau: c.drapeau || '',
+          logo: c.logos && (c.logos['70'] || c.logos['240']), ligue: c.ligue && LIGUE_KEYS.includes(c.ligue) ? c.ligue : '', conf });
+      });
+      eqListe = out; eqParCle = new Map(out.map(e => [e.cle, e]));
+    }
+    const eqImg = (e) => e.type === 'nation' ? flag({ flag: e.drapeau, country_name: e.nom })
+      : e.logo ? `<img class="logo-comp" src="${esc(e.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">` : '';
+    const eqSous = (e) => e.type === 'nation' ? 'Sélection nationale' : [e.ligue ? nomLigue(e.ligue) : '', e.pays].filter(Boolean).join(' · ');
+    function eqLigne(e, fav, arbre) {   // dans l'arborescence, le sous-titre (championnat, pays) répète le menu : omis
+      const i = favEq.indexOf(e.cle), on = i >= 0, edit = fav && favEqEdit;
+      const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${esc(e.cle)}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + e.nom + ' d\'un rang')}"${off ? ' disabled' : ''} onclick="favEqDeplacer(this.dataset.k, ${sens})">${signe}</button>`;
+      return `<div class="comp-row"><button type="button" class="menu-ligne eq-l" data-k="${esc(e.cle)}" onclick="eqOuvrir(this.dataset.k)"><b>${eqImg(e)} ${esc(e.nom)}</b>${arbre ? '' : `<span class="ms">${esc(eqSous(e))}</span>`}</button>`
+        + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favEq.length - 1) : '')
+        + `<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(e.cle)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.nom + (on ? ' des favoris' : ' aux favoris'))}" onclick="favEqBascule(this.dataset.k)">${ETOILE}</button></div>`;
+    }
+    const triNom = (a, b) => a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
+    function eqMenu(cle, tete, n, corps, niveau) {
+      const ouv = lsLire(OUV_EQ, {});
+      return `<details class="eq-d n${niveau}" data-cle="${esc(cle)}"${ouv[cle] ? ' open' : ''}><summary><span class="clm-t"><b>${tete}</b><small>${n} équipe${n > 1 ? 's' : ''}</small></span>${CHEV_CLM}</summary><div class="eq-c">${corps}</div></details>`;
+    }
+    function eqArbre() {
+      const rang = (coefPays && coefPays.rangs) || RANG_UEFA_REPLI, ordreL = ordreChampionnats();
+      return CONTINENTS.map(([cf, nomC]) => {
+        const l = eqListe.filter(e => e.conf === cf);
+        if (!l.length) return '';
+        const nat = l.filter(e => e.type === 'nation').sort(triNom), parts = [];
+        if (nat.length) parts.push(eqMenu(cf + '|nations', 'Sélections nationales', nat.length, nat.map(e => eqLigne(e, false, true)).join(''), 2));
+        const pays = new Map();
+        l.filter(e => e.type === 'club').forEach(e => { const k = e.code || e.pays || '?'; if (!pays.has(k)) pays.set(k, []); pays.get(k).push(e); });
+        const cles = [...pays.keys()].sort((a, b) => (cf === 'UEFA' ? (rang[a] ?? 999) - (rang[b] ?? 999) : 0) || (pays.get(a)[0].pays || a).localeCompare(pays.get(b)[0].pays || b, 'fr'));
+        cles.forEach(k => {
+          const cl = pays.get(k), e0 = cl[0], grp = new Map();
+          cl.forEach(e => { const g = e.ligue || 'autres'; if (!grp.has(g)) grp.set(g, []); grp.get(g).push(e); });
+          const gs = [...grp.keys()].sort((a, b) => (a === 'autres') - (b === 'autres') || ordreL.indexOf(a) - ordreL.indexOf(b));
+          const corps = gs.length === 1 && gs[0] === 'autres' ? cl.sort(triNom).map(e => eqLigne(e, false, true)).join('')
+            : gs.map(g => eqMenu(`${cf}|${k}|${g}`, g === 'autres' ? 'Autres clubs' : `${drapeauLigue(g)} ${esc(nomLigue(g))}`, grp.get(g).length, grp.get(g).sort(triNom).map(e => eqLigne(e, false, true)).join(''), 3)).join('');
+          parts.push(eqMenu(`${cf}|${k}`, `${e0.drapeau ? flag({ flag: e0.drapeau, country_name: e0.pays }) + ' ' : ''}${esc(e0.pays || k)}`, cl.length, corps, 2));
+        });
+        return eqMenu(cf, esc(nomC), l.length, parts.join(''), 1);
+      }).join('');
+    }
+    function eqCorrespond(e, mots) {
+      const t = normRech([e.nom, e.court, e.pays, e.ligue ? nomLigue(e.ligue) : '', e.type === 'nation' ? 'selection equipe nationale ' + e.code : ''].join(' ')).split(' ');
+      return mots.every(m => t.some(w => w.startsWith(m)));
+    }
+    function renderEquipes() {
+      if (favEq.length < 2) favEqEdit = false;
+      const favs = favEq.map(k => eqParCle.get(k)).filter(Boolean);
+      const reorg = favs.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEqEdit}" onclick="favEqEditer()">${favEqEdit ? 'Terminé' : 'Réorganiser'}</button>` : '';
+      const ouvF = lsLire(OUV_EQ, {})['favoris'] !== false;
+      document.getElementById('page-aux').innerHTML = `<div class="comp-page eq-page"><h1>Équipes</h1>`
+        + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+        + `<input type="search" id="eq-rech" placeholder="Rechercher une équipe" aria-label="Rechercher une équipe" autocomplete="off" enterkeyhint="search" value="${esc(rechEq)}" oninput="filtrerEquipes(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechEq(); }">`
+        + `<button type="button" id="eq-rech-x" aria-label="Effacer la recherche" onclick="effacerRechEq()"${rechEq ? '' : ' hidden'}>✕</button></div>`
+        + `<div id="eq-res"></div><div id="eq-arbre">`
+        + (favs.length ? `<section class="comp-sec" data-sec="favoris"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="eq-h-fav" aria-expanded="${ouvF}" aria-controls="eq-c-fav" onclick="eqFavBascule()"><span class="chev" aria-hidden="true">›</span><span>Favoris</span><span class="n">${favs.length}</span></button>${reorg}</div>
+            <div class="comp-sec-c" id="eq-c-fav"${ouvF ? '' : ' hidden'}>${favs.map(e => eqLigne(e, true)).join('')}</div></section>` : '')
+        + eqArbre() + `</div></div>`;
+      if (rechEq) filtrerEquipes(rechEq);
+    }
+    function filtrerEquipes(q) {
+      rechEq = q;
+      const mots = normRech(q).split(' ').filter(Boolean), res = document.getElementById('eq-res'), arbre = document.getElementById('eq-arbre');
+      document.getElementById('eq-rech-x').hidden = !mots.length;
+      arbre.hidden = !!mots.length;
+      if (!mots.length) { res.innerHTML = ''; return; }
+      const l = eqListe.filter(e => eqCorrespond(e, mots)).sort((a, b) => (b.type === 'nation') - (a.type === 'nation') || triNom(a, b));
+      res.innerHTML = l.length ? `<section class="comp-sec"><div class="comp-sec-head"><span class="comp-sec-h" role="heading" aria-level="2"><span>Résultats</span><span class="n">${l.length > 80 ? '80 / ' : ''}${l.length}</span></span></div>
+        <div class="comp-sec-c">${l.slice(0, 80).map(e => eqLigne(e)).join('')}</div></section>` : '<div class="empty-state">Aucune équipe ne correspond.</div>';
+    }
+    function effacerRechEq() { const i = document.getElementById('eq-rech'); i.value = ''; filtrerEquipes(''); i.focus(); }
+    function eqOuvrir(k) { const e = eqParCle.get(k); if (!e) return; if (e.type === 'nation') openNation(e.id); else openClub(e.id); }
+    function eqFavBascule() {
+      const h = document.getElementById('eq-h-fav'), c = document.getElementById('eq-c-fav'), o = h.getAttribute('aria-expanded') !== 'true';
+      h.setAttribute('aria-expanded', String(o)); c.hidden = !o;
+      const v = lsLire(OUV_EQ, {}); v.favoris = o; lsEcrire(OUV_EQ, v);
+    }
+    function favEqBascule(k) {
+      const i = favEq.indexOf(k);
+      if (i >= 0) favEq.splice(i, 1); else favEq.push(k);
+      lsEcrire(FAV_EQ, favEq);
+      const y = window.scrollY; renderEquipes(); window.scrollTo(0, y);
+      const b = document.querySelector(`#eq-${rechEq ? 'res' : 'arbre'} .star[data-k="${CSS.escape(k)}"]`); if (b) b.focus({ preventScroll: true });
+    }
+    function favEqEditer() { favEqEdit = !favEqEdit; renderEquipes(); const b = document.querySelector('.eq-page .fav-reorg'); if (b) b.focus({ preventScroll: true }); }
+    function favEqDeplacer(k, sens) {
+      const i = favEq.indexOf(k), j = i + sens;
+      if (i < 0 || j < 0 || j >= favEq.length) return;
+      [favEq[i], favEq[j]] = [favEq[j], favEq[i]]; lsEcrire(FAV_EQ, favEq);
+      const y = window.scrollY; renderEquipes(); window.scrollTo(0, y);
+      const b = document.querySelector(`.fav-mv[data-k="${CSS.escape(k)}"][data-sens="${sens}"]:not(:disabled)`) || document.querySelector(`.fav-mv[data-k="${CSS.escape(k)}"]:not(:disabled)`);
+      if (b) b.focus({ preventScroll: true });
+    }
+    document.addEventListener('toggle', (ev) => {   // état des menus déroulants de la page Équipes, mémorisé par menu
+      const d = ev.target;
+      if (!(d instanceof HTMLDetailsElement) || !d.classList.contains('eq-d')) return;
+      const v = lsLire(OUV_EQ, {}); if (d.open) v[d.dataset.cle] = true; else delete v[d.dataset.cle]; lsEcrire(OUV_EQ, v);
+    }, true);
+    async function afficherEquipes() {
+      ++tourToken; ++directEtat.jeton; clearTimeout(directEtat.minuterie);
+      afficherVue('equipes');
+      const page = document.getElementById('page-aux');
+      if (!eqListe) page.innerHTML = '<div class="comp-page"><h1>Équipes</h1><div class="empty-state" aria-busy="true">Chargement des équipes…</div></div>';
+      favEq = lsLire(FAV_EQ, []); if (!Array.isArray(favEq)) favEq = [];
+      try { await Promise.all([clubIndex ? null : loadClubIndex(), chargerCoefficients(), nationIdx.size ? null : loadIntlRef()]); } catch (e) { console.warn('[équipes]', e); }
+      if (vue !== 'equipes') return;
+      construireEquipes();
+      favEq = [...new Set(favEq.filter(k => eqParCle.has(k)))];
+      if (!eqListe.length) { page.innerHTML = '<div class="comp-page"><h1>Équipes</h1><div class="empty-state">Liste des équipes indisponible.</div></div>'; return; }
+      renderEquipes();
+      majGlobale();
+      window.scrollTo(0, 0);
+    }
+
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
@@ -2541,7 +2693,7 @@
       const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs') ? u.p : 'accueil';
       if (!u.c && !u.soiree) {   // une page de la barre du bas (la feuille d'une compétition éventuellement ouverte se ferme)
         if (vue === base) { fermerFeuilleComp(); return; }   // retour arrière depuis une feuille : la page dessous est conservée (défilement compris)
-        if (base === 'competitions') await afficherCompetitions(); else if (base === 'accueil') await afficherAccueil(); else afficherBientot(base);
+        if (base === 'competitions') await afficherCompetitions(); else if (base === 'equipes') await afficherEquipes(); else if (base === 'accueil') await afficherAccueil(); else afficherBientot(base);
         return;
       }
       // une compétition : feuille par-dessus la page d'origine ; ouverture directe par URL = page Compétitions dessous

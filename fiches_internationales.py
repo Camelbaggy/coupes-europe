@@ -1160,7 +1160,9 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
         vues_sel[code] = f
         index_sel.append({"code": code, "nom": nom, "drapeau": f["drapeau"], "fichier": f"{DOSSIER}/selections/{code}.json".replace("\\", "/"),
                           "competitions": [f"{c['comp']}-{c['edition']}" for c in f["competitions"]], "matchs": len(lignes),
-                          **({"couleurs": coul} if coul else {})})
+                          **({"couleurs": coul} if coul else {}),
+                          **({"confederation": f["wikidata"]["confederation"]["code"]}
+                             if ((f.get("wikidata") or {}).get("confederation") or {}).get("code") else {})})
 
     # --- clubs du monde
     corr = correspondre_clubs(ident_clb, index_champ, index_uefa)

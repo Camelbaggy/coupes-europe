@@ -746,7 +746,7 @@ et le classement actuel, sans focus ni résultats. Une journée en partie jouée
 Demande du propriétaire : menu inférieur identique à celui du dashboard des courses cyclistes (les deux seront réunis dans une même app), menu latéral supprimé.
 - **Barre du bas** `<nav class="bnav" id="bnav">` : copie du `.bnav` de courses-cyclistes (fixe, grille 4 colonnes, `--bnav-h` 58 px + `safe-area-inset-bottom`, icônes SVG 24 px trait 1,9, libellé 0,68 rem 600 ;
   jetons `--nav-bg` / `--nav-line` / `--nav-tx` / `--nav-accent` définis sur `:root`), visible à toutes les largeurs, 4 entrées : Matchs (`./`), Compétitions (`?p=competitions`), Équipes (`?p=equipes`),
-  Joueurs (`?p=joueurs`) ; Équipes et Joueurs = page « Bientôt disponible » (`afficherBientot`). `body` a un `padding-bottom` qui dégage la barre ; les feuilles (match, club, joueur, tours, compétition) passent AU-DESSUS.
+  Joueurs (`?p=joueurs`) ; Joueurs = page « Bientôt disponible » (`afficherBientot`) ; Équipes : § Page Équipes. `body` a un `padding-bottom` qui dégage la barre ; les feuilles (match, club, joueur, tours, compétition) passent AU-DESSUS.
   `vue` = vue de fond (`accueil` / `competitions` / `equipes` / `joueurs`), `afficherVue`, `majBarre`, `navBas`, `allerPage` (pushState `{nav:1}`). Onglet actif = celui de la VUE DE FOND (une compétition ouverte depuis Compétitions garde Compétitions actif).
 - **Matchs** = vue par jour (§ Onglet Matchs : navigation par jour, 11/12/2026) ; l'ancien accueil (en direct, derniers résultats, prochains matchs) n'existe plus.
 - **Page Compétitions** (`afficherCompetitions`, `renderCompetitions`) : sections repliables (`aria-expanded`, état dans `localStorage` `competitions-sections-ouvertes`, try/catch) dans l'ordre Favoris (seulement s'il y en a),
@@ -762,6 +762,13 @@ Demande du propriétaire : menu inférieur identique à celui du dashboard des c
   directe = page Compétitions + feuille par-dessus (`route`). Les feuilles match / club / joueur / tours ouvertes depuis la feuille passent au-dessus et la fermeture de l'une ne ferme pas l'autre.
 - **Essai** : `node tools/test_navigation_ui.js <url> <dossier> [donnees/] [url du cyclisme]` (Playwright 390 x 844 tactile : barre, comparaison de mesures avec celle du cyclisme, page Compétitions, favoris, ordre, feuille, retour arrière,
   stockage corrompu ; serveur `python tools/serveur_essai.py 8801 [cache]` + éventuellement `python -m http.server 8802` dans courses-cyclistes avec `?data=tools/fixtures/data`).
+
+**Page Équipes** (`afficherEquipes`, bloc `PAGE ÉQUIPES`, 12/12/2026) : toutes les équipes qui ont une fiche (index des clubs UEFA + championnats + clubs du monde, `clubIndex` ; sélections, `nationIdx`),
+un club des deux mondes une seule fois (ligne ESPN ; nom ESPN réduit à un sigle, « PSG » = nom officiel UEFA ; tous les noms servent à la recherche). Menus `<details class="eq-d">` imbriqués : continent (= confédération : `confederation`
+de l'index des sélections, écrit par `fiches_internationales.py` d'après Wikidata ; à défaut les compétitions jouées par la sélection ou par les clubs du pays, `CONF_COMP` ; inconnue = « Autres ») -> « Sélections nationales » + un
+menu par pays (Europe : ordre du coefficient UEFA, sinon alphabétique) -> un menu par championnat suivi (ordre de la page Compétitions) + « Autres clubs ». État des menus : `localStorage` `equipes-menus-ouverts`. Recherche
+`#eq-rech` (mots en début de mot : nom, noms courts, pays, championnat ; liste plate, 80 lignes au plus). Favoris `favoris-equipes` (clés `c:<id>` / `n:<code>`, section repliable en tête, « Réorganiser » ↑ ↓ comme les compétitions).
+Une ligne ouvre `openClub` / `openNation`.
 
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
