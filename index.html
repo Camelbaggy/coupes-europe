@@ -1226,7 +1226,7 @@
     .clm-t { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .clm-t small { color: var(--text-muted); font-size: 0.74rem; }
     .clm-chev { width: 12px; height: 8px; color: var(--text-muted); transition: transform .2s; flex: none; }
-    .clm-comp[open] .clm-chev { transform: rotate(180deg); }
+    .clm-comp[open] > summary .clm-chev { transform: rotate(180deg); }
     .clm-comp > .cl-round, .clm-comp > .cl-match { margin-left: 12px; margin-right: 12px; }
     .clm-comp > :last-child { margin-bottom: 10px; }
     .cl-round { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -1278,6 +1278,7 @@
     .hn-ed > summary .t small { color: var(--text-muted); font-size: 0.74rem; }
     .hn-ed[open] > summary .clm-chev { transform: rotate(180deg); }
     .hn-ed-c { padding: 0 0 8px; }
+    .hn-elim { margin: 4px 0 8px; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; }
     .ie-tour { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); padding: 8px 0 0; }
     .ie-m { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; align-items: center; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.8rem; }
     .ie-m .d { font-size: 0.68rem; color: var(--text-muted); line-height: 1.25; }
@@ -5449,6 +5450,11 @@
       body.scrollTop = 0;
       if (!activeNation) return;
       const n = activeNation, f = n.fiche, vide = (t) => `<div class="empty-state">${t}</div>`;
+      if (view === 'histoire' && !n._elim) {
+        body.innerHTML = '<div class="empty-state">Chargement de l\'historique…</div>';
+        chargerElimNation(n).then(() => { if (activeNation === n && currentNationView === 'histoire') switchNationView('histoire'); });
+        return;
+      }
       body.innerHTML = view === 'histoire' ? nationHistoireHtml(n)
         : !f ? vide('Pas de fiche détaillée pour cette équipe (résultats historiques seulement : voir l\'onglet Histoire).')
         : view === 'matchs' ? matchsIntlHtml(derniereEdition(f.matchs || []), f, true) : view === 'stats' ? statsIntlHtml(f, true) : view === 'effectif' ? effectifIntlHtml(f) : nationApercuHtml(n);
@@ -5575,18 +5581,58 @@
             <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(Number(j.note_moyenne).toFixed(1))}</span>` : ''}</span></button>`).join('')).join('');
     }
     // Histoire d'une sélection : bilans, palmarès, finales (historique/equipes/<code>.json) + lignée
+    // Éliminatoires d'une sélection par compétition / édition : Euro = historique/euro.json (phase « q », toutes les éditions) ;
+    // Coupe du monde = matchs « Éliminatoires » de la fiche (l'historique FIFA ne publie que la phase finale)
+    const ST_HIST = { A: 'Annulé', R: 'Arrêté', F: 'Forfait', P: 'Reporté', V: 'À venir', C: 'En cours', X: '' };
+    async function chargerElimNation(n) {
+      const out = {}, code = n.code, fiche = (n.fiche && n.fiche.matchs) || [];
+      const ajouter = (c, e, x) => { ((out[c] = out[c] || {})[e] = out[c][e] || []).push(x); };
+      fiche.filter(x => (x.comp === 'cdm' || x.comp === 'euro') && /^(Éliminatoires|Barrages)/.test(x.tour || '')).forEach(x => ajouter(x.comp, String(x.edition), x));
+      try {
+        const h = (n.hist && n.hist.bilans && n.hist.bilans.euro && n.hist.bilans.euro.elim) ? await fcJson(IH + 'euro.json') : null;
+        (h && h.editions || []).forEach(ed => {
+          const e = String(ed.edition), deja = new Set((out.euro && out.euro[e] || []).map(x => 'uefa:' + x.match_id));
+          (ed.matchs || []).forEach(m => {
+            if (m[1] !== 'q' || (m[4] !== code && m[5] !== code) || deja.has(m[11])) return;
+            const dom = m[4] === code, adv = dom ? m[5] : m[4], eq = (ed.equipes || {})[adv] || [adv, ''];
+            const fini = m[10] === 'T' && m[6] != null, pour = fini ? (dom ? m[6] : m[7]) : null, contre = fini ? (dom ? m[7] : m[6]) : null;
+            const tp = m[8] != null ? (dom ? m[8] : m[9]) : null, tc = m[8] != null ? (dom ? m[9] : m[8]) : null;
+            const tour = [(ed.tours || [])[m[2]], m[3] != null ? (ed.groupes || [])[m[3]] : null].filter(Boolean).join(' · ');
+            ajouter('euro', e, { comp: 'euro', edition: ed.edition, jour: m[0], tour, domicile: dom, adversaire: { id: adv, nom: eq[0], drapeau: eq[1] }, pour, contre,
+              tab: tp != null ? { pour: tp, contre: tc } : null, statut: fini ? '' : (ST_HIST[m[10]] || ''),
+              resultat: !fini ? null : pour > contre ? 'V' : pour < contre ? 'D' : (tp != null ? (tp > tc ? 'V' : 'D') : 'N') });
+          });
+        });
+      } catch (err) { /* éliminatoires de l'Euro illisibles : ceux de la fiche seulement */ }
+      n._elim = out;
+    }
+    // Sous-menu « Éliminatoires » d'une édition (replié par défaut)
+    function elimEditionHtml(l) {
+      if (!l || !l.length) return '';
+      l = l.slice().sort((a, b) => String(a.jour).localeCompare(String(b.jour)));
+      const j = l.filter(x => x.resultat), c = (r) => j.filter(x => x.resultat === r).length;
+      let cur = null;
+      const lignes = l.map(x => { const t = String(x.tour || '').replace(/^Éliminatoires · /, ''); const sep = t !== cur ? `<div class="ie-tour">${esc(t)}</div>` : ''; cur = t; return sep + matchIntlRow({ ...x, tour: t }); }).join('');
+      return `<details class="hn-ed hn-elim"><summary><span class="t"><span><b>Éliminatoires</b></span><small>${l.length} match${l.length > 1 ? 's' : ''}${j.length ? ` · ${c('V')} V ${c('N')} N ${c('D')} D` : ''}</small></span>${CHEV_CLM}</summary><div class="hn-ed-c">${lignes}</div></details>`;
+    }
     // Libellé d'une édition : Ligue des nations « 2026-27 » (édition = année de fin), sinon l'année
     const libEdIntl = (c, e) => c === 'ldn' ? `${e - 1}-${String(e).slice(2)}` : String(e);
     // Historique détaillé par édition d'une compétition (matchs de phase finale de historique/equipes/<code>.json ; m = [date, édition, tour, adv, pour, contre, tab pour, tab contre, ap, rj])
     function editionsNationHtml(n, c) {
-      const h = n.hist, l = ((h && h.matchs) || {})[c] || [];
-      if (!l.length) return '';
+      const h = n.hist, l = ((h && h.matchs) || {})[c] || [], elim = (n._elim || {})[c] || {};
+      if (!l.length && !Object.keys(elim).length) return '';
       const eds = new Map();
       l.forEach(m => { if (!eds.has(m[1])) eds.set(m[1], []); eds.get(m[1]).push(m); });
+      Object.keys(elim).forEach(e => { if (![...eds.keys()].some(k => String(k) === e)) eds.set(+e, []); });
       const fiche = (n.fiche && n.fiche.matchs) || [];
       const RANG = { V: 'Vainqueur', F: 'Finaliste', 3: '3e place' };
       return '<div class="hi-sub" style="margin-top:14px">Éditions</div>' + [...eds.entries()].sort((a, b) => b[0] - a[0]).map(([e, ms]) => {
         ms = ms.slice().sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+        const elE = elimEditionHtml(elim[String(e)]);
+        if (!ms.length) {
+          const le = elim[String(e)] || [], avenir = le.some(x => !x.resultat && x.statut === 'À venir');
+          return `<details class="hn-ed"><summary><span class="t"><span><b>${esc(libEdIntl(c, e))}</b> · ${avenir ? 'Éliminatoires en cours' : 'Non qualifiée'}</span><small>Phase finale non disputée</small></span>${CHEV_CLM}</summary><div class="hn-ed-c">${elE}</div></details>`;
+        }
         const pr = (h.palmares || []).find(p => p.comp === c && String(p.edition) === String(e));
         const res = (m) => m[4] == null ? '' : m[4] > m[5] ? 'V' : m[4] < m[5] ? 'D' : (m[6] != null && m[7] != null ? (m[6] > m[7] ? 'V' : 'D') : 'N');
         const der = ms[ms.length - 1], tourDer = (h.tours || [])[der[2]] || '';
@@ -5604,7 +5650,7 @@
           return sep + matchIntlRow({ comp: c, edition: e, jour: m[0], adversaire: { id: m[3], nom: adv[0], drapeau: adv[1] }, domicile: null, pour: m[4], contre: m[5],
             tab: m[6] != null ? { pour: m[6], contre: m[7] } : null, resultat: r || null });
         }).join('');
-        return `<details class="hn-ed"><summary><span class="t"><span><b>${esc(libEdIntl(c, e))}</b>${fin ? ' · ' + esc(fin) : ''}</span><small>${ms.length} match${ms.length > 1 ? 's' : ''} · ${v} V ${nn} N ${d} D</small></span>${CHEV_CLM}</summary><div class="hn-ed-c">${lignes}</div></details>`;
+        return `<details class="hn-ed"><summary><span class="t"><span><b>${esc(libEdIntl(c, e))}</b>${fin ? ' · ' + esc(fin) : ''}</span><small>${ms.length} match${ms.length > 1 ? 's' : ''} · ${v} V ${nn} N ${d} D</small></span>${CHEV_CLM}</summary><div class="hn-ed-c">${elE}${elE ? '<div class="hi-sub" style="margin-top:10px">Phase finale</div>' : ''}${lignes}</div></details>`;
       }).join('');
     }
     function nationHistoireHtml(n) {
@@ -5635,12 +5681,12 @@
         const b = B[c], fi = b.finale, el = b.elim, m = b.meilleur;
         const st = (x) => `<div class="hi-stats"><div><b>${esc(x.j)}</b><span>J</span></div><div><b>${esc(x.v)}</b><span>V</span></div><div><b>${esc(x.n)}</b><span>N</span></div><div><b>${esc(x.d)}</b><span>D</span></div><div><b>${esc(x.bp)}-${esc(x.bc)}</b><span>Buts</span></div></div>`;
         const nt = pal.filter(p => p.comp === c && p.rang === 'V').length;
-        const resume = [fi ? fi.ed + (fi.ed > 1 ? ' éditions' : ' édition') : (el ? el.ed + ' éliminatoires' : ''), nt ? nt + (nt > 1 ? ' titres' : ' titre') : ''].filter(Boolean).join(' · ');
+        const resume = [fi ? fi.ed + (el ? (fi.ed > 1 ? ' phases finales' : ' phase finale') : (fi.ed > 1 ? ' éditions' : ' édition')) : (el ? el.ed + ' éliminatoires' : ''), nt ? nt + (nt > 1 ? ' titres' : ' titre') : ''].filter(Boolean).join(' · ');
         const corps = `${m ? `<div class="best">Meilleur parcours : <b>${esc(m.lib || '')}</b>${m.edition ? ` (${esc(m.edition)})` : ''}</div>` : ''}
           ${fi ? `<div class="hi-sub">Phase finale</div>${st(fi)}` : ''}${el ? `<div class="hi-sub">Éliminatoires</div>${st(el)}` : ''}${editionsNationHtml(n, c)}`;
         return menuClm(nomComp(c), resume, corps, false);
       }).join('');
-      s.push(`<div class="cl-sec"><h4>Par compétition ${infoBtn('<p>Bilan des matchs terminés de chaque compétition, <b>calculé</b> (une victoire aux tirs au but compte pour un nul). Phase finale = groupes + élimination directe ; les éliminatoires sont comptés à part (bilan seulement : leurs matchs ne sont pas détaillés). Meilleur parcours : tour le plus avancé atteint (ordre indicatif).</p><p>Détail par édition : matchs de phase finale (et de Ligue des nations) de l\'historique publié (FIFA / UEFA) ; un score encadré ouvre la fiche du match quand l\'édition est collectée en détail.</p>', 'Méthode des bilans')}</h4>${cartes}</div>`);
+      s.push(`<div class="cl-sec"><h4>Par compétition ${infoBtn('<p>Bilan des matchs terminés de chaque compétition, <b>calculé</b> (une victoire aux tirs au but compte pour un nul). Phase finale = groupes + élimination directe ; les éliminatoires sont comptés à part. Meilleur parcours : tour le plus avancé atteint (ordre indicatif).</p><p>Détail par édition : matchs de phase finale (et de Ligue des nations) de l\'historique publié (FIFA / UEFA) ; éliminatoires dans un sous-menu replié : Euro = toutes les éditions (UEFA), Coupe du monde = éditions collectées en détail seulement (l\'historique FIFA ne publie que la phase finale) ; un score encadré ouvre la fiche du match quand l\'édition est collectée en détail.</p>', 'Méthode des bilans')}</h4>${cartes}</div>`);
       return s.join('');
     }
 
