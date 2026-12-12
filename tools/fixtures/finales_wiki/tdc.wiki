@@ -1,0 +1,452 @@
+== Palmarès ==
+=== Palmarès par édition ===
+=== Challenge des champions (1955-1973) ===
+
+{| class="wikitable alternance" style="font-size:95%"
+|+ Palmarès par édition
+! scope="col" |Édition
+!scope="col" style="background:{{fc|or}}"|Vainqueur
+!scope="col"|Score de la finale
+!scope="col"|Finaliste
+!scope="col"|Lieu de la finale
+!scope="col"|Affluence
+!scope="col"|Notes
+|-
+| align="center" |[[Challenge des champions 1955|1955]]
+|'''[[Stade de Reims]]''' (1)
+| align="center" |7 - 1
+|[[LOSC Lille]]
+|{{FRA-d}} [[Stade Vélodrome]], [[Marseille]]
+| align="center" |{{formatnum:5000}}
+|
+|-
+| align="center" |[[Challenge des champions 1956|1956]]
+|'''[[Club sportif Sedan Ardennes|UA Sedan-Torcy]]''' (1)
+| align="center" |1 - 0
+|[[Olympique Gymnaste Club de Nice|OGC Nice]]
+|{{FRA-d}} [[Parc des Princes]], [[Paris]]
+| align="center" |{{formatnum:9347}}
+|
+|-
+| align="center" |[[Challenge des champions 1957|1957]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (1)
+| align="center" |2 - 1
+|[[Toulouse Football Club (1937-1967)|Toulouse FC]]
+|{{FRA-d}} [[Stadium de Toulouse|Stadium Municipal]], [[Toulouse]]
+| align="center" |{{formatnum:11254}}
+|
+|-
+| align="center" |[[Challenge des champions 1958|1958]]
+|'''[[Stade de Reims]]''' (2)
+| align="center" |2 - 1
+|[[Nîmes Olympique]]
+|{{FRA-d}} [[Stade Vélodrome]], [[Marseille]]
+| align="center" |{{formatnum:4659}}
+|<ref group="Note">Le Stade de Reims réalise le doublé Coupe-Championnat, il affronte alors le finaliste de la Coupe, le Nîmes Olympique.</ref>
+|-
+| align="center" |[[Challenge des champions 1959|1959]]
+|'''[[Le Havre Athletic Club (football)|Le Havre AC]]''' (1)
+| align="center" |2 - 0
+|[[Olympique Gymnaste Club de Nice|OGC Nice]]
+|{{FRA-d}} [[Parc des Princes]], [[Paris]]
+| align="center" |{{formatnum:5006}}
+|
+|-
+| align="center" |[[Challenge des champions 1960|1960]]
+|'''[[Stade de Reims]]''' (3)
+| align="center" |6 - 2
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|{{FRA-d}} [[Stade Marcel-Saupin|Stade Malakoff]], [[Nantes]]
+| align="center" |{{formatnum:15289}}
+|
+|-
+| align="center" |[[Challenge des champions 1961|1961]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (1)
+| align="center" |1 - 1{{ap (football)}}
+|[[Club sportif Sedan Ardennes|UA Sedan-Torcy]]
+|{{FRA-d}} [[Stade Vélodrome]], [[Marseille]]
+| align="center" |{{formatnum:2000}}
+|<ref group="Note">Victoire par Tirage au sort</ref>
+|-
+| align="center" |[[Challenge des champions 1962|1962]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (2)
+| align="center" |4 - 3
+|[[Stade de Reims]]
+|{{FRA-d}} [[Stade de Beaublanc]], [[Limoges]]
+| align="center" |{{formatnum:8800}}
+|
+|-
+! colspan="7" |''Non disputé en [[1963 en football|1963]]''<ref group="Note">L'[[AS Monaco FC]] réalise le doublé Coupe-Championnat.</ref>''et [[1964 en football|1964]]''<ref group="Note">L'[[Association sportive de Saint-Étienne|AS Saint-Étienne]], champion de France et l'[[Olympique lyonnais]], vainqueur de la Coupe, ne parviennent pas à un accord pour jouer le match.</ref>
+|-
+| align="center" |[[Challenge des champions 1965|1965]]
+|'''[[Football Club de Nantes|FC Nantes]]''' (1)
+| align="center" |4 - 2
+|[[Stade rennais Football Club|Stade rennais UC]]
+|{{FRA-d}} [[Stade du Moustoir]], [[Lorient]]
+| align="center" |{{formatnum:12000}}
+|
+|-
+| align="center" |[[Challenge des champions 1966|1966]]
+|'''[[Stade de Reims]]''' (4)
+| align="center" |2 - 0
+|[[Football Club de Nantes|FC Nantes]]
+|{{FRA-d}} [[Stade Marcel-Saupin]], [[Nantes]]
+| align="center" |{{formatnum:16000}}
+|<ref group="Note">Le Stade de Reims remplace le [[Racing Club de Strasbourg Alsace|RC Strasbourg]] vainqueur de la Coupe en tant que [[Championnat de France de football de deuxième division 1965-1966|champion de France de deuxième division 1965-1966]].</ref>
+|-
+| align="center" |[[Challenge des champions 1967|1967]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (3)
+| align="center" |3 - 0
+|[[Olympique lyonnais]]
+|{{FRA-d}} [[Stade Geoffroy-Guichard]], [[Saint-Étienne]]
+| align="center" |{{formatnum:16398}}
+|
+|-
+| align="center" |[[Challenge des champions 1968|1968]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (4)
+| align="center" |5 - 3
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|{{FRA-d}} [[Stade Richter]], [[Montpellier]]
+| align="center" |{{formatnum:5917}}
+|<ref group="Note">L'AS Saint-Étienne réalise le doublé Coupe-Championnat, il affronte alors le finaliste de la Coupe, les Girondins de Bordeaux.</ref>
+|-
+| align="center" |[[Challenge des champions 1969|1969]]
+|'''[[Association sportive de Saint-Étienne|AS Saint-Étienne]]''' (5)
+| align="center" |3 - 2
+|[[Olympique de Marseille]]
+|{{FRA-d}} [[Parc des Princes]], [[Paris]]
+| align="center" |{{formatnum:6416}}
+|
+|-
+| align="center" |[[Challenge des champions 1970|1970]]
+|'''[[Olympique Gymnaste Club de Nice|OGC Nice]]''' (1)
+| align="center" |2 - 0
+|[[Association sportive de Saint-Étienne|AS Saint-Étienne]]
+|{{FRA-d}} [[Stade du Ray|Stade Léo-Lagrange]], [[Nice]]
+| align="center" |{{formatnum:5023}}
+|<ref group="Note">L'[[AS Saint-Étienne]] ayant réalisé le doublé Coupe-Championnat, elle affronte l'[[OGC Nice]] [[Championnat de France de football de deuxième division 1969-1970|champion de France de deuxième division 1969-1970]].</ref>
+|-
+| align="center" |[[Challenge des champions 1971|1971]]
+| '''[[Stade rennais Football Club|Stade rennais UC]]''' (1)<br>'''[[Olympique de Marseille]]''' (1)
+| align="center" |2 - 2
+| {{NC|-}}
+|{{FRA-d}} [[Stade Francis-Le Blé|Stade de l'Armoricaine]], [[Brest]]
+| align="center" |{{formatnum:16249}}
+|<ref group="Note">Aucune prolongation n'est prévue dans les règles du Challenge des champions pour départager les équipes en cas d'égalité mais dans la confusion générale, les spectateurs des deux équipes envahissent le terrain avant la séance de tirs au but.
+
+''[[Le Provençal]]'' du 21 août 1971 et ''[[L'Équipe]]'' du même jour rapportent qu'un tirage au sort a été effectué à l'issue de la rencontre donnant l'[[Olympique de Marseille]] vainqueur du Trophée. ''[[L'Équipe]]'' du 23 août 1971 rectifie cette version, ayant appris auprès du conseiller juridique de l'UNFP de la décision de déclarer les deux clubs vainqueurs.</ref>
+|-
+| align="center" |[[Challenge des champions 1972|1972]]
+|'''[[Sporting Club bastiais|SEC Bastia]]''' (1)
+| align="center" |5 - 2
+|[[Olympique de Marseille]]
+|{{FRA-d}} [[Stade de Bon Rencontre]], [[Toulon]]
+| align="center" |{{formatnum:5117}}
+|<ref group="Note">L'[[Olympique de Marseille]] ayant réalisé le doublé Coupe-Championnat, il affronte le [[SEC Bastia]] finaliste de la [[Coupe de France de football 1971-1972|Coupe de France 1971-1972]].</ref>
+|-
+| align="center" |[[Challenge des champions 1973|1973]]
+|'''[[Olympique lyonnais]]''' (1)
+| align="center" |1 - 0
+|[[Football Club de Nantes|FC Nantes]]
+|{{FRA-d}} [[Stade Francis-Le Blé|Stade de l'Armoricaine]], [[Brest]]
+| align="center" |{{formatnum:10000}}
+|
+|-
+! colspan="7" |''Non disputé entre 1974 et 1984''
+|}
+
+=== Trophée des champions (1985-1986) ===
+
+{| class="wikitable alternance" style="font-size:95%"
+|+ Palmarès par édition
+! scope="col" |Édition
+!scope="col" style="background:{{fc|or}}"|Vainqueur
+!scope="col"|Score de la finale
+!scope="col"|Finaliste
+!scope="col"|Lieu de la finale
+!scope="col"|Affluence
+!scope="col"|Notes
+|-
+! colspan="7" |Trophée des champions (1985-1986)
+|-
+| align="center" |[[Trophée des champions 1985|1985]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (2)
+| align="center" |1 - 1 <small>(8-7)</small>
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|{{FRA-d}} [[Stade Chaban-Delmas|Parc Lescure]], [[Bordeaux]]
+| align="center" |{{formatnum:21618}}
+|
+|-
+| align="center" |[[Trophée des champions 1986|1986]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]''' (1)
+| align="center" |1 - 0
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|{{nobr|{{FRA-d}} [[Stade René-Serge-Nabajoth]], [[Les Abymes]]}}
+| align="center" |{{formatnum:12000}}
+|<ref group="Note">Match joué en janvier 1987.</ref>
+|-
+! colspan="7" |''Non disputé entre 1987 et 1994''
+|}
+
+=== Trophée des champions (depuis 1995) ===
+
+{| class="wikitable alternance" style="font-size:95%"
+|+ Palmarès par édition
+! scope="col" |Édition
+! scope="col" |Vainqueur
+!scope="col"|Score de la finale
+!scope="col"|Finaliste
+!scope="col"|Lieu de la finale
+!scope="col"|Affluence
+|'''Notes'''
+|-
+| align="center" |[[Trophée des champions 1995|1995]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (1)
+| align="center" |2 - 2 <small>(6-5)</small>
+|[[Football Club de Nantes|FC Nantes]]
+|{{FRA-d}} [[Stade Francis-Le Blé]], [[Brest]]
+| align="center" |{{formatnum:12000}}
+|<ref group="Note">Match joué en janvier 1996.</ref>
+|-
+! colspan="7" |''Non disputé en [[1996 en football|1996]]''<ref group="Note">La rencontre qui devait se disputer au stade de la Méditerranée à Béziers le 5 janvier 1997 est reportée en raison de la neige ; elle ne sera finalement jamais jouée faute de dates dans le calendrier.</ref>
+|-
+| align="center" |[[Trophée des champions 1997|1997]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (3)
+| align="center" |5 - 2
+|[[Olympique Gymnaste Club de Nice|OGC Nice]]
+|{{FRA-d}} [[Stade Raoul-Barrière|Stade de la Méditerranée]], [[Béziers]]
+| align="center" |{{formatnum:7614}}
+|
+|-
+| align="center" |[[Trophée des champions 1998|1998]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (2)
+| align="center" |1 - 0
+|[[Racing Club de Lens|RC Lens]]
+|{{FRA-d}} [[Stade de la Vallée du Cher]], [[Tours]]
+| align="center" |{{formatnum:10365}}
+|
+|-
+| align="center" |[[Trophée des champions 1999|1999]]
+|'''[[Football Club de Nantes|FC Nantes]]''' (2)
+| align="center" |1 - 0
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|{{FRA-d}} [[Stade de la Licorne]], [[Amiens]]
+| align="center" |{{formatnum:11858}}
+|
+|-
+| align="center" |[[Trophée des champions 2000|2000]]
+|'''[[Association sportive de Monaco Football Club|AS Monaco]]''' (4)
+| align="center" |0 - 0 <small>(6-5)</small>
+|[[Football Club de Nantes|FC Nantes]]
+|{{FRA-d}} [[Stade Auguste-Bonal]], [[Montbéliard]]
+| align="center" |{{formatnum:9918}}
+|
+|-
+| align="center" |[[Trophée des champions 2001|2001]]
+|'''[[Football Club de Nantes|FC Nantes]]''' (3)
+| align="center" |4 - 1
+|[[Racing Club de Strasbourg Alsace|RC Strasbourg]]
+|{{FRA-d}} [[Stade de la Meinau]], [[Strasbourg]]
+| align="center" |{{formatnum:7685}}
+|
+|-
+| align="center" |[[Trophée des champions 2002|2002]]
+|'''[[Olympique lyonnais]]''' (2)
+| align="center" |5 - 1
+|[[Football Club de Lorient|FC Lorient]]
+|{{FRA-d}} [[Stade Pierre-de-Coubertin (Cannes)|Stade Pierre-de-Coubertin]], [[Cannes]]
+| align="center" |{{formatnum:5041}}
+|
+|-
+| align="center" |[[Trophée des champions 2003|2003]]
+|'''[[Olympique lyonnais]]''' (3)
+| align="center" |2 - 1
+|[[Association de la jeunesse auxerroise|AJ Auxerre]]
+|{{FRA-d}} [[Stade de Gerland]], [[Lyon]]
+| align="center" |{{formatnum:18524}}
+|
+|-
+| align="center" |[[Trophée des champions 2004|2004]]
+|'''[[Olympique lyonnais]]''' (4)
+| align="center" |1 - 1 <small>(7-6)</small>
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|{{FRA-d}} [[Stade Pierre-de-Coubertin (Cannes)|Stade Pierre-de-Coubertin]], [[Cannes]]
+| align="center" |{{formatnum:9429}}
+|
+|-
+| align="center" |[[Trophée des champions 2005|2005]]
+|'''[[Olympique lyonnais]]''' (5)
+| align="center" |4 - 1
+|[[Association de la jeunesse auxerroise|AJ Auxerre]]
+|{{FRA-d}} [[Stade de l'Abbé-Deschamps]], [[Auxerre]]
+| align="center" |{{formatnum:10967}}
+|
+|-
+| align="center" |[[Trophée des champions 2006|2006]]
+|'''[[Olympique lyonnais]]''' (6)
+| align="center" |1 - 1 <small>(5-4)</small>
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+| rowspan="2" |{{FRA-d}} [[Stade de Gerland]], [[Lyon]]
+| align="center" |{{formatnum:30529}}
+|
+|-
+| align="center" |[[Trophée des champions 2007|2007]]
+|'''[[Olympique lyonnais]]''' (7)
+| align="center" |2 - 1
+|[[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]]
+| align="center" |{{formatnum:30413}}
+|<ref group="Note">L'édition était au départ prévue en Chine.
+</ref>
+|-
+| align="center" |[[Trophée des champions 2008|2008]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]''' (2)
+| align="center" |0 - 0 <small>(5-4)</small>
+|[[Olympique lyonnais]]
+|{{FRA-d}} [[Stade Chaban-Delmas]], [[Bordeaux]]
+| align="center" |{{formatnum:27167}}
+|
+|-
+| align="center" |[[Trophée des champions 2009|2009]]
+|'''[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]''' (3)
+| align="center" |2 - 0
+|[[En avant de Guingamp|EA Guingamp]]
+|{{CAN-d}} [[Stade olympique de Montréal|Stade olympique]], [[Montréal]]
+| align="center" |{{formatnum:34068}}
+|
+|-
+| align="center" |[[Trophée des champions 2010|2010]]
+|'''[[Olympique de Marseille]]''' (2)
+| align="center" |0 - 0 <small>(5-4)</small>
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|{{TUN-d}} [[Stade olympique de Radès|Stade du 7-Novembre]], [[Radès]]
+| align="center" |{{formatnum:57000}}
+|
+|-
+| align="center" |[[Trophée des champions 2011|2011]]
+|{{nobr|'''[[Olympique de Marseille]]''' (3)}}
+| align="center" |5 - 4
+|[[LOSC Lille]]
+|{{MAR-d}} [[Stade Ibn-Batouta]], [[Tanger]]
+| align="center" |{{formatnum:33900}}
+|
+|-
+| align="center" |[[Trophée des champions 2012|2012]]
+|'''[[Olympique lyonnais]]''' (8)
+| align="center" |0 - 0 <small>(4-2)</small>
+|[[Montpellier Hérault Sport Club|Montpellier HSC]]
+|{{USA-d}} [[Red Bull Arena (États-Unis)|Red Bull Arena]], [[Harrison (New Jersey)|Harrison]]
+| align="center" |{{formatnum:19572}}
+|
+|-
+| align="center" |[[Trophée des champions 2013|2013]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (3)
+| align="center" |2 - 1
+|[[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]
+|{{GAB-d}} [[Stade d'Angondjé]], [[Libreville]]
+| align="center" |{{formatnum:34658}}
+|
+|-
+| align="center" |[[Trophée des champions 2014|2014]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (4)
+| align="center" |2 - 0
+|[[En avant de Guingamp|EA Guingamp]]
+|{{CHN-d}} [[Stade des Ouvriers]], [[Pékin]]
+| align="center" |{{formatnum:39752}}
+|
+|-
+| align="center" |[[Trophée des champions 2015|2015]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (5)
+| align="center" |2 - 0
+|[[Olympique lyonnais]]
+|{{CAN-d}} [[Stade Saputo]], [[Montréal]]
+| align="center" |{{formatnum:20057}}
+|
+|-
+| align="center" |[[Trophée des champions 2016|2016]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (6)
+| align="center" |4 - 1
+|[[Olympique lyonnais]]
+|{{AUT-d}} [[Wörthersee Stadion]], [[Klagenfurt]]
+| align="center" |{{formatnum:10120}}
+|
+|-
+| align="center" |[[Trophée des champions 2017|2017]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (7)
+| align="center" |2 - 1
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+|{{MAR-d}} [[Stade Ibn-Batouta]], [[Tanger]]
+| align="center" |{{formatnum:43761}}
+|
+|-
+| align="center" |[[Trophée des champions 2018|2018]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (8)
+| align="center" |4 - 0
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+| rowspan="2" |{{CHN-d}} [[Stade du centre sportif universitaire de Shenzhen|Stade CSU]], [[Shenzhen]]
+| align="center" |{{formatnum:41237}}
+|
+|-
+| align="center" |[[Trophée des champions 2019|2019]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (9)
+| align="center" |2 - 1
+|[[Stade rennais Football Club|Stade rennais FC]]
+| align="center" |{{formatnum:22045}}
+|
+|-
+| align="center" |[[Trophée des champions 2020|2020]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (10)
+| align="center" |2 - 1
+|[[Olympique de Marseille]]
+|{{FRA-d}} [[Stade Bollaert-Delelis]], [[Lens (Pas-de-Calais)|Lens]]
+| align="center" |Huis clos
+|<ref group="Note">Match joué en janvier 2021 et à huis clos en raison de la [[pandémie de Covid-19]].</ref>
+|-
+| align="center" |[[Trophée des champions 2021|2021]]
+|'''[[LOSC Lille]]''' (1)
+| align="center" |1 - 0
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+| rowspan="2" |{{ISR-d}} [[Stade Bloomfield]], [[Tel Aviv-Jaffa|Tel Aviv]]
+| align="center" |{{formatnum:29000}}
+|
+|-
+| align="center" |[[Trophée des champions 2022|2022]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (11)
+| align="center" |4 - 0
+|[[Football Club de Nantes|FC Nantes]]
+| align="center" |{{formatnum:28000}}
+|
+|-
+| align="center" |[[Trophée des champions 2023|2023]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (12)
+| align="center" |2 - 0
+|[[Toulouse Football Club|Toulouse FC]]
+|{{FRA-d}} [[Parc des Princes]], [[Paris]]
+| align="center" |{{formatnum:43792}}
+|<ref group="Note">L'édition était au départ prévue en [[Thaïlande]] à [[Bangkok]].</ref>
+|-
+| align="center" | [[Trophée des champions 2024|2024]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (13)
+| align="center" |1 - 0
+|[[Association sportive de Monaco Football Club|AS Monaco]]
+| {{QAT-d}} [[Stade 974]], [[Doha]]
+| align="center" |{{formatnum:39682}}
+|<ref group="Note">L'édition était au départ prévue en [[Chine]] à [[Pékin]], le {{date|8 août 2024}}.</ref>
+|-
+| align="center" | [[Trophée des champions 2025|2025]]
+|'''[[Paris Saint-Germain Football Club|Paris Saint-Germain]]''' (14)
+| align="center" | 2 - 2 <small>(4-1)</small>
+|[[Olympique de Marseille]]
+| {{KUW-d}} [[Stade international Jaber Al-Ahmad|Stade Jaber Al-Ahmad]], [[Koweït (ville)|Koweït]]
+| align="center" |{{Formatnum|52215}}
+|<ref group="Note">Match joué en janvier 2026.</ref>
+
+|-
+| align="center" | [[Trophée des champions 2026|2026]]
+| '''[[Racing Club de Lens|RC Lens]]''' (1) 
+| align="center" |1 - 0
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+| {{FRA-d}} [[Stade Bollaert-Delelis]], [[Lens (Pas-de-Calais)|Lens]]
+| align="center" |38 223
+|
+|}
+== Statistiques ==

@@ -31,26 +31,33 @@ PAGES = {
     "cdf": {"titre": "Coupe de France de football", "nom": "Coupe de France", "controle": None},
     "cdmc": {"titre": "Coupe du monde des clubs de la FIFA", "nom": "Coupe du monde des clubs", "controle": "cdmc"},
     "ci": {"titre": "Coupe intercontinentale de la FIFA", "nom": "Coupe intercontinentale", "controle": "ci"},
+    # Trophée des champions (et Challenge des champions 1955-1973) : un tableau par sous-section ; édition AAAA = saison AAAA-(AA+1) (même jouée en janvier)
+    "tdc": {"titre": "Trophée des champions (football)", "nom": "Trophée des champions", "controle": None, "sous_sections": True, "saison": "debut"},
 }
 SECTION = "Palmarès par édition"
 RELIRE_JOURS = 7
 LICENCE = "CC BY-SA 4.0"
 
 
-def section(texte: str, titre: str = SECTION) -> Optional[str]:
+def section(texte: str, titre: str = SECTION, sous_sections: bool = False) -> Optional[str]:
+    """Texte de la section (sans ses sous-sections ; avec `sous_sections`, jusqu'au prochain titre de niveau supérieur ou égal à celui du PARENT)."""
     m = re.search(r"^(=+)\s*" + re.escape(titre) + r"\s*\1\s*$", texte, re.M)
     if not m:
         return None
-    fin = re.search(r"^==", texte[m.end():], re.M)
+    n = len(m.group(1)) - (1 if sous_sections else 0)
+    fin = re.search(r"^={1,%d}[^=]" % n, texte[m.end():], re.M) if sous_sections else re.search(r"^==", texte[m.end():], re.M)
     return texte[m.end(): m.end() + fin.start()] if fin else texte[m.end():]
 
 
-def _premier_tableau(t: str) -> Optional[str]:
-    i = t.find("{|")
-    if i < 0:
-        return None
-    j = t.find("\n|}", i)
-    return t[i: j] if j > 0 else t[i:]
+def _tableaux(t: str) -> List[str]:
+    out, i = [], t.find("{|")
+    while i >= 0:
+        j = t.find("\n|}", i)
+        out.append(t[i: j] if j > 0 else t[i:])
+        if j < 0:
+            break
+        i = t.find("{|", j)
+    return out
 
 
 def _decouper(ligne: str, sep: str) -> List[str]:
@@ -100,21 +107,21 @@ def club(c: str) -> Optional[Dict[str, str]]:
 def score(c: str) -> Optional[str]:
     if not SCORE.match(c):
         return None
-    s = re.sub(r"\{\{\s*tab[^}]*\}\}", "t.a.b.", c, flags=re.I)
+    s = re.sub(r"<small>\s*\((\d+)\s*-\s*(\d+)\)\s*</small>", r"(\1-\2 t.a.b.)", c)   # Trophée : « 2 - 2 <small>(6-5)</small> »
+    s = re.sub(r"\{\{\s*tab[^}]*\}\}", "t.a.b.", s, flags=re.I)
     s = re.sub(r"\{\{\s*ap[^}]*\}\}", "a.p.", s, flags=re.I)
     s = re.sub(r"\{\{[^}]*\}\}|<ref[^>]*/>|<ref.*?</ref>|</?small>|'''", "", s, flags=re.S)
     s = LIEN.sub(lambda m: m.group(2) or m.group(1), s)
     return re.sub(r"\s+", " ", s).strip() or None
 
 
-def analyser(texte: str) -> List[Dict[str, Any]]:
-    """Éditions du tableau « Palmarès par édition » : [{annee, vainqueur{nom, titre}, finaliste?, score?}] (rangées sans vainqueur ignorées)."""
-    t = section(texte)
-    tab = _premier_tableau(t or "")
-    if not tab:
-        return []
+def analyser(texte: str, sous_sections: bool = False) -> List[Dict[str, Any]]:
+    """Éditions du tableau « Palmarès par édition » (tous les tableaux des sous-sections avec `sous_sections`) :
+    [{annee, vainqueur{nom, titre}, finaliste?, score?}] (rangées sans vainqueur ignorées)."""
+    tabs = _tableaux(section(texte, sous_sections=sous_sections) or "")
+    tabs = tabs if sous_sections else tabs[:1]
     out, vues = [], set()
-    for rangee in re.split(r"\n\|-[^\n]*", tab):
+    for rangee in [x for tab in tabs for x in re.split(r"\n\|-[^\n]*", tab)]:
         cs = cellules(rangee)
         if not cs or "annul" in rangee.lower():
             continue
@@ -191,9 +198,11 @@ def _lire(chemin: str) -> Optional[Any]:
 
 def construire(cle: str, texte: str, hist: Optional[Dict[str, Any]], qids: Dict[str, str], maj: str) -> Dict[str, Any]:
     p = PAGES[cle]
-    eds = analyser(texte)
+    eds = analyser(texte, p.get("sous_sections", False))
     if p["controle"]:
         eds = controler(eds, hist)
+    elif p.get("saison") == "debut":
+        eds = [{**e, "saison": f"{e['annee']}-{(e['annee'] + 1) % 100:02d}"} for e in eds]
     else:
         eds = [{**e, "saison": f"{e['annee'] - 1}-{e['annee'] % 100:02d}"} for e in eds]
     for e in eds:
@@ -223,7 +232,7 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, cles: Opt
         if not texte:
             continue
         hist = _lire(os.path.join(donnees, "internationales", "historique", f"{PAGES[cle]['controle']}.json")) if PAGES[cle]["controle"] else None
-        eds = analyser(texte)
+        eds = analyser(texte, PAGES[cle].get("sous_sections", False))
         titres = sorted({e[r]["titre"] for e in eds for r in ("vainqueur", "finaliste") if e.get(r)})
         qids = encyclo_ligues.qids_articles("fr", titres) if titres else {}
         if qids is None:
@@ -323,6 +332,11 @@ def _test() -> None:
         assert {"s": "1997-98", "comp": "cdf", "nom": "Coupe de France", "lib": "Finaliste", "classe": "honneur"} in par_qid(t)["Q1"]
         d2 = _lire(os.path.join(t, "coupes", "palmares", "cdf.json"))
         assert [e for e in d2["editions"] if e["annee"] == 2026][0]["vainqueur"]["fiche"] == "espn-175"
+    td = construire("tdc", open(os.path.join(racine, "tdc.wiki"), encoding="utf-8").read(), None, {}, "x")
+    t = {e["annee"]: e for e in td["editions"]}
+    assert len(t) == 50 and 1996 not in t and t[1955]["vainqueur"]["nom"] == "Stade de Reims" and t[1955]["saison"] == "1955-56", len(t)
+    assert t[2025]["score"] == "2 - 2 (4-1 t.a.b.)" and t[2025]["saison"] == "2025-26" and t[2026]["finaliste"]["nom"] == "Paris Saint-Germain"
+    assert t[1985]["vainqueur"]["nom"] == "AS Monaco"                          # tableau 1985-1986 lu aussi
     print("[OK] finales_wiki : tests passés")
 
 
