@@ -377,6 +377,31 @@ def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any]
     return liens
 
 
+def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]], par_qid: Dict[str, Optional[str]],
+                        liens_hist: Dict[str, Dict[str, str]]) -> int:
+    """Clubs des classements passés dont la fiche est dans un AUTRE championnat (club relégué, divisions inférieures) : ligne Wikipédia
+    `club_wiki` -> élément Wikidata (`cache`, déjà rempli par `parcours_championnat`) -> fiche de n'importe quel championnat (`par_qid` :
+    {qid: id ESPN}, None si deux fiches portent le même élément : jamais de lien). Un lien déjà posé n'est jamais remplacé. Renvoie le
+    nombre de liens ajoutés (`liens_hist` modifié en place)."""
+    n = 0
+    for lg, hist in hists.items():
+        liens = liens_hist.setdefault(lg, {})
+        for sv in (hist.get("saisons") or {}).values():
+            lang = LANG_SOURCES.get(sv.get("source"))
+            if not lang:
+                continue
+            for r in sv.get("rows") or []:
+                t = r.get("club_wiki")
+                if not t or t in liens:
+                    continue
+                q = (cache.get(f"{lang}|{t}") or {}).get("qid")
+                cid = par_qid.get(q) if q else None
+                if cid:
+                    liens[t] = f"espn-{cid}"
+                    n += 1
+    return n
+
+
 def historiques(fiches: List[Dict[str, Any]], base: str, ids_coupes: set, budget_s: float = 480,
                 collecter: Optional[Callable[..., int]] = None, aujourdhui: Optional[date] = None) -> int:
     """Historique européen des clubs de championnat SANS fiche UEFA (id UEFA Wikidata) : `<base>/historique/<id>.json`. Pose
@@ -517,6 +542,14 @@ def _test() -> None:
     assert fx["169"]["championnat_hist"]["saisons"] == [["1992-93", 2, 2, 50], ["2010-11", 6, 2, 57]], fx["169"]
     assert fx["176"]["championnat_hist"]["saisons"] == [["1992-93", 1, 2, 53, "déclassé"]]
     assert liens == {"OM (club)": "espn-176", "SRFC": "espn-169"} and cache["fr|SRFC"]["qid"] == "Q1"
+    # liens vers la fiche d'un club d'un AUTRE championnat (relégué) : élément Wikidata ; élément partagé par deux fiches = aucun lien
+    lh = {"fl1": dict(liens)}
+    cache["fr|ASSE"] = {"qid": "Q5"}; cache["fr|Double"] = {"qid": "Q6"}
+    h2 = {"saisons": {"1975-76": {"source": hist["saisons"]["1992-93"]["source"], "rows": [{"rang": 1, "club": "ASSE", "club_wiki": "ASSE"},
+                                                                                            {"rang": 2, "club": "X", "club_wiki": "Double"},
+                                                                                            {"rang": 3, "club": "OM", "club_wiki": "OM (club)"}]}}}
+    assert liens_toutes_ligues({"fl1": h2}, cache, {"Q5": "175", "Q6": None, "Q9": "999"}, lh) == 1
+    assert lh["fl1"]["ASSE"] == "espn-175" and "Double" not in lh["fl1"] and lh["fl1"]["OM (club)"] == "espn-176"
 
     # historiques
     import tempfile

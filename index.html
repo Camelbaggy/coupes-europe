@@ -4867,7 +4867,7 @@
         if (!c || !(c.lignes || []).length) return '';
         const lignes = c.lignes.slice(0, 3).map((r, i) => `<div class="ap-jr">
           ${avatarJoueur(r)}
-          <span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${ecusson(k, S, r.club)} ${esc(clubNom(k, S, r.club))}</small></span>
+          <span class="cs-id"><b class="nm">${joueurStatLien(k, r, esc(r.nom === '—' ? 'Nom non publié' : r.nom))}</b><small>${ecusson(k, S, r.club)} ${equipeStatLien(k, S, r.club, esc(clubNom(k, S, r.club)))}</small></span>
           <b class="ap-v" ${i === 0 ? `style="background:${bg};color:${fg}"` : ''}>${esc(fmtStatC(c.unite, r.valeur))}</b></div>`).join('');
         return `<div class="cs-card"><h4>${esc(titre)}<button type="button" class="cs-tous" onclick="ficheStatsVers('${cle}')">Tous ›</button></h4>${lignes}
           <button type="button" class="pm-plus" onclick="ficheStatsVers('${cle}')">Voir plus</button></div>`;
@@ -5040,17 +5040,43 @@
     // Pastille d'un joueur : photo publiée par la source (lien https du fichier), sinon initiales ; photo en échec = retirée
     const PHOTO_OK = (u) => typeof u === 'string' && /^https:\/\//.test(u);
     const avatarJoueur = (r, cls) => `<span class="et-ini ap-av ${cls || ''}">${esc(initiales(r.nom))}${PHOTO_OK(r.photo) ? `<img src="${esc(r.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    // Liens des classements de statistiques : équipe -> fiche de club (ou de nation pour une sélection), joueur -> sa fiche
+    function equipeStatLien(k, S, id, html) {
+      if (!id) return html;
+      const e = (S && S.equipes && S.equipes[id]) || {};
+      if (estSelection(k)) return nationLink(String(e.pays || e.court || '').toUpperCase(), html);
+      if (estIntl(k)) { const c = cibleClub({ id }); return c ? clubBtn(c, html) : html; }
+      return hasClub(id) ? clubBtn(id, html) : html;
+    }
+    function joueurStatLien(k, r, html) {
+      if (!r || !r.id || r.nom === '—') return html;
+      return `<button type="button" class="club-link" onclick="event.stopPropagation(); ouvrirJoueurStat('${esc(k)}', '${esc(r.club || '')}', '${esc(r.id)}')">${html}</button>`;
+    }
+    // Fiche d'un joueur depuis un classement : sélection -> fiche internationale ; sinon fiche de son club (effectif), fiche réduite ou de saison ;
+    // joueur absent de l'effectif publié -> fiche internationale (compétition internationale) ou fiche de son club
+    async function ouvrirJoueurStat(k, cid, pid) {
+      closeInfo();
+      if (estSelection(k)) { openJoueurIntl(pid); return; }
+      const id = estIntl(k) ? cibleClub({ id: cid }) : (hasClub(cid) ? cid : null);
+      if (!id) { if (estIntl(k)) openJoueurIntl(pid); else toast('La fiche de ce joueur n\'est pas disponible.'); return; }
+      const f = await loadClub(id);
+      const j = f && (f.effectif || []).find(x => x.id === pid);
+      if (!j) { if (estIntl(k)) openJoueurIntl(pid); else openClub(id, 'effectif'); return; }
+      const prec = activeClub;
+      activeClub = f;
+      try { openPlayerFromClub(pid); } finally { if (prec) activeClub = prec; }
+    }
     function csLigne(k, S, c, r, i, L) {
       const tie = (L[i - 1] && L[i - 1].rang === r.rang) || (L[i + 1] && L[i + 1].rang === r.rang);
       const rang = `<span class="r">${esc(r.rang)}${tie ? '=' : ''}</span>`;
       const val = `<b class="v">${esc(fmtStatC(c.unite, r.valeur))}</b>`;
       if (c.cible === 'equipes') {
         const nom = esc(r.nom);
-        return `<div class="cs-l">${rang}<span class="cs-id"><b class="nm">${ecusson(k, S, r.id)} ${hasClub(r.id) ? clubLink(r.id, nom) : nom}</b>${r.matchs != null ? `<small>${r.matchs} match${r.matchs > 1 ? 's' : ''}</small>` : ''}</span>${val}</div>`;
+        return `<div class="cs-l">${rang}<span class="cs-id"><b class="nm">${ecusson(k, S, r.id)} ${equipeStatLien(k, S, r.id, nom)}</b>${r.matchs != null ? `<small>${r.matchs} match${r.matchs > 1 ? 's' : ''}</small>` : ''}</span>${val}</div>`;
       }
       const ec = clubNom(k, S, r.club);
-      const det = [ec ? ecusson(k, S, r.club) + ' ' + esc(ec) : '', r.matchs != null ? `${r.matchs} match${r.matchs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
-      return `<div class="cs-l">${rang}${avatarJoueur(r, 'cs-av')}<span class="cs-id"><b class="nm">${esc(r.nom === '—' ? 'Nom non publié' : r.nom)}</b><small>${det}</small></span>${val}</div>`;
+      const det = [ec ? ecusson(k, S, r.club) + ' ' + equipeStatLien(k, S, r.club, esc(ec)) : '', r.matchs != null ? `${r.matchs} match${r.matchs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+      return `<div class="cs-l">${rang}${avatarJoueur(r, 'cs-av')}<span class="cs-id"><b class="nm">${joueurStatLien(k, r, esc(r.nom === '—' ? 'Nom non publié' : r.nom))}</b><small>${det}</small></span>${val}</div>`;
     }
     function csCarte(k, S, c) {
       const L = c.lignes || [];

@@ -298,6 +298,8 @@ def agreger(matchs: Iterable[Dict[str, Any]], comp: str = "") -> Dict[str, Any]:
             e["nom"] = t.get("name") or e.get("nom") or ""
             if t.get("short"):
                 e["court"] = t["short"]
+            if isinstance(t.get("country"), str) and len(t["country"]) == 3:
+                e["pays"] = t["country"]   # code pays (sélections : lien vers la fiche de nation)
             e.update(_logo_drapeau(t))
             e["matchs"] += 1
             if sc[cote] is not None and sc[autre] is not None:
