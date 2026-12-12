@@ -29,6 +29,14 @@ Gold Cup, la Libertadores, la Sudamericana, les Ligues des champions AFC / CONCA
 - **AFC** (`the-afc.com`) : données Sportradar chargées par le navigateur. Non utilisé.
 - **Océanie** : site WordPress, rien de structuré.
 - CAF, CONMEBOL et AFC « se renseignent » auprès de leurs fournisseurs (12/12/2026) : rien n'est lu tant que leur accord écrit n'est pas arrivé.
+- **CAF et CONMEBOL : accord obtenu par le propriétaire le 12/12/2026** (elles déclarent pouvoir autoriser l'usage de leurs données, fournies par Opta,
+  et l'accordent pour ce projet : lecture par programme et affichage, avec crédit). AFC : toujours en attente.
+  **Accès technique non réglé** : le site de la CAF charge ses données par les widgets Opta v3 (`secure.widget.cloud.opta.net/v3/v3.opta-widgets.js`,
+  `opta_settings.subscription_id` dans la page, compétition 741 = Ligue des champions CAF) ; la CONMEBOL aussi (aucun identifiant visible dans la page
+  d'accueil). Un abonnement de widgets Opta est en général limité au domaine du site abonné (contrôle du Referer) : l'appeler depuis GitHub Actions
+  supposerait de se faire passer pour cafonline.com, ce qui est un contournement (interdit, même avec l'accord). Il n'est pas non plus prévu de
+  reconstituer les adresses internes d'Opta en lisant le code des widgets. Il faut donc que la CAF et la CONMEBOL fournissent une voie prévue pour
+  un usage serveur : identifiants d'un flux Opta (Stats Perform) autorisant notre usage, liste d'adresses blanche, ou export.
 
 ## 3. CONCACAF : accord obtenu par le propriétaire le 12/12/2026
 
