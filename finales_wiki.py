@@ -56,6 +56,12 @@ PAGES = {
     "sud": {"titre": "Copa Sudamericana", "nom": "Copa Sudamericana", "controle": None, "section": "Palmarès", "saison": "annee"},
     "copa": {"titre": "Copa América", "nom": "Copa América", "controle": None, "section": "Palmarès", "selections": True, "saison": "annee", "gras_obligatoire": True,
              "epoques": [(1967, "Championnat sud-américain de football"), (9999, "Copa América")]},
+    # AFC (12/12/2026) : Ligue des champions Élite (clubs, intertitres d'époque comme la Coupe des champions de la CONCACAF ; « 2023-2024 » = 2024),
+    # Coupe d'Asie des nations (sélections {{XXX football}}, colonne « Année » comme la Gold Cup ; « TTR » = poule finale : vainqueur et 2e).
+    "acle": {"titre": "Ligue des champions Élite de l'AFC", "nom": "Ligue des champions Élite de l'AFC", "controle": None,
+             "section": "Palmarès par édition", "saison": "annee"},
+    "acup": {"titre": "Coupe d'Asie des nations de football", "nom": "Coupe d'Asie des nations", "controle": None, "section": "Bilan par édition",
+             "selections": True, "saison": "annee", "gras_obligatoire": True},
 }
 SECTION = "Palmarès par édition"
 RELIRE_JOURS = 7
@@ -142,13 +148,18 @@ def score(c: str) -> Optional[str]:
 
 
 # Codes des modèles Wikipédia FR différents du code FIFA : Salvador {{ESA}} = SLV.
-CODES_WIKI = {"ESA": "SLV", "NGR": "NGA", "BUR": "BFA", "LBA": "LBY"}   # + Nigeria, Burkina Faso, Libye (modèles FR ≠ codes FIFA)
+CODES_WIKI = {"ESA": "SLV", "NGR": "NGA", "BUR": "BFA", "LBA": "LBY", "IRI": "IRN"}   # + Nigeria, Burkina Faso, Libye, Iran (modèles FR ≠ codes FIFA)
 try:
     from concacaf import PAYS_FR as NOMS_SELECTIONS
 except ImportError:   # pragma: no cover
     NOMS_SELECTIONS = {}
 NOMS_SELECTIONS = {**NOMS_SELECTIONS, "ARG": "Argentine", "BOL": "Bolivie", "BRA": "Brésil", "CHI": "Chili", "COL": "Colombie",
                    "ECU": "Équateur", "PAR": "Paraguay", "PER": "Pérou", "URU": "Uruguay", "VEN": "Venezuela", "JPN": "Japon", "QAT": "Qatar"}
+try:   # AFC (Coupe d'Asie) : noms français des membres + Israël (membre de l'AFC jusqu'en 1974)
+    from afc import PAYS_FR as _PAYS_AFC
+    NOMS_SELECTIONS = {**_PAYS_AFC, **NOMS_SELECTIONS, "ISR": "Israël"}
+except ImportError:   # pragma: no cover
+    pass
 SELECTION = re.compile(r"\{\{\s*([A-Z]{3})\s+football\b[^}]*\}\}")
 SELECTION_D = re.compile(r"\{\{\s*([A-Z]{3})(?:\s*\([^)}]*\))?-d\b")   # drapeau {{EGY-d|30px}}, {{SUD (1956-1970)-d}} + lien « Équipe de … »
 GRAS = "'" * 3
@@ -278,6 +289,9 @@ def analyser(texte: str, sous_sections: bool = False, titre: str = SECTION, sele
         elif selections and iw + 2 < len(cs) and re.match(r"\s*''\s*\d", cs[iw + 1].replace(GRAS, "")) and selection(cs[iw + 2]):
             e["finaliste"] = selection(cs[iw + 2])
             e["poule_finale"] = True   # score en italique (match décisif d'une poule finale) : deuxième de la poule, sans finale
+        elif selections and iw + 2 < len(cs) and re.search(r"\bTTR\b|toutes rondes", cs[iw + 1]) and selection(cs[iw + 2]):
+            e["finaliste"] = selection(cs[iw + 2])
+            e["poule_finale"] = True   # Coupe d'Asie 1956-1968 : « TTR » (tournoi toutes rondes) à la place du score : deuxième de la poule
         vues.add(cle_ed)
         out.append(e)
     return out
@@ -524,6 +538,15 @@ def _test() -> None:
     assert c16["poule_finale"] and c16["finaliste"]["code"] == "ARG" and c16["epoque"] == "Championnat sud-américain de football", c16
     assert [e for e in co if e["annee"] == 2024][0]["epoque"] == "Copa América"
     assert ed("copa")[(2024, "Argentine")]["finaliste"]["nom"] == "Colombie"
+    # AFC : Ligue des champions Élite (« 2023-2024 » = 2024, finale aller-retour), Coupe d'Asie (TTR = poule finale, {{IRI football}} = IRN)
+    acl = construire("acle", lw("acle.wiki"), None, {}, "t")["editions"]
+    assert len(acl) == 43 and len([e for e in acl if e["annee"] == 1986]) == 2    # « 1985-1986 » et « 1986 » : deux éditions
+    ac = {e["annee"]: e for e in acl if e.get("edition") or e["annee"] not in (1986, 1991, 1995)}
+    assert ac[1967]["vainqueur"]["nom"] == "Hapoël Tel-Aviv" and ac[2024]["edition"] == "2023-2024" and ac[2024]["saison"] == "2023-2024"
+    assert sum(e["vainqueur"]["nom"] == "Al-Hilal FC" for e in acl) == 4 and ac[2026]["finaliste"]["nom"] == "FC Machida Zelvia"
+    au = {e["annee"]: e for e in construire("acup", lw("acup.wiki"), None, {}, "t")["editions"]}
+    assert len(au) == 18 and au[1956]["poule_finale"] and au[1956]["finaliste"]["code"] == "ISR" and au[1968]["vainqueur"]["code"] == "IRN"
+    assert sum(e["vainqueur"]["code"] == "JPN" for e in au.values()) == 4 and au[2023]["finaliste"]["nom"] == "Jordanie" and au[1988]["score"]
     print("[OK] finales_wiki : tests passés")
 
 

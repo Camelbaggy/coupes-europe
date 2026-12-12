@@ -1,0 +1,378 @@
+== Palmarès par édition ==
+{| class="wikitable alternance" style="font-size:95%"
+! scope="col" |N°
+! scope="col" |Édition
+! scope="col" style="background:{{fc|or}}" |Vainqueur
+! scope="col" |Score
+! scope="col" |Finaliste
+! scope="col" |Lieu de la finale
+! scope="col" |Affluence
+|-
+! colspan="7" style="background:#CCCCCC" |Coupe d'Asie des clubs champions
+|-
+!1
+|[[Coupe d'Asie des clubs champions 1967|1967]]
+|{{ISR-d}} '''[[Hapoël Tel-Aviv FC|Hapoël Tel-Aviv]]'''
+|2 - 1
+|{{MAS-d}} [[Selangor FC|Selangor FA]]
+|{{THA-d}} [[Stade Suphachalasai]] ([[Bangkok]])
+| align="center" |?
+|-
+!2
+|[[Coupe d'Asie des clubs champions 1969|1969]]
+|{{ISR-d}} '''[[Maccabi Tel-Aviv Football Club|Maccabi Tel-Aviv]]'''
+|1 - 0
+|{{KOR-d}} [[Yangzee Football Club|Yangzee FC]]
+|{{THA-d}} [[Stade Suphachalasai]] ([[Bangkok]])
+| align="center" |?
+|-
+!3
+|[[Coupe d'Asie des clubs champions 1970|1970]]
+|{{IRN (1964-1980)-d}} '''[[Esteghlal Football Club|Esteghlal Téhéran]]'''
+|2 - 1
+|{{ISR-d}} [[Hapoël Tel-Aviv FC|Hapoël Tel-Aviv]]
+|{{IRN (1964-1980)-d}} ([[Téhéran]])
+| align="center" |?
+|-
+!4
+|[[Coupe d'Asie des clubs champions 1971|1971]]
+|'''{{ISR-d}} [[Maccabi Tel-Aviv Football Club|Maccabi Tel-Aviv]]''' (2)
+|''Par forfait''
+|{{IRQ-d}} [[Al-Shorta Sports Club|Al-Shorta SC]]
+|{{THA-d}}  [[Stade Suphachalasai]] ([[Bangkok]])<ref group="note">prévu initialement au [[Stade Suphachalasai]] ([[Bangkok]]) mais le match fut annulé par forfait</ref>
+| align="center" |forfait
+|-
+! colspan="7" style="background:#CCCCCC" |1972-1984 : interruption
+|-
+!5
+|[[Coupe d'Asie des clubs champions 1985-1986|1985-1986]]
+|{{KOR-d}} '''[[Busan IPark Football Club|Daewoo Royals]]'''
+|3 - 1
+|{{KSA-d}} [[Al-Ahli Football Club|Al-Ahli FC]]
+|{{KSA-d}} [[Stade du Prince Abdullah Al-Faisal]] ([[Djeddah]])
+| align="center" |?
+|-
+!6
+|[[Coupe d'Asie des clubs champions 1986|1986]]
+|{{JPN-d}} '''[[JEF United Ichihara Chiba|Furukawa Electric]]'''
+|4 - 3
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|{{KSA-d}} [[Stade du Prince Faisal bin Fahd]] ([[Riyad]])
+| align="center" |?
+|-
+!7
+|[[Coupe d'Asie des clubs champions 1987|1987]]
+|{{JPN-d}} '''[[Tokyo Verdy|Yomiuri FC]]'''
+|''Par forfait''
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|forfait
+| align="center" |forfait
+|-
+!8
+|[[Coupe d'Asie des clubs champions 1988-1989|1988-1989]]
+|{{QAT-d}} '''[[Al-Sadd Sports Club|Al Sadd SC]]'''
+|2 - 3<br>1 - 0
+|{{IRQ-d}} [[Al-Rasheed Sports Club|Al Rasheed SC]]
+|{{IRQ-d}} [[Al-Shaab Stadium]] ([[Bagdad]])<br>{{QAT-d}} [[Stade Jassim-bin-Hamad]] ([[Doha]])
+| align="center" |10 000<br>5 000
+|-
+!9
+|[[Coupe d'Asie des clubs champions 1989-1990|1989-1990]]
+|{{CHN-d}} '''[[Liaoning Whowin Football Club|Liaoning FC]]'''
+|2 - 1<br>1 - 1
+|{{JPN-d}} [[Yokohama F. Marinos|Nissan Motor]]
+|{{JPN (1870-1999)-d}} Mitsuzawa Football Stadium ([[Yokohama]])<br>{{CHN-d}} Stade Wulihe ([[Shenyang]])
+| align="center" |?
+|-
+!10
+|[[Coupe d'Asie des clubs champions 1990-1991|1990-1991]]
+|'''{{IRN-d}} [[Esteghlal Football Club|Esteghlal Téhéran]]''' (2)
+|2 - 1
+|{{CHN-d}} [[Liaoning Whowin Football Club|Liaoning FC]]
+|{{BAN-d}} [[Bangabandhu National Stadium]] ([[Dacca]])
+| align="center" |?
+|-
+!11
+|[[Coupe d'Asie des clubs champions 1991|1991]]
+|{{KSA-d}} '''[[Al-Hilal Football Club|Al-Hilal FC]]'''
+|1 - 1 <small>(4- 3{{tab (football)}})</small>
+|{{IRN-d}} [[Esteghlal Football Club|Esteghlal Téhéran]]
+|{{QAT-d}} [[Stade Jassim-bin-Hamad]] ([[Doha]])
+| align="center" |?
+|-
+!12
+|[[Coupe d'Asie des clubs champions 1992-1993|1992-1993]]
+|{{IRN-d}} '''[[PAS Téhéran Football Club|PAS Téhéran]]'''
+|1 - 0
+|{{KSA-d}} [[Al-Shabab Football Club|Al-Shabab FC]]
+|{{BRN (1932-1972)-d}}
+| align="center" |?
+|-
+!13
+|[[Coupe d'Asie des clubs champions 1993-1994|1993-1994]]
+|{{THA-d}} '''[[Thai Farmers Bank FC|Thai Farmers Bank]]'''
+|2 - 1
+|{{OMA-d}} [[Oman Club]]
+|{{THA-d}} [[Stade Suphachalasai]] ([[Bangkok]])
+| align="center" |?
+|-
+!14
+|[[Coupe d'Asie des clubs champions 1994-1995|1994-1995]]
+|{{THA-d}} '''[[Thai Farmers Bank FC|Thai Farmers Bank]]''' (2)
+|1 - 0
+|{{QAT-d}} [[Al-Arabi Sports Club|Al-Arabi SC]]
+|{{THA-d}} [[Stade Suphachalasai]] ([[Bangkok]])
+| align="center" |?
+|-
+!15
+|[[Coupe d'Asie des clubs champions 1995|1995]]
+|{{KOR-d}} '''[[Seongnam Football Club|Seongnam Ilhwa Chunma]]'''
+|1 - 0 [[Prolongation|ap]]
+|{{KSA-d}} [[Al-Nassr Football Club|Al-Nassr FC]]
+|{{KSA-d}} [[Stade international du Roi-Fahd]] ([[Riyad]])
+| align="center" |?
+|-
+!16
+|[[Coupe d'Asie des clubs champions 1996-1997|1996-1997]]
+|{{KOR-d}} '''[[Football Club Pohang Steelers|Pohang Steelers]]'''
+|2 - 1 [[Prolongation|ap]]
+|{{KOR-d}} [[Seongnam Football Club|Seongnam Ilhwa Chunma]]
+|{{MAL-d}} [[Stade Shah Alam]] ([[Shah Alam]])
+| align="center" |?
+|-
+!17
+|[[Coupe d'Asie des clubs champions 1997-1998|1997-1998]]
+|{{KOR-d}} '''[[Football Club Pohang Steelers|Pohang Steelers]]''' (2)
+|0 - 0 <small>(6- 5{{tab (football)}})</small>
+|{{CHN-d}} [[Dalian Shide Football Club|Dalian Shide]]
+|{{HKG-d}} [[Stade de Hong Kong]] ([[Hong Kong]])
+| align="center" |?
+|-
+!18
+|[[Coupe d'Asie des clubs champions 1998-1999|1998-1999]]
+|{{JPN-d}} '''[[Júbilo Iwata]]'''
+|2 - 1
+|{{IRN-d}} [[Esteghlal Football Club|Esteghlal Téhéran]]
+|{{IRN-d}} [[Stade Azadi]] ([[Téhéran]])
+| align="center" |?
+|-
+!19
+|[[Coupe d'Asie des clubs champions 1999-2000|1999-2000]]
+|{{KSA-d}} '''[[Al-Hilal Football Club|Al-Hilal FC]]''' (2)
+|3 - 2 [[Prolongation|ap]]
+|{{JPN-d}} [[Júbilo Iwata]]
+|{{KSA-d}} [[Stade international du Roi-Fahd]] ([[Riyad]])
+| align="center" |?
+|-
+!20
+|[[Coupe d'Asie des clubs champions 2000-2001|2000-2001]]
+|{{KOR-d}} '''[[Suwon Samsung Bluewings Football Club|Suwon Bluewings]]'''
+|1 - 0
+|{{JPN-d}} [[Júbilo Iwata]]
+|{{KOR-d}} Suwon Sports Complex ([[Suwon]])
+| align="center" |?
+|-
+!21
+|[[Coupe d'Asie des clubs champions 2001-2002|2001-2002]]
+|{{KOR-d}} '''[[Suwon Samsung Bluewings Football Club|Suwon Bluewings]]''' (2)
+|0 - 0 <small>(4- 2{{tab (football)}})</small>
+|{{KOR-d}} [[Football Club Séoul|Anyang LG Cheetahs]]
+|{{IRI-d}} [[Stade Azadi]] ([[Téhéran]])
+| align="center" |?
+|-
+! colspan="7" style="background:#CCCCCC" |Ligue des champions
+|-
+!22
+|[[Ligue des champions de l'AFC 2002-2003|2002-2003]]
+|{{UAE-d}} '''[[Al-Aïn Football Club|Al-Aïn FC]]'''
+|2 - 0<br>0 - 1
+|{{THA-d}} [[Police Tero Football Club|BEC Tero Sasana]]
+|{{UAE-d}} Stade Tahnoun Bin Mohamed ([[Al-Aïn]])<br>{{THA-d}} [[Stade Rajamangala]] ([[Bangkok]])
+| align="center" |?
+|-
+!23
+|[[Ligue des champions de l'AFC 2004|2004]]
+|{{KSA-d}} '''[[Al-Ittihad Club]]'''
+|1 - 3<br>5 - 0
+|{{KOR-d}} [[Seongnam Football Club|Seongnam Ilhwa Chunma]]
+|{{KSA-d}} [[Stade du Prince Abdullah Al-Faisal]] ([[Djeddah]])<br>{{KOR-d}} Seongnam 2 Stadium ([[Seongnam]])
+| align="center" |?
+|-
+!24
+|[[Ligue des champions de l'AFC 2005|2005]]
+|{{KSA-d}} '''[[Al-Ittihad Club]]''' (2)
+|1 - 1<br>4 - 2
+|{{UAE-d}} [[Al-Aïn Football Club|Al-Aïn FC]]
+|{{UAE-d}} Stade Tahnoun bin Mohammed ([[Al-Aïn]])<br>{{KSA-d}} [[Stade du Prince Abdullah Al-Faisal]] ([[Djeddah]])
+| align="center" |?
+|-
+!25
+|[[Ligue des champions de l'AFC 2006|2006]]
+|{{KOR-d}} '''[[Jeonbuk Hyundai Motors Football Club|Jeonbuk Hyundai Motors]]'''
+|2 - 0<br>1 - 2
+|{{SYR (1980-2024)-d}} [[Al-Karamah SC|Al-Karama SC]]
+|{{KOR-d}} [[Stade de la Coupe du monde de Jeonju]] ([[Jeonju]])<br>{{SYR (1980-2024)-d}} [[Stade de Khaled bin Walid]] ([[Homs]])
+| align="center" |25 830<br>40 000
+|-
+!26
+|[[Ligue des champions de l'AFC 2007|2007]]
+|{{JPN-d}} '''[[Urawa Red Diamonds]]'''
+|1 - 1<br>2 - 0
+|{{IRN-d}} [[Sepahan Sport Club|Sepahan Ispahan]]
+|{{IRN-d}} Foolad Shahr Stadium ([[Ispahan]])<br>{{JPN-d}} [[Stade Saitama 2002]] ([[Saitama]])
+| align="center" |30 000<br>59 034
+|-
+!27
+|[[Ligue des champions de l'AFC 2008|2008]]
+|{{JPN-d}} '''[[Gamba Osaka]]'''
+|3 - 0<br>2 - 0
+|{{AUS-d}} [[Adélaïde United Football Club|Adelaide United]]
+|{{JPN-d}} [[Stade commémoratif de l'Expo '70|Stade de l'Expo '70]] ([[Suita]])<br>{{AUS-d}} [[Hindmarsh Stadium]] ([[Adélaïde (Australie)|Adélaïde]])
+| align="center" |20 639<br>17 000
+|-
+!28
+|[[Ligue des champions de l'AFC 2009|2009]]
+|{{KOR-d}} '''[[Football Club Pohang Steelers|Pohang Steelers]]''' (3)
+|2 - 1
+|{{KSA-d}} [[Al-Ittihad Club]]
+|{{JPN-d}} [[Stade olympique national (1958)|Stade olympique national]] ([[Tokyo]])
+| align="center" |25 743
+|-
+!29
+|[[Ligue des champions de l'AFC 2010|2010]]
+|{{KOR-d}} '''[[Seongnam Football Club|Seongnam Ilhwa Chunma]]''' (2)
+|3 - 1
+|{{IRN-d}} [[Zob Ahan Football Club|Zob Ahan]]
+|{{JPN-d}} [[Stade olympique national (1958)|Stade olympique national]] ([[Tokyo]])
+| align="center" |27 308
+|-
+!30
+|[[Ligue des champions de l'AFC 2011|2011]]
+|{{QAT-d}} '''[[Al-Sadd Sports Club|Al-Sadd SC]]''' (2)
+|2 - 2 <small>(4- 2{{tab (football)}})</small>
+|{{KOR-d}} [[Jeonbuk Hyundai Motors Football Club|Jeonbuk Hyundai Motors]]
+|{{KOR-d}} [[Stade de la Coupe du monde de Jeonju]] ([[Jeonju]])
+| align="center" |41 805
+|-
+!31
+|[[Ligue des champions de l'AFC 2012|2012]]
+|{{KOR-d}} '''[[Ulsan HD Football Club|Ulsan Hyundai]]'''
+|3 - 0
+|{{KSA-d}} [[Al-Ahli Football Club|Al-Ahli FC]]
+|{{KOR-d}} [[Stade d'Ulsan Munsu]] ([[Ulsan]])
+| align="center" |42 153
+|-
+!32
+|[[Ligue des champions de l'AFC 2013|2013]]
+|{{CHN-d}} '''[[Guangzhou Football Club|Guangzhou Evergrande]]'''
+|2 - 2<br>1 - 1
+|{{KOR-d}} [[Football Club Séoul|FC Séoul]]
+|{{KOR-d}} [[Stade de la Coupe du monde de Séoul]] ([[Séoul]])<br>{{CHN-d}} [[Stade Tianhe]] ([[Canton (Chine)|Canton]])
+| align="center" |55 501<br>55 847
+|-
+!33
+|[[Ligue des champions de l'AFC 2014|2014]]
+|{{AUS-d}} '''[[Western Sydney Wanderers Football Club|Western Sydney Wanderers]]'''
+|1 - 0<br>0 - 0
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|{{AUS-d}} [[Parramatta Stadium]] ([[Sydney]])<br>{{KSA-d}} [[Stade international du Roi-Fahd]] ([[Riyad]])
+| align="center" |20 053<br>63 763
+|-
+!34
+|[[Ligue des champions de l'AFC 2015|2015]]
+|{{CHN-d}} '''[[Guangzhou Football Club|Guangzhou Evergrande]]''' (2)
+|0 - 0<br>1 - 0
+|{{UAE-d}} [[Shabab Al-Ahli Club|Al-Ahli Dubaï]]
+|{{UAE-d}} [[Stade Al-Rashid]] ([[Dubaï (ville)|Dubaï]])<br>{{CHN-d}} [[Stade Tianhe]] ([[Canton (Chine)|Canton]])
+| align="center" |9 480<br>42 499
+|-
+!35
+|[[Ligue des champions de l'AFC 2016|2016]]
+|{{KOR-d}} '''[[Jeonbuk Hyundai Motors Football Club|Jeonbuk Hyundai Motors]]''' (2)
+|2 - 1<br>1 - 1
+|{{UAE-d}} [[Al-Aïn Football Club|Al-Aïn FC]]
+|{{KOR-d}} [[Stade de la Coupe du monde de Jeonju]] ([[Jeonju]])<br>{{UAE-d}} [[Stade Hazza Bin Zayed]] ([[Al-Aïn]])
+| align="center" |36 158<br>23 239
+|-
+!36
+|[[Ligue des champions de l'AFC 2017|2017]]
+|{{JPN-d}} '''[[Urawa Red Diamonds]]''' (2)
+|1 - 1<br>1 - 0
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|{{KSA-d}} [[Stade international du Roi-Fahd]] ([[Riyad]])<br>{{JPN-d}} [[Stade Saitama 2002]] ([[Saitama]])
+| align="center" |59 136<br>57 727
+|-
+!37
+|[[Ligue des champions de l'AFC 2018|2018]]
+|{{JPN-d}} '''[[Kashima Antlers]]'''
+|2 - 0<br>0 - 0
+|{{IRN-d}} [[Persépolis Football Club|Persépolis FC]]
+|{{JPN-d}} [[Stade de Kashima]] ([[Kashima]])<br>{{IRN-d}} [[Stade Azadi]] ([[Téhéran]])
+| align="center" |35 022<br>'''100 000'''
+|-
+!38
+|[[Ligue des champions de l'AFC 2019|2019]]
+|{{KSA-d}} '''[[Al-Hilal Football Club|Al-Hilal FC]]''' (3)
+|1 - 0<br>2 - 0
+|{{JPN-d}} [[Urawa Red Diamonds]]
+|{{KSA-d}} [[Mrsool Park]] ([[Riyad]])<br>{{JPN-d}} [[Stade Saitama 2002]] ([[Saitama]])
+| align="center" |22 549<br>58 109
+|-
+!39
+|[[Ligue des champions de l'AFC 2020|2020]]
+|{{KOR-d}} '''[[Ulsan HD Football Club|Ulsan Hyundai]]''' (2)
+|2 - 1
+|{{IRN-d}} [[Persépolis Football Club|Persépolis FC]]
+|{{QAT-d}} [[Al-Janoub Stadium]] ([[Doha]])
+| align="center" |12 000
+|-
+!40
+|[[Ligue des champions de l'AFC 2021|2021]]
+|{{KSA-d}} '''[[Al-Hilal Football Club|Al-Hilal FC]]''' (4)
+|2 - 0
+|{{KOR-d}} [[Football Club Pohang Steelers|Pohang Steelers]]
+|{{KSA-d}} [[Stade international du Roi-Fahd]] ([[Riyad]])
+| align="center" |50 171
+|-
+!41
+|[[Ligue des champions de l'AFC 2022|2022]]
+|{{JPN-d}} '''[[Urawa Red Diamonds]]''' (3)
+|1 - 1<br>1 - 0
+|{{KSA-d}} [[Al-Hilal Football Club|Al-Hilal FC]]
+|{{KSA-d}} [[Stade international du Roi-Fahd]] ([[Riyad]])<br>{{JPN-d}} [[Stade Saitama 2002]] ([[Saitama]])
+| align="center" |59 136<br>57 727
+|-
+!42
+|[[Ligue des champions de l'AFC 2023-2024|2023-2024]]
+|{{UAE-d}} '''[[Al-Aïn Football Club|Al-Aïn FC]]''' (2)
+|1 - 2<br>5 - 1
+|{{JPN-d}} [[Yokohama F. Marinos]]
+|{{JPN-d}} [[Stade Nissan|Stade international de Yokohama]] ([[Yokohama]])<br>{{UAE-d}} [[Stade Hazza-ben-Zayed]] ([[Al-Aïn]])
+| align="center" |53 704<br>24 826
+|-
+! colspan="7" |Ligue des champions Élite
+|-
+!43
+|[[Ligue des champions Élite de l'AFC 2024-2025|2024-2025]]
+|{{KSA-d}} '''[[Al-Ahli Football Club|Al-Ahli FC]]''' 
+|2 - 0
+|{{JPN-d}} [[Kawasaki Frontale]]
+|rowspan="2" |{{KSA-d}} [[Stade Roi-Abdallah]] ([[Djeddah]]) 
+| align="center" |58 281
+|-
+!44
+|[[Ligue des champions Élite de l'AFC 2025-2026|2025-2026]]
+|{{KSA-d}} '''[[Al-Ahli Football Club|Al-Ahli FC]]''' (2) 
+| 1 - 0 {{Ap (football)}}
+|{{JPN-d}} [[Football Club Machida Zelvia|FC Machida Zelvia]]
+| align="center" |
+|-
+!45
+|[[Ligue des champions Élite de l'AFC 2026-2027|2026-2027]]
+|
+| -
+|
+|{{-d}}
+| align="center" |
+|}
+
