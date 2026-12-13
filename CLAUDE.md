@@ -782,6 +782,13 @@ Présentation (demande du 12/12/2026, modèle Sofascore) : chaque continent a un
 `img/continents/<europe|amerique-sud|amerique-nord|afrique|asie|oceanie|monde>.svg` (projection orthographique, continent en vert, dessinée pour le projet d'après Natural Earth 1:110m,
 domaine public ; Russie en gris sur le globe de l'Europe).
 
+**Onglet Classements de la page Équipes** (demande du 13/12/2026, bloc `CLASSEMENTS` d'`index.html`, `classements_mondiaux.py`) : barre « Équipes | Classements » (`eqSegHtml`, `eqVue`, URL `?p=equipes&vue=classements&cl=<id>`),
+types « Sélections | Pays | Clubs », puis une pastille par confédération (couleur et globe de `CONT_STYLE`) quand un type a plusieurs classements ; tableau rang / évolution / nom (fiche de club ou de nation si elle existe) / points de la saison / points,
+50 lignes puis « Afficher tout », filtre. `CLASSEMENTS` = liste des classements et de leurs fichiers ; un fichier absent = classement masqué. Données publiées TELLES QUELLES (rangs, points, évolutions de la source) :
+FIFA = `clubs/classements/fifa.json` (API FIFA, accord du 26/11/2026 : `fifarankings/rankingschedules/all` -> dernière publication APPROUVÉE -> `fifarankings/rankings/rankingsbyschedule` ; l'ancienne route `api/v3/rankings` est figée en juillet 2026),
+coefficients UEFA des clubs = `clubs/classements/uefa_clubs.json` (`coefficientType=MEN_CLUB`), des pays = `clubs/coefficients_pays.json` (+ `tendance`, `saison_points`, `equipes` [en lice, engagés], `drapeau`). Écrits par `clubs.mettre_a_jour`
+(chaque passage de soirée et `clubs.yml`), jamais bloquant, fichier précédent gardé si la réponse est illisible, tronquée (< 150 sélections, < 200 clubs) ou incohérente. Tests : `python classements_mondiaux.py --test`.
+
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
 « dark », redimensionnés par `a.espncdn.com/combiner`) ; la Coupe intercontinentale n'en a pas chez ESPN : image de l'édition 2026 de l'API FIFA (`PictureUrl`, saison
