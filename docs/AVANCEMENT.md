@@ -1,6 +1,6 @@
 # Avancement du projet Coupes d'Europe + championnats (point de reprise)
 
-Dernière mise à jour : 11 décembre 2026 (interface de l'historique et des fiches internationales : voir plus bas). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
+Dernière mise à jour : 13 décembre 2026 (portraits complémentaires des joueurs via accords ligues / Transfermarkt `salimt` / FotMob + pont CC0 Reep v1 ; Lots 1-4 Transfermarkt/secondaires). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
@@ -91,6 +91,13 @@ puis autres continents et amicaux.
   À vérifier après la prochaine passe « Fiches » de donnees-football : `correspondances.json` avec `fifa_id` / `matchs` (sinon la page retombe sur l'historique, résultats seuls) ;
   classements de groupes des éditions passées NON publiés (rien n'est recalculé dans la page) ; `tools/test_accueil_ui.js` et `tools/test_histoire_ui.js` échouent déjà sans ces
   changements avec les données du jour (première tuile de championnat sans fiche ouvrable / sélecteur `.hi-pal`), à reprendre séparément.
+
+## Portraits complémentaires des joueurs (13/12/2026)
+
+Accords écrits obtenus par le propriétaire (**`salimt/football-datasets`**, **LFP**, **Premier League / FPL**, **LaLiga**, **Lega Serie A**, **FotMob**) combinés au pont ouvert CC0 **Reep v1** (`reep.football`) pour combler les portraits manquants (4 585 joueurs sans photo au départ sur 20 722, soit 22,13 %) :
+- **`transfermarkt.py` (`REGLE = 3`)** : fusion non bloquante des 92 671 profils `salimt/football-datasets` (`charger_salimt`, `fusionner_salimt`, noms locaux `alt_name` pris en compte dans `relier()`).
+- **`photos_joueurs.py`** (appelé sans bloquer par `fiches_ligues.construire` et chaque lundi 7 h 15 UTC + dispatch par `photos_joueurs.yml` dans `donnees-football`) : collecte LFP (L1/L2 `ma-api.ligue1.fr` séquentiel keep-alive + 0,15 s, `ligue1.image/players/` hors maillots `image.mpg/`), Premier League (FPL, HEAD 200), LaLiga (clé Apim rafraîchie auto si 401/403, hors `/default/` et `/gk/`), Lega Serie A (Opta UUID Reep puis club prouvé + numéro + `nom_concorde`), sauvetage Transfermarkt/`salimt` via Reep, et CDN FotMob via Reep (HEAD 200). Produit `championnats/photos/{photos,etat,cache}.json`.
+- **Interface (`index.html`, `PH`, `photoComplement`, `pjTete`)** : priorité stricte `UEFA/CONCACAF/ESPN > Wikimedia Commons > API ligues (LFP / Premier League / LaLiga / Lega Serie A) > Transfermarkt > FotMob`, avec crédit exact affiché pour chaque source complémentaire.
 
 ## À vérifier à la reprise
 
