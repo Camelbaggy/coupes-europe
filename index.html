@@ -1246,17 +1246,25 @@
     .eq-d > summary:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     .eq-c > .comp-row { border-top: 1px solid var(--border); border-bottom: none; }
     .eq-d.n2 > .eq-c > .comp-row .menu-ligne { padding-left: 28px; } .eq-d.n3 > .eq-c > .comp-row .menu-ligne { padding-left: 36px; }
-    .eq-seg, .cl-types { display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
-    .eq-seg button, .cl-types button { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: none; color: var(--text-muted); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .eq-seg button[aria-selected="true"], .cl-types button[aria-selected="true"] { background: var(--accent-ucl); color: #fff; }
-    .cl-types { background: none; border: none; padding: 0; }
-    .cl-types button { background: var(--bg-card); border: 1px solid var(--border); }
-    .cl-types button[aria-selected="true"] { border-color: var(--accent-ucl); }
-    .cl-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
-    .cl-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--border); border-left: 4px solid var(--c-accent, var(--border));
-      background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent, var(--accent-ucl)) 14%, var(--bg-card)), var(--bg-card)); color: var(--text-main); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .cl-chip[aria-pressed="true"] { border-color: var(--c-accent, var(--accent-ucl)); box-shadow: 0 0 0 1px var(--c-accent, var(--accent-ucl)) inset; }
-    .cl-chip .eq-globe { width: 22px; height: 22px; }
+    /* Équipes | Classements : onglets soulignés, comme ceux des feuilles (club, match, compétition) */
+    .eq-seg { display: grid; grid-template-columns: 1fr 1fr; margin: 0 -16px 14px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+    .eq-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 10px 4px 9px; border: none;
+      border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--text-muted); font: inherit; font-weight: 600; font-size: 0.86rem; cursor: pointer; }
+    .eq-seg button svg { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .eq-seg button[aria-selected="true"] { color: var(--accent-ucl); border-bottom-color: var(--accent-ucl); }
+    .eq-seg button:focus-visible, .cl-types button:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    /* Sélections / Pays / Clubs : pastilles, comme Match complet / 1re / 2e mi-temps */
+    .cl-types { display: flex; gap: 6px; margin: 0 0 12px; }
+    .cl-types button { min-height: 36px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
+      font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .cl-types button[aria-selected="true"] { background: var(--accent-ucl); border-color: var(--accent-ucl); color: #0b0f17; }
+    .cl-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 12px; scrollbar-width: none; }
+    .cl-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 3px 13px 3px 4px; border-radius: 99px; border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text-muted); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .cl-chip[aria-pressed="true"] { color: var(--text-main); border-color: var(--c-accent, var(--accent-ucl));
+      background: color-mix(in srgb, var(--c-accent, var(--accent-ucl)) 16%, var(--bg-card)); }
+    .cl-chip:focus-visible { outline: 2px solid var(--c-accent, var(--accent-ucl)); outline-offset: 2px; }
+    .cl-chip .eq-globe { width: 26px; height: 26px; }
     .cl-rech { margin: 4px 0 10px; }
     .cl-table td.cl-r { width: 34px; font-weight: 700; text-align: center; }
     .cl-table td.cl-e { width: 30px; padding-left: 0; padding-right: 0; text-align: center; }
@@ -2680,8 +2688,11 @@
       return clCache[c.id];
     }
     function eqSegHtml() {
+      const ic = {
+        equipes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/></svg>',
+        classements: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>' };
       return `<div class="eq-seg" role="tablist" aria-label="Affichage">${[['equipes', 'Équipes'], ['classements', 'Classements']].map(([v, l]) =>
-        `<button type="button" role="tab" aria-selected="${eqVue === v}" onclick="eqChoisirVue('${v}')">${l}</button>`).join('')}</div>`;
+        `<button type="button" role="tab" aria-selected="${eqVue === v}" onclick="eqChoisirVue('${v}')">${ic[v]}${l}</button>`).join('')}</div>`;
     }
     function eqSyncUrl() {
       const u = new URL(location.href);
@@ -2755,7 +2766,7 @@
         ${extra ? `<td class="cl-s">${extra[1](l)}</td>` : ''}<td class="cl-p">${clNum(l.points, dec)}</td></tr>`).join('');
       const pub = d.publication ? `Publication du ${dateLongue(d.publication)}` : '';
       el.innerHTML = `<div class="section-header"><h2 class="section-title">${esc(c.titre)} ${infoBtn(esc(c.info) + `<br><br>Source : ${esc(c.source)}${pub ? ' · ' + esc(pub.toLowerCase()) : ''}.`, 'À propos de ce classement')}</h2><span class="section-sub">${esc(pub)}</span></div>
-        <div class="comp-rech cl-rech" role="search"><input type="search" id="cl-rech" placeholder="Filtrer le classement" aria-label="Filtrer le classement" autocomplete="off" value="${esc(clFiltre)}" oninput="clFiltrer(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); clFiltrer(''); this.value=''; }"></div>
+        <div class="comp-rech cl-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input type="search" id="cl-rech" placeholder="Filtrer le classement" aria-label="Filtrer le classement" autocomplete="off" value="${esc(clFiltre)}" oninput="clFiltrer(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); clFiltrer(''); this.value=''; }"></div>
         <div class="standings-card"><table class="standings-table cl-table"><thead><tr><th>#</th><th aria-label="Évolution"></th><th class="col-team">${c.type === 'clubs' ? 'Club' : c.type === 'pays' ? 'Pays' : 'Sélection'}</th>${extra ? `<th>${extra[0]}</th>` : ''}<th>Pts</th></tr></thead>
         <tbody>${lignes || `<tr><td colspan="5" class="empty-state">Aucune ligne ne correspond.</td></tr>`}</tbody></table></div>
         ${filtre.length > lim ? `<button type="button" class="pm-plus" onclick="clTout=true;clDessiner()">Afficher tout (${filtre.length})</button>` : ''}`;
