@@ -79,10 +79,32 @@ COMPETITIONS: Dict[str, Dict[str, Dict[str, Any]]] = {
         "nor": {"fm": [59], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "por": {"fm": [61], "besoins": {"xg"}},
         "ned": {"fm": [57], "besoins": {"xg"}},
+        "bl2": {"fm": [146], "s365": [26], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "sb": {"fm": [86], "s365": [18], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "ll2": {"fm": [140], "s365": [12], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "col": {"fm": [274], "besoins": {"xg"}},
+        "ecu": {"fm": [246], "s365": [5062], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "uru": {"fm": [161], "s365": [617], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "crc": {"fm": [121], "s365": [5056], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "hon": {"fm": [337], "s365": [5071], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "gua": {"fm": [336], "s365": [6211], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "rsa": {"fm": [537], "s365": [414], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "ksa": {"fm": [536], "s365": [649], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "jpn": {"fm": [223], "s365": [147], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "mar": {"s365": [557], "besoins": {"notes", "mi_temps", "xg"}},
+        "alg": {"s365": [560], "besoins": {"notes", "mi_temps", "xg"}},
+        "tun": {"s365": [554], "besoins": {"notes", "mi_temps", "xg"}},
+        "nzl": {"s365": [5830], "besoins": {"notes", "mi_temps", "xg"}},
+        "uae": {"s365": [549], "besoins": {"xg"}},
+        "qat": {"s365": [408], "besoins": {"xg"}},
     },
     "coupes": {
         "tdc": {"fm": [207], "lfp": 15, "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "cdf": {"fm": [134], "besoins": {"notes", "mi_temps", "xg"}},
+        "fac": {"fm": [132], "besoins": {"xg"}},
+        "dfb": {"fm": [209], "s365": [28], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "cit": {"fm": [141], "s365": [20], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "cdr": {"fm": [138], "s365": [13], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
     },
     "soirees": {
         "ucl": {"fm": [42, 10611], "besoins": {"xg"}},
@@ -1724,13 +1746,16 @@ def _appliquer_365scores(match: Dict[str, Any], gid: str, avec_mi_temps: bool = 
                 if not st_p or not st_p.get("minutes_played_official"):
                     continue
                 exts.append({
-                    "name": noms.get(mem.get("id"), ""),
+                    "name": noms.get(mem.get("id")) or str(mem.get("name") or ""),
                     "number": str(mem.get("jerseyNumber") or ""),
                     "side": side,
                     "stats": st_p,
                 })
         # Compléter seulement si le match n'avait pas encore de notes / notes_source
-        besoin_j = not any(p.get("rating") is not None for p in match["players"].values()) or match.get("flux") == "reduit"
+        besoin_j = not match.get("notes_source") and (
+            not any(p.get("rating") is not None for p in match["players"].values())
+            or match.get("flux") == "reduit"
+        )
         if besoin_j and exts:
             assoc = _associer_joueurs(match["players"], exts)
             if len(assoc) >= 10:
@@ -1739,6 +1764,8 @@ def _appliquer_365scores(match: Dict[str, Any], gid: str, avec_mi_temps: bool = 
                     for k_n, v_n in ex["stats"].items():
                         if k_n not in cur or cur[k_n] in (None, 0, 0.0) or k_n in ("xg", "xgot", "xa", "passes_short_completed", "recovered_ball", "key_passes", "tackles_won", "tackles"):
                             cur[k_n] = v_n
+                    if not match["players"][pid].get("minutes") and ex["stats"].get("minutes_played_official"):
+                        match["players"][pid]["minutes"] = ex["stats"]["minutes_played_official"]
                 match["notes_source"] = SOURCE_365
                 modifie = True
                 eu_joueurs = True
@@ -1830,7 +1857,7 @@ def _source_notes_intl(m: Dict[str, Any]) -> str:
         return "lfp"
     if ns == SOURCE_365:
         return "365scores"
-    return "espn" if m.get("espn_id") else "sdp" if m.get("sdp_id") else "uefa"
+    return "espn" if m.get("espn_id") else "fotmob" if m.get("fm_id") else "sdp" if m.get("sdp_id") else "uefa"
 
 
 def _recalculer_notes_liste(famille: str, matchs: List[Dict[str, Any]], comp_notes_ref: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -2477,6 +2504,113 @@ def _test() -> None:
                 os.environ.pop("GITHUB_OUTPUT", None)
             else:
                 os.environ["GITHUB_OUTPUT"] = ancien
+
+    # 8. Nouvelles compétitions + flux FotMob primaire (`mar`, `fm-123` sans `espn_id`) -> 365Scores -> notes internes
+    for k_ch in ("bl2", "sb", "ll2", "col", "ecu", "uru", "crc", "hon", "gua", "rsa", "ksa", "jpn", "mar", "alg", "tun", "nzl", "uae", "qat"):
+        assert k_ch in COMPETITIONS["championnats"], k_ch
+    for k_cp in ("fac", "dfb", "cit", "cdr"):
+        assert k_cp in COMPETITIONS["coupes"], k_cp
+
+    m_mar = {
+        "match_id": "fm-123", "fm_id": "123", "date": "2026-12-12", "finished": True, "flux": "reduit",
+        "home_team": {"name": "Wydad", "score": 2}, "away_team": {"name": "Raja", "score": 1},
+        "players": {}, "lineups": {}, "stats": {"all": [], "1st": [], "2nd": []}, "momentum": [],
+    }
+    cont_mar = {
+        "lineup": {
+            "homeTeam": {"id": 101, "starters": [{"id": 700 + i, "name": f"Wydad {i}", "shirtNumber": i + 1, "positionId": 11 if i == 0 else 50} for i in range(11)], "subs": []},
+            "awayTeam": {"id": 202, "starters": [{"id": 800 + i, "name": f"Raja {i}", "shirtNumber": i + 1, "positionId": 11 if i == 0 else 50} for i in range(11)], "subs": []},
+        },
+        "playerStats": {},
+        "matchFacts": {"events": {"events": [
+            {"type": "Goal", "time": 20, "isHome": True, "player": {"id": 710, "name": "Wydad 10"}},
+            {"type": "Goal", "time": 55, "isHome": False, "player": {"id": 810, "name": "Raja 10"}},
+            {"type": "Goal", "time": 75, "isHome": True, "player": {"id": 709, "name": "Wydad 9"}},
+        ]}},
+    }
+    assert _construire_compos_fotmob(m_mar, cont_mar)
+    assert len(m_mar["players"]) == 22 and "fm-700" in m_mar["players"]
+    assert besoins_match("championnats", "mar", m_mar) == {"notes", "mi_temps", "xg"}
+    assert _source_notes_intl(m_mar) == "fotmob"
+
+    fake_members = [{"id": 7000 + i, "name": f"Wydad {i}"} for i in range(11)] + [{"id": 8000 + i, "name": f"Raja {i}"} for i in range(11)]
+    fake_game = {
+        "game": {
+            "homeCompetitor": {
+                "id": 1,
+                "lineups": {"members": [
+                    {"id": 7000 + i, "jerseyNumber": i + 1, "stats": [
+                        {"type": 30, "value": "90"}, {"type": 19, "value": "25/30 (83%)"},
+                        {"type": 27, "value": "1" if i in (9, 10) else "0"}, {"type": 46, "value": "2"},
+                    ]} for i in range(11)
+                ]},
+            },
+            "awayCompetitor": {
+                "id": 2,
+                "lineups": {"members": [
+                    {"id": 8000 + i, "jerseyNumber": i + 1, "stats": [
+                        {"type": 30, "value": "90"}, {"type": 19, "value": "20/28 (71%)"},
+                        {"type": 27, "value": "1" if i == 10 else "0"},
+                    ]} for i in range(11)
+                ]},
+            },
+            "members": fake_members,
+        }
+    }
+    fake_stats_all = {"statistics": [
+        {"id": 10, "competitorId": 1, "value": "56%"}, {"id": 10, "competitorId": 2, "value": "44%"},
+        {"id": 76, "competitorId": 1, "value": "1.65"}, {"id": 76, "competitorId": 2, "value": "0.85"},
+    ]}
+    fake_stats_ht = {"statistics": [{"id": 3, "competitorId": 1, "value": "6"}, {"id": 3, "competitorId": 2, "value": "3"}]}
+
+    global _s365_get
+    ancien_s365_get = _s365_get
+
+    def _fake_s365_get(url: str) -> Optional[Dict[str, Any]]:
+        if "/web/games/results/" in url:
+            return {"games": [{
+                "id": 999123, "startTime": "2026-12-12T18:00:00Z",
+                "homeCompetitor": {"id": 1, "name": "Wydad", "symbolicName": "WAC", "score": 2},
+                "awayCompetitor": {"id": 2, "name": "Raja", "symbolicName": "RCA", "score": 1},
+            }]}
+        if "/web/game/?" in url:
+            return fake_game
+        if "/web/game/stats/" in url and "filterId=" in url:
+            return fake_stats_ht
+        if "/web/game/stats/" in url:
+            return fake_stats_all
+        return None
+
+    _S365_FIXTURES_MEM.pop(557, None)
+    _s365_get = _fake_s365_get
+    try:
+        bloc_mar: Dict[str, Any] = {"matches": [m_mar]}
+        cache_mar: Dict[str, Any] = {"fixtures": {}, "essais": {}}
+        bilan_mar = enrichir_matchs_jour("championnat", "mar", [m_mar], saison="2026-2027", bloc=bloc_mar, cache=cache_mar)
+        assert bilan_mar == {"traites": 1, "modifies": 1}, bilan_mar
+        assert m_mar["notes_source"] == SOURCE_365
+        assert m_mar["xg_source"] == SOURCE_365
+        assert m_mar["flux"] == "reduit"   # pas de momentum -> flux reduit conservé
+        assert m_mar["stats"]["1st"] and m_mar["stats"]["2nd"]
+        assert all(p["rating"] is not None for p in m_mar["players"].values())
+        assert bloc_mar.get("notes")
+        assert besoins_match("championnats", "mar", m_mar) == set()
+        assert "mar|fm-123" in cache_mar["essais"]
+
+        # Préservation d'une notes_source FotMob existante lors d'un passage 365Scores pour xG
+        m_bl2 = {
+            "match_id": "espn-bl2", "date": "2026-12-12", "finished": True, "flux": "reduit",
+            "notes_source": SOURCE_FOTMOB,
+            "home_team": {"name": "Wydad", "score": 2}, "away_team": {"name": "Raja", "score": 1},
+            "players": {"p1": {"id": "p1", "name": "Wydad 0", "number": "1", "team": "home", "minutes": 90, "stats": {}, "rating": None}},
+            "stats": {"all": [], "1st": [], "2nd": []}, "momentum": [],
+        }
+        _appliquer_365scores(m_bl2, "999123", avec_mi_temps=True)
+        assert m_bl2["notes_source"] == SOURCE_FOTMOB
+        assert _a_vrai_xg(m_bl2)
+    finally:
+        _s365_get = ancien_s365_get
+        _S365_FIXTURES_MEM.pop(557, None)
 
     print("[OK] enrichir_matchs : tests passés")
 

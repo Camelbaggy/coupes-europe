@@ -59,7 +59,12 @@ SOURCES_CREDITS: Dict[str, str] = {
 }
 SOURCES_LIGUES = ("lfp", "pl", "laliga", "seriea")
 ORDRE_REPLI = ("lfp", "pl", "laliga", "seriea", "tm", "fotmob")
-LIGUES_ORDRE = ("fl1", "fl2", "pl", "liga", "sa", "bl", "por", "ned", "bel", "tur", "aut", "gre", "nor")
+LIGUES_ORDRE = (
+    "fl1", "fl2", "pl", "liga", "sa", "bl", "por", "ned", "bel", "tur", "aut", "gre", "nor",
+    "eng2", "bl2", "sb", "ll2",
+    "bra", "arg", "col", "ecu", "uru", "mex", "mls", "crc", "hon", "gua",
+    "egy", "mar", "alg", "rsa", "tun", "ksa", "jpn", "kor", "uae", "qat", "ofcpl", "nzl",
+)
 
 LFP_BASE = "https://ma-api.ligue1.fr"
 FPL_BOOTSTRAP = "https://fantasy.premierleague.com/api/bootstrap-static/"
@@ -269,7 +274,7 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
 
     dc = os.path.join(donnees, "championnats", "clubs")
     for fn in sorted(os.listdir(dc)) if os.path.isdir(dc) else []:
-        if not fn.endswith(".json") or not fn.startswith("espn-"):
+        if not fn.endswith(".json") or not fn.startswith(("espn-", "fm-")):
             continue
         doc = _lire_json(os.path.join(dc, fn))
         cid = str(doc.get("id") or fn[:-5])
@@ -1476,19 +1481,25 @@ def _test() -> None:
                     {"id": "espn-2", "nom": "B", "naissance": "2001-01-01", "wd": {"qid": "Q2", "photo": {"url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/B.jpg/400px-B.jpg"}}},
                     {"id": "espn-3", "nom": "C", "naissance": "2002-01-01", "photo": "https://a.espncdn.com/i/c.png"},
                 ]})
+        _ecrire(os.path.join(tmp, "championnats", "clubs", "fm-517894.json"),
+                {"id": "fm-517894", "ligue": "egy", "effectif": [
+                    {"id": "fm-297554", "nom": "Ahmed El Shenawy", "naissance": "1991-05-14",
+                     "photo": "https://images.fotmob.com/image_resources/playerimages/297554.png"},
+                ]})
         _ecrire(os.path.join(tmp, "championnats", "transfermarkt", "liens.json"), {"q": {"Q1": "77"}, "j": {}})
         _ecrire(os.path.join(tmp, "championnats", "transfermarkt", "joueurs", f"{77 % 64:02d}.json"), {"77": {"photo": "https://img.a.transfermarkt.technology/portrait/header/77.jpg"}})
         lus = collecter_joueurs(tmp)
         by_id = {x["id"]: x for x in lus}
-        assert len(lus) == 3 and by_id["espn-1"]["tm_id"] == "77" and by_id["espn-1"]["tm_photo"].endswith("/77.jpg"), lus
+        assert len(lus) == 4 and by_id["espn-1"]["tm_id"] == "77" and by_id["espn-1"]["tm_photo"].endswith("/77.jpg"), lus
+        assert by_id["fm-297554"]["a_photo_prim"] and by_id["fm-297554"]["ligues"] == ["egy"], by_id["fm-297554"]
         assert not by_id["espn-1"]["a_photo"] and by_id["espn-2"]["a_photo"] and not by_id["espn-2"]["a_photo_prim"] and by_id["espn-3"]["a_photo_prim"]
         res_maj = mettre_a_jour(tmp, forcer=True, avec_reep=False, avec_lfp=False, avec_ligues=False)
         assert res_maj["ecrit"] and res_maj["dans_photos_json"] == 3, res_maj  # espn-1, 250001, espn-2
         ph_doc = _lire_json(os.path.join(tmp, DOSSIER, "photos.json"))
         et_doc = _lire_json(os.path.join(tmp, DOSSIER, "etat.json"))
         assert ph_doc["p"]["espn-1"][1] == "tm" and ph_doc["p"]["250001"][1] == "tm"
-        assert ph_doc["p"]["espn-2"][1] == "commons" and "espn-3" not in ph_doc["p"]
-        assert et_doc["avec_photo_avant"] == 2 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
+        assert ph_doc["p"]["espn-2"][1] == "commons" and "espn-3" not in ph_doc["p"] and "fm-297554" not in ph_doc["p"]
+        assert et_doc["avec_photo_avant"] == 3 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
 
     # 6. Compression table de préfixes `b` + suffixes `s` + déduplication Wikimedia + repli LFP sans DOB
     utm_q = "?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"

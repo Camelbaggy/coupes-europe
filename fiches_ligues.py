@@ -161,6 +161,8 @@ def stats_joueurs(matchs_detail: List[Dict[str, Any]], club: str, ligue: str) ->
 def correspondances(ancien: Dict[str, Any], pays: List[str]) -> Dict[str, Any]:
     """{espn_id brut: {uefa_id, preuve}} pour les clubs UEFA des pays donnés (codes UEFA : FRA, ENG, ESP, ITA, GER). Les
     correspondances déjà prouvées sont gardées ; seuls les clubs UEFA non rapprochés sont cherchés."""
+    if not pays:
+        return dict(ancien)
     idx = ligues._get(COUPES_PAGES + "clubs/index.json")[0] or {}
     connus = {v["uefa_id"] for v in ancien.values()}
     out = dict(ancien)
@@ -193,15 +195,16 @@ def correspondances(ancien: Dict[str, Any], pays: List[str]) -> Dict[str, Any]:
 # ------------------------------------------------------------------------------
 # Construction des fiches
 # ------------------------------------------------------------------------------
-CLUB_ENCYCLO_CLES = ("wikidata", "wikipedia", "entraineur", "histoire", "championnat_hist")
+CLUB_ENCYCLO_CLES = ("wikidata", "wikipedia", "entraineur", "fm_entraineur", "histoire", "championnat_hist")
 JOUEUR_ENCYCLO_CLES = ("wd", "wp")
 
 
 def _lire_club_git(donnees: str, ref: str, cid: str) -> Dict[str, Any]:
     """Lit une ancienne fiche club depuis `ref` git sans modifier l'espace de travail."""
+    fn = f"{cid}.json" if str(cid).startswith(("espn-", "fm-")) else f"espn-{cid}.json"
     try:
         out = subprocess.check_output(
-            ["git", "-C", donnees, "show", f"{ref}:championnats/clubs/espn-{cid}.json"],
+            ["git", "-C", donnees, "show", f"{ref}:championnats/clubs/{fn}"],
             stderr=subprocess.DEVNULL,
         )
         d = json.loads(out.decode("utf-8"))
@@ -210,11 +213,12 @@ def _lire_club_git(donnees: str, ref: str, cid: str) -> Dict[str, Any]:
         return {}
 
 
-def _restaurer_anciens(donnees: str, anciens: Dict[str, Dict[str, Any]], ref: str) -> int:
+def _restaurer_anciens(donnees: str, anciens: Dict[str, Dict[str, Any]], ref: str, pref: str = "espn-") -> int:
     """Comble dans `anciens` les champs encyclopédiques perdus depuis `ref`."""
     rest = 0
     for cid, cur in list(anciens.items()):
-        old = _lire_club_git(donnees, ref, cid)
+        full_cid = cur.get("id") or (cid if str(cid).startswith(("espn-", "fm-")) else f"{pref}{cid}")
+        old = _lire_club_git(donnees, ref, full_cid)
         if not old:
             continue
         mod = False
@@ -272,23 +276,35 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
     base = os.path.join(donnees, "championnats", "clubs")
     corr_chemin = os.path.join(base, "correspondances.json")
     corr = _lire(corr_chemin) or {}
-    try:
-        corr = correspondances(corr, [ligues.LIGUES[lg]["country"] for lg in ligues_demandees])
-        _ecrire(corr_chemin, corr)
-    except Exception as e:   # jamais bloquant
-        print(f"[WARN] correspondances UEFA non mises à jour : {e}")
+    pays_uefa = sorted({
+        ligues.LIGUES[lg]["country"]
+        for lg in ligues_demandees
+        if not ligues.est_fotmob(lg) and ligues.LIGUES.get(lg, {}).get("confederation", "UEFA") == "UEFA"
+    })
+    if pays_uefa:
+        try:
+            corr = correspondances(corr, pays_uefa)
+            _ecrire(corr_chemin, corr)
+        except Exception as e:   # jamais bloquant
+            print(f"[WARN] correspondances UEFA non mises à jour : {e}")
     qid_cache = _lire(os.path.join(base, "wiki_qid.json")) or {}
     liens_hist = _lire(os.path.join(base, "liens_historique.json")) or {}
     index = (_lire(os.path.join(base, "index.json")) or {}).get("clubs") or []
     index = [c for c in index if c.get("ligue") not in ligues_demandees]
     for lg in ligues_demandees:
         meta = ligues.LIGUES[lg]
+        est_fm = ligues.est_fotmob(lg)
+        pref = ligues.prefixe_id(lg)
         annee, lib_lg = run_ligues.saison_de(jour_paris, lg), run_ligues.libelle_saison(run_ligues.saison_de(jour_paris, lg), lg)
         dossier = os.path.join(donnees, "championnats", lg, lib_lg)
         calendrier = run_ligues.matchs_saison(lg, annee)
-        clubs = run_ligues._CLUBS.get(lg) or {}
+        clubs_bruts = run_ligues._CLUBS.get(lg) or {}
+        clubs = {
+            str(k).removeprefix("espn-").removeprefix("fm-"): v
+            for k, v in clubs_bruts.items()
+        }
         if not calendrier or not clubs:
-            print(f"[WARN] {lg} : calendrier ou classement ESPN illisible, fiches inchangées")
+            print(f"[WARN] {lg} : calendrier ou classement {'FotMob' if est_fm else 'ESPN'} illisible, fiches inchangées")
             index += [c for c in ((_lire(os.path.join(base, "index.json")) or {}).get("clubs") or []) if c.get("ligue") == lg]
             continue
         journees_doc = _lire(os.path.join(dossier, "journees.json")) or {}
@@ -299,29 +315,35 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f):
                 jours.add(f[:10])
                 for m in ((_lire(os.path.join(dossier, f)) or {}).get("competitions") or {}).get(lg, {}).get("matches") or []:
-                    details[m["espn_id"]] = m
-        rang = {r["team_id"]: r for r in clubs.values()}
+                    mid = str(m.get("espn_id") or m.get("fm_id") or "")
+                    if mid:
+                        details[mid] = m
+        rang = {r.get("team_id") or f"{pref}{k}": r for k, r in clubs.items()}
         fiches = {}
+        source_ligue = "FotMob" if est_fm else "ESPN"
         for cid, row in clubs.items():
-            club = f"espn-{cid}"
+            club = f"{pref}{cid}"
             mes = [m for m in calendrier if cid in (m["home"], m["away"])]
-            det = [details[m["espn_id"]] for m in mes if m["espn_id"] in details]
+            det = [details[mid] for m in mes for mid in (str(m.get("espn_id") or m.get("fm_id") or ""),) if mid in details]
             liste = []
             for m in mes:
+                mid = str(m.get("espn_id") or m.get("fm_id") or "")
                 dom = m["home"] == cid
                 adv_id = m["away"] if dom else m["home"]
                 adv = clubs.get(adv_id, {})
                 jour = classement_ligue.jour_paris(m["date_utc"])
-                x = {"match_id": f"espn-{m['espn_id']}", "date": jour, "heure_utc": m["date_utc"], "comp": lg, "stage": "league",
-                     "tour": f"Journée {journees[m['espn_id']]}" if journees.get(m["espn_id"]) else "Journée",
-                     "journee": f"J {journees[m['espn_id']]}" if journees.get(m["espn_id"]) else "",
-                     "domicile": dom, "adversaire": {"id": f"espn-{adv_id}", "nom": adv.get("team") or "?", "logo": adv.get("logo", ""),
+                j_num = journees.get(mid) or m.get("journee")
+                match_id = m.get("id") or f"{pref}{mid}"
+                x = {"match_id": match_id, "date": jour, "heure_utc": m["date_utc"], "comp": lg, "stage": "league",
+                     "tour": f"Journée {j_num}" if j_num else "Journée",
+                     "journee": f"J {j_num}" if j_num else "",
+                     "domicile": dom, "adversaire": {"id": f"{pref}{adv_id}", "nom": adv.get("team") or "?", "logo": adv.get("logo", ""),
                                                      "pays": meta["country"], "drapeau": FLAG_CODES.get(meta["country"], "")},
                      "statut": "Terminé" if m.get("score") else "À venir"}
                 if m.get("score"):
                     p, c = (m["score"][0], m["score"][1]) if dom else (m["score"][1], m["score"][0])
                     x.update(pour=p, contre=c, resultat=resultat(p, c))
-                    if jour in jours and m["espn_id"] in details:
+                    if jour in jours and mid in details:
                         x["soiree"] = jour
                 liste.append(x)
             liste.sort(key=lambda x: x["heure_utc"])
@@ -333,7 +355,8 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             maillots_d = Counter(m["home_team"].get("shirt_color") for m in dom_det if m["home_team"].get("shirt_color"))
             maillots_e = Counter(m["away_team"].get("shirt_color") for m in det if m["away_team"]["id"] == club and m["away_team"].get("shirt_color"))
             st = stats_club(det, club)
-            f = {"id": club, "espn_id": cid, "nom": row.get("team"), "nom_officiel": row.get("team"), "nom_court": row.get("short_name"),
+            f = {"id": club, **({"fm_id": cid} if est_fm else {"espn_id": cid}),
+                 "nom": row.get("team"), "nom_officiel": row.get("team"), "nom_court": row.get("short_name"),
                  "pays": meta["country_name"], "code_pays": meta["country"], "drapeau": FLAG_CODES.get(meta["country"], ""),
                  "francais": meta["country"] == "FRA", "ligue": lg, "competitions": [lg], "saison_label": lib_lg,
                  "logos": {"70": row.get("logo", ""), "240": row.get("logo", "")},
@@ -341,26 +364,28 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                             "prochain": futurs[0]["match_id"] if futurs else None},
                  "rang": [{"comp": lg, "rang": r.get("rank"), "points": r.get("points"), "joues": r.get("played"), "v": r.get("won"),
                            "n": r.get("drawn"), "d": r.get("lost"), "bp": r.get("gf"), "bc": r.get("ga"), "diff": r.get("gd"),
-                           "zone_libelle": r.get("zone_libelle"), "source": "ESPN"}] if r else [],
+                           "zone_libelle": r.get("zone_libelle"), "source": source_ligue}] if r else [],
                  "stats": {lg: st} if st else {}, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ")}
             if stades:
-                f["stade"] = {"nom": stades.most_common(1)[0][0], "source": "ESPN",
+                f["stade"] = {"nom": stades.most_common(1)[0][0], "source": source_ligue,
                               **({"autres_stades": [s for s, _ in stades.most_common()[1:]]} if len(stades) > 1 else {})}
             if maillots_d:
-                coul = {"principale": maillots_d.most_common(1)[0][0], "source": "maillots_espn", "nb_matchs": maillots_d.most_common(1)[0][1]}
+                coul = {"principale": maillots_d.most_common(1)[0][0],
+                        "source": "maillots_fotmob" if est_fm else "maillots_espn",
+                        "nb_matchs": maillots_d.most_common(1)[0][1]}
                 sec = [c for c, _ in maillots_e.most_common() if c != coul["principale"]]
                 if sec:
                     coul["secondaire"] = sec[0]
                 f["couleurs"] = coul
-            if cid in corr:
+            if not est_fm and cid in corr:
                 f["uefa_id"] = corr[cid]["uefa_id"]
-            # Effectif : ESPN (identité) + stats calculées sur les matchs collectés
+            # Effectif : ESPN ou FotMob (identité) + stats calculées sur les matchs collectés
             js = stats_joueurs(det, club, lg)
             eff = []
             roster = ligues.effectif(lg, cid) if avec_effectifs else {}
             vus = set()
             for aid, a in roster.items():
-                pid = f"espn-{aid}"
+                pid = str(a["id"]) if str(a.get("id") or "").startswith(("espn-", "fm-")) else f"{pref}{aid}"
                 vus.add(pid)
                 cit = a.get("citizenshipCountry") or {}
                 code = (cit.get("abbreviation") or "").upper()
@@ -382,14 +407,26 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                             "drapeau": p.get("flag"), "photo": p.get("photo", ""), "joue": True, "parti": True,
                             "stats": {lg: j["stats"]}, "matchs": j["matchs"]})
             f["effectif"] = [{k: v for k, v in e.items() if v not in (None, "")} for e in eff]
+            if est_fm:
+                import fotmob_ligues
+                meta_fm = fotmob_ligues.meta_equipe(cid)
+                if meta_fm.get("coach"):
+                    f["fm_entraineur"] = meta_fm["coach"]
+                if not f.get("stade") and meta_fm.get("stade"):
+                    f["stade"] = {"nom": meta_fm["stade"], "source": "FotMob"}
+                if lg == "ofcpl" and meta_fm.get("country"):
+                    code_p = fotmob_ligues._resoudre_code_pays(meta_fm["country"], meta_fm["country"])
+                    if code_p in FLAG_CODES:
+                        f["code_pays"] = code_p
+                        f["drapeau"] = FLAG_CODES[code_p]
             fiches[cid] = f
         # Moyenne du championnat (valeurs par match des clubs ayant joué)
         pms = [f["stats"][lg]["par_match"] for f in fiches.values() if f["stats"]]
         moy = {k: round(sum(p.get(k, 0) for p in pms) / len(pms), 2) for k in {k for p in pms for k in p}} if pms else {}
         # Encyclopédie (Wikidata / Wikipédia) et historique européen : jamais bloquants (encyclo_ligues.py)
-        anciens = {cid: _lire(os.path.join(base, f"espn-{cid}.json")) or {} for cid in fiches}
+        anciens = {cid: _lire(os.path.join(base, f"{pref}{cid}.json")) or {} for cid in fiches}
         if restaurer_encyclo:
-            nb_r = _restaurer_anciens(donnees, anciens, restaurer_encyclo)
+            nb_r = _restaurer_anciens(donnees, anciens, restaurer_encyclo, pref=pref)
             if nb_r:
                 print(f"[RESTAURER] {meta['name']} : {nb_r} fiche(s) complétées depuis {restaurer_encyclo}")
         if avec_encyclo:
@@ -442,10 +479,10 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         for cid, f in fiches.items():
             if f["stats"]:
                 f["stats"][lg]["moyenne_competition"] = {"valeurs": moy, "clubs": len(pms), "maj": maintenant.date().isoformat()}
-            _ecrire(os.path.join(base, f"espn-{cid}.json"), f)
+            _ecrire(os.path.join(base, f"{pref}{cid}.json"), f)
             index.append({"id": f["id"], "nom": f["nom"], "nom_court": f["nom_court"], "pays": f["pays"], "code_pays": f["code_pays"],
                           "drapeau": f["drapeau"], "francais": f["francais"], "ligue": lg, "logos": f["logos"],
-                          "competitions": [lg], "fichier": f"championnats/clubs/espn-{cid}.json",
+                          "competitions": [lg], "fichier": f"championnats/clubs/{pref}{cid}.json",
                           **({"uefa_id": f["uefa_id"]} if f.get("uefa_id") else {}),
                           # id UEFA lu dans Wikidata (P7361 unique, encyclo_ligues) : sert au parcours européen du classement
                           # (clubs/europe.json), jamais à la fusion des fiches (réservée à la correspondance prouvée `uefa_id`)
@@ -455,30 +492,33 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         print(f"[FICHES] {meta['name']} : {len(fiches)} fiches, {sum(1 for f in fiches.values() if f.get('uefa_id'))} rapprochée(s) d'une fiche UEFA")
     try:   # historique : clubs passés dans un autre championnat (relégués…) reliés à leur fiche, quel que soit leur championnat actuel
         par_qid: Dict[str, Optional[str]] = {}
-        for nom in sorted(os.listdir(base)):
-            if nom.startswith("espn-") and nom.endswith(".json"):
-                q = ((_lire(os.path.join(base, nom)) or {}).get("wikidata") or {}).get("qid")
-                if q:
-                    cid = nom[5:-5]
-                    par_qid[q] = cid if par_qid.get(q, cid) == cid else None
+        fichiers: Dict[str, Dict[str, Any]] = {}
+        if os.path.isdir(base):
+            for nom in sorted(os.listdir(base)):
+                if nom.startswith(("espn-", "fm-")) and nom.endswith(".json"):
+                    full_cid = nom[:-5]
+                    f_doc = _lire(os.path.join(base, nom)) or {}
+                    fichiers[full_cid] = f_doc
+                    q = (f_doc.get("wikidata") or {}).get("qid")
+                    if q:
+                        par_qid[q] = full_cid if par_qid.get(q, full_cid) == full_cid else None
         dh = os.path.join(donnees, "championnats", "historique")
         hists = {nom[:-5]: _lire(os.path.join(dh, nom)) or {} for nom in sorted(os.listdir(dh))
                  if nom.endswith(".json") and nom != "index.json"} if os.path.isdir(dh) else {}
         n = encyclo_ligues.liens_toutes_ligues(hists, qid_cache, par_qid, liens_hist)
         print(f"[HISTORIQUE] {n} lien(s) vers la fiche d'un club d'un autre championnat")
         # parcours de chaque club dans TOUS les championnats (club relégué : ses saisons dans la division supérieure aussi)
-        fichiers = {nom[5:-5]: _lire(os.path.join(base, nom)) or {} for nom in sorted(os.listdir(base)) if nom.startswith("espn-") and nom.endswith(".json")}
         tous = encyclo_ligues.parcours_toutes_ligues(fichiers, hists, qid_cache, list(ligues.LIGUES))
         n2 = 0
-        for cid, f in fichiers.items():
-            p = tous.get(cid) or []
+        for full_cid, f in fichiers.items():
+            p = tous.get(full_cid) or []
             if p == (f.get("championnats_hist") or []) or (not p and "championnats_hist" not in f):
                 continue
             if p:
                 f["championnats_hist"] = p
             else:
                 f.pop("championnats_hist", None)
-            _ecrire(os.path.join(base, f"espn-{cid}.json"), f)
+            _ecrire(os.path.join(base, f"{full_cid}.json"), f)
             n2 += 1
         print(f"[HISTORIQUE] {sum(1 for p in tous.values() if len(p) > 1)} club(s) passés par plusieurs championnats ; {n2} fiche(s) réécrite(s)")
     except Exception as e:
@@ -537,14 +577,18 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
     des fiches (championnat : `championnats_hist` + parcours européen ; club des coupes d'Europe seul : parcours européen). Un élément
     porté par deux fiches = aucun rapprochement. Fiche réécrite seulement si un palmarès change."""
     racine = os.path.dirname(os.path.abspath(__file__))
-    fichiers = {nom[5:-5]: _lire(os.path.join(base, nom)) or {} for nom in sorted(os.listdir(base)) if nom.startswith("espn-") and nom.endswith(".json")}
+    fichiers = {
+        nom[:-5]: _lire(os.path.join(base, nom)) or {}
+        for nom in (sorted(os.listdir(base)) if os.path.isdir(base) else [])
+        if nom.startswith(("espn-", "fm-")) and nom.endswith(".json")
+    }
     par_qid: Dict[str, Optional[Dict[str, Any]]] = {}
 
     def ajouter(q: Optional[str], v: Dict[str, Any]) -> None:
         if q:
             par_qid[q] = v if q not in par_qid else None
-    for cid, f in fichiers.items():
-        ajouter((f.get("wikidata") or {}).get("qid"), {"id": f.get("id") or f"espn-{cid}", "nom": f.get("nom"), "champ": f.get("championnats_hist") or [],
+    for full_cid, f in fichiers.items():
+        ajouter((f.get("wikidata") or {}).get("qid"), {"id": f.get("id") or full_cid, "nom": f.get("nom"), "champ": f.get("championnats_hist") or [],
                                                       "histoire": f.get("histoire")})
     deja = {(v or {}).get("histoire", {}).get("uefa_id") for v in par_qid.values() if v and v.get("histoire")}
     for c in (_lire(os.path.join(racine, "clubs", "index.json")) or {}).get("clubs") or []:
@@ -567,7 +611,7 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
         print(f"[WARN] palmarès des finales illisible : {ex}")
         autres = {}
     n = {"joueurs": 0, "titres": 0, "fiches": 0}
-    for cid, f in fichiers.items():
+    for full_cid, f in fichiers.items():
         moi = (f.get("wikidata") or {}).get("qid")
         change = False
         for j in f.get("effectif") or []:
@@ -586,7 +630,7 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
                 else:
                     j.pop("palm", None)
         if change:
-            _ecrire(os.path.join(base, f"espn-{cid}.json"), f)
+            _ecrire(os.path.join(base, f"{full_cid}.json"), f)
             n["fiches"] += 1
     try:
         finales_wiki.relier_fiches(donnees, {q: v["id"] for q, v in par_qid.items() if v})   # clubs cliquables des palmarès Wikipédia
@@ -596,6 +640,8 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
 
 
 def _test() -> None:
+    import tempfile
+
     def m(h, a, sh, sa, stats, players=None):
         return {"finished": True, "home_team": {"id": h, "score": sh, "name": h}, "away_team": {"id": a, "score": sa, "name": a},
                 "stats": {"all": stats}, "players": players or {}, "date": "2026-11-01", "date_utc": "2026-11-01T20:00Z", "match_id": "x"}
@@ -615,13 +661,123 @@ def _test() -> None:
     assert jb["p2"]["stats"]["goals_conceded"] == 2 and "clean_sheet" not in jb["p2"]["stats"]
     assert resultat(1, 1) == "N" and resultat(0, 2) == "D"
     f_anc = {"177": {"wikidata": {"qid": "Q177"}, "wikipedia": {"extrait": "FC Metz"}, "entraineur": "S. Le Mignan",
-                     "histoire": {"uefa_id": "1"}, "championnat_hist": [{"s": "2024"}],
+                     "fm_entraineur": "Coach FM", "histoire": {"uefa_id": "1"}, "championnat_hist": [{"s": "2024"}],
                      "effectif": [{"id": "espn-163924", "wd": {"qid": "Q3274491", "photo": {"url": "https://commons/sav.png"}}, "wp": {"titre": "Sav"}}]}}
     f_nouv = {"177": {"id": "espn-177", "effectif": [{"id": "espn-163924", "nom": "Téji Savanier"}]}}
     _preserver_encyclo(f_nouv, f_anc)
     assert f_nouv["177"]["wikidata"]["qid"] == "Q177" and f_nouv["177"]["entraineur"] == "S. Le Mignan"
+    assert f_nouv["177"]["fm_entraineur"] == "Coach FM"
     assert f_nouv["177"]["effectif"][0]["wd"]["photo"]["url"] == "https://commons/sav.png"
     assert f_nouv["177"]["effectif"][0]["wp"]["titre"] == "Sav"
+
+    # Coexistence sans collision espn-/fm- + construire FotMob (`egy`, `ofcpl`) + palmares_effectifs
+    import fotmob_ligues
+    import run_ligues
+    ancien_get = ligues._get
+    ancien_eff = ligues.effectif
+    ancien_meta = fotmob_ligues.meta_equipe
+    ancien_ms = run_ligues.matchs_saison
+    ancien_clubs = dict(run_ligues._CLUBS)
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = os.path.join(tmp, "championnats", "clubs")
+            os.makedirs(base, exist_ok=True)
+            # Fiche ESPN avec le même id numérique 517894 que Pyramids FC (FotMob)
+            _ecrire(os.path.join(base, "espn-517894.json"), {
+                "id": "espn-517894", "espn_id": "517894", "nom": "Club ESPN 517894", "ligue": "fl1",
+                "wikidata": {"qid": "Q9001"},
+                "championnats_hist": [{"ligue": "fl1", "nom": "Ligue 1", "saisons": [["2025-26", 1, 18, 80]]}],
+                "effectif": [{"id": "espn-1", "nom": "Joueur ESPN", "joue": True,
+                              "wd": {"qid": "Q11", "carriere": [{"club": "Pyramids", "qid": "Q9002", "debut": 2024, "fin": 2026}]}}],
+            })
+            # Dossiers journée + historique pour `egy` et `ofcpl`
+            for lg_t, s_lib, mid_t in (("egy", "2026-27", "7001"), ("ofcpl", "2026", "7002")):
+                dos_t = os.path.join(tmp, "championnats", lg_t, s_lib)
+                _ecrire(os.path.join(dos_t, "journees.json"), {"journees": {mid_t: 3}})
+                _ecrire(os.path.join(dos_t, "2026-10-01.json"), {
+                    "competitions": {lg_t: {"matches": [{
+                        "match_id": f"fm-{mid_t}", "fm_id": mid_t, "finished": True, "date": "2026-10-01",
+                        "date_utc": "2026-10-01T18:00Z", "venue": "",
+                        "home_team": {"id": "fm-517894" if lg_t == "egy" else "fm-1896044", "score": 2, "shirt_color": "#112233"},
+                        "away_team": {"id": "fm-999", "score": 0, "shirt_color": "#ffffff"},
+                        "stats": {"all": [{"key": "attempts", "home": 12, "away": 5}]},
+                        "players": {"fm-297554": {"team": "home", "minutes": 90, "starter": True, "pos": "GOALKEEPER", "rating": 7.4,
+                                                  "stats": {"saves": 3, "goals_conceded": 0, "clean_sheet": 1}}},
+                    }]}}
+                })
+            # Ancienne fiche FotMob avec wikidata pour tester la conservation et palmares_effectifs sans collision
+            _ecrire(os.path.join(base, "fm-517894.json"), {
+                "id": "fm-517894", "fm_id": "517894", "nom": "Pyramids FC", "ligue": "egy",
+                "wikidata": {"qid": "Q9002"},
+                "championnat_hist": [{"ligue": "egy", "nom": "Premier League", "saisons": [["2025-26", 1, 18, 79]]}],
+            })
+            _ecrire(os.path.join(tmp, "championnats", "historique", "egy.json"), {
+                "ligue": "egy", "nom": "Premier League",
+                "saisons": {"2025-26": {"source": "FotMob", "statut": "ok", "rows": [{"rang": 1, "club": "Pyramids FC", "fm_id": "517894", "pts": 79}]}},
+            })
+            _ecrire(os.path.join(tmp, "championnats", "historique", "fl1.json"), {
+                "ligue": "fl1", "nom": "Ligue 1",
+                "saisons": {"2025-26": {"source": "ESPN", "statut": "ok", "rows": [{"rang": 1, "club": "Club ESPN 517894", "espn_id": "517894", "pts": 80}]}},
+            })
+
+            ligues._get = lambda url: ({"clubs": []}, "ok")
+            run_ligues._CLUBS["egy"] = {
+                "fm-517894": {"team_id": "fm-517894", "team": "Pyramids FC", "short_name": "Pyramids", "logo": "https://fm/517894.png",
+                              "rank": 1, "points": 30, "played": 10, "won": 10, "drawn": 0, "lost": 0, "gf": 23, "ga": 4, "gd": "+19"},
+            }
+            run_ligues._CLUBS["ofcpl"] = {
+                "1896044": {"team_id": "fm-1896044", "team": "Bula FC", "short_name": "Bula", "logo": "https://fm/1896044.png",
+                            "rank": 1, "points": 9, "played": 3, "won": 3, "drawn": 0, "lost": 0, "gf": 6, "ga": 1, "gd": "+5"},
+            }
+            run_ligues.matchs_saison = lambda lg, an: [{
+                "id": "fm-7001" if lg == "egy" else "fm-7002",
+                "fm_id": "7001" if lg == "egy" else "7002",
+                "home": "517894" if lg == "egy" else "1896044",
+                "away": "999",
+                "date_utc": "2026-10-01T18:00Z",
+                "score": (2, 0),
+            }]
+            ligues.effectif = lambda lg, cid: {
+                "297554": {"id": "fm-297554", "displayName": "Ahmed El Shenawy", "lastName": "El Shenawy",
+                           "position": {"name": "Goalkeeper"}, "jersey": "1", "age": 35, "dateOfBirth": "1991-05-14",
+                           "citizenship": "Egypt", "citizenshipCountry": {"abbreviation": "EGY"},
+                           "headshot": {"href": "https://images.fotmob.com/image_resources/playerimages/297554.png"}},
+            }
+            fotmob_ligues.meta_equipe = lambda cid: {
+                "517894": {"coach": "Rhulani Mokwena", "country": "EGY", "stade": "30 June Air Defence Stadium"},
+                "1896044": {"coach": "Coach Fiji", "country": "FJI", "stade": "HFC Bank Stadium"},
+            }.get(str(cid).removeprefix("fm-"), {})
+
+            res_c = construire(tmp, ["egy", "ofcpl"], avec_effectifs=True, avec_encyclo=False)
+            assert res_c["clubs"] == 2, res_c
+            f_pyr = _lire(os.path.join(base, "fm-517894.json"))
+            f_espn = _lire(os.path.join(base, "espn-517894.json"))
+            f_bula = _lire(os.path.join(base, "fm-1896044.json"))
+            assert f_pyr and f_pyr["id"] == "fm-517894" and f_pyr["fm_id"] == "517894" and "espn_id" not in f_pyr, f_pyr
+            assert f_pyr["fm_entraineur"] == "Rhulani Mokwena"
+            assert f_pyr["stade"] == {"nom": "30 June Air Defence Stadium", "source": "FotMob"}
+            assert f_pyr["rang"][0]["source"] == "FotMob"
+            assert f_pyr["saison"]["matchs"][0]["match_id"] == "fm-7001" and f_pyr["saison"]["matchs"][0]["journee"] == "J 3"
+            assert f_pyr["effectif"][0]["id"] == "fm-297554" and f_pyr["effectif"][0]["joue"] is True
+            assert f_espn and f_espn["espn_id"] == "517894" and "fm_id" not in f_espn
+            assert f_bula["code_pays"] == "FIJ" and f_bula["drapeau"] == "fj", f_bula
+
+            # `palmares_effectifs` avec `fm-517894` et `espn-517894` sans collision
+            f_pyr["effectif"][0]["wd"] = {"qid": "Q22", "carriere": [{"club": "Club ESPN", "qid": "Q9001", "debut": 2025, "fin": 2026}]}
+            _ecrire(os.path.join(base, "fm-517894.json"), f_pyr)
+            palm_res = palmares_effectifs(tmp, base, 2026)
+            assert palm_res["joueurs"] == 2 and palm_res["titres"] == 2, palm_res
+            f_pyr2 = _lire(os.path.join(base, "fm-517894.json"))
+            f_espn2 = _lire(os.path.join(base, "espn-517894.json"))
+            assert f_pyr2["effectif"][0]["palm"]["fiches"]["Q9001"] == "espn-517894", f_pyr2["effectif"][0]
+            assert f_espn2["effectif"][0]["palm"]["fiches"]["Q9002"] == "fm-517894", f_espn2["effectif"][0]
+    finally:
+        ligues._get = ancien_get
+        ligues.effectif = ancien_eff
+        fotmob_ligues.meta_equipe = ancien_meta
+        run_ligues.matchs_saison = ancien_ms
+        run_ligues._CLUBS.clear()
+        run_ligues._CLUBS.update(ancien_clubs)
     print("[OK] fiches_ligues : tests passés")
 
 

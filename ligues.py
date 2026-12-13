@@ -42,43 +42,96 @@ SOURCE = "ESPN (Opta)"
 PAUSE_S = 0.25                  # entre deux requêtes ESPN (politesse ; ~35 requêtes par match)
 
 LIGUES: Dict[str, Dict[str, Any]] = {
-    "fl1": {"slug": "fra.1", "name": "Ligue 1", "short_name": "L1", "country": "FRA", "country_name": "France"},
-    "pl": {"slug": "eng.1", "name": "Premier League", "short_name": "PL", "country": "ENG", "country_name": "Angleterre"},
-    "liga": {"slug": "esp.1", "name": "Liga", "short_name": "Liga", "country": "ESP", "country_name": "Espagne"},
-    "sa": {"slug": "ita.1", "name": "Serie A", "short_name": "SA", "country": "ITA", "country_name": "Italie"},
-    "bl": {"slug": "ger.1", "name": "Bundesliga", "short_name": "BL", "country": "GER", "country_name": "Allemagne"},
+    "fl1": {"slug": "fra.1", "name": "Ligue 1", "short_name": "L1", "country": "FRA", "country_name": "France", "confederation": "UEFA"},
+    "pl": {"slug": "eng.1", "name": "Premier League", "short_name": "PL", "country": "ENG", "country_name": "Angleterre", "confederation": "UEFA"},
+    "liga": {"slug": "esp.1", "name": "Liga", "short_name": "Liga", "country": "ESP", "country_name": "Espagne", "confederation": "UEFA"},
+    "sa": {"slug": "ita.1", "name": "Serie A", "short_name": "SA", "country": "ITA", "country_name": "Italie", "confederation": "UEFA"},
+    "bl": {"slug": "ger.1", "name": "Bundesliga", "short_name": "BL", "country": "GER", "country_name": "Allemagne", "confederation": "UEFA"},
     # Ligue 2 (décision du propriétaire du 26/11/2026) : ESPN ne publie que les actions clés (buts, cartons, remplacements :
     # 15-22 par match, mesuré sur 7 matchs de novembre 2026), ~33 stats d'équipe sans xG et ~12 stats par joueur. `flux` =
     # « reduit » : ni momentum, ni stats par mi-temps, ni notes (des valeurs calculées sur ces données seraient fausses).
-    "fl2": {"slug": "fra.2", "name": "Ligue 2", "short_name": "L2", "country": "FRA", "country_name": "France", "flux": "reduit"},
+    "fl2": {"slug": "fra.2", "name": "Ligue 2", "short_name": "L2", "country": "FRA", "country_name": "France", "confederation": "UEFA", "flux": "reduit"},
 }
 # Championnats SECONDAIRES (décision du 26/11/2026 : championnats hors big 5 représentés en LDC 2026-27 ; mesuré le 26/11/2026) :
 # Portugal et Pays-Bas = flux Opta complet SANS xG ; Belgique, Turquie, Autriche, Grèce, Norvège = actions clés seulement (« reduit »).
 # Pas chez ESPN : Slovaquie, Ukraine, Azerbaïdjan (HTTP 400) ; Tchéquie (`cze.1` vide). Norvège : saison sur l'année civile.
 LIGUES.update({
-    "por": {"slug": "por.1", "name": "Liga Portugal", "short_name": "POR", "country": "POR", "country_name": "Portugal"},
-    "ned": {"slug": "ned.1", "name": "Eredivisie", "short_name": "NED", "country": "NED", "country_name": "Pays-Bas"},
-    "bel": {"slug": "bel.1", "name": "Pro League", "short_name": "BEL", "country": "BEL", "country_name": "Belgique", "flux": "reduit"},
-    "tur": {"slug": "tur.1", "name": "Süper Lig", "short_name": "TUR", "country": "TUR", "country_name": "Turquie", "flux": "reduit"},
+    "por": {"slug": "por.1", "name": "Liga Portugal", "short_name": "POR", "country": "POR", "country_name": "Portugal", "confederation": "UEFA"},
+    "ned": {"slug": "ned.1", "name": "Eredivisie", "short_name": "NED", "country": "NED", "country_name": "Pays-Bas", "confederation": "UEFA"},
+    "bel": {"slug": "bel.1", "name": "Pro League", "short_name": "BEL", "country": "BEL", "country_name": "Belgique", "confederation": "UEFA", "flux": "reduit"},
+    "tur": {"slug": "tur.1", "name": "Süper Lig", "short_name": "TUR", "country": "TUR", "country_name": "Turquie", "confederation": "UEFA", "flux": "reduit"},
     "aut": {"slug": "aut.1", "name": "Bundesliga autrichienne", "short_name": "AUT", "country": "AUT", "country_name": "Autriche",
-            "flux": "reduit"},
-    "gre": {"slug": "gre.1", "name": "Super League grecque", "short_name": "GRE", "country": "GRE", "country_name": "Grèce", "flux": "reduit"},
-    "nor": {"slug": "nor.1", "name": "Eliteserien", "short_name": "NOR", "country": "NOR", "country_name": "Norvège", "flux": "reduit",
+            "confederation": "UEFA", "flux": "reduit"},
+    "gre": {"slug": "gre.1", "name": "Super League grecque", "short_name": "GRE", "country": "GRE", "country_name": "Grèce", "confederation": "UEFA", "flux": "reduit"},
+    "nor": {"slug": "nor.1", "name": "Eliteserien", "short_name": "NOR", "country": "NOR", "country_name": "Norvège", "confederation": "UEFA", "flux": "reduit",
             "annee_civile": True},
 })
+# Extension mondiale (26 championnats : D2 UEFA, CONMEBOL, CONCACAF, CAF, AFC, OFC)
+LIGUES.update({
+    # 4 D2 UEFA
+    "eng2": {"slug": "eng.2", "name": "Championship", "short_name": "CH", "country": "ENG", "country_name": "Angleterre", "confederation": "UEFA", "fm_id": 48, "s365_id": 1},
+    "bl2": {"slug": "ger.2", "name": "2. Bundesliga", "short_name": "BL2", "country": "GER", "country_name": "Allemagne", "confederation": "UEFA", "flux": "reduit", "fm_id": 146, "s365_id": 26},
+    "sb": {"slug": "ita.2", "name": "Serie B", "short_name": "SB", "country": "ITA", "country_name": "Italie", "confederation": "UEFA", "flux": "reduit", "fm_id": 86, "s365_id": 18},
+    "ll2": {"slug": "esp.2", "name": "LaLiga 2", "short_name": "LL2", "country": "ESP", "country_name": "Espagne", "confederation": "UEFA", "flux": "reduit", "fm_id": 140, "s365_id": 12},
+    # 5 CONMEBOL
+    "bra": {"slug": "bra.1", "name": "Brasileirão Série A", "short_name": "BRA", "country": "BRA", "country_name": "Brésil", "confederation": "CONMEBOL", "annee_civile": True, "fm_id": 268, "s365_id": 113},
+    "arg": {"slug": "arg.1", "name": "Liga Profesional", "short_name": "ARG", "country": "ARG", "country_name": "Argentine", "confederation": "CONMEBOL", "annee_civile": True, "fm_id": 112, "s365_id": 72},
+    "col": {"slug": "col.1", "name": "Categoría Primera A", "short_name": "COL", "country": "COL", "country_name": "Colombie", "confederation": "CONMEBOL", "annee_civile": True, "fm_id": 274, "s365_id": 620},
+    "ecu": {"slug": "ecu.1", "name": "LigaPro", "short_name": "ECU", "country": "ECU", "country_name": "Équateur", "confederation": "CONMEBOL", "annee_civile": True, "flux": "reduit", "fm_id": 246, "s365_id": 5062},
+    "uru": {"slug": "uru.1", "name": "Liga AUF Uruguaya", "short_name": "URU", "country": "URU", "country_name": "Uruguay", "confederation": "CONMEBOL", "annee_civile": True, "flux": "reduit", "fm_id": 161, "s365_id": 617},
+    # 5 CONCACAF
+    "mex": {"slug": "mex.1", "name": "Liga MX", "short_name": "MEX", "country": "MEX", "country_name": "Mexique", "confederation": "CONCACAF", "fm_id": 230, "s365_id": 141},
+    "mls": {"slug": "usa.1", "name": "MLS", "short_name": "MLS", "country": "USA", "country_name": "États-Unis", "confederation": "CONCACAF", "annee_civile": True, "fm_id": 130, "s365_id": 104},
+    "crc": {"slug": "crc.1", "name": "Primera División", "short_name": "CRC", "country": "CRC", "country_name": "Costa Rica", "confederation": "CONCACAF", "flux": "reduit", "fm_id": 121, "s365_id": 5056},
+    "hon": {"slug": "hon.1", "name": "Liga Nacional", "short_name": "HON", "country": "HON", "country_name": "Honduras", "confederation": "CONCACAF", "flux": "reduit", "fm_id": 337, "s365_id": 5071},
+    "gua": {"slug": "gua.1", "name": "Liga Nacional", "short_name": "GUA", "country": "GUA", "country_name": "Guatemala", "confederation": "CONCACAF", "flux": "reduit", "fm_id": 336, "s365_id": 6211},
+    # 5 CAF
+    "egy": {"source": "fotmob", "fm_id": 519, "s365_id": 552, "name": "Premier League", "short_name": "EGY", "country": "EGY", "country_name": "Égypte", "confederation": "CAF"},
+    "mar": {"source": "fotmob", "fm_id": 530, "s365_id": 557, "name": "Botola Pro", "short_name": "MAR", "country": "MAR", "country_name": "Maroc", "confederation": "CAF", "flux": "reduit"},
+    "alg": {"source": "fotmob", "fm_id": 516, "s365_id": 560, "name": "Ligue 1", "short_name": "ALG", "country": "ALG", "country_name": "Algérie", "confederation": "CAF", "flux": "reduit"},
+    "rsa": {"slug": "rsa.1", "fm_id": 537, "s365_id": 414, "name": "Premiership", "short_name": "RSA", "country": "RSA", "country_name": "Afrique du Sud", "confederation": "CAF", "flux": "reduit"},
+    "tun": {"source": "fotmob", "fm_id": 544, "s365_id": 554, "name": "Ligue 1", "short_name": "TUN", "country": "TUN", "country_name": "Tunisie", "confederation": "CAF", "flux": "reduit"},
+    # 5 AFC
+    "ksa": {"slug": "ksa.1", "fm_id": 536, "s365_id": 649, "name": "Saudi Pro League", "short_name": "KSA", "country": "KSA", "country_name": "Arabie saoudite", "confederation": "AFC", "flux": "reduit"},
+    "jpn": {"slug": "jpn.1", "fm_id": 223, "s365_id": 147, "name": "J1 League", "short_name": "JPN", "country": "JPN", "country_name": "Japon", "confederation": "AFC", "flux": "reduit"},
+    "kor": {"source": "fotmob", "fm_id": 9080, "s365_id": 618, "name": "K League 1", "short_name": "KOR", "country": "KOR", "country_name": "Corée du Sud", "confederation": "AFC", "annee_civile": True},
+    "uae": {"source": "fotmob", "fm_id": 538, "s365_id": 549, "name": "UAE Pro League", "short_name": "UAE", "country": "UAE", "country_name": "Émirats arabes unis", "confederation": "AFC"},
+    "qat": {"source": "fotmob", "fm_id": 535, "s365_id": 408, "name": "Qatar Stars League", "short_name": "QAT", "country": "QAT", "country_name": "Qatar", "confederation": "AFC"},
+    # 2 OFC
+    "ofcpl": {"source": "fotmob", "fm_id": 11527, "name": "OFC Pro League", "short_name": "OFC", "country": "OFC", "country_name": "Océanie", "confederation": "OFC", "annee_civile": True, "flux": "reduit"},
+    "nzl": {"source": "fotmob", "fm_id": 8870, "s365_id": 5830, "name": "National League", "short_name": "NZL", "country": "NZL", "country_name": "Nouvelle-Zélande", "confederation": "OFC", "annee_civile": True, "flux": "reduit"},
+})
 # Championnats qui entrent dans la notification commune du jour et les alertes d'échec (décision du 26/11/2026 : big 5 +
-# Ligue 2 ; tout championnat ajouté ensuite est « secondaire » : collecté et affiché, jamais notifié ni alerté).
+# Ligue 2 ; tout championnat ajouté ensuite est « secondaire », « ameriques » ou « monde » : collecté et affiché, jamais notifié ni alerté).
 PRINCIPAUX = ["fl1", "pl", "liga", "sa", "bl", "fl2"]
-SECONDAIRES = [k for k in LIGUES if k not in PRINCIPAUX]
+SECONDAIRES = ["por", "ned", "bel", "tur", "aut", "gre", "nor", "eng2", "bl2", "sb", "ll2"]
+AMERIQUES = ["bra", "arg", "col", "ecu", "uru", "mex", "mls", "crc", "hon", "gua"]
+MONDE = ["egy", "mar", "alg", "rsa", "tun", "ksa", "jpn", "kor", "uae", "qat", "ofcpl", "nzl"]
 # Familles de collecte : chacune a son workflow (donnees-football) et son fichier d'état ; seuls les principaux ont une alerte d'échec
 FAMILLES = {
     "principaux": {"ligues": PRINCIPAUX, "workflow": "collecte_championnats.yml", "etat": "etat_championnats.json"},
     "secondaires": {"ligues": SECONDAIRES, "workflow": "collecte_secondaires.yml", "etat": "etat_secondaires.json"},
+    "ameriques": {"ligues": AMERIQUES, "workflow": "collecte_ameriques.yml", "etat": "etat_ameriques.json"},
+    "monde": {"ligues": MONDE, "workflow": "collecte_monde.yml", "etat": "etat_monde.json"},
 }
 
 
 def famille(ligue: str) -> str:
-    return "principaux" if ligue in PRINCIPAUX else "secondaires"
+    """Retourne le nom de la famille de collecte contenant `ligue` (par défaut « secondaires »)."""
+    for nom, cfg in FAMILLES.items():
+        if ligue in cfg["ligues"]:
+            return nom
+    return "secondaires"
+
+
+def est_fotmob(ligue: str) -> bool:
+    """Indique si la collecte principale de `ligue` passe par FotMob plutôt que par ESPN."""
+    return LIGUES.get(ligue, {}).get("source") == "fotmob"
+
+
+def prefixe_id(ligue: str) -> str:
+    """Préfixe des identifiants (matchs, équipes, joueurs) selon la source de `ligue`."""
+    return "fm-" if est_fotmob(ligue) else "espn-"
 
 
 def saison_de(jour: str, ligue: Optional[str] = None) -> int:
@@ -122,7 +175,10 @@ def _id_ref(obj: Any, cle: str) -> str:
 # Matchs du jour
 # ------------------------------------------------------------------------------
 def scoreboard(ligue: str, jour: str) -> Tuple[List[Dict[str, Any]], str]:
-    """Événements ESPN d'une ligue pour un jour (AAAA-MM-JJ, jour ESPN = heure de l'Est américain) ; statut ok / erreur."""
+    """Événements ESPN (ou FotMob) d'une ligue pour un jour (AAAA-MM-JJ) ; statut ok / erreur."""
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.scoreboard(ligue, jour)
     data, statut = _get(f"{SITE}/{LIGUES[ligue]['slug']}/scoreboard?dates={jour.replace('-', '')}")
     if statut != "ok":
         return [], statut
@@ -150,6 +206,9 @@ def _equipe(c: Dict[str, Any], ligue: str) -> Dict[str, Any]:
 
 
 def match_de_base(ligue: str, ev: Dict[str, Any]) -> Dict[str, Any]:
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.match_de_base(ligue, ev)
     comp = (ev.get("competitions") or [{}])[0]
     cs = comp.get("competitors") or []
     home = next((c for c in cs if c.get("homeAway") == "home"), cs[0] if cs else {})
@@ -525,7 +584,10 @@ _EFFECTIFS: Dict[str, Dict[str, Dict[str, Any]]] = {}
 
 
 def effectif(ligue: str, team_id: str) -> Dict[str, Dict[str, Any]]:
-    """Effectif ESPN d'un club (poste général, âge, nationalité, photo), lu une fois par passage."""
+    """Effectif ESPN ou FotMob d'un club (poste général, âge, nationalité, photo), lu une fois par passage."""
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.effectif(ligue, team_id)
     cle = f"{ligue}/{team_id}"
     if cle not in _EFFECTIFS:
         data, _ = _get(f"{SITE}/{LIGUES[ligue]['slug']}/teams/{team_id}/roster")
@@ -626,6 +688,9 @@ def plays_complets(ligue: str, event_id: str) -> Tuple[Optional[List[Dict[str, A
 def completer_match(ligue: str, match: Dict[str, Any], avec_stats_joueurs: bool = True) -> str:
     """Détails d'un match terminé (déroulé, compos, stats, xG, momentum, joueurs). Retourne « ok » ou « erreur »
     (le match reste alors au niveau de base : le passage suivant réessaie)."""
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.completer_match(ligue, match, avec_stats_joueurs)
     ev = match["espn_id"]
     summary, st = _get(f"{SITE_WEB}/{LIGUES[ligue]['slug']}/summary?event={ev}")
     if st != "ok":
@@ -706,7 +771,10 @@ def _ligne_classement(e: Dict[str, Any], pays: str, country_name: str) -> Option
 
 
 def classement_complet(ligue: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], str]:
-    """Lit `/standings` une seule fois et retourne `(rows, poules, statut)` (poules non vides si `children` > 1 groupe)."""
+    """Lit `/standings` (ou FotMob) une seule fois et retourne `(rows, poules, statut)` (poules non vides si `children` > 1 groupe)."""
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.classement_complet(ligue)
     import classement_ligue
 
     data, statut = _get(f"{STANDINGS}/{LIGUES[ligue]['slug']}/standings")
@@ -746,19 +814,35 @@ def classement(ligue: str) -> Tuple[List[Dict[str, Any]], str]:
 # Saison complète (journées, reconstitution) : calendrier de chaque club, 2 requêtes par club
 # ------------------------------------------------------------------------------
 def equipes(ligue: str) -> Dict[str, List[str]]:
-    """{id ESPN: [noms]} des clubs du championnat (classement ESPN)."""
+    """{id ESPN ou FotMob: [noms]} des clubs du championnat (classement officiel, tous groupes confondus)."""
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.equipes(ligue)
     data, statut = _get(f"{STANDINGS}/{LIGUES[ligue]['slug']}/standings")
-    out = {}
-    for e in ((((data or {}).get("children") or [{}])[0].get("standings") or {}).get("entries")) or []:
-        t = e.get("team") or {}
-        out[str(t.get("id"))] = [x for x in (t.get("displayName"), t.get("shortDisplayName"), t.get("name"),
-                                             t.get("location"), t.get("abbreviation")) if x]
+    out: Dict[str, List[str]] = {}
+    for ch in (data or {}).get("children") or []:
+        for e in ((ch.get("standings") or {}).get("entries")) or []:
+            t = e.get("team") or {}
+            tid = str(t.get("id") or "")
+            if not tid:
+                continue
+            noms = [x for x in (t.get("displayName"), t.get("shortDisplayName"), t.get("name"),
+                                t.get("location"), t.get("abbreviation")) if x]
+            if tid not in out:
+                out[tid] = noms
+            else:
+                for x in noms:
+                    if x not in out[tid]:
+                        out[tid].append(x)
     return out
 
 
 def saison(ligue: str, annee: int, clubs: Optional[Dict[str, List[str]]] = None) -> Optional[List[Dict[str, Any]]]:
     """Tous les matchs de championnat de la saison (`annee` = année de début, ESPN `season=2026` pour 2026-27) :
-    [{espn_id, home, away (ids ESPN), date_utc, score (h, a) si terminé, statut}]. None si une liste est illisible."""
+    [{espn_id|fm_id, home, away, date_utc, score (h, a) si terminé, statut}]. None si une liste est illisible."""
+    if est_fotmob(ligue):
+        import fotmob_ligues
+        return fotmob_ligues.saison(ligue, annee, clubs)
     clubs = clubs or equipes(ligue)
     slug = LIGUES[ligue]["slug"]
     vus: Dict[str, Dict[str, Any]] = {}
@@ -796,14 +880,14 @@ def saison(ligue: str, annee: int, clubs: Optional[Dict[str, List[str]]] = None)
 
 
 def programme(ligue: str, ms: List[Dict[str, Any]], journees: Dict[str, int], maintenant: datetime) -> Dict[str, Any]:
-    """Matchs À VENIR de la saison (calendrier ESPN de `saison`) : non terminés, programmés après `maintenant` - 3 h, ou
-    reportés. Journée = celle de Wikipédia (`journees.json`) si connue, sinon absente (jamais devinée)."""
+    """Matchs À VENIR de la saison (calendrier de `saison`) : non terminés, programmés après `maintenant` - 3 h, ou
+    reportés. Journée = celle de Wikipédia (`journees.json`) ou de la source si connue, sinon absente."""
     seuil = (maintenant - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")
     out = []
     for m in ms:
-        if m.get("score") is not None or m.get("statut") in ("STATUS_CANCELED", "STATUS_ABANDONED"):
+        if m.get("score") is not None or m.get("statut") in ("STATUS_CANCELED", "STATUS_ABANDONED", "Annulé", "Arrêté"):
             continue
-        reporte = m.get("statut") == "STATUS_POSTPONED"
+        reporte = m.get("statut") in ("STATUS_POSTPONED", "Reporté")
         if not reporte and (m.get("date_utc") or "") < seuil:
             continue
         d = _dt(m.get("date_utc") or "")
@@ -812,16 +896,22 @@ def programme(ligue: str, ms: List[Dict[str, Any]], journees: Dict[str, int], ma
             e = dict(e); e.pop("score", None); eqs.append(e)
         if len(eqs) != 2:
             continue
-        x = {"id": f"espn-{m['espn_id']}", "debut": m.get("date_utc") or "",
+        mid = m.get("espn_id") or m.get("fm_id") or ""
+        id_pref = m.get("id") or f"{prefixe_id(ligue)}{mid}"
+        statut_brut = m.get("statut") or ""
+        statut_fr = STATUT_FR.get(statut_brut, statut_brut or "À venir")
+        x = {"id": id_pref, "debut": m.get("date_utc") or "",
              "date": d.astimezone(_PARIS).date().isoformat() if d else "",
-             "home_team": eqs[0], "away_team": eqs[1], "statut": STATUT_FR.get(m.get("statut") or "", "À venir")}
-        if journees.get(m["espn_id"]):
-            x["journee"] = int(journees[m["espn_id"]])
+             "home_team": eqs[0], "away_team": eqs[1], "statut": statut_fr}
+        journee = journees.get(mid) or m.get("journee")
+        if journee:
+            x["journee"] = int(journee)
         if m.get("stade"):
             x["stade"] = m["stade"]
         out.append(x)
     out.sort(key=lambda x: (x["debut"], x["id"]))
-    return {"ligue": ligue, "source": "ESPN", "matchs": out}
+    source = "FotMob" if est_fotmob(ligue) else "ESPN"
+    return {"ligue": ligue, "source": source, "matchs": out}
 
 
 # ------------------------------------------------------------------------------
@@ -843,9 +933,10 @@ def collecter_jour(jour: str, ligues: Optional[List[str]] = None, avec_stats_jou
             incomplet |= st != "ok"
             for ev in evs:
                 m = match_de_base(lg, ev)
-                if m["date"] != jour or m["espn_id"] in vus:
+                mid = m.get("espn_id") or m.get("fm_id") or m["match_id"]
+                if m["date"] != jour or mid in vus:
                     continue
-                vus.add(m["espn_id"])
+                vus.add(mid)
                 if m["finished"] and (max_matchs is None or n < max_matchs):
                     n += 1
                     t0 = time.time()

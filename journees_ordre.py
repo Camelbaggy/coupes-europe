@@ -30,36 +30,42 @@ def _jours(iso: str) -> Optional[float]:
         return None
 
 
+def _mid(m: Dict[str, Any]) -> str:
+    """Extrait l'identifiant d'un match (`espn_id`, `fm_id` ou `id`)."""
+    return str(m.get("espn_id") or m.get("fm_id") or m.get("id") or "")
+
+
 def calculer(ms: List[Dict[str, Any]], max_j: Optional[int] = None) -> Tuple[Dict[str, int], List[str]]:
-    """`ms` = calendrier de la saison (`ligues.saison` : espn_id, home, away, date_utc, statut). Renvoie ({espn_id: journée},
+    """`ms` = calendrier de la saison (`ligues.saison` : espn_id|fm_id, home, away, date_utc, statut). Renvoie ({id_brut: journée},
     anomalies). Les matchs annulés ne comptent pas."""
-    ms = [m for m in ms if m.get("statut") not in ("STATUS_CANCELED",) and _jours(m.get("date_utc")) is not None]
-    ms.sort(key=lambda m: (m["date_utc"], m["espn_id"]))
+    ms = [m for m in ms if m.get("statut") not in ("STATUS_CANCELED", "Annulé") and _jours(m.get("date_utc")) is not None]
+    ms.sort(key=lambda m: (m["date_utc"], _mid(m)))
     clubs = sorted({m["home"] for m in ms} | {m["away"] for m in ms})
     max_j = max_j or 2 * (len(clubs) - 1)
-    par_match = {m["espn_id"]: m for m in ms}
+    par_match = {_mid(m): m for m in ms}
     rang: Dict[Tuple[str, str], int] = {}
     vus: Dict[str, int] = {}
     for m in ms:
+        mid = _mid(m)
         for c in (m["home"], m["away"]):
             vus[c] = vus.get(c, 0) + 1
-            rang[(m["espn_id"], c)] = vus[c]
+            rang[(mid, c)] = vus[c]
     anomalies: List[str] = []
     # 1. dates de référence des journées
     ref: Dict[int, float] = {}
     for k in range(1, max_j + 1):
-        ds = [_jours(m["date_utc"]) for m in ms for c in (m["home"], m["away"]) if rang[(m["espn_id"], c)] == k]
+        ds = [_jours(m["date_utc"]) for m in ms for c in (m["home"], m["away"]) if rang[(_mid(m), c)] == k]
         if len(ds) >= len(clubs) // 2:
             ref[k] = statistics.median(ds)
     # 2. fenêtre la plus proche ; un seul match par club dans la fenêtre
     fen: Dict[str, int] = {}
     for m in ms:
         d = _jours(m["date_utc"])
-        if m.get("statut") == "STATUS_POSTPONED":
+        if m.get("statut") in ("STATUS_POSTPONED", "Reporté"):
             continue                       # date d'origine : traité par le complément (journée manquante unique)
         k = min(ref, key=lambda v: abs(d - ref[v]), default=None)
         if k is not None and abs(d - ref[k]) <= (ECART_JOURS if m.get("score") is not None else ECART_AVENIR_JOURS):
-            fen[m["espn_id"]] = k
+            fen[_mid(m)] = k
     nb: Dict[Tuple[str, int], int] = {}
     for mid, k in fen.items():
         for c in (par_match[mid]["home"], par_match[mid]["away"]):
@@ -74,14 +80,15 @@ def calculer(ms: List[Dict[str, Any]], max_j: Optional[int] = None) -> Tuple[Dic
             pris[par_match[mid]["away"]].add(n)
         ajout = 0
         for m in ms:
-            if m["espn_id"] in j or (m.get("score") is None and m.get("statut") != "STATUS_POSTPONED"):
+            mid = _mid(m)
+            if mid in j or (m.get("score") is None and m.get("statut") not in ("STATUS_POSTPONED", "Reporté")):
                 continue                   # complément réservé aux matchs JOUÉS (et aux reports en attente) : pas d'avenir deviné
             d = _jours(m["date_utc"])
             jusque = [k for k in ref if ref[k] <= d + ECART_JOURS]
             commun = {k for k in jusque if k not in pris[m["home"]] and k not in pris[m["away"]]}
             if len(commun) == 1:
                 n = commun.pop()
-                j[m["espn_id"]] = n
+                j[mid] = n
                 pris[m["home"]].add(n)
                 pris[m["away"]].add(n)
                 ajout += 1

@@ -68,6 +68,13 @@ PAGES = {
              "selections": True, "saison": "annee", "gras_obligatoire": True},
     "acup": {"titre": "Coupe d'Asie des nations de football", "nom": "Coupe d'Asie des nations", "controle": None, "section": "Bilan par édition",
              "selections": True, "saison": "annee", "gras_obligatoire": True},
+    # Coupes nationales Big 4 (13/12/2026)
+    "fac": {"titre": "Liste des finales de la Coupe d'Angleterre de football", "nom": "FA Cup", "controle": None, "section": "Résultats",
+            "gras": False},
+    "dfb": {"titre": "Coupe d'Allemagne de football", "nom": "DFB-Pokal", "controle": None, "section": "Palmarès", "gras": True},
+    "cit": {"titre": "Coupe d'Italie de football", "nom": "Coppa Italia", "controle": None, "section": "Palmarès par édition", "gras": True},
+    "cdr": {"titre": "Coupe d'Espagne de football", "nom": "Copa del Rey", "controle": None, "section": "Palmarès", "sous_sections": True,
+            "tous_tableaux": True, "gras": False},
 }
 SECTION = "Palmarès par édition"
 RELIRE_JOURS = 7
