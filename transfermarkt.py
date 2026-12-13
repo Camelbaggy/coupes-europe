@@ -1,26 +1,19 @@
 #!/usr/bin/env python3
 """
-Transfermarkt : valeur marchande, transferts et statistiques des saisons passées des joueurs (décision du propriétaire du 12/12/2026).
+Transfermarkt : valeur marchande, transferts, profil joueur, portraits de repli, palmarès optionnel et saisons passées
+(décision du propriétaire du 12/12/2026).
 
-Accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 pour exploiter ses données au moyen de deux outils :
-- `dcaribou/transfermarkt-scraper` : son projet frère `transfermarkt-datasets` PUBLIE les données collectées (licence CC0) en fichiers
-  CSV compressés (`pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/<table>.csv.gz`) : c'est la source utilisée ici. Jeu de données ARRÊTÉ :
-  la collecte de l'auteur s'est interrompue mi-juillet 2026 (valeurs jusqu'au 12/06/2026, matchs jusqu'au 28/06/2026, aucun transfert
-  de l'été 2026) ; il est relu quand son fichier change (`Last-Modified`).
-- `2scraper/transfermarkt-scraper` : pas encore branché ici ; une collecte fraîche s'intègre en produisant les mêmes tables
-  (voir `docs/integration_transfermarkt.md`).
+Accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 (crédit « Transfermarkt » obligatoire à l'affichage).
+Source par défaut : jeu de données CC0 `transfermarkt-datasets` (arrêté en juin 2026) ; surcharge possible via la variable
+d'environnement `TRANSFERMARKT_BASE` (et `TRANSFERMARKT_SOURCE`), avec lecture prioritaire de `version.json` ou repli `Last-Modified`.
 
-Rapprochement d'un joueur de nos fiches (effectifs des championnats, `championnats/clubs/*.json`) avec un joueur Transfermarkt :
+Rapprochement d'un joueur de nos fiches (championnats ESPN, clubs UEFA hors championnats suivis, fiches internationales) :
 1. identifiant Transfermarkt P2446 de son élément Wikidata (`wd.qid`), refusé si la date de naissance le contredit ;
 2. sinon : MÊME date de naissance + nom concordant (`encyclo_joueurs.nom_concorde`), UN SEUL candidat.
 Jamais de rapprochement par le nom seul.
 
-Ce que les tables ne disent pas : un prêt n'est pas distingué d'un transfert libre (indemnité 0 dans les deux cas) : la page écrit
-« libre ou prêt » et ne déduit rien ; indemnité vide = non communiquée. Aucun palmarès dans le jeu de données.
-
-Sortie (dépôt de données) : `transfermarkt/liens.json` {source, version, maj, q: {QID: id TM}, j: {id de fiche: id TM}, preuves},
-`transfermarkt/joueurs/<NN>.json` (NN = id TM mod 64) {id TM: {nom, url, valeurs: [[date, eur]], transferts: [[date, saison, de, vers,
-indemnite|null, valeur|null]], saisons: [[saison, comp, club, matchs, minutes, buts, passes, jaunes, rouges]]}}, `transfermarkt/etat.json`.
+Sortie (dépôt de données) : `championnats/transfermarkt/liens.json`, `championnats/transfermarkt/joueurs/<NN>.json`,
+`championnats/transfermarkt/etat.json` (incluant la couverture photo avant/après repli Transfermarkt).
 """
 import argparse
 import csv
@@ -35,53 +28,136 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-BASE = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
+BASE_DEFAUT = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
+BASE = BASE_DEFAUT
 UA = "coupes-europe/1.0 (accord Transfermarkt ; https://github.com/Camelbaggy/coupes-europe)"
-SOURCE = "Transfermarkt (jeu de données transfermarkt-datasets, CC0)"
+SOURCE_DEFAUT = "Transfermarkt (jeu de données transfermarkt-datasets, CC0)"
+SOURCE = SOURCE_DEFAUT
 DOSSIER = os.path.join("championnats", "transfermarkt")   # publié avec championnats/ (publier.sh de donnees-football)
 PARTS = 64
-REGLE = 1
+REGLE = 2
 LOT_SPARQL = 200
 RELIRE_LIENS_H = 20
 
-# Compétitions : noms français des principales ; sinon nom du jeu de données en casse de titre (« liga-portugal » -> « Liga Portugal »)
-COMPS_FR = {"FR1": "Ligue 1", "FR2": "Ligue 2", "GB1": "Premier League", "ES1": "Liga", "IT1": "Serie A", "L1": "Bundesliga",
-            "PO1": "Liga Portugal", "NL1": "Eredivisie", "BE1": "Jupiler Pro League", "TR1": "Süper Lig", "GR1": "Super League (Grèce)",
-            "A1": "Bundesliga (Autriche)", "NO1": "Eliteserien", "SC1": "Premiership (Écosse)", "CL": "Ligue des champions",
-            "CLQ": "Ligue des champions (qualifications)", "EL": "Ligue Europa", "ELQ": "Ligue Europa (qualifications)",
-            "UCOL": "Ligue Conférence", "ECLQ": "Ligue Conférence (qualifications)", "USC": "Supercoupe de l'UEFA",
-            "FRCH": "Trophée des champions", "FAC": "FA Cup", "CDR": "Coupe du Roi", "CIT": "Coupe d'Italie", "DFB": "Coupe d'Allemagne",
-            "SUC": "Supercoupe d'Espagne", "SCI": "Supercoupe d'Italie", "DFL": "Supercoupe d'Allemagne", "GBCS": "Community Shield",
-            "NLP": "Coupe des Pays-Bas", "POSU": "Supercoupe du Portugal", "FIWC": "Coupe du monde", "EURO": "Euro",
-            "COPA": "Copa América", "AFCN": "Coupe d'Afrique des nations", "AFAC": "Coupe d'Asie"}
+# Compétitions : noms français des ~65 codes du format transfermarkt-datasets ; sinon nom en casse de titre
+COMPS_FR = {
+    "FR1": "Ligue 1", "FR2": "Ligue 2", "GB1": "Premier League", "ES1": "Liga", "IT1": "Serie A", "L1": "Bundesliga",
+    "PO1": "Liga Portugal", "NL1": "Eredivisie", "BE1": "Jupiler Pro League",
+    "EJPL": "Jupiler Pro League (Play-offs I)", "POBE": "Jupiler Pro League (Play-offs II)", "BPO4": "Jupiler Pro League (Barrages)",
+    "TR1": "Süper Lig", "GR1": "Super League (Grèce)", "A1": "Bundesliga (Autriche)", "NO1": "Eliteserien",
+    "SC1": "Premiership (Écosse)", "RU1": "Premier-Liga (Russie)", "UKR1": "Premier-Liha (Ukraine)",
+    "DK1": "Superligaen (Danemark)", "C1": "Super League (Suisse)", "PL1": "Ekstraklasa (Pologne)",
+    "SE1": "Allsvenskan (Suède)", "TS1": "Chance Liga (Tchéquie)", "KR1": "HNL (Croatie)",
+    "SER1": "Super liga (Serbie)", "RO1": "SuperLiga (Roumanie)",
+    "BRA1": "Brasileirão Série A", "ARG1": "Primera División (Argentine)", "MLS1": "MLS",
+    "MEX1": "Liga MX", "COL1": "Categoría Primera A", "SA1": "Saudi Pro League", "JAP1": "J1 League",
+    "RSK1": "K League 1", "AUS1": "A-League",
+    "CL": "Ligue des champions", "CLQ": "Ligue des champions (qualifications)",
+    "EL": "Ligue Europa", "ELQ": "Ligue Europa (qualifications)",
+    "UCOL": "Ligue Conférence", "ECLQ": "Ligue Conférence (qualifications)",
+    "USC": "Supercoupe de l'UEFA", "KLUB": "Coupe du monde des clubs",
+    "FRCH": "Trophée des champions", "FAC": "FA Cup", "CGB": "EFL Cup", "CDR": "Coupe du Roi", "CIT": "Coupe d'Italie",
+    "DFB": "Coupe d'Allemagne", "NLP": "Coupe des Pays-Bas", "POCP": "Coupe de la Ligue (Portugal)",
+    "RUP": "Coupe de Russie", "UKRP": "Coupe d'Ukraine", "SFA": "Coupe d'Écosse", "GRP": "Coupe de Grèce",
+    "DKP": "Coupe du Danemark", "SUC": "Supercoupe d'Espagne", "SCI": "Supercoupe d'Italie",
+    "DFL": "Supercoupe d'Allemagne", "GBCS": "Community Shield", "NLSC": "Supercoupe des Pays-Bas",
+    "POSU": "Supercoupe du Portugal", "BESC": "Supercoupe de Belgique", "RUSS": "Supercoupe de Russie",
+    "UKRS": "Supercoupe d'Ukraine",
+    "FIWC": "Coupe du monde", "EURO": "Euro", "COPA": "Copa América", "AFCN": "Coupe d'Afrique des nations", "AFAC": "Coupe d'Asie",
+}
+
+SOUS_POSTES_FR = {
+    "Goalkeeper": "Gardien",
+    "Centre-Back": "Défenseur central",
+    "Left-Back": "Arrière gauche",
+    "Right-Back": "Arrière droit",
+    "Defensive Midfield": "Milieu défensif",
+    "Central Midfield": "Milieu central",
+    "Attacking Midfield": "Milieu offensif",
+    "Left Midfield": "Milieu gauche",
+    "Right Midfield": "Milieu droit",
+    "Left Winger": "Ailier gauche",
+    "Right Winger": "Ailier droit",
+    "Second Striker": "Deuxième attaquant",
+    "Centre-Forward": "Avant-centre",
+}
+
+PIED_FR = {"right": "Droit", "left": "Gauche", "both": "Ambidextre"}
+
+
+def base_url() -> str:
+    env = (os.environ.get("TRANSFERMARKT_BASE") or "").strip()
+    b = env or BASE
+    return b.rstrip("/") + "/"
+
+
+def source_libelle(meta: Optional[Dict[str, Any]] = None) -> str:
+    env = (os.environ.get("TRANSFERMARKT_SOURCE") or "").strip()
+    if env:
+        return env
+    if meta and meta.get("source"):
+        return str(meta["source"])
+    if base_url() == BASE_DEFAUT:
+        return SOURCE_DEFAUT
+    return "Transfermarkt"
 
 
 # ------------------------------------------------------------------------------
 # Lecture du jeu de données
 # ------------------------------------------------------------------------------
-def _ouvrir(url: str, tete: bool = False, essais: int = 3) -> Tuple[Optional[bytes], Dict[str, str]]:
+def _ouvrir(url: str, tete: bool = False, essais: int = 3, silencieux_404: bool = False) -> Tuple[Optional[bytes], Dict[str, str]]:
     for k in range(essais):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD" if tete else "GET")
             with urllib.request.urlopen(req, timeout=180) as r:
                 return (b"" if tete else r.read()), {k2.lower(): v for k2, v in r.headers.items()}
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and silencieux_404:
+                return None, {}
+            print(f"[WARN] Transfermarkt : {url} : {e}")
+            if e.code in (400, 404):
+                return None, {}
+            time.sleep(3 * (k + 1))
         except Exception as e:
             print(f"[WARN] Transfermarkt : {url} : {e}")
             time.sleep(3 * (k + 1))
     return None, {}
 
 
-def version_distante() -> Optional[str]:
-    """Version du jeu de données = `Last-Modified` de players.csv.gz (toutes les tables sont publiées ensemble)."""
-    b, h = _ouvrir(BASE + "players.csv.gz", tete=True)
-    return h.get("last-modified") if b is not None else None
+def version_distante(lire: Optional[Callable[[str], Optional[bytes]]] = None) -> Tuple[Optional[str], Dict[str, Any]]:
+    """Version distante : lit `version.json` en priorité (Release GitHub / collecte fraîche), sinon repli `Last-Modified`."""
+    b = None
+    if lire is not None:
+        b = lire("version.json")
+    else:
+        b, _ = _ouvrir(base_url() + "version.json", tete=False, essais=1, silencieux_404=True)
+    if b:
+        try:
+            doc = json.loads(b.decode("utf-8"))
+            if isinstance(doc, dict) and doc.get("version"):
+                return str(doc["version"]), doc
+        except Exception:
+            pass
+    if lire is not None:
+        return "essai", {}
+    hb, h = _ouvrir(base_url() + "players.csv.gz", tete=True)
+    if hb is None:
+        return None, {}
+    meta: Dict[str, Any] = {}
+    if base_url() == BASE_DEFAUT:
+        meta["fige"] = "2026-06"
+    return h.get("last-modified"), meta
 
 
-def table(nom: str, lire: Optional[Callable[[str], Optional[bytes]]] = None) -> Optional[Iterable[Dict[str, str]]]:
-    brut = lire(nom) if lire else _ouvrir(BASE + nom + ".csv.gz")[0]
+def table(nom: str, lire: Optional[Callable[[str], Optional[bytes]]] = None, optionnelle: bool = False) -> Optional[Iterable[Dict[str, str]]]:
+    brut = lire(nom) if lire else _ouvrir(base_url() + nom + ".csv.gz", silencieux_404=optionnelle, essais=1 if optionnelle else 3)[0]
     if brut is None:
         return None
-    return csv.DictReader(io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(brut)), encoding="utf-8"))
+    if brut[:2] == b"\x1f\x8b":
+        stream: Any = gzip.GzipFile(fileobj=io.BytesIO(brut))
+    else:
+        stream = io.BytesIO(brut)
+    return csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8"))
 
 
 # ------------------------------------------------------------------------------
@@ -110,17 +186,81 @@ def nom_comp(cid: str, slug: str) -> str:
     return COMPS_FR.get(cid) or " ".join(w.capitalize() for w in (slug or cid).split("-"))
 
 
+def photo_tm_valide(url: Optional[str]) -> Optional[str]:
+    """Portrait Transfermarkt en dernier repli : exclut les silhouettes génériques `default.jpg`."""
+    u = (url or "").strip()
+    if not u.startswith("https://"):
+        return None
+    bas = u.lower().split("?", 1)[0]
+    if "/default." in bas or bas.endswith("default.jpg") or bas.endswith("default.png"):
+        return None
+    if "transfermarkt" not in bas and "tmssl" not in bas:
+        return None
+    return u
+
+
+def normaliser_type_transfert(v: Optional[str]) -> Optional[str]:
+    s = (v or "").strip().lower()
+    if not s:
+        return None
+    if s in ("pret", "loan"):
+        return "pret"
+    if s in ("fin_pret", "end_of_loan", "loan_return", "return_from_loan"):
+        return "fin_pret"
+    if s in ("libre", "free", "free_transfer", "free transfer"):
+        return "libre"
+    if s in ("transfert", "disclosed", "transfer", "fee"):
+        return "transfert"
+    return None
+
+
+def profil_joueur(p: Dict[str, str]) -> Dict[str, Any]:
+    """Extrait le bloc compact `profil` depuis `players.csv.gz` ; aucun champ vide ni deviné."""
+    out: Dict[str, Any] = {}
+    sp = (p.get("sub_position") or "").strip()
+    if sp in SOUS_POSTES_FR:
+        out["poste"] = SOUS_POSTES_FR[sp]
+    pied = PIED_FR.get((p.get("foot") or "").strip().lower())
+    if pied:
+        out["pied"] = pied
+    taille = _entier(p.get("height_in_cm") or "")
+    if taille is not None and 140 <= taille <= 230:
+        out["taille"] = taille
+    contrat = (p.get("contract_expiration_date") or "").strip()[:10]
+    if len(contrat) == 10 and contrat[4] == "-" and contrat[7] == "-":
+        out["contrat"] = contrat
+    sel_m = _entier(p.get("international_caps") or "")
+    if sel_m is not None and sel_m > 0:
+        out["sel_m"] = sel_m
+        sel_b = _entier(p.get("international_goals") or "")
+        if sel_b is not None and sel_b >= 0:
+            out["sel_b"] = sel_b
+    ville = (p.get("city_of_birth") or "").strip()
+    if ville:
+        out["naissance_ville"] = ville
+    pays = (p.get("country_of_birth") or "").strip()
+    if pays:
+        out["naissance_pays"] = pays
+    return out
+
+
 def relier(nos: List[Dict[str, Any]], tm_joueurs: Dict[str, Dict[str, str]], p2446: Dict[str, str],
-           nom_concorde: Callable[[str, str], bool]) -> Tuple[Dict[str, str], Dict[str, str], Dict[str, int]]:
-    """(par QID, par id de fiche, compteurs). `nos` = [{id, nom, naissance, qid}] ; `tm_joueurs` = {id TM: ligne de players.csv}."""
+           nom_concorde: Callable[[str, str], bool]) -> Tuple[Dict[str, str], Dict[str, str], Dict[str, Any]]:
+    """(par QID, par id de fiche, compteurs). `nos` = [{id, nom, naissance, qid, sources?}] ; `tm_joueurs` = {id TM: ligne de players.csv}."""
     par_date: Dict[str, List[str]] = defaultdict(list)
     for tid, p in tm_joueurs.items():
         d = (p.get("date_of_birth") or "")[:10]
         if d:
             par_date[d].append(tid)
-    q, j, n = {}, {}, {"wikidata": 0, "naissance_nom": 0, "contredit": 0, "ambigu": 0, "absent": 0}
+    q, j = {}, {}
+    n: Dict[str, Any] = {"wikidata": 0, "naissance_nom": 0, "contredit": 0, "ambigu": 0, "absent": 0}
+    par_src: Dict[str, Dict[str, int]] = defaultdict(lambda: {"total": 0, "relies": 0})
     for x in nos:
         nais = (x.get("naissance") or "")[:10]
+        srcs = x.get("sources") or ["championnats"]
+        for s in srcs:
+            par_src[s]["total"] += 1
+        relie = False
         tid = p2446.get(x.get("qid") or "")
         if tid and tid in tm_joueurs:
             dtm = (tm_joueurs[tid].get("date_of_birth") or "")[:10]
@@ -130,23 +270,79 @@ def relier(nos: List[Dict[str, Any]], tm_joueurs: Dict[str, Dict[str, str]], p24
             else:
                 q[x["qid"]] = tid
                 n["wikidata"] += 1
-                continue
-        if not nais:
-            n["absent"] += 1
-            continue
-        cand = [t for t in par_date.get(nais, []) if nom_concorde(x.get("nom") or "", tm_joueurs[t].get("name") or "")]
-        if len(cand) == 1:
-            j[x["id"]] = cand[0]
-            n["naissance_nom"] += 1
-        else:
-            n["ambigu" if cand else "absent"] += 1
+                relie = True
+        if not relie:
+            if not nais:
+                n["absent"] += 1
+            else:
+                cand = [t for t in par_date.get(nais, []) if nom_concorde(x.get("nom") or "", tm_joueurs[t].get("name") or "")]
+                if len(cand) == 1:
+                    j[x["id"]] = cand[0]
+                    n["naissance_nom"] += 1
+                    relie = True
+                else:
+                    n["ambigu" if cand else "absent"] += 1
+        if relie:
+            for s in srcs:
+                par_src[s]["relies"] += 1
+    n["par_source"] = dict(sorted(par_src.items()))
     return q, j, n
 
 
+def statistiques_photos(nos: List[Dict[str, Any]], q: Dict[str, str], j: Dict[str, str],
+                        donnees_tm: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Mesure exacte des joueurs ayant une photo avant et après repli Transfermarkt."""
+    tot = len(nos)
+    avant = 0
+    ajoutees = 0
+    par_src: Dict[str, Dict[str, int]] = defaultdict(lambda: {"total": 0, "avant": 0, "ajoutees_tm": 0, "sans_apres": 0})
+    for x in nos:
+        srcs = x.get("sources") or ["championnats"]
+        a_av = bool(x.get("a_photo"))
+        tid = q.get(x.get("qid") or "") or j.get(x.get("id") or "")
+        a_tm = bool(tid and (donnees_tm.get(tid) or {}).get("photo"))
+        if a_av:
+            avant += 1
+        elif a_tm:
+            ajoutees += 1
+        for s in srcs:
+            par_src[s]["total"] += 1
+            if a_av:
+                par_src[s]["avant"] += 1
+            elif a_tm:
+                par_src[s]["ajoutees_tm"] += 1
+            else:
+                par_src[s]["sans_apres"] += 1
+    sans_apres = max(0, tot - avant - ajoutees)
+    pct_av = round(100.0 * (tot - avant) / tot, 2) if tot else 0.0
+    pct_ap = round(100.0 * sans_apres / tot, 2) if tot else 0.0
+    return {
+        "total": tot,
+        "avec_photo_avant": avant,
+        "ajoutees_tm": ajoutees,
+        "sans_photo_apres": sans_apres,
+        "pct_sans_photo_avant": pct_av,
+        "pct_sans_photo_apres": pct_ap,
+        "par_source": dict(sorted(par_src.items())),
+    }
+
+
 def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms: Dict[str, str], comps: Dict[str, str],
-                       tm_joueurs: Dict[str, Dict[str, str]]) -> Dict[str, Dict[str, Any]]:
-    out: Dict[str, Dict[str, Any]] = {t: {"nom": tm_joueurs[t].get("name") or "", "url": tm_joueurs[t].get("url") or "",
-                                          "valeurs": [], "transferts": [], "saisons": []} for t in ids if t in tm_joueurs}
+                       tm_joueurs: Dict[str, Dict[str, str]], titles: Optional[Iterable[Dict[str, str]]] = None) -> Dict[str, Dict[str, Any]]:
+    out: Dict[str, Dict[str, Any]] = {}
+    for t in ids:
+        if t not in tm_joueurs:
+            continue
+        p = tm_joueurs[t]
+        obj: Dict[str, Any] = {"nom": p.get("name") or "", "url": p.get("url") or "",
+                               "valeurs": [], "transferts": [], "saisons": []}
+        ph = photo_tm_valide(p.get("image_url"))
+        if ph:
+            obj["photo"] = ph
+        prof = profil_joueur(p)
+        if prof:
+            obj["profil"] = prof
+        out[t] = obj
     for v in valuations:
         o = out.get(v["player_id"])
         e = _entier(v.get("market_value_in_eur"))
@@ -156,9 +352,13 @@ def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms:
         o = out.get(t["player_id"])
         if o is None or not t.get("transfer_date"):
             continue
-        # indemnité : nombre (0 = libre OU prêt, la source ne les distingue pas) ; vide = non communiquée (null)
-        o["transferts"].append([t["transfer_date"][:10], t.get("transfer_season") or "", t.get("from_club_name") or "",
-                                t.get("to_club_name") or "", _entier(t.get("transfer_fee")), _entier(t.get("market_value_in_eur"))])
+        # indemnité : nombre (0 = libre OU prêt sans transfer_type) ; vide = non communiquée (null)
+        row = [t["transfer_date"][:10], t.get("transfer_season") or "", t.get("from_club_name") or "",
+               t.get("to_club_name") or "", _entier(t.get("transfer_fee")), _entier(t.get("market_value_in_eur"))]
+        ttype = normaliser_type_transfert(t.get("transfer_type"))
+        if ttype:
+            row.append(ttype)
+        o["transferts"].append(row)
     agg: Dict[Tuple[str, str, str, str], List[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     for a in appearances:
         if a["player_id"] not in out or not a.get("date"):
@@ -170,10 +370,18 @@ def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms:
             s[i] += _entier(a.get(c)) or 0
     for (pid, sa, cid, club), s in agg.items():
         out[pid]["saisons"].append([sa, nom_comp(cid, comps.get(cid, "")), clubs_noms.get(club, ""), *s])
+    if titles is not None:
+        for ti in titles:
+            o = out.get(ti.get("player_id") or "")
+            if o is None or not ti.get("title"):
+                continue
+            o.setdefault("titres", []).append([ti.get("season") or "", ti["title"], ti.get("club_name") or ""])
     for o in out.values():
         o["valeurs"].sort()
         o["transferts"].sort()
         o["saisons"].sort(key=lambda r: (r[0], r[1]), reverse=True)
+        if o.get("titres"):
+            o["titres"].sort(key=lambda r: (r[0], r[1]), reverse=True)
     return out
 
 
@@ -202,27 +410,69 @@ def _ecrire(chemin: str, obj: Any) -> bool:
     return True
 
 
-def nos_joueurs(donnees: str) -> List[Dict[str, Any]]:
-    d = os.path.join(donnees, "championnats", "clubs")
+def nos_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Collecte les joueurs suivis depuis les championnats ESPN, les fiches UEFA (`coupes/clubs/`) et les fiches internationales."""
     vus: Dict[str, Dict[str, Any]] = {}
+
+    def enregistrer(pid: str, nom: str, naissance: str, qid: str, a_photo: bool, source: str) -> None:
+        if not pid:
+            return
+        cur = vus.get(pid)
+        if cur is None:
+            vus[pid] = {"id": pid, "nom": nom, "naissance": naissance, "qid": qid,
+                        "a_photo": a_photo, "sources": [source]}
+            return
+        if not cur["nom"] and nom:
+            cur["nom"] = nom
+        if not cur["naissance"] and naissance:
+            cur["naissance"] = naissance
+        if not cur["qid"] and qid:
+            cur["qid"] = qid
+        cur["a_photo"] = cur["a_photo"] or a_photo
+        if source not in cur["sources"]:
+            cur["sources"].append(source)
+
+    d = os.path.join(donnees, "championnats", "clubs")
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if not f.endswith(".json") or f in ("index.json", "correspondances.json") or not f.startswith("espn-"):
             continue
         for e in (_lire_json(os.path.join(d, f)).get("effectif") or []):
-            if e.get("id") and e["id"] not in vus:
-                vus[e["id"]] = {"id": e["id"], "nom": e.get("nom") or "", "naissance": e.get("naissance") or "",
-                                "qid": ((e.get("wd") or {}).get("qid") or "")}
+            ph = bool(e.get("photo") or ((e.get("wd") or {}).get("photo") or {}).get("url"))
+            enregistrer(str(e.get("id") or ""), e.get("nom") or "", e.get("naissance") or "",
+                        ((e.get("wd") or {}).get("qid") or ""), ph, "championnats")
+
+    if coupes:
+        du = os.path.join(coupes, "clubs")
+        for f in sorted(os.listdir(du)) if os.path.isdir(du) else []:
+            if not f.endswith(".json") or not f[:-5].isdigit():
+                continue
+            for e in (_lire_json(os.path.join(du, f)).get("effectif") or []):
+                enregistrer(str(e.get("id") or ""), e.get("nom") or "", e.get("naissance") or "",
+                            ((e.get("wd") or {}).get("qid") or ""), bool(e.get("photo")), "uefa")
+
+    di = os.path.join(donnees, "internationales", "fiches", "joueurs")
+    for f in sorted(os.listdir(di)) if os.path.isdir(di) else []:
+        if not f.endswith(".json") or not f[:-5].isdigit():
+            continue
+        doc = _lire_json(os.path.join(di, f))
+        for pid, e in (doc.get("joueurs") or {}).items():
+            ph = bool(e.get("photo") or ((e.get("wd") or {}).get("photo") or {}).get("url"))
+            enregistrer(str(pid), e.get("nom") or "", e.get("naissance") or "",
+                        ((e.get("wd") or {}).get("qid") or ""), ph, "internationales")
+
     return list(vus.values())
 
 
 def p2446_wikidata(qids: List[str], cache: Dict[str, Any], maintenant: datetime, sparql) -> Dict[str, str]:
     """{QID: id Transfermarkt} (P2446 UNIQUE) ; cache 30 jours par QID (`null` = aucun ou plusieurs)."""
     jour = maintenant.date().isoformat()
+
     def perime(q: str) -> bool:
         c = cache.get(q)
         if not c or not c.get("lu"):
             return True
         return (maintenant.date() - datetime.fromisoformat(c["lu"]).date()).days > 30
+
     a_lire = [q for q in qids if q and perime(q)]
     for i in range(0, len(a_lire), LOT_SPARQL):
         lot = a_lire[i:i + LOT_SPARQL]
@@ -241,23 +491,27 @@ def p2446_wikidata(qids: List[str], cache: Dict[str, Any], maintenant: datetime,
 
 
 def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: bool = False, sparql=None,
-                  lire: Optional[Callable[[str], Optional[bytes]]] = None, version: Optional[str] = None) -> Dict[str, Any]:
+                  lire: Optional[Callable[[str], Optional[bytes]]] = None, version: Optional[str] = None,
+                  coupes: Optional[str] = None) -> Dict[str, Any]:
     """Liens joueurs -> Transfermarkt et fichiers de données. Jamais bloquant pour l'appelant (il attrape les exceptions)."""
     maintenant = maintenant or datetime.now(timezone.utc)
     base = os.path.join(donnees, DOSSIER)
     etat = _lire_json(os.path.join(base, "etat.json"))
-    version = version or (lire and "essai") or version_distante()
+    if version is not None:
+        meta: Dict[str, Any] = {}
+    else:
+        version, meta = version_distante(lire)
     if not version:
         print("[WARN] Transfermarkt : jeu de données injoignable, rien ne change")
         return {"ecrit": False}
-    if not forcer and etat.get("version") == version and etat.get("liens_le") and \
+    if not forcer and etat.get("version") == version and etat.get("regle") == REGLE and etat.get("liens_le") and \
             (maintenant - datetime.fromisoformat(etat["liens_le"].replace("Z", "+00:00"))).total_seconds() < RELIRE_LIENS_H * 3600:
         return {"ecrit": False, "saute": True}
     if sparql is None:
         import encyclo_joueurs
         sparql = encyclo_joueurs.sparql
     from encyclo_joueurs import nom_concorde
-    nos = nos_joueurs(donnees)
+    nos = nos_joueurs(donnees, coupes=coupes)
     tp = table("players", lire)
     if tp is None:
         return {"ecrit": False}
@@ -271,66 +525,126 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
           f"{n['contredit']} contredits par la naissance, {n['absent']} sans correspondant")
     deja = set(etat.get("ids") or [])
     horo = maintenant.strftime("%Y-%m-%dT%H:%M:%SZ")
-    ecrit = _ecrire(os.path.join(base, "liens.json"), {"source": SOURCE, "version": version, "regle": REGLE, "q": dict(sorted(q.items())),
-                                                       "j": dict(sorted(j.items()))})
-    if forcer or etat.get("version") != version or not ids <= deja:
+    src = source_libelle(meta)
+    liens_obj: Dict[str, Any] = {"source": src, "version": version, "regle": REGLE,
+                                 "q": dict(sorted(q.items())), "j": dict(sorted(j.items()))}
+    if meta.get("fige"):
+        liens_obj["fige"] = meta["fige"]
+    ecrit = _ecrire(os.path.join(base, "liens.json"), liens_obj)
+    photos = etat.get("photos")
+    if forcer or etat.get("version") != version or etat.get("regle") != REGLE or not ids <= deja:
         comps = {c["competition_id"]: c.get("name") or "" for c in (table("competitions", lire) or [])}
         clubs_noms = {c["club_id"]: c.get("name") or "" for c in (table("clubs", lire) or [])}
-        tv, tt, ta = table("player_valuations", lire), table("transfers", lire), table("appearances", lire)
+        tv = table("player_valuations", lire)
+        tt = table("transfers", lire)
+        ta = table("appearances", lire)
         if tv is None or tt is None or ta is None:
             print("[WARN] Transfermarkt : une table est illisible, données précédentes gardées")
             return {"ecrit": ecrit}
-        donnees_tm = construire_donnees(ids, tv, tt, ta, clubs_noms, comps, tm_joueurs)
+        t_titles = table("player_titles", lire, optionnelle=True)
+        donnees_tm = construire_donnees(ids, tv, tt, ta, clubs_noms, comps, tm_joueurs, titles=t_titles)
+        photos = statistiques_photos(nos, q, j, donnees_tm)
+        print(f"[TM] photos : {photos['avec_photo_avant']}/{photos['total']} avant, +{photos['ajoutees_tm']} Transfermarkt, "
+              f"reste {photos['sans_photo_apres']} sans photo ({photos['pct_sans_photo_apres']}%)")
         parts: Dict[int, Dict[str, Any]] = defaultdict(dict)
         for t, o in donnees_tm.items():
             parts[int(t) % PARTS][t] = o
         for k in range(PARTS):
             ecrit |= _ecrire(os.path.join(base, "joueurs", f"{k:02d}.json"), dict(sorted(parts.get(k, {}).items())))
         deja = ids
-    _ecrire(os.path.join(base, "etat.json"), {"version": version, "liens_le": horo, "ids": sorted(deja, key=int),
-                                              "joueurs": len(nos), "relies": len(ids), "detail": n})
-    return {"ecrit": ecrit, "relies": len(ids), **n}
+    etat_obj: Dict[str, Any] = {"version": version, "regle": REGLE, "liens_le": horo, "ids": sorted(deja, key=int),
+                                "joueurs": len(nos), "relies": len(ids), "detail": n}
+    if photos is not None:
+        etat_obj["photos"] = photos
+    _ecrire(os.path.join(base, "etat.json"), etat_obj)
+    try:
+        import transfermarkt_matchs
+        transfermarkt_matchs.mettre_a_jour(donnees, lire=lire, version=version, source=src,
+                                           fige=meta.get("fige"), coupes=coupes, forcer=forcer,
+                                           liens_joueurs={"q": q, "j": j}, tm_joueurs=tm_joueurs)
+    except Exception as e:
+        print(f"[WARN] Transfermarkt (matchs/compétitions) non mis à jour : {e}")
+    return {"ecrit": ecrit, "relies": len(ids), **n, **({"photos": photos} if photos else {})}
 
 
 def _test() -> None:
+    import tempfile
     from encyclo_joueurs import nom_concorde
-    tm = {"342229": {"player_id": "342229", "name": "Kylian Mbappé", "date_of_birth": "1998-12-20 00:00:00", "url": "u"},
-          "1": {"player_id": "1", "name": "Jean Dupont", "date_of_birth": "1990-01-01 00:00:00"},
-          "2": {"player_id": "2", "name": "Jean Dupont", "date_of_birth": "1990-01-01 00:00:00"},
-          "3": {"player_id": "3", "name": "Paul Martin", "date_of_birth": "1995-05-05 00:00:00"}}
-    nos = [{"id": "espn-1", "nom": "Kylian Mbappé", "naissance": "1998-12-20", "qid": "Q1"},
-           {"id": "espn-2", "nom": "Jean Dupont", "naissance": "1990-01-01", "qid": ""},          # deux candidats : rien
-           {"id": "espn-3", "nom": "Paul Martin", "naissance": "1995-05-05", "qid": ""},          # naissance + nom
-           {"id": "espn-4", "nom": "Paul Martin", "naissance": "1995-05-06", "qid": "Q4"},        # P2446 contredit par la naissance
-           {"id": "espn-5", "nom": "Pierre Durand", "naissance": "1995-05-05", "qid": ""}]        # même jour, autre nom : rien
+    tm = {
+        "342229": {
+            "player_id": "342229", "name": "Kylian Mbappé", "date_of_birth": "1998-12-20 00:00:00", "url": "u",
+            "image_url": "https://img.a.transfermarkt.technology/portrait/header/342229.jpg?lm=1",
+            "sub_position": "Centre-Forward", "foot": "right", "height_in_cm": "178",
+            "contract_expiration_date": "2029-06-30 00:00:00", "international_caps": "86", "international_goals": "48",
+            "city_of_birth": "Paris", "country_of_birth": "France",
+        },
+        "1": {"player_id": "1", "name": "Jean Dupont", "date_of_birth": "1990-01-01 00:00:00",
+              "image_url": "https://img.a.transfermarkt.technology/portrait/header/default.jpg?lm=1"},
+        "2": {"player_id": "2", "name": "Jean Dupont", "date_of_birth": "1990-01-01 00:00:00"},
+        "3": {"player_id": "3", "name": "Paul Martin", "date_of_birth": "1995-05-05 00:00:00"},
+    }
+    nos = [
+        {"id": "espn-1", "nom": "Kylian Mbappé", "naissance": "1998-12-20", "qid": "Q1", "a_photo": False, "sources": ["championnats"]},
+        {"id": "espn-2", "nom": "Jean Dupont", "naissance": "1990-01-01", "qid": "", "a_photo": False, "sources": ["championnats"]},
+        {"id": "espn-3", "nom": "Paul Martin", "naissance": "1995-05-05", "qid": "", "a_photo": True, "sources": ["championnats", "uefa"]},
+        {"id": "espn-4", "nom": "Paul Martin", "naissance": "1995-05-06", "qid": "Q4", "a_photo": False, "sources": ["uefa"]},
+        {"id": "espn-5", "nom": "Pierre Durand", "naissance": "1995-05-05", "qid": "", "a_photo": False, "sources": ["internationales"]},
+    ]
     q, j, n = relier(nos, tm, {"Q1": "342229", "Q4": "3"}, nom_concorde)
     assert q == {"Q1": "342229"} and j == {"espn-3": "3"} and n["ambigu"] == 1 and n["contredit"] == 1, (q, j, n)
+    assert n["par_source"]["championnats"] == {"total": 3, "relies": 2}, n["par_source"]
     assert saison_de("2025-08-17") == "2025-26" and saison_de("2026-05-30") == "2025-26" and nom_comp("XX9", "liga-portugal-2") == "Liga Portugal 2"
-    d = construire_donnees({"342229"},
-                           [{"player_id": "342229", "date": "2018-06-01", "market_value_in_eur": "120000000"},
-                            {"player_id": "342229", "date": "2015-12-02", "market_value_in_eur": "50000"}],
-                           [{"player_id": "342229", "transfer_date": "2024-07-01", "transfer_season": "24/25", "from_club_name": "PSG",
-                             "to_club_name": "Real Madrid", "transfer_fee": "0.000", "market_value_in_eur": "180000000.000"},
-                            {"player_id": "342229", "transfer_date": "2016-01-01", "transfer_season": "15/16", "from_club_name": "Monaco U19",
-                             "to_club_name": "Monaco", "transfer_fee": "", "market_value_in_eur": ""}],
-                           [{"player_id": "342229", "date": "2025-08-19", "competition_id": "ES1", "player_club_id": "418", "minutes_played": "90",
-                             "goals": "1", "assists": "0", "yellow_cards": "0", "red_cards": "0"},
-                            {"player_id": "342229", "date": "2025-08-24", "competition_id": "ES1", "player_club_id": "418", "minutes_played": "80",
-                             "goals": "2", "assists": "1", "yellow_cards": "1", "red_cards": "0"}],
-                           {"418": "Real Madrid"}, {"ES1": "laliga"}, tm)["342229"]
+    assert nom_comp("FR2", "ligue-2") == "Ligue 2" and nom_comp("TS1", "chance-liga") == "Chance Liga (Tchéquie)"
+    assert photo_tm_valide(tm["342229"]["image_url"]) == tm["342229"]["image_url"]
+    assert photo_tm_valide(tm["1"]["image_url"]) is None and photo_tm_valide("http://x/1.jpg") is None
+    d = construire_donnees(
+        {"342229"},
+        [{"player_id": "342229", "date": "2018-06-01", "market_value_in_eur": "120000000"},
+         {"player_id": "342229", "date": "2015-12-02", "market_value_in_eur": "50000"}],
+        [{"player_id": "342229", "transfer_date": "2024-07-01", "transfer_season": "24/25", "from_club_name": "PSG",
+          "to_club_name": "Real Madrid", "transfer_fee": "0.000", "market_value_in_eur": "180000000.000", "transfer_type": "free"},
+         {"player_id": "342229", "transfer_date": "2016-01-01", "transfer_season": "15/16", "from_club_name": "Monaco U19",
+          "to_club_name": "Monaco", "transfer_fee": "", "market_value_in_eur": ""}],
+        [{"player_id": "342229", "date": "2025-08-19", "competition_id": "ES1", "player_club_id": "418", "minutes_played": "90",
+          "goals": "1", "assists": "0", "yellow_cards": "0", "red_cards": "0"},
+         {"player_id": "342229", "date": "2025-08-24", "competition_id": "ES1", "player_club_id": "418", "minutes_played": "80",
+          "goals": "2", "assists": "1", "yellow_cards": "1", "red_cards": "0"}],
+        {"418": "Real Madrid"}, {"ES1": "laliga"}, tm,
+        titles=[{"player_id": "342229", "season": "2023-24", "title": "Ligue 1", "club_name": "PSG"}],
+    )["342229"]
     assert d["valeurs"] == [["2015-12-02", 50000], ["2018-06-01", 120000000]]
-    assert d["transferts"][0] == ["2016-01-01", "15/16", "Monaco U19", "Monaco", None, None] and d["transferts"][1][4] == 0
+    assert d["transferts"][0] == ["2016-01-01", "15/16", "Monaco U19", "Monaco", None, None]
+    assert d["transferts"][1] == ["2024-07-01", "24/25", "PSG", "Real Madrid", 0, 180000000, "libre"]
     assert d["saisons"] == [["2025-26", "Liga", "Real Madrid", 2, 170, 3, 1, 1, 0]]
+    assert d["profil"] == {"poste": "Avant-centre", "pied": "Droit", "taille": 178, "contrat": "2029-06-30",
+                           "sel_m": 86, "sel_b": 48, "naissance_ville": "Paris", "naissance_pays": "France"}, d["profil"]
+    assert d["titres"] == [["2023-24", "Ligue 1", "PSG"]]
+    ph = statistiques_photos(nos, q, j, {"342229": d})
+    assert ph["total"] == 5 and ph["avec_photo_avant"] == 1 and ph["ajoutees_tm"] == 1 and ph["sans_photo_apres"] == 3, ph
+    assert ph["pct_sans_photo_avant"] == 80.0 and ph["pct_sans_photo_apres"] == 60.0, ph
+    # multi-sources nos_joueurs + version.json
+    with tempfile.TemporaryDirectory() as tmp:
+        _ecrire(os.path.join(tmp, "championnats", "clubs", "espn-1.json"),
+                {"effectif": [{"id": "espn-1", "nom": "A", "naissance": "2000-01-01", "photo": "https://x/a.png"}]})
+        _ecrire(os.path.join(tmp, "coupes", "clubs", "52747.json"),
+                {"effectif": [{"id": "250", "nom": "B", "naissance": "2001-02-03"}]})
+        _ecrire(os.path.join(tmp, "internationales", "fiches", "joueurs", "00.json"),
+                {"joueurs": {"fifa-9": {"nom": "C", "naissance": "1999-03-04", "wd": {"qid": "Q9"}}}})
+        lus = {x["id"]: x for x in nos_joueurs(tmp, coupes=os.path.join(tmp, "coupes"))}
+        assert set(lus) == {"espn-1", "250", "fifa-9"} and lus["espn-1"]["a_photo"] and not lus["250"]["a_photo"] and lus["fifa-9"]["qid"] == "Q9"
+    v, m = version_distante(lire=lambda nom: json.dumps({"version": "2026-12-12", "source": "TM", "fige": None}).encode() if nom == "version.json" else None)
+    assert v == "2026-12-12" and m.get("source") == "TM"
     print("[OK] transfermarkt : tests passés")
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Transfermarkt (jeu de données CC0) : liens et données des joueurs")
+    ap = argparse.ArgumentParser(description="Transfermarkt : liens et données des joueurs")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--donnees", help="dossier du dépôt de données")
+    ap.add_argument("--coupes", help="dossier du dépôt coupes-europe (pour inclure clubs/<id>.json)")
     ap.add_argument("--forcer", action="store_true")
     a = ap.parse_args()
     if a.test or not a.donnees:
         _test()
     else:
-        print(mettre_a_jour(a.donnees, forcer=a.forcer))
+        print(mettre_a_jour(a.donnees, forcer=a.forcer, coupes=a.coupes))

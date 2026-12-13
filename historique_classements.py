@@ -61,6 +61,28 @@ LIGUES: Dict[str, Dict[str, Any]] = {
     "fl2": {"slug": "fra.2", "nom": "Ligue 2", "debut": 1933,
             "fr": "Championnat de France de football de deuxième division {a}-{b}",   # vérifié 1933-34 à 2026-27 (autres formes = redirections)
             "local": None, "v3": 1994},
+    # Championnats secondaires (ESPN depuis 2002-03, Wikipédia FR + locale avant ; poules finales = illisible avant ESPN si multi-tableaux)
+    "por": {"slug": "por.1", "nom": "Liga Portugal", "debut": 1934,
+            "fr": "Championnat du Portugal de football {a}-{b}",
+            "local": ("pt", "Primeira Liga de {a}–{b2}"), "v3": 1995},
+    "ned": {"slug": "ned.1", "nom": "Eredivisie", "debut": 1956,
+            "fr": "Championnat des Pays-Bas de football {a}-{b}",
+            "local": ("nl", "Eredivisie {a}/{b2}"), "v3": 1995},
+    "bel": {"slug": "bel.1", "nom": "Pro League", "debut": 1895,
+            "fr": "Championnat de Belgique de football {a}-{b}",
+            "local": ("nl", "Eerste klasse {a}-{b} (voetbal België)"), "v3": 1995},
+    "tur": {"slug": "tur.1", "nom": "Süper Lig", "debut": 1959,
+            "fr": "Championnat de Turquie de football {a}-{b}",
+            "local": ("tr", "{a}-{b2} Türkiye 1. Futbol Ligi"), "v3": 1987},
+    "aut": {"slug": "aut.1", "nom": "Bundesliga autrichienne", "debut": 1974,
+            "fr": "Championnat d'Autriche de football {a}-{b}",
+            "local": ("de", "Österreichische Fußballmeisterschaft {a}/{b2}"), "v3": 1995},
+    "gre": {"slug": "gre.1", "nom": "Super League grecque", "debut": 1959,
+            "fr": "Championnat de Grèce de football {a}-{b}",
+            "local": ("en", "{a}–{b2} Alpha Ethniki"), "v3": 1992},
+    "nor": {"slug": "nor.1", "nom": "Eliteserien", "debut": 1963, "annee_civile": True,
+            "fr": "Championnat de Norvège de football {a}",
+            "local": ("no", "Tippeligaen {a}"), "v3": 1987},
 }
 
 
@@ -73,14 +95,22 @@ def titres_fr(ligue: str, a: int) -> List[str]:
 
 
 def titre_local(ligue: str, a: int) -> Tuple[str, str]:
-    """(langue, titre) de la page locale d'une saison. EN : « 1899–1900 Football League » (siècle complet au passage),
-    « 1992–93 FA Premier League » à partir de la création de la Premier League ; ES : « … 1929 » pour la saison unique."""
+    """(langue, titre) de la page locale d'une saison."""
     lang, modele = LIGUES[ligue]["local"]
     b2 = str(a + 1)[2:] if str(a + 1)[:2] == str(a)[:2] else str(a + 1)
     if ligue == "pl" and a >= 1992:
         modele = "{a}–{b2} FA Premier League" if a < 2007 else "{a}–{b2} Premier League"
     if ligue == "liga" and a == 1929:
         return lang, "Primera División de España 1929"
+    if ligue == "por" and a < 1999:
+        modele = "Primeira Divisão de {a}–{b2}"
+    if ligue == "tur" and a >= 2001:
+        modele = "{a}-{b2} Süper Lig"
+    if ligue == "nor":
+        if a >= 2017:
+            modele = "Eliteserien i fotball for menn {a}"
+        elif a < 1991:
+            modele = "1. divisjon fotball for menn {a}"
     return lang, modele.format(a=a, b=a + 1, b2=b2)
 
 
@@ -92,27 +122,36 @@ SAISONS_ABSENTES = {
     "sa": {1943, 1944},                                     # 1943-44 Campionato Alta Italia (non officiel), 1944-45 aucun
     "bl": set(),
     "fl2": set(range(1939, 1945)),                          # comme la première division
+    "por": set(),
+    "ned": set(),
+    "bel": set(range(1914, 1919)) | {1939, 1940, 1944},
+    "tur": set(),
+    "aut": set(),
+    "gre": set(),
+    "nor": set(),
 }
 
 
 def libelle(annee: int, ligue: str = "") -> str:
-    """« 1933-34 » ; la Liga 1929 se joue sur une seule année civile."""
-    if ligue == "liga" and annee == 1929:
-        return "1929"
+    """« 1933-34 » ; la Liga 1929 et les championnats sur l'année civile (Norvège) utilisent l'année simple."""
+    if (ligue == "liga" and annee == 1929) or (ligue and LIGUES.get(ligue, {}).get("annee_civile")):
+        return str(annee)
     return f"{annee}-{str(annee + 1)[2:]}"
 
 
 def saisons(ligue: str, derniere: int) -> List[int]:
-    return [a for a in range(LIGUES[ligue]["debut"], derniere + 1) if a not in SAISONS_ABSENTES[ligue]]
+    return [a for a in range(LIGUES[ligue]["debut"], derniere + 1) if a not in SAISONS_ABSENTES.get(ligue, set())]
 
 
 def points_victoire(ligue: str, annee: int) -> int:
     return 3 if annee >= LIGUES[ligue]["v3"] else 2
 
 
-def derniere_saison_terminee(aujourdhui: Optional[dt.date] = None) -> int:
-    """Année de début de la dernière saison terminée (la saison courante commence le 1er juillet)."""
+def derniere_saison_terminee(aujourdhui: Optional[dt.date] = None, ligue: str = "") -> int:
+    """Année de début de la dernière saison terminée (juillet -> juin, ou année civile - 1)."""
     d = aujourdhui or dt.date.today()
+    if ligue and LIGUES.get(ligue, {}).get("annee_civile"):
+        return d.year - 1
     courante = d.year if d.month >= 7 else d.year - 1
     return courante - 1
 
@@ -427,20 +466,21 @@ def tables_foot_classement(w: str) -> List[List[Dict[str, Any]]]:
     return [b for b in blocs if b]
 
 
-# En-têtes de colonnes des wikitables (FR, EN, IT, ES, DE) -> champ
+# En-têtes de colonnes des wikitables (FR, EN, IT, ES, DE, PT, NL, TR, NO) -> champ
 ENTETES = {
-    "j": ["j", "mj", "joués", "matchs", "pld", "p", "pj", "sp", "spiele", "g"],
-    "g": ["g", "v", "victoires", "w", "won", "vinte", "pg", "s", "siege"],
-    "n": ["n", "nuls", "d", "drawn", "pareggiate", "pe", "u", "unentschieden", "x"],
-    "p": ["p", "défaites", "l", "lost", "perse", "pp", "niederlagen"],
-    "bp": ["bp", "buts pour", "gf", "f", "goals for", "gol fatti", "gf.", "tore"],
-    "bc": ["bc", "buts contre", "ga", "a", "goals against", "gol subiti", "gc"],
-    "pts": ["pts", "points", "pt", "puntos", "punkte"],
+    "j": ["j", "mj", "joués", "matchs", "pld", "p", "pj", "sp", "spiele", "g", "wed", "gs", "o", "k", "kamper"],
+    "g": ["g", "v", "victoires", "w", "won", "vinte", "pg", "s", "siege", "b", "seire"],
+    "n": ["n", "nuls", "d", "drawn", "pareggiate", "pe", "u", "unentschieden", "x", "e", "b", "uavgjort"],
+    "p": ["p", "défaites", "l", "lost", "perse", "pp", "niederlagen", "d", "v", "m", "tap"],
+    "bp": ["bp", "buts pour", "gf", "f", "goals for", "gol fatti", "gf.", "tore", "gm", "gp", "dv", "gv", "a"],
+    "bc": ["bc", "buts contre", "ga", "a", "goals against", "gol subiti", "gc", "gs", "dt", "gt", "y"],
+    "pts": ["pts", "points", "pt", "puntos", "punkte", "pontos", "pnt", "ptn", "p", "poeng"],
 }
 
 
 _MODELE_ABBR = re.compile(r"\{\{\s*(?:[Aa]bbr|[Dd]escrizione comando|[Tt]ooltip|[Aa]breviatura|[Hh]:title)\s*\|([^|}]*)\|[^}]*\}\}")
-COL_CLUB = {"équipe", "equipe", "club", "clubs", "squadra", "equipo", "verein", "mannschaft", "team", "teams"}
+COL_CLUB = {"équipe", "equipe", "club", "clubs", "squadra", "equipo", "verein", "mannschaft", "team", "teams",
+            "equipa", "clube", "takım", "lag"}
 
 
 def _texte_entete(h: str) -> str:
@@ -457,6 +497,10 @@ def _entete(h: str, lang: str) -> Optional[str]:
         "it": {"g": "j", "v": "g", "n": "n", "p": "p", "pt": "pts", "gf": "bp", "gs": "bc"},
         "es": {"pj": "j", "pg": "g", "pe": "n", "pp": "p", "gf": "bp", "gc": "bc"},
         "de": {"sp": "j", "s": "g", "u": "n", "n": "p"},
+        "pt": {"j": "j", "pj": "j", "v": "g", "e": "n", "d": "p", "gm": "bp", "gp": "bp", "gs": "bc", "gc": "bc"},
+        "nl": {"gs": "j", "wed": "j", "w": "g", "g": "n", "v": "p", "dv": "bp", "gv": "bp", "dt": "bc", "gt": "bc", "pnt": "pts", "p": "pts"},
+        "tr": {"o": "j", "g": "g", "b": "n", "m": "p", "a": "bp", "y": "bc", "p": "pts"},
+        "no": {"k": "j", "s": "g", "v": "g", "u": "n", "t": "p", "p": "pts"},
     }.get(lang, {})
     if h in sp:
         return sp[h]
@@ -687,11 +731,11 @@ def a_faire(ligue: str, fichier: Dict[str, Any], derniere: int, aujourdhui: Opti
 def collecter(donnees: str, ligues: List[str], budget_min: float, aujourdhui: Optional[dt.date] = None,
               retenter: bool = False) -> Dict[str, int]:
     debut = time.monotonic()
-    derniere = derniere_saison_terminee(aujourdhui)
     jour = (aujourdhui or dt.date.today()).isoformat()
     traites = restants = 0
     for lg in ligues:
         cfg = LIGUES[lg]
+        derniere = derniere_saison_terminee(aujourdhui, lg)
         chemin = os.path.join(donnees, "championnats", "historique", f"{lg}.json")
         fichier = _lire(chemin) or {"ligue": lg, "nom": cfg["nom"], "saisons": {}}
         if retenter:   # --retenter : saisons illisibles relues sans attendre RETENTE_JOURS (nouveau lecteur, par exemple)
@@ -869,6 +913,15 @@ def _test() -> None:
     assert points_victoire("fl1", 1993) == 2 and points_victoire("fl1", 1994) == 3 and points_victoire("pl", 1981) == 3
     assert libelle(1929, "liga") == "1929" and libelle(1929, "sa") == "1929-30"
     assert 1940 not in saisons("fl1", 2025) and saisons("bl", 2025)[0] == 1963
+    # 7 championnats secondaires + année civile Norvège + en-têtes pt/nl/tr/no
+    for lg in ("por", "ned", "bel", "tur", "aut", "gre", "nor"):
+        assert lg in LIGUES and lg in SAISONS_ABSENTES, lg
+    assert libelle(2025, "nor") == "2025" and libelle(2025, "por") == "2025-26"
+    assert derniere_saison_terminee(dt.date(2026, 12, 12), "nor") == 2025
+    assert titre_local("nor", 2020) == ("no", "Eliteserien i fotball for menn 2020")
+    assert titre_local("por", 1995) == ("pt", "Primeira Divisão de 1995–96")
+    assert titre_local("tur", 2005) == ("tr", "2005-06 Süper Lig")
+    assert _entete("J", "pt") == "j" and _entete("Wed", "nl") == "j" and _entete("O", "tr") == "j" and _entete("K", "no") == "j"
     # reprise : saison illisible retentée seulement après RETENTE_JOURS jours ; dernière saison toujours relue
     f = {"saisons": {libelle(a, "bl"): {"statut": "ok"} for a in saisons("bl", 2025)}}
     f["saisons"]["1971-72"] = {"statut": "illisible", "essai": "2026-11-20"}

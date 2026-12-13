@@ -541,6 +541,60 @@ def resoudre_edition(comp: str, edition: int, matchs: List[Dict[str, Any]], en_c
     return out
 
 
+def _points_victoire_intl(comp: str, edition: int) -> int:
+    if comp == "cdm" and edition < 1994:
+        return 2
+    if comp == "euro" and edition < 1996:
+        return 2
+    return 3
+
+
+def classements_groupes_depuis_lignes(comp: str, edition: int, lignes: List[List[Any]]) -> Tuple[int, Dict[str, List[List[Any]]]]:
+    """Calcule le classement de chaque groupe (phase « g », matchs terminés « T ») au barème d'époque (2 ou 3 pts).
+    Rang aux POINTS SEULS (`ex_aequo: true` en cas d'égalité de points ; ordre d'affichage par diff puis bp puis code).
+    Retourne `(pts_victoire, {idx_groupe_str: [[code, rang, ex_aequo, j, v, n, d, bp, bc, pts]]})`."""
+    pv = _points_victoire_intl(comp, edition)
+    par_grp: Dict[str, Dict[str, List[int]]] = {}
+    for ln in lignes:
+        _, phase, _, grp, dom, ext, sd, se, _, _, statut, *_ = ln
+        if phase != "g" or grp is None or statut != "T" or sd is None or se is None or not dom or not ext:
+            continue
+        gk = str(grp)
+        t = par_grp.setdefault(gk, {})
+        for code, pour, contre in ((dom, sd, se), (ext, se, sd)):
+            r = t.setdefault(code, [0, 0, 0, 0, 0, 0, 0])   # j, v, n, d, bp, bc, pts
+            r[0] += 1
+            r[4] += pour
+            r[5] += contre
+            if pour > contre:
+                r[1] += 1
+                r[6] += pv
+            elif pour == contre:
+                r[2] += 1
+                r[6] += 1
+            else:
+                r[3] += 1
+    out: Dict[str, List[List[Any]]] = {}
+    for gk, t in par_grp.items():
+        if not t:
+            continue
+        ord_rows = sorted(t.items(), key=lambda kv: (-kv[1][6], -(kv[1][4] - kv[1][5]), -kv[1][4], kv[0]))
+        pts_counts: Dict[int, int] = {}
+        for _, v in ord_rows:
+            pts_counts[v[6]] = pts_counts.get(v[6], 0) + 1
+        table_grp: List[List[Any]] = []
+        rang_courant = 0
+        dernier_pts = None
+        for idx, (code, v) in enumerate(ord_rows, 1):
+            if v[6] != dernier_pts:
+                rang_courant = idx
+                dernier_pts = v[6]
+            ex = 1 if pts_counts[v[6]] > 1 else 0
+            table_grp.append([code, rang_courant, ex, *v])
+        out[gk] = table_grp
+    return pv, out
+
+
 def construire_edition(comp: str, edition: int, libelle: str, matchs_norm: List[Dict[str, Any]], hotes: Any,
                        corrections: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Édition COMPACTE (format du module) à partir des matchs normalisés. `hotes` = liste de codes (FIFA) ou résultat de `hotes_uefa` ;
@@ -587,6 +641,10 @@ def construire_edition(comp: str, edition: int, libelle: str, matchs_norm: List[
             ed["avertissement"] = (f"{len(nuls)} matchs à élimination directe nuls sans tirs au but : scores de la source probablement "
                                    "incomplets (un tour à élimination directe ne finit pas sur un nul)")
     ed.update({"equipes": dict(sorted(equipes.items())), "tours": tours, "groupes": groupes, "matchs": lignes})
+    pv, gc = classements_groupes_depuis_lignes(comp, edition, lignes)
+    if gc:
+        ed["groupes_pts_v"] = pv
+        ed["groupes_classements"] = gc
     return ed
 
 
@@ -904,9 +962,20 @@ def finaliser_equipes(equipes: Dict[str, Dict[str, Any]], maj: str) -> None:
 
 
 def construire_derives(donnees: str, journal: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Relit les `<comp>.json` et écrit `equipes/<code>.json` + `index.json` (aucun réseau). Retourne un bilan chiffré."""
+    """Relit les `<comp>.json`, complète `groupes_classements` si absent, et écrit `equipes/<code>.json` + `index.json` (aucun réseau)."""
     docs = {c: _lire(os.path.join(donnees, DOSSIER, f"{c}.json")) for c in ORDRE_COMPS}
     docs = {c: d for c, d in docs.items() if d and d.get("regle") == REGLE}
+    for comp, d in docs.items():
+        modif = False
+        for ed in d.get("editions") or []:
+            pv, gc = classements_groupes_depuis_lignes(comp, ed["edition"], ed.get("matchs") or [])
+            if gc and (ed.get("groupes_pts_v") != pv or ed.get("groupes_classements") != gc):
+                ed["groupes_pts_v"] = pv
+                ed["groupes_classements"] = gc
+                modif = True
+        if modif:
+            d["maj"] = maintenant_iso()
+            ecrire_si_change(os.path.join(donnees, DOSSIER, f"{comp}.json"), d)
     equipes: Dict[str, Dict[str, Any]] = {}
     maj = maintenant_iso()
     for comp in ORDRE_COMPS:
@@ -1219,6 +1288,15 @@ def _tests() -> None:
     for comp, lst in {"euro": [("euro_1988.json", 1988), ("euro_1976.json", 1976)]}.items():
         bilans_comp(comp, [_edition_fixture(comp, n, a) for n, a in lst], e_fr)
     verif("FRG" in e_fr and "GER" not in e_fr and e_fr["FRG"]["bilans"]["euro"]["finale"]["j"] > 0, "aucun cumul fusionné : FRG garde ses bilans à part")
+    # --- classements de groupes des éditions passées (2 pts avant 1994/1996, 3 pts ensuite)
+    verif(e22["groupes_pts_v"] == 3 and "0" in e22["groupes_classements"], "CdM 2022 : classements de groupes à 3 pts")
+    verif(e88["groupes_pts_v"] == 2 and e88["groupes_classements"], "Euro 1988 : classements de groupes à 2 pts")
+    pv2, gc2 = classements_groupes_depuis_lignes("cdm", 1990, [
+        ["1990-06-10", "g", 0, 0, "AAA", "BBB", 1, 0, None, None, "T", "1", None, None],
+        ["1990-06-10", "g", 0, 0, "CCC", "DDD", 1, 0, None, None, "T", "2", None, None],
+    ])
+    verif(pv2 == 2 and gc2["0"][0][1] == 1 and gc2["0"][0][2] == 1 and gc2["0"][1][1] == 1 and gc2["0"][0][9] == 2,
+          "groupes 1990 : 2 pts la victoire, ex æquo au rang")
     print(f"[OK] histoire_internationale : {ok} contrôles")
 
 

@@ -2026,7 +2026,7 @@
         const prec = j ? await loadTour(j) : null;
         const b = prec ? prec.comp : {};
         const hit = {
-          comp: { name: b.name || COMP_FULL[t.comp], type: b.type, standings: b.standings || [], standings_source: b.standings_source || 'absent',
+          comp: { name: b.name || COMP_FULL[t.comp], type: b.type, standings: b.standings || [], standings_poules: b.standings_poules || [], standings_source: b.standings_source || 'absent',
                   standings_at: b.standings_at, matches: [], french_clubs_focus: [], matchday_label: '', _multi: false },
           meta: prec ? prec.meta : {},
         };
@@ -3576,25 +3576,27 @@
       const stContainer = document.getElementById('standings-container');
       const stTitle = document.getElementById('standings-title');
       const source = comp.standings_source || 'officiel';
-      const hasStandings = comp.standings && comp.standings.length > 0;
+      const poules = ligue && Array.isArray(comp.standings_poules) && comp.standings_poules.length > 1 ? comp.standings_poules : null;
+      const hasStandings = (comp.standings && comp.standings.length > 0) || !!poules;
       stSection.hidden = source === 'absent' || (!hasStandings && source === 'calcule');
       const legend = document.getElementById('standings-legend');
-      legend.hidden = source === 'calcule';
+      legend.hidden = source === 'calcule' || !!poules;
       if (!LEGENDE_COUPES) LEGENDE_COUPES = legend.innerHTML;
-      legend.innerHTML = ligue ? legendeLigue(comp.standings || []) : LEGENDE_COUPES;
+      legend.innerHTML = ligue ? (poules ? '' : legendeLigue(comp.standings || [])) : LEGENDE_COUPES;
       if (ligue && !legend.innerHTML) legend.hidden = true;
-      const euLeg = ligue && hasStandings ? legendeEurope(compKey, comp.standings) : '';
+      const euLeg = ligue && (comp.standings || []).length ? legendeEurope(compKey, comp.standings) : '';
+      const poulesInfo = poules ? '<p>Poules de phase finale publiées telles quelles par ESPN (sans recalcul ni division des points).</p>' : '';
       stTitle.innerHTML = ligue && source === 'calcule'
         ? `Classement · calculé ${infoBtn(classementLigueInfo(compKey, comp.standings_at) + euLeg, 'Méthode du classement calculé' + (euLeg ? ' et légende des pastilles' : ''))}`
         : ligue
-        ? `Classement ${infoBtn('<p>Classement officiel (ESPN) relevé à l\'issue de cette journée ; il n\'est conservé que s\'il a été relevé avant le match suivant du championnat. Zones : qualifications européennes et relégation telles que publiées.</p>' + euLeg, 'Source du classement' + (euLeg ? ' et légende des pastilles' : ''))}`
+        ? `Classement ${infoBtn('<p>Classement officiel (ESPN) relevé à l\'issue de cette journée ; il n\'est conservé que s\'il a été relevé avant le match suivant du championnat. Zones : qualifications européennes et relégation telles que publiées.</p>' + poulesInfo + euLeg, 'Source du classement' + (euLeg ? ' et légende des pastilles' : ''))}`
         : source === 'calcule'
         ? `Classement Phase de Ligue · calculé ${infoBtn(standingsInfoHtml(comp.standings_at), 'Méthode du classement calculé')}`
         : 'Classement Phase de Ligue (36 équipes)';
       if (!hasStandings) {
         stContainer.innerHTML = `<div class="empty-state">Classement indisponible.</div>`;
       } else {
-        const rowsHtml = comp.standings.map((r, i, all) => {
+        const ligneClassement = (r, i, all) => {
           const isCutoff = ligue ? (i < all.length - 1 && (r.zone || '') !== (all[i + 1].zone || '') ? 'zone-cutoff' : '')
             : r.zone && (r.rank === 8 || r.rank === 24) ? 'zone-cutoff' : '';
           return `
@@ -3605,12 +3607,22 @@
               <td>${esc(r.gd)}</td>
               <td style="font-weight:800">${r.points}</td>
             </tr>`;
-        }).join('');
-        stContainer.innerHTML = `
-          <table class="standings-table">
-            <thead><tr><th>#</th><th class="col-team">Club</th><th>MJ</th><th>Diff</th><th>Pts</th></tr></thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>`;
+        };
+        if (poules) {
+          stContainer.innerHTML = poules.map(p => `
+            <div class="cl-sec"><h4>${esc(p.nom)}</h4>
+              <table class="standings-table">
+                <thead><tr><th>#</th><th class="col-team">Club</th><th>MJ</th><th>Diff</th><th>Pts</th></tr></thead>
+                <tbody>${(p.rows || []).map(ligneClassement).join('')}</tbody>
+              </table>
+            </div>`).join('');
+        } else {
+          stContainer.innerHTML = `
+            <table class="standings-table">
+              <thead><tr><th>#</th><th class="col-team">Club</th><th>MJ</th><th>Diff</th><th>Pts</th></tr></thead>
+              <tbody>${comp.standings.map(ligneClassement).join('')}</tbody>
+            </table>`;
+        }
       }
       directDemarrer();
     }
@@ -4018,6 +4030,79 @@
       return v;
     }
     const histSaisons = (d) => Object.keys(d.saisons).filter(x => (d.saisons[x].rows || []).length).sort().reverse();
+    // ----- Transfermarkt partagé (joueurs, records historiques, clubs, matchs) -----
+    const TM = 'championnats/transfermarkt/';
+    function tmInfoHtml(meta) {
+      const m = meta || {};
+      const src = m.source || 'Transfermarkt';
+      const figeLib = m.fige
+        ? (/^\d{4}-\d{2}$/.test(String(m.fige))
+            ? new Date(m.fige + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+            : String(m.fige))
+        : '';
+      const etat = figeLib ? `, <b>arrêté en ${esc(figeLib)}</b> : les données plus récentes n'y figurent pas encore`
+        : m.version ? `, mis à jour (${esc(m.version)})` : '';
+      const srcTxt = /^transfermarkt/i.test(src)
+        ? `<b>Transfermarkt</b>${src.length > 13 ? ' (' + esc(src.replace(/^transfermarkt\s*/i, '').replace(/^\(|\)$/g, '')) + ')' : ''}`
+        : `<b>Transfermarkt</b> (${esc(src)})`;
+      return `<p>Source : ${srcTxt}${etat}. Joueur relié par son identifiant Transfermarkt enregistré dans Wikidata (P2446), sinon par la date de naissance et le nom (seul candidat) ; clubs et matchs reliés par preuve (effectifs reliés, date, clubs et score uniques).</p>`;
+    }
+    const tmRecordsCache = new Map();
+    const tmRecordsProm = new Map();
+    function tmRecords(k) {
+      if (tmRecordsCache.has(k)) return Promise.resolve(tmRecordsCache.get(k));
+      if (!tmRecordsProm.has(k)) {
+        tmRecordsProm.set(k, fcJson(TM + 'records/' + encodeURIComponent(k) + '.json').then(d => { tmRecordsCache.set(k, d || null); return d || null; }));
+      }
+      return tmRecordsProm.get(k);
+    }
+    function tmRecordsHtml(R) {
+      if (!R) return '';
+      const per = R.periode || {};
+      const perTxt = per.debut ? ` · depuis ${esc(per.debut)}${per.fin && per.fin !== per.debut ? '–' + esc(per.fin) : ''}` : '';
+      const info = infoBtn(tmInfoHtml(R) + `<p>Cumuls calculés sur ${esc(nf(per.matchs || 0))} feuilles de match recensées par Transfermarkt sur cette période.</p>`, 'Source des records');
+      const sec = (titre, rowsHtml) => rowsHtml ? `<details class="tm-tab"><summary style="padding:9px 12px;border-top:1px solid var(--border);font-weight:600">${esc(titre)}</summary>${rowsHtml}</details>` : '';
+      const buteurs = (R.buteurs || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} b. · ${esc(r[3])} m.</b></div>`).join('');
+      const passeurs = (R.passeurs || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} pd · ${esc(r[3])} m.</b></div>`).join('');
+      const apparitions = (R.apparitions || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} m. · ${esc(nf(r[3] || 0))}′</b></div>`).join('');
+      const affluences = (R.affluences || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(jourCourt(r[0]))} · ${esc(r[1])} ${esc(r[3])} ${esc(r[2])}${r[4] ? `<small style="display:block;color:var(--text-muted)">${esc(r[4])}</small>` : ''}</span><b>${esc(Number(r[5]).toLocaleString('fr-FR'))}</b></div>`).join('');
+      const corps = [sec('Meilleurs buteurs', buteurs), sec('Meilleurs passeurs', passeurs), sec('Plus d\'apparitions', apparitions), sec('Meilleures affluences', affluences)].filter(Boolean).join('');
+      if (!corps) return '';
+      return `<div class="gn-bloc"><h4>Records (Transfermarkt${perTxt}) ${info}</h4>${corps}</div>`;
+    }
+    let tmClubsProm = null;
+    function tmClubs() {
+      return tmClubsProm || (tmClubsProm = fcJson(TM + 'clubs.json'));
+    }
+    function tmClubDe(f, doc) {
+      if (!f || !doc || !doc.clubs) return null;
+      const cands = [f.id, f.espn_id ? 'espn-' + f.espn_id : null, f.uefa_id].filter(Boolean).map(String);
+      for (const cid of cands) {
+        if (doc.clubs[cid]) return { ...doc.clubs[cid], _meta: { source: doc.source, version: doc.version, fige: doc.fige } };
+      }
+      return null;
+    }
+    const tmMatchsCache = new Map();
+    async function tmMatch(m, compKey) {
+      if (!m || !m.match_id || !compKey) return null;
+      const dStr = String(m.date || m._soiree || '').slice(0, 10);
+      const saisonJuil = (d) => {
+        const rx = /^(\d{4})-(\d{2})-\d{2}$/.exec(d);
+        if (!rx) return '';
+        const y = Number(rx[1]), mo = Number(rx[2]);
+        return mo >= 7 ? `${y}-${String(y + 1).slice(2)}` : `${y - 1}-${String(y).slice(2)}`;
+      };
+      let sa = '';
+      if (estNat(compKey)) sa = saisonDe[compKey] || saisonJuil(dStr);
+      else if (compKey === 'nor') sa = dStr.slice(0, 4) || saisonDe[compKey] || '';
+      else sa = saisonJuil(dStr) || saisonDe[compKey] || SAISON_LIGUES;
+      if (!sa) return null;
+      const cle = `${compKey}-${sa}`;
+      if (!tmMatchsCache.has(cle)) tmMatchsCache.set(cle, fcJson(TM + 'matchs/' + encodeURIComponent(cle) + '.json'));
+      const doc = await tmMatchsCache.get(cle);
+      const ent = doc && doc.matchs && doc.matchs[String(m.match_id)];
+      return ent ? { ...ent, _meta: { source: doc.source, version: doc.version, fige: doc.fige } } : null;
+    }
     // Onglet Historique : choix d'une saison / édition PASSÉE, précédé de l'entrée « Général » (vainqueurs et records CALCULÉS ici d'après les fichiers publiés).
     const GENERAL = 'general';
     async function renderHistLigue(k) {
@@ -4029,7 +4114,7 @@
       if (!estLigue(k)) { sec.hidden = true; return; }
       sec.hidden = false;
       document.getElementById('hist-container').innerHTML = '<div class="empty-state">Chargement des saisons passées…</div>';
-      const v = await loadHistLigue(k);
+      const [v, rec] = await Promise.all([loadHistLigue(k), tmRecords(k)]);
       if (tok !== histTok || currentComp !== k) return;
       if (!v || !histSaisons(v.d).length) {
         document.getElementById('hist-title').textContent = 'Saisons passées';
@@ -4039,11 +4124,11 @@
       if (histChoix[k] !== GENERAL && !(v.d.saisons[histChoix[k]] || {}).rows) histChoix[k] = GENERAL;
       const n = histSaisons(v.d).length, ill = Object.keys(v.d.saisons).length - n;
       document.getElementById('hist-title').innerHTML = `${drapeauLigue(k)} ${esc(nomLigue(k))} · saisons passées ${infoBtn(`<p>Classement <b>final</b> de chaque saison de première division, tel que publié : ESPN depuis 2002-03, Wikipédia avant (page française, sinon page de la langue du championnat). Rien n'est recalculé ni corrigé : le rang est celui de la source, les mentions (déclassement, pénalités) sont affichées telles quelles.</p><p>Contrôles : matchs = victoires + nuls + défaites, buts marqués = buts encaissés sur l'ensemble du championnat ; une saison qui ne les passe pas n'est pas affichée${ill ? ` (${ill} saison${ill > 1 ? 's' : ''} sur ${n + ill})` : ''}. Un nombre de points qui diffère du barème de l'époque est signalé sous le tableau.</p><p>Un club est cliquable quand il est relié à une fiche du dashboard (identifiant ESPN, ou article Wikipédia du club = même élément Wikidata).</p>`, 'Source des saisons passées')}`;
-      document.getElementById('hist-container').innerHTML = histLigueHtml(k, v);
+      document.getElementById('hist-container').innerHTML = histLigueHtml(k, v, rec);
       sec.hidden = false;
     }
     // « Général » d'un championnat : champions (rang 1 DE LA SOURCE), clubs les plus titrés, records. Tout est calculé sur les classements finaux publiés.
-    function generalLigueHtml(k, v) {
+    function generalLigueHtml(k, v, tmRec) {
       const saisons = histSaisons(v.d);   // récente d'abord
       const idClub = (sv, r) => r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
       // identité d'un club : fiche ESPN (ligne ESPN, ou article Wikipédia relié par liens_historique.json), sinon article, sinon nom ; le nom affiché est le plus récent
@@ -4066,7 +4151,7 @@
       const trois = lignes.filter(l => (l.sv.controles || {}).points_victoire === 3 && num(l.r.pts) && num(l.r.j));
       const recPts = trois.sort((a, b) => b.r.pts - a.r.pts || a.r.j - b.r.j)[0];
       const buts = lignes.filter(l => num(l.r.bp) && num(l.r.bc) && num(l.r.j) && l.r.j >= 10);
-      const att = buts.slice().sort((a, b) => b.r.bp / b.r.j - a.r.bp / a.r.j)[0], def = buts.slice().sort((a, b) => a.r.bc / a.r.j - b.r.bc / b.r.j)[0];
+      const att = buts.slice().sort((a, b) => b.r.bp / b.r.j - a.r.bp / a.r.j)[0], def = buts.slice().sort((a, b) => a.r.bc / a.r.j - b.r.bc / a.r.j)[0];
       const rec = (titre, l, txt) => l ? `<div class="gn-rec"><span class="t">${esc(titre)}</span><b>${esc(txt)}</b><span class="d">${nom(idClub(l.sv, l.r), l.r.club)} · ${esc(l.y)}</span></div>` : '';
       const nbTrois = saisons.filter(y => (v.d.saisons[y].controles || {}).points_victoire === 3).length;
       const info = infoBtn(`<p>Calculé dans la page d'après les <b>classements finaux publiés</b> (voir « Saisons passées »), rien d'autre.</p><p><b>Champions</b> et <b>titres</b> : le club classé 1er dans la source, saison par saison ; les titres retirés ou attribués hors classement ne sont pas pris en compte.</p><p><b>Record de points</b> : seulement parmi les ${nbTrois} saison${nbTrois > 1 ? 's' : ''} à 3 points par victoire (le barème est donné par la source ; les saisons à 2 points ne sont pas comparables, ni celles dont le barème est inconnu).</p><p><b>Meilleure attaque / défense</b> : buts marqués / encaissés par match (saisons de 10 matchs ou plus), le nombre de matchs est indiqué.</p>`, 'Méthode du général');
@@ -4077,6 +4162,7 @@
           ${rec('Meilleure attaque (par match)', att, att && `${att.r.bp} buts en ${att.r.j} matchs (${nfx(att.r.bp / att.r.j, 2)} / match)`)}
           ${rec('Meilleure défense (par match)', def, def && `${def.r.bc} buts encaissés en ${def.r.j} matchs (${nfx(def.r.bc / def.r.j, 2)} / match)`)}
           ${!recPts ? '<div class="hs-note">Record de points non affiché : aucune saison à 3 points par victoire dans les données.</div>' : ''}</div>` : ''}
+        ${tmRec ? tmRecordsHtml(tmRec) : ''}
         <div class="gn-bloc"><h4>Champions (${champs.length} saisons)</h4>${champs.map(c => `<div class="hs-ch"><span class="s">${esc(c.y)}</span><span>${nom(c.id, c.r.club)}${c.r.mention ? ` <span style="color:var(--text-muted);font-size:0.74rem">(${esc(c.r.mention)})</span>` : ''}</span></div>`).join('')}</div>
         <div class="hs-note">Club classé 1er dans la source : ce n'est pas une liste officielle des titres.</div></div>`;
     }
@@ -4088,13 +4174,13 @@
       if (!palmaresCache.has(k)) palmaresCache.set(k, fetchJson(`clubs/historique/palmares_${PALMARES_COUPE[k]}.json`).then(d => d && Array.isArray(d.editions) && d.editions.length ? d : null));
       return palmaresCache.get(k);
     }
-    function generalCoupeHtml(k, d) {
+    function generalCoupeHtml(k, d, tmRec) {
       const eds = d.editions.slice().sort((a, b) => b.debut - a.debut);
       const cl = (e) => e ? (hasClub(e.id) ? clubLink(e.id, `${flag({ flag: e.dr, country_name: e.pays })} ${esc(e.nom)}`) : `${flag({ flag: e.dr, country_name: e.pays })} ${esc(e.nom)}`) : '';
       const titres = new Map();
       eds.forEach(e => { if (e.vainqueur && e.statut === 'ok') { const t = titres.get(e.vainqueur.id) || { n: 0, e: e.vainqueur }; t.n++; titres.set(e.vainqueur.id, t); } });
       const top = [...titres.values()].sort((a, b) => b.n - a.n || b.e.nom.localeCompare(a.e.nom)).slice(0, 8);
-      const info = infoBtn(`<p>Vainqueur et finaliste de chaque finale, d'après les matchs officiels de l'UEFA (${esc(d.nom || '')}). Vainqueur <b>calculé</b> : match rejoué = le rejoué décide, match unique = score puis tirs au but, deux manches = cumul puis tirs au but, sinon le vainqueur donné par l'UEFA ; « non déterminé » quand rien ne permet de trancher, jamais deviné.</p><p>Les titres sont comptés sur ces finales. Aucun meilleur buteur historique : aucune source.</p>`, 'Source du palmarès');
+      const info = infoBtn(`<p>Vainqueur et finaliste de chaque finale, d'après les matchs officiels de l'UEFA (${esc(d.nom || '')}). Vainqueur <b>calculé</b> : match rejoué = le rejoué décide, match unique = score puis tirs au but, deux manches = cumul puis tirs au but, sinon le vainqueur donné par l'UEFA ; « non déterminé » quand rien ne permet de trancher, jamais deviné.</p><p>Les titres sont comptés sur ces finales.${tmRec ? ' Les meilleurs buteurs, passeurs et apparitions viennent de Transfermarkt depuis 2012-13.' : ' Aucun meilleur buteur historique avant 2012-13.'}</p>`, 'Source du palmarès');
       const ligne = (e) => {
         const sc = (e.manches || []).map(m => `${m.dom ? esc(m.dom) + ' ' : ''}${esc(m.score)}${m.tab ? ' (tab ' + esc(m.tab) + ')' : ''}`).join(' ; ');
         const v = e.vainqueur && e.statut === 'ok' ? `<b>${cl(e.vainqueur)}</b>` : '<span class="ie-nd">? non déterminé</span>';
@@ -4102,6 +4188,7 @@
       };
       return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
         <div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${cl(t.e)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>
+        ${tmRec ? tmRecordsHtml(tmRec) : ''}
         <div class="gn-bloc"><h4>Vainqueurs (${eds.length} éditions)</h4>${eds.map(ligne).join('')}</div></div>`;
     }
     async function renderHistCoupes(k) {
@@ -4109,9 +4196,9 @@
       sec.hidden = false;
       document.getElementById('hist-title').textContent = `${COMP_FULL[k]} · palmarès`;
       document.getElementById('hist-container').innerHTML = '<div class="empty-state">Chargement du palmarès…</div>';
-      const d = await chargerPalmares(k);
+      const [d, rec] = await Promise.all([chargerPalmares(k), tmRecords(k)]);
       if (tok !== histTok || currentComp !== k) return;
-      document.getElementById('hist-container').innerHTML = d ? generalCoupeHtml(k, d) : '<div class="empty-state">Le palmarès de cette compétition n\'est pas encore disponible.</div>';
+      document.getElementById('hist-container').innerHTML = d ? generalCoupeHtml(k, d, rec) : '<div class="empty-state">Le palmarès de cette compétition n\'est pas encore disponible.</div>';
     }
     // ----- Coupes nationales : « Éditions passées » = une édition au choix, ses matchs par tour (chargés à l'ouverture du tour) -----
     const histNatChoix = {};        // clé de coupe -> édition passée choisie
@@ -4259,14 +4346,14 @@
       histChoix[k] = x;
       syncUrl();
       const v = histLigueCache.get(k);
-      if (v) document.getElementById('hist-container').innerHTML = histLigueHtml(k, v);
+      if (v) document.getElementById('hist-container').innerHTML = histLigueHtml(k, v, tmRecordsCache.get(k) || null);
     }
-    function histLigueHtml(k, v) {
+    function histLigueHtml(k, v, tmRec) {
       const x = histChoix[k], sv = v.d.saisons[x] || {}, rows = sv.rows || [];
       const idClub = (r) => sv.source === 'ESPN' && r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
       const opts = `<option value="${GENERAL}"${x === GENERAL ? ' selected' : ''}>Général</option>` + histSaisons(v.d).map(y => `<option value="${esc(y)}"${y === x ? ' selected' : ''}>${esc(y)}</option>`).join('');
       if (x === GENERAL) return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Saison</label>
-          <select id="hs-sel" onchange="choisirSaisonHist('${esc(k)}', this.value)">${opts}</select></div>${generalLigueHtml(k, v)}`;
+          <select id="hs-sel" onchange="choisirSaisonHist('${esc(k)}', this.value)">${opts}</select></div>${generalLigueHtml(k, v, tmRec || tmRecordsCache.get(k) || null)}`;
       const corps = rows.map(r => {
         const id = idClub(r), nom = esc(r.club);
         return `<tr${id && hasClub(id) ? ` class="clickable" onclick="openClub('${esc(id)}')"` : ''}><td class="rank-cell">${esc(r.rang ?? '')}</td>
@@ -4362,6 +4449,7 @@
 
     // 3. Tiroir modal (4 vues)
     // `data` / `compKey` : match d'une AUTRE soirée (ouvert depuis une fiche de club) ; par défaut la soirée affichée
+    let matchTmToken = 0;
     function openMatchModal(matchId, data, compKey) {
       const comp = ((data || appData).competitions || {})[compKey || currentComp] || {};
       const found = (comp.matches || []).find(m => m.match_id === matchId);
@@ -4387,6 +4475,15 @@
       bringToFront(document.getElementById('match-modal'));
       syncBodyLock();
       switchModalView('events');
+      const tok = ++matchTmToken;
+      if (!found._tm && !found.direct) {
+        tmMatch(found, ctxComp).then(tm => {
+          if (tm && tok === matchTmToken && activeMatch === found && document.getElementById('match-modal').classList.contains('open')) {
+            found._tm = tm;
+            renderModalContent();
+          }
+        }).catch(() => {});
+      }
       return true;
     }
 
@@ -4420,21 +4517,37 @@
       const container = document.getElementById('modal-body-content');
       if (!activeMatch) return;
       const m = activeMatch;
+      const tm = m._tm || null;
 
       if (currentModalView === 'events') {
         const evs = m.events || [];
         const iconMap = { goal: '⚽', yellow_card: '🟨', red_card: '🟥', sub: '🔄', var: '📺' };
-        const info = [m.direct ? '🔴 En direct (ESPN) · données provisoires, remplacées après le match' : '', m.venue ? '🏟️ ' + esc(m.venue) : '', m.attendance ? esc(Number(m.attendance).toLocaleString('fr-FR')) + ' spectateurs' : '',
+        const aff = m.attendance || (tm && tm.affluence);
+        const aTmInfo = (tm && (tm.arbitre || (!m.attendance && tm.affluence)))
+          ? ' ' + infoBtn(tmInfoHtml(tm._meta) + '<p>Arbitre et affluence complémentaire issus des feuilles de match Transfermarkt.</p>', 'Source Transfermarkt')
+          : '';
+        const info = [m.direct ? '🔴 En direct (ESPN) · données provisoires, remplacées après le match' : '', m.venue ? '🏟️ ' + esc(m.venue) : '', aff ? esc(Number(aff).toLocaleString('fr-FR')) + ' spectateurs' : '',
+                      (tm && tm.arbitre) ? 'Arbitre : ' + esc(tm.arbitre) : '',
                       m.player_of_match ? '⭐ Homme du match : ' + esc(m.player_of_match) : '', (m.penalties || m.tab) ? 'Tirs au but : ' + esc(m.penalties || m.tab.join('-')) : '']
-                     .filter(Boolean).join(' · ');
+                     .filter(Boolean).join(' · ') + aTmInfo;
+        const tmEvs = (m.flux === 'reduit' && tm && tm.complement && tm.complement.events) ? tm.complement.events : [];
         // Flux réduit sans déroulé (coupes nationales : ESPN ne publie souvent que le score) : on le dit, sans rien inventer
         const manque = estNat(ctxComp) && m.flux === 'reduit' && m.finished && (m.buts_incomplets || !evs.length) && (Number(m.home_team.score) || 0) + (Number(m.away_team.score) || 0) > 0;
         const noteManque = manque && evs.length ? `<p class="momentum-note" style="margin:0 0 10px">ESPN ne publie pas le détail de tous les buts de ce match : la liste ci-dessous est incomplète.</p>` : '';
-        if (evs.length === 0) {
+        if (evs.length === 0 && tmEvs.length === 0) {
           container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
           return;
         }
-        container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + evs.map(e => `
+        const listeEvs = evs.length ? evs : tmEvs;
+        const noteTmEv = (!evs.length && tmEvs.length) || (evs.length && m.buts_incomplets && tmEvs.length)
+          ? `<p class="momentum-note" style="margin:8px 0 6px">${!evs.length ? 'Déroulé complémentaire · ' : 'Complément disponible · '}Source : <b>Transfermarkt</b> ${infoBtn(tmInfoHtml(tm._meta), 'Source du complément')}</p>`
+          : '';
+        const blocTmSupp = (evs.length && m.buts_incomplets && tmEvs.length)
+          ? noteTmEv + tmEvs.map(e => `<div class="event-row ${esc(e.team)}"><span class="ev-min">${esc(e.minute + "'")}</span><span>${iconMap[e.type] || '•'}</span><div><div style="font-weight:700">${esc(e.player || '')}</div><div style="font-size:0.74rem;color:var(--text-muted)">${esc(e.detail || '')}</div></div></div>`).join('')
+          : '';
+        container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque
+          + (!evs.length && tmEvs.length ? noteTmEv : '')
+          + listeEvs.map(e => `
           <div class="event-row ${esc(e.team)}">
             <span class="ev-min">${esc(e.minute_label || (e.minute + "'"))}</span>
             <span>${iconMap[e.type] || '•'}</span>
@@ -4442,31 +4555,45 @@
               <div style="font-weight:700">${plink(e.player_id, e.player)}</div>
               <div style="font-size:0.74rem;color:var(--text-muted)">${detailWithLink(e)}</div>
             </div>
-          </div>`).join('');
+          </div>`).join('') + blocTmSupp;
       }
 
       else if (currentModalView === 'lineups') {
         const L = m.lineups || {};
         const homePlayers = L.home || [], awayPlayers = L.away || [];
         if (!homePlayers.length && !awayPlayers.length) {
+          const tml = m.flux === 'reduit' && tm && tm.complement && tm.complement.lineups;
+          if (tml && ((tml.home || []).length || (tml.away || []).length)) {
+            const listHtml = (arr) => arr.map(p => `<div style="padding:3px 0;border-top:1px solid var(--border)">${p.number ? `<span style="color:var(--text-muted)">${esc(p.number)}</span> ` : ''}<b>${esc(p.name)}</b></div>`).join('');
+            const valHtml = tm.valeur_xi ? `<div class="momentum-note" style="margin:8px 0">Valeur des XI titulaires : <b>${esc(euros(tm.valeur_xi[0]))}</b> vs <b>${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(tmInfoHtml(tm._meta) + `<p>Somme des valeurs marchandes Transfermarkt des titulaires à la date du match (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs valorisés).</p>`, 'Source de la valeur des XI')}</div>` : '';
+            container.innerHTML = `<p class="momentum-note" style="margin:0 0 8px">Compositions complémentaires · Source : <b>Transfermarkt</b> ${infoBtn(tmInfoHtml(tm._meta), 'Source des compositions')}</p>${valHtml}
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.82rem">
+                <div><h4 style="margin:0 0 6px;color:var(--home-ink)">${esc(m.home_team.short || m.home_team.name)} ${esc((tm.formations || [])[0] || '')}</h4>${listHtml(tml.home || [])}</div>
+                <div><h4 style="margin:0 0 6px;color:var(--away-ink)">${esc(m.away_team.short || m.away_team.name)} ${esc((tm.formations || [])[1] || '')}</h4>${listHtml(tml.away || [])}</div>
+              </div>`;
+            return;
+          }
           container.innerHTML = `<div class="empty-state">Compositions indisponibles.</div>`;
           return;
         }
         const hasPlayers = m.players && Object.keys(m.players).length > 0;
         const subs = (list) => list.length ? list.map(p => `${esc(p.number)} ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(Number(p.rating).toFixed(1))}</span>` : ''}`).join(', ') : '—';
+        const valXiHtml = (tm && tm.valeur_xi)
+          ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(tmInfoHtml(tm._meta) + `<p>Somme des valeurs marchandes Transfermarkt des titulaires à la date du match (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs valorisés).</p>`, 'Source de la valeur des XI')}</div>`
+          : '';
         container.innerHTML = `
           <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:8px">
-            <span><i class="sw-eq home"></i>${equipeLien(m.home_team, esc(m.home_team.short))} ${esc(m.home_team.formation || '')}</span>
-            <span><i class="sw-eq away"></i>${equipeLien(m.away_team, esc(m.away_team.short))} ${esc(m.away_team.formation || '')}</span>
+            <span><i class="sw-eq home"></i>${equipeLien(m.home_team, esc(m.home_team.short))} ${esc(m.home_team.formation || (tm && (tm.formations || [])[0]) || '')}</span>
+            <span><i class="sw-eq away"></i>${equipeLien(m.away_team, esc(m.away_team.short))} ${esc(m.away_team.formation || (tm && (tm.formations || [])[1]) || '')}</span>
           </div>
           <div class="pitch-container" id="pitch">
             <div class="pitch-midline"></div>
             <div class="pitch-circle"></div>
           </div>
+          ${valXiHtml}
           <div class="subs-list">
             <div><b style="color:var(--home-ink)">Entrés (${esc(m.home_team.short)})</b> : ${subs(L.home_subs || [])}</div>
             <div><b style="color:var(--away-ink)">Entrés (${esc(m.away_team.short)})</b> : ${subs(L.away_subs || [])}</div>
-            ${(L.home_coach || L.away_coach) ? `<div>Entraîneurs : ${esc(L.home_coach || '—')} / ${esc(L.away_coach || '—')}</div>` : ''}
             <div class="info-row">${infoBtn(`<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie${hasPlayers ? ' · touchez un joueur pour sa fiche' : ''}</p>${hasPlayers ? `<p>Notes sur 10 calculées à partir des statistiques ${m.source ? 'Opta (ESPN)' : 'officielles UEFA'} (méthode : voir la fiche d'un joueur).</p>` : ''}`, 'Légende et méthode des compositions')}</div>
           </div>`;
         layoutPitch(document.getElementById('pitch'), m, hasPlayers);
@@ -5790,7 +5917,10 @@
     }
     function histEditionHtml(k, E) {
       const ms = ieMatchs(E), sec = [];
-      const infoG = infoBtn(`<p>Résultats des matchs de chaque groupe, tels que publiés. Les <b>classements de groupe</b> des éditions passées ne sont pas publiés : la page ne les recalcule pas (barèmes et départages variables selon les époques).</p>`, 'À propos des groupes');
+      const hasGC = !!(E.groupes_classements && Object.keys(E.groupes_classements).length);
+      const infoG = infoBtn(hasGC
+        ? `<p>Résultats et classements calculés des groupes d'après les matchs terminés (victoire à <b>${E.groupes_pts_v === 2 ? '2 points' : '3 points'}</b>, règle d'époque). En cas d'égalité de points, les équipes portent le même rang suivi de « = » : aucun départage arbitraire n'est appliqué (règlements variables selon les éditions).</p>`
+        : `<p>Résultats des matchs de chaque groupe, tels que publiés. Les <b>classements de groupe</b> des éditions passées ne sont pas publiés : la page ne les recalcule pas (barèmes et départages variables selon les époques).</p>`, 'À propos des groupes');
       if (E.regle === 'poule_finale' && (E.poule_finale || []).length) {
         sec.push(`<div class="cl-sec"><h4>Poule finale ${infoBtn('<p>En 1950, il n\'y a pas de finale : le premier de la poule finale est champion. Classement tel que publié (victoire à 2 points, aucun départage appliqué).</p>', 'Poule finale')}</h4>
           <table class="standings-table hs-table"><thead><tr><th>#</th><th class="col-team">Équipe</th><th>MJ</th><th>V-N-D</th><th>Buts</th><th>Pts</th></tr></thead><tbody>${E.poule_finale.map((r, i) =>
@@ -5808,9 +5938,15 @@
       const gr = ms.filter(m => m.ph === 'g');
       if (gr.length) {
         const ids = [...new Set(gr.map(m => m.grp))].sort((a, b) => String(E.groupes[a] || '').localeCompare(String(E.groupes[b] || ''), 'fr', { numeric: true }));
+        const tblGrp = (g) => {
+          const rows = g != null && E.groupes_classements && E.groupes_classements[String(g)];
+          if (!rows || !rows.length) return '';
+          return `<table class="standings-table hs-table" style="margin:6px 12px 4px;width:calc(100% - 24px)"><thead><tr><th>#</th><th class="col-team">Équipe</th><th>MJ</th><th>V-N-D</th><th>Buts</th><th>Pts</th></tr></thead><tbody>${rows.map(r =>
+            `<tr><td class="rank-cell">${esc(r[1])}${r[2] ? '=' : ''}</td><td class="col-team club">${ieNom(k, E, r[0])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}-${esc(r[5])}-${esc(r[6])}</td><td>${esc(r[7])}:${esc(r[8])}</td><td style="font-weight:800">${esc(r[9])}</td></tr>`).join('')}</tbody></table>`;
+        };
         sec.push(`<div class="cl-sec"><h4>${ids.length > 1 ? 'Groupes' : 'Phase de groupes'} ${infoG}</h4>${ids.map((g, i) =>
           `<details class="grp"${ids.length <= 2 && i === 0 ? ' open' : ''}><summary>${esc(g == null ? (E.tours[gr[0].tour] || 'Phase de groupes') : E.groupes[g])}<small>${gr.filter(m => m.grp === g).length} matchs</small></summary>
-            <div class="ie-list">${gr.filter(m => m.grp === g).sort((a, b) => a.date.localeCompare(b.date)).map(m => ieMatchHtml(k, E, m, false)).join('')}</div></details>`).join('')}</div>`);
+            ${tblGrp(g)}<div class="ie-list">${gr.filter(m => m.grp === g).sort((a, b) => a.date.localeCompare(b.date)).map(m => ieMatchHtml(k, E, m, false)).join('')}</div></details>`).join('')}</div>`);
       }
       const q = ms.filter(m => m.ph === 'q');
       if (q.length) sec.push(`<div class="cl-sec"><details class="grp" data-k="${esc(k)}" data-ed="${esc(E.edition)}" ontoggle="histQToggle(this)"><summary>Éliminatoires et barrages<small>${q.length} matchs</small></summary><div class="ie-list"></div></details></div>`);
@@ -5829,7 +5965,7 @@
     }
     const histIntlCache = new Map();
     const editionsHist = (d) => (d.editions || []).slice().sort((a, b) => Number(b.edition) - Number(a.edition));
-    function histIntlHtml(k, d) {
+    function histIntlHtml(k, d, tmRec) {
       const eds = editionsHist(d), x = histIntlChoix[k], E = x === GENERAL ? null : eds.find(e => String(e.edition) === String(x)) || eds[0];
       const opts = `<option value="${GENERAL}"${!E ? ' selected' : ''}>Général</option>` + eds.map(e => `<option value="${esc(e.edition)}"${e === E ? ' selected' : ''}>${esc(e.libelle || e.edition)}${e.en_cours ? ' (en cours)' : ''}</option>`).join('');
       const info = infoBtn(`<p><b>Résultats seuls</b> de toutes les éditions (source : ${esc(d.source || 'FIFA / UEFA')}). Vainqueur <b>calculé</b> d'après le score de la finale (tirs au but compris ; match rejoué : le rejoué décide) et contrôlé contre la source ; « ? non déterminé » quand les données ne permettent pas de trancher, jamais deviné. Les équipes d'autrefois (RFA, URSS, Yougoslavie…) gardent leur nom et leur drapeau d'époque ; leur lien avec l'équipe actuelle est indiqué mais les bilans ne sont pas fusionnés.</p>`, 'À propos des éditions passées');
@@ -5838,6 +5974,7 @@
         return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Édition</label><select id="hs-sel" onchange="choisirEditionHist('${esc(k)}', this.value)">${opts}</select></div>
           <div class="gn"><h3 class="cs-grp">Général ${info}</h3>
           ${titres.length ? `<div class="gn-bloc"><h4>Équipes les plus titrées</h4>${titres.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${flag({ flag: t.dr, country_name: t.nom })} ${nationLink(t.c, esc(t.nom))}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
+          ${tmRec ? tmRecordsHtml(tmRec) : ''}
           <div class="gn-bloc"><h4>Vainqueurs (${eds.length} éditions)</h4>${eds.map(e => iePalmaresLigne(k, e)).join('')}</div></div>`;
       }
       return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Édition</label><select id="hs-sel" onchange="choisirEditionHist('${esc(k)}', this.value)">${opts}</select></div>
@@ -5849,7 +5986,7 @@
       sec.hidden = false;
       document.getElementById('hist-title').textContent = `${nomComp(k)} · éditions passées`;
       document.getElementById('hist-container').innerHTML = '<div class="empty-state">Chargement des éditions…</div>';
-      const [d] = await Promise.all([fcJson(IH + k + '.json'), loadIntlRef()]);
+      const [d, _ref, rec] = await Promise.all([fcJson(IH + k + '.json'), loadIntlRef(), tmRecords(k)]);
       if (tok !== histIntlTok || currentComp !== k) return;
       if (!d || !(d.editions || []).length) {
         const w = FINALES_INTL.includes(k) ? await chargerFinales(k) : null;   // CONCACAF : palmarès Wikipédia seul
@@ -5861,14 +5998,14 @@
       }
       histIntlCache.set(k, d);
       if (histIntlChoix[k] !== GENERAL && !d.editions.some(e => String(e.edition) === String(histIntlChoix[k]))) histIntlChoix[k] = GENERAL;
-      document.getElementById('hist-container').innerHTML = histIntlHtml(k, d);
+      document.getElementById('hist-container').innerHTML = histIntlHtml(k, d, rec || tmRecordsCache.get(k) || null);
       syncUrl();
     }
     function choisirEditionHist(k, x) {
       histIntlChoix[k] = x;
       syncUrl();
       const d = histIntlCache.get(k);
-      if (d) document.getElementById('hist-container').innerHTML = histIntlHtml(k, d);
+      if (d) document.getElementById('hist-container').innerHTML = histIntlHtml(k, d, tmRecordsCache.get(k) || null);
     }
 
     // ---------- Fiche de nation (feuille à 5 onglets, mêmes composants que la fiche de club) ----------
@@ -6253,7 +6390,13 @@
       (l.effectif || []).forEach(e => {
         const mots = motsNom(e.nom);
         const j = e.naissance && eff.find(x => x.naissance === e.naissance && [...motsNom(x.nom)].some(w => mots.has(w)));
-        if (j) { j.stats = { ...(e.stats || {}), ...(j.stats || {}) }; j.matchs = e.matchs; j.joue = j.joue || e.joue; j.ids = [j.id, e.id]; j.wd = j.wd || e.wd; j.wp = j.wp || e.wp; j.palm = j.palm || e.palm; }
+        if (j) {
+          j.stats = { ...(e.stats || {}), ...(j.stats || {}) };
+          const ms = new Map();
+          [...(j.matchs || []), ...(e.matchs || [])].forEach(m => { if (m && m.match_id) ms.set(String(m.match_id), m); });
+          if (ms.size) j.matchs = [...ms.values()].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.match_id || '').localeCompare(String(b.match_id || '')));
+          j.joue = j.joue || e.joue; j.ids = [j.id, e.id]; j.wd = j.wd || e.wd; j.wp = j.wp || e.wp; j.palm = j.palm || e.palm;
+        }
         else eff.push(e);
       });
       return { ...u, ligue: l.ligue, espn_id: l.espn_id, competitions: [...(l.competitions || []), ...(u.competitions || [])],
@@ -6293,6 +6436,22 @@
       switchClubView(view || 'apercu');
       if (!f._intl && !f._intl_enrichi) { f._intl_enrichi = true; enrichirClubIntl(f, token); }
       if (!f._nat_enrichi) { f._nat_enrichi = true; enrichirClubNat(f, token); }
+      if (!f._tm && !f._tm_enrichi) {
+        f._tm_enrichi = true;
+        tmClubs().then(doc => {
+          const tm = tmClubDe(f, doc);
+          if (tm) {
+            f._tm = tm;
+            if (token === clubToken && activeClub === f && document.getElementById('club-modal').classList.contains('open')
+                && (currentClubView === 'apercu' || currentClubView === 'effectif')) {
+              const y = body.scrollTop;
+              body.innerHTML = currentClubView === 'effectif' ? (f._intl ? effectifIntlHtml(f) : clubEffectifHtml(f))
+                : (f._intl ? prochainIntlHtml(f.prochain, advLien(f.prochain && f.prochain.adversaire, f.prochain && f.prochain.comp)) + clubApercuHtml(f) : clubApercuHtml(f));
+              body.scrollTop = y;
+            }
+          }
+        }).catch(() => {});
+      }
     }
 
     function closeClub() {
@@ -6358,15 +6517,26 @@
           ${prochain.domicile ? 'À domicile' : 'À l\'extérieur'} · ${clubLink(prochain.adversaire.id, esc(prochain.adversaire.nom))}<br>
           <span style="color:var(--text-muted);font-size:0.78rem">${esc(COMP_FULL[prochain.comp] || prochain.comp)} · ${esc(prochain.tour)}${prochain.journee ? ' · ' + esc(prochain.journee) : ''}${prochain.stade ? ' · ' + esc(prochain.stade) : ''}</span></div></div>`);
       }
+      const tm = f._tm || null;
+      const entraineur = wd.entraineur || (tm && tm.entraineur) || '';
+      const coachTm = !wd.entraineur && !!(tm && tm.entraineur);
       const faits = [];
       if (st && st.nom) faits.push(['Stade', esc(st.nom) + (st.capacite ? ` (${esc(st.capacite.toLocaleString('fr-FR'))} places)` : '')]);
       if (st && st.ville) faits.push(['Ville', esc(st.ville)]);
       if (st && st.ouverture) faits.push(['Stade ouvert en', esc(st.ouverture.slice(0, 4))]);
+      if (entraineur) faits.push(['Entraîneur', esc(entraineur)]);
       if (wd.fondation_annee) faits.push(['Fondation', esc(wd.fondation_annee)]);
       if (wd.ville_siege && wd.ville_siege !== (st && st.ville)) faits.push(['Siège', esc(wd.ville_siege)]);
       if (wd.surnom) faits.push(['Surnom', esc(wd.surnom)]);
       if (lienSur(wd.site)) faits.push(['Site officiel', `<a href="${esc(lienSur(wd.site))}" target="_blank" rel="noopener noreferrer">${esc(wd.site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`]);
-      const infoSrc = infoBtn(`<p><b>Sources.</b> Stade : ${st && st.source === 'Wikidata' ? '<b>Wikidata</b> (stade actuel du club ; aucun match à domicile collecté)' : `${st && st.source === 'ESPN' ? 'ESPN' : 'UEFA'} (stade le plus utilisé par le club à domicile cette saison${st && st.autres_stades ? ' ; autres stades : ' + esc(st.autres_stades.join(', ')) : ''})${st && st.complement ? ' ; capacité, ville et ouverture : <b>Wikidata</b> (même stade, nom ou autre nom identique)' : ''}`}. Fondation, surnom, siège, site officiel : <b>Wikidata</b>${wd.qid ? ` (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, rapproché par ${wd.preuve === 'alias' ? 'un rapprochement validé à la main' : wd.preuve === 'article' ? `l'article Wikipédia du club cité par la page de la saison (${esc((wd.article || {}).preuve || '')})` : 'l\'identifiant d\'équipe UEFA (P7361)'})` : ' (club non rapproché)'}, CC0. Une information absente n'est pas affichée.</p><p>Le logo est celui ${String(f.id).startsWith('espn-') ? 'd\'ESPN' : 'de l\'UEFA'} (lien direct vers son image).</p>`, 'Sources de la fiche');
+      if (tm && tm.valeur) {
+        const v = tm.valeur;
+        faits.push(['Valeur d\'effectif', `${esc(euros(v[0]))} (${esc(v[1])}/${esc(v[2])} joueurs valorisés)`]);
+      }
+      const tmClubNote = (coachTm || (tm && tm.valeur))
+        ? `<p>${[coachTm ? 'Entraîneur (en l\'absence de donnée Wikidata)' : '', (tm && tm.valeur) ? 'Valeur d\'effectif' : ''].filter(Boolean).join(' et ')} d'après Transfermarkt.</p>${tmInfoHtml(tm._meta)}`
+        : '';
+      const infoSrc = infoBtn(`<p><b>Sources.</b> Stade : ${st && st.source === 'Wikidata' ? '<b>Wikidata</b> (stade actuel du club ; aucun match à domicile collecté)' : `${st && st.source === 'ESPN' ? 'ESPN' : 'UEFA'} (stade le plus utilisé par le club à domicile cette saison${st && st.autres_stades ? ' ; autres stades : ' + esc(st.autres_stades.join(', ')) : ''})${st && st.complement ? ' ; capacité, ville et ouverture : <b>Wikidata</b> (même stade, nom ou autre nom identique)' : ''}`}. Fondation, surnom, siège, site officiel, entraîneur (P286 unique et actif) : <b>Wikidata</b>${wd.qid ? ` (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, rapproché par ${wd.preuve === 'alias' ? 'un rapprochement validé à la main' : wd.preuve === 'article' ? `l'article Wikipédia du club cité par la page de la saison (${esc((wd.article || {}).preuve || '')})` : 'l\'identifiant d\'équipe UEFA (P7361)'})` : ' (club non rapproché)'}, CC0. Une information absente n'est pas affichée.</p>${tmClubNote}<p>Le logo est celui ${String(f.id).startsWith('espn-') ? 'd\'ESPN' : 'de l\'UEFA'} (lien direct vers son image).</p>`, 'Sources de la fiche');
       if (faits.length) sections.push(`<div class="cl-sec"><h4>Le club ${infoSrc}</h4><dl class="cl-facts">${faits.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>`);
       else sections.push(`<div class="cl-sec"><h4>Le club ${infoSrc}</h4><div class="empty-state">Informations générales indisponibles.</div></div>`);
       if (wp && wp.extrait) {
@@ -6741,7 +6911,12 @@
           <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: nationaliteFr(j) }) : ''}${esc(nationaliteFr(j))}${j.age ? ' · ' + esc(j.age) + ' ans' : ''}${j.parti ? ' · parti' : ''}</small></span>
           <span class="st">${esc(st)}</span></button>`;
       }).join('') : '';
+      const tm = f._tm || null;
+      const valEff = (tm && tm.valeur)
+        ? `<p class="momentum-note" style="margin:6px 0 8px">Valeur d'effectif : <b>${esc(euros(tm.valeur[0]))}</b> (${esc(tm.valeur[1])}/${esc(tm.valeur[2])} joueurs valorisés) ${infoBtn(tmInfoHtml(tm._meta) + '<p>Somme des dernières valeurs marchandes connues des joueurs reliés de l\'effectif.</p>', 'Source de la valeur d\'effectif')}</p>`
+        : '';
       return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">${avecLigue ? 'Effectif' : 'Effectif inscrit UEFA'} ${info}</div>`
+        + valEff
         + POSTES.map(([k, titre]) => bloc(titre, visibles.filter(j => j.poste === k))).join('')
         + bloc('Autres', visibles.filter(j => !POSTES.some(([k]) => k === j.poste)));
     }
@@ -6819,15 +6994,19 @@
         matchs: !!((j.matchs || []).length || (intl && (intl.matchs || []).length)),
         stats: !!(Object.keys(j.stats || {}).length || (intl && Object.keys(intl.cumuls || {}).length) || M.uefaCumul || (M.tm && (M.tm.saisons || []).length)),
         carriere: !!((M.tm && (M.tm.transferts || []).length) || ((j.wd || {}).carriere || []).length || ((intl && intl.wd) || {}).carriere && intl.wd.carriere.length || (intl && (intl.equipes || []).length)),
-        palmares: !!(j.palm || M.palmIntl && M.palmIntl.length),
+        palmares: !!(j.palm || (M.palmIntl && M.palmIntl.length) || (M.tm && (M.tm.titres || []).length)),
       };
       return PJ_VUES.filter(([v]) => ok[v]);
     }
     function pjEnc(M) { const j = M.j || {}; return encJoueur(j.wd && j.wd.qid ? j : (M.intl && M.intl.wd ? M.intl : j)); }
     function pjTete(M) {
       const j = M.j || {}, p = M.p, enc = pjEnc(M);
-      const src = (p && p.photo) || j.photo || (M.intl && M.intl.photo) || enc.photo;
+      const primPhoto = (p && p.photo) || j.photo || (M.intl && M.intl.photo);
+      const tmPhoto = (M.tm && lienSur(M.tm.photo)) ? M.tm.photo : '';
+      const src = primPhoto || enc.photo || tmPhoto;
       const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
+      const photoCredit = (!primPhoto && enc.photo && enc.credit) ? enc.credit
+        : (!primPhoto && !enc.photo && tmPhoto) ? 'Photo : Transfermarkt' : '';
       const nom = (p && p.name) || j.nom || (M.intl && M.intl.nom) || '';
       const num = (p && p.number) || j.numero || '';
       const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : (M.intl && M.intl.nationalite)) || '';
@@ -6840,7 +7019,7 @@
           <div class="ps-name">${num ? `<span style="color:var(--text-muted)">${esc(num)}</span> ` : ''}${esc(nom)}</div>
           <div class="ps-meta">${natDr ? flag({ flag: natDr, country_name: natNom }) : ''} ${esc(natNom)}${age ? ` · ${esc(age)} ans` : ''}</div></div>
           ${note ? `<div class="ps-rating">${note}</div>` : ''}</div>
-        ${enc.credit && !(p && p.photo) && !j.photo ? `<div class="ps-credit">${enc.credit}</div>` : ''}`;
+        ${photoCredit ? `<div class="ps-credit">${photoCredit}</div>` : ''}`;
     }
     function pjOuvrir(M) {
       pjM = M; pjVue = 'apercu';
@@ -6939,18 +7118,63 @@
         ouvrir: `openMatchIntl('${esc(m.comp)}', '${esc(m.edition)}', '${esc(m.jour)}', '${esc(m.match_id)}')` }));
       return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
     }
+    function pjTitresTmUniques(M) {
+      const tmTit = (M.tm && M.tm.titres) || [];
+      if (!tmTit.length) return [];
+      const normAn = (s) => {
+        const str = String(s || '').trim();
+        const m4 = /^(\d{4})/.exec(str);
+        if (m4) return m4[1];
+        const m2 = /^(\d{2})\/\d{2}$/.exec(str);
+        return m2 ? (Number(m2[1]) >= 50 ? '19' + m2[1] : '20' + m2[1]) : str.toLowerCase();
+      };
+      const normTit = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/\b(winner|winners|champion|champions)\b/g, ' ')
+        .replace(/french champion|champion de france|ligue 1/g, 'ligue 1')
+        .replace(/english champion|premier league/g, 'premier league')
+        .replace(/spanish champion|laliga|la liga|\bliga\b/g, 'liga')
+        .replace(/italian champion|serie a/g, 'serie a')
+        .replace(/german champion|bundesliga/g, 'bundesliga')
+        .replace(/champions league|ligue des champions/g, 'ligue des champions')
+        .replace(/europa league|ligue europa/g, 'ligue europa')
+        .replace(/conference league|ligue conference/g, 'ligue conference')
+        .replace(/world cup|coupe du monde/g, 'coupe du monde')
+        .replace(/european champion|euro\b/g, 'euro')
+        .replace(/french cup|coupe de france/g, 'coupe de france')
+        .replace(/french super cup|trophee des champions/g, 'trophee des champions')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+      const connus = new Set();
+      const j = M.j || {}, P = j.palm || {};
+      (P.titres || []).forEach(x => {
+        connus.add(normAn(x.s) + '|' + normTit(x.nom));
+        if (x.lib) connus.add(normAn(x.s) + '|' + normTit(x.lib));
+      });
+      (M.palmIntl || []).filter(x => x.rang === 'V').forEach(x => {
+        connus.add(normAn(x.edition) + '|' + normTit(nomCompetition(x.comp) || x.comp));
+      });
+      return tmTit.filter(x => x && x[1] && !connus.has(normAn(x[0]) + '|' + normTit(x[1])));
+    }
     function pjApercu(M) {
-      const j = M.j || {}, p = M.p, enc = pjEnc(M), parts = [];
-      const tags = [p ? p.pos_fr : j.poste_fr, j.naissance ? 'Né le ' + pjDate(j.naissance) : (M.intl && M.intl.naissance ? 'Né le ' + pjDate(M.intl.naissance) : ''),
-        ...enc.tags, j.parti ? 'A quitté le club' : ''].filter(Boolean);
+      const j = M.j || {}, p = M.p, enc = pjEnc(M), prof = (M.tm && M.tm.profil) || {}, parts = [];
+      const tmTaille = !(j.wd && j.wd.taille) && prof.taille ? prof.taille + ' cm' : '';
+      const tmLieu = !(j.wd && j.wd.lieu_naissance) && (prof.naissance_ville || prof.naissance_pays)
+        ? 'Né à ' + [prof.naissance_ville, prof.naissance_pays].filter(Boolean).join(', ') : '';
+      const hasTmProf = !!(prof.poste || prof.pied || prof.contrat || prof.sel_m || tmTaille || tmLieu);
+      const tags = [prof.poste || (p ? p.pos_fr : j.poste_fr),
+        j.naissance ? 'Né le ' + pjDate(j.naissance) : (M.intl && M.intl.naissance ? 'Né le ' + pjDate(M.intl.naissance) : ''),
+        ...enc.tags, tmTaille, prof.pied ? 'Pied : ' + prof.pied : '', tmLieu,
+        prof.contrat ? 'Contrat jusqu\'au ' + pjDate(prof.contrat) : '',
+        prof.sel_m ? `${prof.sel_m} sél.${prof.sel_b ? ` (${prof.sel_b} b.)` : ''}` : '',
+        j.parti ? 'A quitté le club' : ''].filter(Boolean);
       if (M.club || M.clubLien) parts.push(`<div class="ps-section"><h4>Club</h4><div>${M.clubLien || ''}</div></div>`);
-      if (tags.length) parts.push(`<div class="ps-tags">${[...new Set(tags)].map(x => `<span class="ps-tag">${esc(x)}</span>`).join('')}</div>`);
+      if (tags.length) parts.push(`<div class="ps-tags">${[...new Set(tags)].map(x => `<span class="ps-tag">${esc(x)}</span>`).join('')}</div>`
+        + (hasTmProf ? `<div class="ps-credit" style="margin:-2px 0 8px">Profil complémentaire : Transfermarkt ${infoBtn(tmInfoHtml(M.tm._meta), 'Source du profil')}</div>` : ''));
       if (M.match) parts.push(pjCeMatch(M));
       const l = pjListeMatchs(M), joues = l.filter(m => (m.minutes || 0) > 0);
       if (joues.length) {
         const buts = joues.reduce((t, m) => t + (m.buts || 0), 0), pd = joues.reduce((t, m) => t + (m.passes || 0), 0), min = joues.reduce((t, m) => t + (m.minutes || 0), 0);
         const notes = joues.filter(m => m.note != null), moy = notes.length ? notes.reduce((t, m) => t + Number(m.note), 0) / notes.length : null;
-        const info = infoBtn('<p>Saison en cours (depuis le 1er juillet), <b>calculée</b> sur les matchs collectés du joueur : championnat, et sélection nationale quand il a une fiche internationale. Les matchs de coupes d\'Europe ne sont pas encore détaillés joueur par joueur (voir l\'onglet Stats pour leurs cumuls UEFA).</p>', 'À propos de la saison');
+        const info = infoBtn('<p>Saison en cours (depuis le 1er juillet), <b>calculée</b> sur les matchs collectés du joueur : championnat, coupes d\'Europe (feuilles de match UEFA collectées) et sélection nationale quand il a une fiche internationale.</p>', 'À propos de la saison');
         parts.push(`<div class="ps-section"><h4>Saison ${info}</h4><div class="ps-grid">
           <div class="ps-stat"><span>Matchs</span><b>${joues.length}</b></div><div class="ps-stat"><span>Minutes</span><b>${esc(nf(min))}</b></div>
           <div class="ps-stat"><span>Buts</span><b>${buts}</b></div><div class="ps-stat"><span>Passes décisives</span><b>${pd}</b></div>
@@ -6959,9 +7183,9 @@
           ${l.length > 5 ? `<button type="button" class="club-link" onclick="pjAller('matchs')">Tous les matchs (${l.length}) ›</button>` : ''}</div>`);
       }
       if (M.tm && (M.tm.valeurs || []).length) parts.push(tmValeurHtml(M.tm));
-      const t = (j.palm && j.palm.titres) || [];
-      if (t.length || (M.palmIntl || []).some(x => x.rang === 'V')) {
-        const n = t.length + (M.palmIntl || []).filter(x => x.rang === 'V').length;
+      const t = (j.palm && j.palm.titres) || [], tmTit = pjTitresTmUniques(M);
+      if (t.length || (M.palmIntl || []).some(x => x.rang === 'V') || tmTit.length) {
+        const n = t.length + (M.palmIntl || []).filter(x => x.rang === 'V').length + tmTit.length;
         parts.push(`<div class="ps-section"><h4>Palmarès</h4><button type="button" class="club-link" onclick="pjAller('palmares')">🏆 ${n} titre${n > 1 ? 's' : ''} ›</button></div>`);
       }
       const wp = j.wp || (M.intl && M.intl.wp);
@@ -7064,9 +7288,11 @@
       };
       const intlV = (M.palmIntl || []).filter(x => x.rang === 'V'), intlH = (M.palmIntl || []).filter(x => x.rang !== 'V');
       const ligneI = (x) => `<div class="pj-pal"><b class="n">${x.rang === 'V' ? '🏆' : x.rang === 'F' ? '2e' : '3e'}</b><span><b>${esc(nomCompetition(x.comp) || x.comp)} ${esc(x.edition)}</b> · ${x.rang === 'V' ? 'Vainqueur' : x.rang === 'F' ? 'Finaliste' : '3e place'}<small>${nationLink(x.code, `${flag({ flag: x.drapeau, country_name: x.nom })} ${esc(x.nom)}`)}</small></span></div>`;
-      const info = infoBtn('<p>Palmarès <b>calculé</b> : saisons du joueur d\'après sa carrière Wikidata (années de début et de fin ; une saison à cheval sur un départ ou une arrivée n\'est attribuée que si les mois la tranchent ; prêt : le passage le plus court l\'emporte ; saison en cours : le club où il a joué d\'après nos matchs), résultats de ses clubs d\'après les classements finaux de championnat et les finales UEFA. Titres : champion, Ligue des champions, C2, Ligue Europa, Ligue Conférence, Supercoupe ; places d\'honneur : 2e / 3e de championnat, finale perdue. Sélection : seulement les éditions où il a joué au moins un match collecté. Coupe de France, Trophée des champions, Coupe du monde des clubs et Coupe intercontinentale : d\'après leurs palmarès Wikipédia.</p>', 'Méthode du palmarès');
+      const tmTit = pjTitresTmUniques(M);
+      const ligneTm = (x) => `<div class="pj-pal"><b class="n">🏆</b><span><b>${esc(x[1])}</b><small>${[esc(x[0]), esc(x[2])].filter(Boolean).join(' · ')}${(x[0] || x[2]) ? ' · ' : ''}Transfermarkt</small></span></div>`;
+      const info = infoBtn('<p>Palmarès <b>calculé</b> : saisons du joueur d\'après sa carrière Wikidata (années de début et de fin ; une saison à cheval sur un départ ou une arrivée n\'est attribuée que si les mois la tranchent ; prêt : le passage le plus court l\'emporte ; saison en cours : le club où il a joué d\'après nos matchs), résultats de ses clubs d\'après les classements finaux de championnat et les finales UEFA. Titres : champion, Ligue des champions, C2, Ligue Europa, Ligue Conférence, Supercoupe ; places d\'honneur : 2e / 3e de championnat, finale perdue. Sélection : seulement les éditions où il a joué au moins un match collecté. Coupe de France, Trophée des champions, Coupe du monde des clubs et Coupe intercontinentale : d\'après leurs palmarès Wikipédia.</p>' + (tmTit.length ? '<p>Titres complémentaires (hors doublons) : <b>Transfermarkt</b>.</p>' + tmInfoHtml(M.tm && M.tm._meta) : ''), 'Méthode du palmarès');
       const tit = groupe(P.titres || []);
-      parts.push(`<div class="ps-section"><h4>Titres ${info}</h4>${tit.length || intlV.length ? tit.map(ligneG).join('') + intlV.map(ligneI).join('') : '<p class="momentum-note">Aucun titre connu.</p>'}</div>`);
+      parts.push(`<div class="ps-section"><h4>Titres ${info}</h4>${tit.length || intlV.length || tmTit.length ? tit.map(ligneG).join('') + intlV.map(ligneI).join('') + tmTit.map(ligneTm).join('') : '<p class="momentum-note">Aucun titre connu.</p>'}</div>`);
       const hon = groupe(P.honneurs || []);
       if (hon.length || intlH.length) parts.push(`<div class="ps-section"><h4>Places d'honneur</h4>${hon.map(ligneG).join('')}${intlH.map(ligneI).join('')}</div>`);
       if ((P.saisons || []).length) parts.push(menuClm('Saison par saison', `${P.saisons.length} saison${P.saisons.length > 1 ? 's' : ''}`, P.saisons.map(s =>
@@ -7074,10 +7300,8 @@
           `<div class="r${r.cl === 'titre' ? ' t' : r.cl === 'honneur' ? ' h' : ''}">${esc(r.nom)} : ${esc(r.lib)}</div>`).join('') || '<div class="r vide">Aucun résultat connu</div>'}</div>`).join(''), true));
       return parts.join('');
     }
-    // ----- Transfermarkt (jeu de données transfermarkt-datasets, CC0, arrêté en juin 2026 ; accord de Transfermarkt du 12/12/2026) -----
+    // ----- Transfermarkt (source et version dynamiques lues dans liens.json via tmInfoHtml) -----
     // Lien joueur -> Transfermarkt publié par transfermarkt.py : élément Wikidata (P2446) ou, à défaut, date de naissance + nom (un seul candidat). Rien n'est deviné ici.
-    const TM = 'championnats/transfermarkt/';
-    const TM_INFO = '<p>Source : <b>Transfermarkt</b>, d\'après le jeu de données public <i>transfermarkt-datasets</i> (licence CC0), <b>arrêté en juin 2026</b> : les valeurs et transferts plus récents n\'y figurent pas encore. Joueur relié par son identifiant Transfermarkt enregistré dans Wikidata, sinon par la date de naissance et le nom (seul candidat).</p>';
     async function tmJoueur(M) {
       const L = await fcJson(TM + 'liens.json');
       if (!L) return null;
@@ -7087,7 +7311,7 @@
       if (!t) return null;
       const sh = await fcJson(TM + 'joueurs/' + String(Number(t) % 64).padStart(2, '0') + '.json');
       const x = sh && sh[t];
-      return x ? { id: t, ...x } : null;
+      return x ? { id: t, _meta: { source: L.source, version: L.version, fige: L.fige }, ...x } : null;
     }
     function euros(v) {
       if (v == null) return '';
@@ -7112,7 +7336,7 @@
       const pm = pts[v.indexOf(max)];
       const donnees = esc(JSON.stringify(v.map((x, i) => [x[0], x[1], +pts[i][0].toFixed(1), +pts[i][1].toFixed(1)])));
       const tableau = v.slice().reverse().map(x => `<tr><td>${esc(pjDate(x[0]))}</td><td>${esc(euros(x[1]))}</td></tr>`).join('');
-      return `<div class="ps-section"><h4>Valeur marchande ${infoBtn(TM_INFO + '<p>Estimations de la communauté Transfermarkt, pas des montants de transfert. Toucher le graphique affiche la valeur à chaque date.</p>', 'Source de la valeur marchande')}</h4>
+      return `<div class="ps-section"><h4>Valeur marchande ${infoBtn(tmInfoHtml(T._meta) + '<p>Estimations de la communauté Transfermarkt, pas des montants de transfert. Toucher le graphique affiche la valeur à chaque date.</p>', 'Source de la valeur marchande')}</h4>
         <div class="tm-kpi"><div><b>${esc(euros(der[1]))}</b><small>${esc(pjDate(der[0]))}</small></div><div><b>${esc(euros(max[1]))}</b><small>maximum · ${esc(tmMois(max[0]))}</small></div></div>
         <div class="tm-graph" data-noswipe><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur marchande de ${esc(euros(v[0][1]))} (${esc(a0)}) à ${esc(euros(der[1]))} (${esc(a1)}), maximum ${esc(euros(max[1]))}" data-v="${donnees}"
           onpointermove="tmSurvol(event, this)" onpointerdown="tmSurvol(event, this)" onpointerleave="tmSurvol(null, this)">
@@ -7136,10 +7360,17 @@
     }
     function tmTransfertsHtml(T) {
       const l = T.transferts.slice().sort((a, b) => b[0].localeCompare(a[0]));
-      const ind = (x) => x == null ? '<span class="tm-nc">non communiqué</span>' : x === 0 ? '<span class="tm-nc">libre ou prêt</span>' : `<b>${esc(euros(x))}</b>`;
-      const info = infoBtn(TM_INFO + '<p>Indemnité : montant publié par Transfermarkt. « Libre ou prêt » : la source donne 0 € sans dire s\'il s\'agit d\'un transfert libre, d\'un prêt ou d\'un retour de prêt ; « non communiqué » : montant inconnu. Valeur : valeur marchande du joueur à la date du transfert.</p>', 'Source des transferts');
+      const TYPE_TR = { fin_pret: 'Fin de prêt', libre: 'Libre' };
+      const ind = (x) => {
+        if (x[6] === 'pret') return x[4] != null && x[4] > 0 ? `<b>Prêt · ${esc(euros(x[4]))}</b>` : '<span class="tm-nc">Prêt</span>';
+        if (x[6] && TYPE_TR[x[6]]) return `<span class="tm-nc">${esc(TYPE_TR[x[6]])}</span>`;
+        if (x[4] == null) return '<span class="tm-nc">non communiqué</span>';
+        if (x[4] === 0) return '<span class="tm-nc">libre ou prêt</span>';
+        return `<b>${esc(euros(x[4]))}</b>`;
+      };
+      const info = infoBtn(tmInfoHtml(T._meta) + '<p>Type ou indemnité publiée par Transfermarkt (Prêt, Fin de prêt, Libre lorsque la source l\'indique) ; « libre ou prêt » lorsque la source ne donne que 0 € sans précision ; « non communiqué » : montant inconnu. Valeur : valeur marchande du joueur à la date du transfert.</p>', 'Source des transferts');
       return `<div class="ps-section"><h4>Transferts ${info}</h4>${l.map(x => `<div class="tm-tr"><span class="a">${esc(pjDate(x[0]))}</span>
-        <span class="c">${esc(x[2] || '?')} <span class="tm-fl">→</span> ${esc(x[3] || '?')}</span><span class="i">${ind(x[4])}${x[5] != null ? `<small>valeur ${esc(euros(x[5]))}</small>` : ''}</span></div>`).join('')}</div>`;
+        <span class="c">${esc(x[2] || '?')} <span class="tm-fl">→</span> ${esc(x[3] || '?')}</span><span class="i">${ind(x)}${x[5] != null ? `<small>valeur ${esc(euros(x[5]))}</small>` : ''}</span></div>`).join('')}</div>`;
     }
     function tmSaisonsHtml(T) {
       const par = new Map();
@@ -7150,7 +7381,7 @@
         return `<div class="pj-sai"><div class="h"><b>${esc(s)}</b> <small>${tot[0]} m. · ${esc(nf(tot[1]))}′ · ${tot[2]} b. · ${tot[3]} pd</small></div>${l.map(x =>
           `<div class="r">${esc(x[1])}${x[2] ? ` <small>(${esc(x[2])})</small>` : ''} : ${esc(x[3])} m., ${esc(nf(x[4] || 0))}′, ${esc(x[5])} b., ${esc(x[6])} pd${x[7] ? `, ${esc(x[7])} 🟨` : ''}${x[8] ? `, ${esc(x[8])} 🟥` : ''}</div>`).join('')}</div>`;
       }).join('');
-      const info = infoBtn(TM_INFO + '<p>Matchs, minutes, buts et passes décisives (pd) par saison et par compétition, comptés sur les feuilles de match recensées par Transfermarkt pour les championnats et coupes couverts par le jeu de données (surtout l\'Europe) ; d\'autres compétitions peuvent manquer.</p>', 'Source des saisons passées');
+      const info = infoBtn(tmInfoHtml(T._meta) + '<p>Matchs, minutes, buts et passes décisives (pd) par saison et par compétition, comptés sur les feuilles de match recensées par Transfermarkt pour les championnats et coupes couverts par le jeu de données (surtout l\'Europe) ; d\'autres compétitions peuvent manquer.</p>', 'Source des saisons passées');
       return `<div class="ps-section"><h4>Saisons passées ${info}</h4>${menuClm('Saison par saison (Transfermarkt)', `${ss.length} saison${ss.length > 1 ? 's' : ''}`, corps, false)}</div>`;
     }
     // ===== FICHE JOUEUR : fin =====

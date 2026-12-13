@@ -1,0 +1,4 @@
+game_id,player_id,player_club_id,date,competition_id,player_name,yellow_cards,red_cards,goals,assists,minutes_played
+5001,101,583,2026-10-25,FR1,Dom Un,0,0,2,0,90
+5001,102,583,2026-10-25,FR1,Dom Deux,0,0,1,2,90
+5002,201,244,2026-10-26,FR1,Ext Un,1,0,1,0,90

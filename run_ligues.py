@@ -281,14 +281,14 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
         # coupes par soirée) ; un match déjà noté peut donc voir ses notes bouger légèrement quand un autre s'ajoute
         notes = ratings.rate_matches([m for m in matchs if m.get("players")]) \
             if any(m.get("players") for m in matchs) and not ligues.flux_reduit(lg) else {}
-        rows, source, calc_at = [], "absent", None
+        rows, poules, source, calc_at = [], [], "absent", None
         if not reconstituee and not forcer_calcul and classement_valable(jour, jr.get("calendrier") or {}, maintenant):
-            rows, st = ligues.classement(lg)
+            rows, poules, st = ligues.classement_complet(lg)
             source = "officiel" if rows else "absent"
         else:
             ancien = (precedent.get("competitions") or {}).get(lg) or {}
             if ancien.get("standings_source") == "officiel" and not reconstituee and not forcer_calcul:
-                rows, source = ancien["standings"], "officiel"     # relevé à temps lors d'un passage précédent : gardé
+                rows, poules, source = ancien["standings"], ancien.get("standings_poules") or [], "officiel"     # relevé à temps lors d'un passage précédent : gardé
             else:
                 rows = classement_calcule(lg, annee, jour)
                 source, calc_at = ("calcule", jour) if rows else ("absent", None)
@@ -300,7 +300,8 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
             "stage_type": "league", "type": "championnat", "pays": ligues.LIGUES[lg]["country"],
             "matches": sorted(matchs, key=lambda x: (x.get("date_utc", ""), x["home_team"]["name"])),
             "standings": rows, "standings_source": source, "french_clubs_focus": [], "notes": notes,
-            "incomplet": incomplet, **({"standings_at": calc_at} if calc_at else {}),
+            "incomplet": incomplet, **({"standings_poules": poules} if poules else {}),
+            **({"standings_at": calc_at} if calc_at else {}),
         }
         sortie = {"last_updated": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "target_dates": [jour],
                   "source": ligues.SOURCE + " ; journées : Wikipédia", "saison": libelle_saison(annee, lg),

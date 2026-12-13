@@ -1,0 +1,3 @@
+game_id,competition_id,season,round,date,home_club_id,away_club_id,home_club_goals,away_club_goals,home_club_name,away_club_name,home_club_formation,away_club_formation,stadium,attendance,referee
+5001,FR1,2026,9. Matchday,2026-10-25,583,244,3,0,Paris Saint-Germain,Olympique de Marseille,4-3-3,4-2-3-1,Parc des Princes,47926,François Letexier
+5002,FR1,2026,10. Matchday,2026-10-26,244,583,1,1,Olympique de Marseille,Paris Saint-Germain,4-2-3-1,4-3-3,Orange Vélodrome,64000,Clément Turpin

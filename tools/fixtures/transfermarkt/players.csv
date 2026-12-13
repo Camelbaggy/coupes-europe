@@ -1,0 +1,13 @@
+player_id,name,date_of_birth,current_club_id,url
+101,Dom Un,2000-01-01,583,https://www.transfermarkt.com/x/profil/spieler/101
+102,Dom Deux,2000-01-02,583,https://www.transfermarkt.com/x/profil/spieler/102
+103,Dom Trois,2000-01-03,583,https://www.transfermarkt.com/x/profil/spieler/103
+104,Dom Quatre,2000-01-04,583,https://www.transfermarkt.com/x/profil/spieler/104
+105,Dom Cinq,2000-01-05,583,https://www.transfermarkt.com/x/profil/spieler/105
+106,Dom Six,2000-01-06,583,https://www.transfermarkt.com/x/profil/spieler/106
+201,Ext Un,1999-02-01,244,https://www.transfermarkt.com/x/profil/spieler/201
+202,Ext Deux,1999-02-02,244,https://www.transfermarkt.com/x/profil/spieler/202
+203,Ext Trois,1999-02-03,244,https://www.transfermarkt.com/x/profil/spieler/203
+204,Ext Quatre,1999-02-04,244,https://www.transfermarkt.com/x/profil/spieler/204
+205,Ext Cinq,1999-02-05,244,https://www.transfermarkt.com/x/profil/spieler/205
+206,Ext Six,1999-02-06,244,https://www.transfermarkt.com/x/profil/spieler/206
