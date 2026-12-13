@@ -2589,7 +2589,7 @@
       const favs = favEq.map(k => eqParCle.get(k)).filter(Boolean);
       const reorg = favs.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEqEdit}" onclick="favEqEditer()">${favEqEdit ? 'Terminé' : 'Réorganiser'}</button>` : '';
       const ouvF = lsLire(OUV_EQ, {})['favoris'] !== false;
-      if (eqVue === 'classements') { renderClassements(); return; }
+      if (eqVue === 'classements') return renderClassements();
       document.getElementById('page-aux').innerHTML = `<div class="comp-page eq-page"><h1>Équipes</h1>${eqSegHtml()}`
         + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
         + `<input type="search" id="eq-rech" placeholder="Rechercher une équipe" aria-label="Rechercher une équipe" autocomplete="off" enterkeyhint="search" value="${esc(rechEq)}" oninput="filtrerEquipes(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechEq(); }">`
@@ -2700,9 +2700,15 @@
       else { u.searchParams.delete('vue'); u.searchParams.delete('cl'); }
       try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
     }
-    function eqChoisirVue(v) {
+    async function eqChoisirVue(v, slide) {
       if (eqVue === v) return;
-      eqVue = v; eqSyncUrl(); renderEquipes(); window.scrollTo(0, 0);
+      eqVue = v; eqSyncUrl();
+      const rendu = renderEquipes(); window.scrollTo(0, 0);
+      if (slide) {   // glissement : animation du contenu une fois rendu (le rendu des classements est asynchrone)
+        await rendu;
+        const el = document.querySelector('#page-aux > .comp-page'); if (el && vue === 'equipes') slideIn(el, slide);
+        return;
+      }
       const b = document.querySelector('.eq-seg [aria-selected="true"]'); if (b) b.focus({ preventScroll: true });
     }
     async function renderClassements() {
@@ -5114,6 +5120,11 @@
       }, { passive: true });
     }
     const MODAL_VIEWS = ['events', 'lineups', 'stats'];
+    attachTabSwipe({   // page Équipes : glisser pour passer d'Équipes à Classements et inversement
+      zone: () => vue === 'equipes' ? document.getElementById('page-aux') : null,
+      stop: () => document.getElementById('page-aux'),
+      tabs: () => ['equipes', 'classements'], current: () => eqVue, go: (v, slide) => eqChoisirVue(v, slide),
+    });
     attachTabSwipe({   // fiche de match
       zone: () => document.getElementById('modal-body-content'),
       stop: () => document.getElementById('modal-sheet'),
