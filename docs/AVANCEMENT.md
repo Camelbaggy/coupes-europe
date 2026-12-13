@@ -181,3 +181,11 @@ Accords écrits obtenus par le propriétaire (**`salimt/football-datasets`**, **
 
 `index.html` : la feuille d'une compétition a les onglets Aperçu · Matchs · Classement · Statistiques · Historique (voir CLAUDE.md, § Fiche de compétition). Essai : `tools/test_fiche_competition_ui.js` (fl1, ucl, fl2, cdf, ldn ; captures 390 x 844).
 À vérifier : lecture réelle des `stats.json` publiés (ucl / uel / uecl dans `clubs/competitions/`, `championnats/<ligue>/<saison>/stats.json` déjà publiés pour fl1 et fl2 au 11/12) ; `clubs/historique/palmares_<c1|c3|lc>.json` à publier pour l'Historique des coupes d'Europe ; anciens essais Playwright à réécrire.
+
+## Suivi automatique
+
+- **13/12/2026 (06 h 30 UTC, 24 h écoulées)** : aucun échec dans les quatre dépôts ; battements en cours partout (courses-cyclistes, archives,
+  coupes-europe, donnees-football). Soirées de coupes du 8, 9 et 10/12 : `complet` et notifiées (9, 9, 36 matchs). donnees-football : 24 collectes
+  de championnats, 14 de secondaires, 11 reconstitutions internationales réussies. Vélo : 16 mises à jour réussies ; les 6 sources d'archives
+  (thesports, mdc, cqranking, museo, cyclingranking, clics) sont terminées, 17 saisons d'archives toutes complètes, dernier Wikidata le 06/12
+  (hebdomadaire). Seulement des annulations de concurrence (un battement remplacé, builds Pages), sans erreur.

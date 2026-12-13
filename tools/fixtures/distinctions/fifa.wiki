@@ -1,0 +1,623 @@
+{{Infobox Récompense sportive
+| charte              = Football 
+| titre               = The Best
+| nom original        = Joueur mondial de la FIFA
+| image               = Fifa-the-best.png
+| taille image        =300 
+| légende             = Trophée reçu par le vainqueur.
+| cérémonie actuelle  = 
+| prix remis          =Meilleur joueur de monde 
+| description         =Distinction individuelle 
+| organisateur        = [[FIFA]]
+| pays                = 
+| date de création    = [[1991 en football|1991]]
+| date de suppression = [[2009 en football|2009]] <small>(prix réactivé en [[2016 en football|2016]])</small>
+| détenu par          = {{FRA-d}} [[Ousmane Dembélé]]
+| site officiel       = {{url|www.fifa.com}}
+}}
+
+Le '''meilleur joueur de l'année''' '''de la FIFA''' est un prix de [[football]] attribué chaque année par la [[Fédération internationale de football association]] (FIFA) dans le cadre des cérémonies [[Liste des lauréats des The Best FIFA Football Awards|''The Best FIFA Football Awards'']]. Et malgré les critiques Lionel Messi reste le meilleur joueur au monde . Il remporte ce trophée de meilleur joueur de 2015 à 2025. 
+
+Créé en 1991 sous le nom de '''Joueur mondial de la FIFA''', il a été fusionné avec le [[Ballon d'or]] entre 2010 et 2015 avant de reprendre son indépendance sous le nom de '''The Best - Joueur de la FIFA''' depuis 2016.
+
+== Histoire ==
+{{Article détaillé|Ballon d'or|Liste des lauréats des The Best FIFA Football Awards}}
+De 1991 à 2009, un prix est remis chaque année par la [[Fédération internationale de football association|FIFA]] pour récompenser le meilleur [[footballeur]] masculin de la planète, sous le nom de ''Joueur mondial de la FIFA''.
+
+En 2010, il fusionne avec le [[Ballon d'or]] de ''[[France Football]]'' pour donner naissance au [[Ballon d'or|FIFA Ballon d'or]]<ref>{{Lien web |langue=en |auteur=Liam Corless |titre=When are The Best FIFA Football Awards 2016? All you need to know ahead of the inaugural ceremony |url=https://www.mirror.co.uk/sport/football/news/best-fifa-football-awards-2016-9586295 |série=Mirror |site=Mirror |date=8 janvier 2017 |consulté le=8 janvier 2017}}</ref>, décerné six fois : quatre à [[Lionel Messi]] et deux à [[Cristiano Ronaldo]].
+
+En 2016, ''France Football'' et la FIFA mettent fin à leur partenariat : le trophée du ''Ballon d'or'' est repris en propre par le magazine et celui de la FIFA réactivé sous le nom de ''The Best - Joueur de la FIFA''<ref>{{Lien web |langue=en |auteur=Andrew Richardson |titre=Fifa’s acrimonious rupture from Ballon d’Or award driven by objective to improve FA relations |url=https://www.thesun.co.uk/sport/football/1800596/fifas-acrimonious-rupture-from-ballon-dor-award-driven-by-objective-to-improve-fa-relations/ |série=The Sun |site=The Sun |date=17 septembre 2016 |consulté le=17 septembre 2016}}.</ref>. Il est désormais décerné chaque année lors de cérémonies [[Liste des lauréats des The Best FIFA Football Awards|''The Best FIFA Football Awards'']] dont la première a eu lieu le {{date|9 janvier 2017}} à [[Zurich]], en [[Suisse]], où sont également récompensés le meilleur gardien de buts, le meilleur entraîneur, le meilleur buteur ainsi que les trophées équivalents dans le football féminin.
+
+* The Best – Joueuse de la FIFA
+* The Best – Joueur de la FIFA
+* The Best – Entraîneur de la FIFA pour le football féminin
+* The Best – Entraîneur de la FIFA pour le football masculin
+* The Best – Gardienne de but de la FIFA
+* The Best – Gardien de but de la FIFA 2023
+* Prix des Supporters de la FIFA 2023
+
+== Attribution ==
+Les critères de {{Page h'|nomination}} sont les performances sportives ainsi que la conduite sur et hors du terrain.
+
+Les votes sont réalisés par un représentant des médias de chaque pays membre de la [[FIFA]] et les entraîneurs et capitaines de chaque équipe nationale.
+
+En {{date|octobre 2016}}, le grand public est également autorisé à voter. Chaque groupe dispose de 25 % de l'ensemble des suffrages.
+
+En 2023, plus d'un million de votes ont été exprimés par les supporters du monde entier<ref>{{Lien web |langue=fr |titre=The Best 2023 : Les votes sont clos |url=https://www.fifa.com/fifaplus/fr/the-best-fifa-football-awards/articles/votes-close-the-best-2023-plus-un-million-votes |site=FIFA |date=11 octobre 2023 |consulté le=11 octobre 2023}}</ref>.
+
+== Palmarès ==
+{| class=wikitable style="text-align:left; font-size: 95%;"
+|+Palmarès hommes (1991 à aujourd'hui)
+|-
+! width=80| Année
+! width=200 style="background:{{fc|or}}"| Vainqueur
+! width=200 style="background:{{fc|or}}"| Club
+! width=200 style="background:{{fc|argent}}"| Deuxième
+! width=200 style="background:{{fc|argent}}"| Club
+! width=200 style="background:{{fc|bronze}}"| Troisième
+! width=200 style="background:{{fc|bronze}}"| Club
+
+|-
+! colspan=7|Joueur mondial de la FIFA
+|-
+! [[1991 en football|1991]]
+| {{GER-d}} '''[[Lothar Matthäus]]''' || [[Internazionale|Inter Milan]]
+| {{FRA-d}} [[Jean-Pierre Papin]] || [[Olympique de Marseille]]
+| {{ENG-d}} [[Gary Lineker]] || [[Tottenham Hotspur Football Club|Tottenham Hotspur]]
+|-
+! [[1992 en football|1992]]
+| {{NED-d}} '''[[Marco van Basten]]''' || [[Associazione Calcio Milan|AC Milan]]
+| {{BUL-d}} [[Hristo Stoitchkov]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{GER-d}} [[Thomas Häßler]] || [[AS Rome]]
+|-
+! [[1993 en football|1993]]
+| {{ITA-d}} '''[[Roberto Baggio]]''' || [[Juventus Football Club|Juventus FC]]
+| {{BRA-d}} [[Romário]]  || [[FC Barcelone (football)|FC Barcelone]]
+| {{NED-d}} [[Dennis Bergkamp]]  || [[Inter Milan]]
+|-
+! [[1994 en football|1994]]
+| {{BRA-d}} '''[[Romário]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{BUL-d}} [[Hristo Stoitchkov]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{ITA-d}} [[Roberto Baggio]] || [[Juventus Football Club|Juventus FC]]
+|-
+! [[1995 en football|1995]]
+| {{LBR-d}} '''[[George Weah]]''' ||[[Paris Saint-Germain Football Club|PSG]] / [[Associazione Calcio Milan|AC Milan]]
+| {{ITA-d}} [[Paolo Maldini]] || [[AC Milan]]
+| {{GER-d}} [[Jürgen Klinsmann]] || [[Tottenham Hotspur Football Club|Tottenham Hotspur]]
+|-
+! [[1996 en football|1996]]
+| {{BRA-d}} '''[[Ronaldo]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{LBR-d}} [[George Weah]] || [[AC Milan]]
+| {{ENG-d}} [[Alan Shearer]] || [[Newcastle United Football Club|Newcastle United]]
+|-
+! [[1997 en football|1997]]
+| {{BRA-d}} '''[[Ronaldo]]''' || [[Inter Milan]]
+| {{BRA-d}} [[Roberto Carlos da Silva|Roberto Carlos]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{NED-d}} [[Dennis Bergkamp]]<br />{{FRA-d}} [[Zinédine Zidane]] || [[Arsenal Football Club|Arsenal FC]]<br />[[Juventus Football Club|Juventus FC]]
+|-
+! [[1998 en football|1998]]
+| {{FRA-d}} '''[[Zinédine Zidane]]''' || [[Juventus Football Club|Juventus FC]]
+| {{BRA-d}} [[Ronaldo Luis Nazário de Lima|Ronaldo]] || [[Inter Milan]]
+| {{CRO-d}} [[Davor Šuker]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+! [[1999 en football|1999]]
+| {{BRA-d}} '''[[Rivaldo]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{ENG-d}} [[David Beckham]] || [[Manchester United Football Club|Manchester United]]
+| {{ARG-d}} [[Gabriel Batistuta]] || [[ACF Fiorentina]]
+|-
+! [[2000 en football|2000]]
+| {{FRA-d}} '''[[Zinédine Zidane]]''' || [[Juventus Football Club|Juventus FC]]
+| {{POR-d}} [[Luís Figo]] || [[Real Madrid CF|Real Madrid]]
+| {{BRA-d}} [[Rivaldo]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! [[2001 en football|2001]]
+| {{POR-d}} '''[[Luís Figo]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ENG-d}} [[David Beckham]] || [[Manchester United Football Club|Manchester United]]
+| {{ESP-d}} [[Raúl González]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+! [[2002 en football|2002]]
+| {{BRA-d}} '''[[Ronaldo]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{GER-d}} [[Oliver Kahn]] || [[Bayern Munich]]
+| {{FRA-d}} [[Zinédine Zidane]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+! [[2003 en football|2003]]
+| {{FRA-d}} '''[[Zinédine Zidane]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{FRA-d}} [[Thierry Henry]] || [[Arsenal FC]]
+| {{BRA-d}} [[Ronaldo Luis Nazário de Lima|Ronaldo]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+! [[2004 en football|2004]]
+| {{BRA-d}} '''[[Ronaldinho]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{FRA-d}} [[Thierry Henry]] || [[Arsenal Football Club|Arsenal FC]]
+| {{UKR-d}} [[Andriy Chevtchenko]] || [[AC Milan]]
+|-
+! [[2005 en football|2005]]
+| {{BRA-d}} '''[[Ronaldinho]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{ENG-d}} [[Frank Lampard]] || [[Chelsea Football Club|Chelsea FC]]
+| {{CMR-d}} [[Samuel Eto'o]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! [[2006 en football|2006]]
+| {{ITA-d}} '''[[Fabio Cannavaro]]''' || [[Juventus Football Club|Juventus FC]] / [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{FRA-d}} [[Zinédine Zidane]] || [[Real Madrid Club de Fútbol|Real Madrid]]<ref>Il avait arrêté sa carrière après la [[Coupe du monde de football 2006|Coupe du monde 2006]].</ref>
+| {{BRA-d}} [[Ronaldinho]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! [[2007 en football|2007]]
+| {{BRA-d}} '''[[Kaká]]''' || [[AC Milan]]
+| {{ARG-d}} [[Lionel Messi]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Manchester United Football Club|Manchester United]] 
+|-
+! [[2008 en football|2008]]
+| {{POR-d}} '''[[Cristiano Ronaldo]]''' || [[Manchester United Football Club|Manchester United]]
+| {{ARG-d}} [[Lionel Messi]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Fernando Torres]] || [[Liverpool Football Club|Liverpool FC]]
+|-
+! [[2009 en football|2009]]
+| {{ARG-d}} '''[[Lionel Messi]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Manchester United Football Club|Manchester United]]
+| {{ESP-d}} [[Xavi Hernández]]|| [[FC Barcelone (football)|FC Barcelone]]
+|-
+! colspan=7|Entre 2010 et 2015, le prix a été remplacé par le [[FIFA Ballon d'or]]
+|-
+! [[2010 en football|2010]]
+| {{ARG-d}} '''[[Lionel Messi]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Andrés Iniesta]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Xavi Hernández]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! [[2011 en football|2011]]
+| {{ARG-d}} '''[[Lionel Messi]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ESP-d}} [[Xavi Hernández]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! [[2012 en football|2012]]
+| {{ARG-d}} '''[[Lionel Messi]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ESP-d}} [[Andrés Iniesta]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! [[2013 en football|2013]]
+| {{POR-d}} '''[[Cristiano Ronaldo]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ARG-d}} [[Lionel Messi]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{FRA-d}} [[Franck Ribéry]] || [[Bayern Munich]]
+|-
+! [[2014 en football|2014]]
+| {{POR-d}} '''[[Cristiano Ronaldo]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ARG-d}} [[Lionel Messi]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{GER-d}} [[Manuel Neuer]] || [[Bayern Munich]]
+|-
+! [[2015 en football|2015]]
+| {{ARG-d}} '''[[Lionel Messi]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{BRA-d}} [[Neymar]] || [[FC Barcelone (football)|FC Barcelone]]
+|-
+! colspan=7|The Best - Joueur de la FIFA
+|-
+! [[2016 en football|2016]]
+| {{POR-d}} '''[[Cristiano Ronaldo]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ARG-d}} [[Lionel Messi]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{FRA-d}} [[Antoine Griezmann]] || [[Club Atlético de Madrid|Atlético Madrid]]
+|-
+![[2017 en football|2017]]
+| {{POR-d}} '''[[Cristiano Ronaldo]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ARG-d}} [[Lionel Messi]] || [[FC Barcelone (football)|FC Barcelone]]
+| {{BRA-d}} [[Neymar]] ||[[FC Barcelone (football)|FC Barcelone]] / [[Paris Saint-Germain Football Club|Paris SG]]
+|-
+![[2018 en football|2018]]
+| {{CRO-d}} '''[[Luka Modrić]]''' || [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Real Madrid Club de Fútbol|Real Madrid]] / [[Juventus Football Club|Juventus FC]]
+| {{EGY-d}} [[Mohamed Salah]] || [[Liverpool Football Club|Liverpool FC]]
+|-
+![[2019 en football|2019]]
+| {{ARG-d}} '''[[Lionel Messi]]''' || [[FC Barcelone (football)|FC Barcelone]]
+| {{NED-d}} [[Virgil van Dijk]] || [[Liverpool Football Club|Liverpool FC]]
+| {{POR-d}} [[Cristiano Ronaldo]] || [[Juventus Football Club|Juventus FC]]
+|-
+![[2020 en football|2020]]
+|{{POL-d}} '''[[Robert Lewandowski]]'''
+|[[Bayern Munich]]
+|{{POR-d}} [[Cristiano Ronaldo]]
+|[[Juventus Football Club|Juventus FC]]
+|{{ARG-d}} [[Lionel Messi]]
+|[[FC Barcelone (football)|FC Barcelone]]
+|-
+![[2021 en football|2021]]
+|{{POL-d}} '''[[Robert Lewandowski]]'''
+|[[Bayern Munich]]
+| {{ARG-d}} [[Lionel Messi]]|| [[FC Barcelone (football)|FC Barcelone]] / [[Paris Saint-Germain Football Club|Paris SG]]
+|{{EGY-d}} [[Mohamed Salah]] || [[Liverpool Football Club|Liverpool FC]]
+|-
+![[2022 en football|2022]]
+|{{ARG-d}} '''[[Lionel Messi]]'''
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|{{FRA-d}} [[Kylian Mbappé]]
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|{{FRA-d}} [[Karim Benzema]]
+|[[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+![[2023 en football|2023]]
+|{{ARG-d}} '''[[Lionel Messi]]'''
+|[[Club Internacional de Fútbol Miami|Inter Miami]] / [[Paris Saint-Germain Football Club|Paris SG]]
+|{{NOR-d}} [[Erling Haaland]]
+|[[Manchester City Football Club|Manchester City]]
+|{{FRA-d}} [[Kylian Mbappé]]
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|-
+![[2024 en football|2024]]
+|'''{{BRA-d}} [[Vinícius Júnior|Vinicius Junior]]'''
+|[[Real Madrid Club de Fútbol|Real Madrid]]
+|{{ESP-d}} [[Rodri (football, 1996)|Rodri]]
+|[[Manchester City Football Club|Manchester City]]
+|{{ENG-d}} [[Jude Bellingham]]
+|[[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+![[2025 en football|2025]]
+|'''{{FRA-d}} [[Ousmane Dembélé]]'''
+|[[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+|{{ESP-d}} [[Lamine Yamal]] 
+|[[FC Barcelone (football)|FC Barcelone]]
+|{{FRA-d}} [[Kylian Mbappé]] 
+|[[Real Madrid Club de Fútbol|Real Madrid]]
+|}
+
+=== Statistiques ===
+
+==== Palmarès par joueur ====
+{| class="wikitable" style="text-align:left; font-size: 95%;"
+! Rang
+! width="200" | Joueur
+! Première
+! Deuxième
+! Troisième
+|-
+! 1
+|{{ARG-d}} [[Lionel Messi]]
+| '''8'''||'''7'''|| 1
+|-
+!2
+|{{POR-d}} [[Cristiano Ronaldo]]
+| 5|| 6||2
+|-
+! 3
+|{{FRA-d}} [[Zinédine Zidane]]
+| 3 || 1 || 2
+|-
+! 4
+|{{BRA-d}} [[Ronaldo]]
+| 3 || 1 || 1
+|-
+! 5
+| {{BRA-d}} [[Ronaldinho]]
+| 2 || 0 || 1
+|-
+! 6
+|{{POL-d}} [[Robert Lewandowski]]
+| 2 || 0 || 0
+|-
+! rowspan="3" |'''7'''
+| {{POR-d}} [[Luís Figo]]
+| 1 || 1 || 0
+|-
+| {{BRA-d}} [[Romário|Romario]]
+| 1 || 1 || 0
+|-
+|{{LBR-d}} [[George Weah]]
+| 1 || 1 || 0
+|-
+! rowspan="2" |'''10'''
+|{{ITA-d}} [[Roberto Baggio]]
+| 1 || 0 || 1
+|-
+|{{BRA-d}} [[Rivaldo]]
+| 1 || 0 || 1
+|-
+! rowspan="7" |'''12'''
+|{{GER-d}} [[Lothar Matthäus]]
+| 1 || 0 || 0
+|-
+|{{NED-d}} [[Marco van Basten]]
+| 1 || 0 || 0
+|-
+|{{BRA-d}} [[Kaká]]
+| 1 || 0 || 0
+|-
+|{{CRO-d}} [[Luka Modrić]]
+| 1 || 0 || 0
+|-
+|{{ITA-d}} [[Fabio Cannavaro]]
+| 1 || 0 || 0
+|-
+|{{BRA-d}} [[Vinícius Júnior]]
+|1
+|0
+|0
+|-
+|{{FRA-d}} [[Ousmane Dembélé]]
+|1
+|0
+|0
+|-
+! rowspan="3"| 19
+|{{ENG-d}} [[David Beckham]]
+| 0 || 2 || 0
+|-
+|{{FRA-d}} [[Thierry Henry]]
+| 0 || 2 || 0
+|-
+|{{BUL-d}} [[Hristo Stoitchkov]]
+|0
+|2
+|0
+|-
+!22
+| {{FRA-d}} [[Kylian Mbappé]]
+| 0 || 1 || 2
+|-
+! 23
+|{{ESP-d}} [[Andrés Iniesta]]
+| 0 || 1 || 1
+|-
+! rowspan="9" |24
+|{{FRA-d}} [[Jean-Pierre Papin]]
+| 0 || 1 || 0
+|-
+| {{NOR-d}} [[Erling Haaland]]
+| 0 || 1 || 0
+|-
+|{{ESP-d}} [[Lamine Yamal]]
+|0
+|1
+|0
+|-
+|{{ITA-d}} [[Paolo Maldini]]
+| 0 || 1 || 0
+|-
+|{{BRA-d}} [[Roberto Carlos (football)|Roberto Carlos]]
+| 0 || 1 || 0
+|-
+|{{NED-d}} [[Virgil van Dijk]]
+| 0 || 1 || 0
+|-
+|{{GER-d}} [[Oliver Kahn]]
+| 0 || 1 || 0
+|-
+|{{ENG-d}} [[Frank Lampard]]
+| 0 || 1 || 0
+|-
+|{{ESP-d}} [[Rodri (football, 1996)|Rodri]]
+|0 || 1 || 0
+|-
+! 33
+|{{ESP-d}} [[Xavi Hernández]]
+| 0 || 0 || '''3'''
+|-
+! rowspan="3" |34
+|{{BRA-d}} [[Neymar]]
+| 0 || 0 || 2
+|-
+|{{NED-d}} [[Dennis Bergkamp]]
+| 0 || 0 || 2
+|-
+|{{EGY-d}} [[Mohamed Salah]]
+| 0 || 0 || 2
+|-
+! rowspan="16" |37
+|{{GER-d}} [[Manuel Neuer]]
+| 0 || 0 || 1
+|-
+|{{FRA-d}} [[Antoine Griezmann]]
+| 0 || 0 || 1
+|-
+|{{ESP-d}} [[Fernando Torres]]
+| 0 || 0 || 1
+|-
+|{{ESP-d}} [[Raúl González]]
+| 0 || 0 || 1
+|-
+|{{GER-d}} [[Jürgen Klinsmann]]
+|0
+|0
+|1
+|-
+|{{GER-d}} [[Thomas Häßler]]
+| 0 || 0 || 1
+|-
+|{{ENG-d}} [[Alan Shearer]]
+| 0 || 0 || 1
+|-
+|{{ENG-d}} [[Gary Lineker]]
+| 0 || 0 || 1
+|-
+|{{CMR-d}} [[Samuel Eto'o]]
+| 0 || 0 || 1
+|-
+|{{ARG-d}} [[Gabriel Batistuta]]
+| 0 || 0 || 1
+|-
+|{{CRO-d}} [[Davor Šuker]]
+| 0 || 0 || 1
+|-
+|{{UKR-d}} [[Andriy Chevtchenko]]
+| 0 || 0 || 1
+|-
+|{{FRA-d}} [[Franck Ribéry]]
+| 0 || 0 || 1
+|-
+|{{FRA-d}} [[Karim Benzema]]
+|0
+|0
+|1
+|-
+|{{ENG-d}} [[Jude Bellingham]]
+|0
+|0
+|1
+|}
+
+==== Palmarès par nationalité ====
+L'équipe nationale comportant le plus de lauréats est l'[[Équipe du Brésil de football|équipe du Brésil]] avec neuf titres. Suivent l'[[Équipe d'Argentine de football|équipe d'Argentine]] avec huit titres de joueur mondial obtenus via un seul et même joueur, [[Lionel Messi]]. Enfin, l'[[Équipe du Portugal de football|équipe du Portugal]] complète ce podium avec six titres.
+
+{| class="wikitable" style="text-align:left; font-size: 95%;"
+! Rang
+! width="200" | Équipe nationale
+! Première
+! Deuxième
+! Troisième
+|-
+! 1
+|'''{{BRA football}}'''
+| '''9'''|| 3 || 5
+|-
+!2
+|{{ARG football}}
+|8
+|'''7'''
+|2
+|-
+! 3
+|{{POR football}}
+| 6 || '''7''' || 2 
+|-
+! 4
+| {{FRA football}}
+| 5|| 5|| '''6'''
+|-
+! 5
+| {{ITA football}}
+| 2 || 1 || 1
+|-
+! 6
+| {{POL football}}
+| 2 || 0 || 0
+|-
+! 7
+| {{GER football}}
+| 1 || 1 || 3
+|-
+! 8
+| {{NED football}}
+| 1 || 1 || 2
+|-
+! 9
+| {{LBR football}}
+| 1 || 1 || 0
+|-
+! 10
+| {{CRO football}}
+| 1 || 0 || 1
+|-
+! 11
+| {{ENG football}}
+| 0 || 3 || 3
+|-
+! 12
+| {{BUL football}}
+| 0 || 2 || 0
+|-
+! 13
+| {{ESP football}}
+| 0 || 3 || '''6'''
+|-
+! 14
+| {{EGY football}}
+| 0 || 0 || 2
+|-
+! rowspan="2" | 15
+| {{UKR football}}
+| 0 || 0 || 1
+|-
+| {{CMR football}}
+| 0 || 0 || 1
+|}
+
+==== Palmarès par club ====
+{| class="wikitable" style="text-align:left; font-size: 95%;"
+! Rang
+! width="200" | club
+! Première
+! Deuxième
+! Troisième
+|-
+! 1
+|{{ESP-d}} ''' [[FC Barcelone (football)|FC Barcelone]]'''
+| '''11'''||'''11'''|| '''9'''
+|-
+! 2
+|{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| 10 || 7 || 6
+|-
+! 3
+|{{ITA-d}} [[Juventus FC]]
+| 4 || 2 || 3
+|-
+! 4
+|{{FRA-d}} [[Paris Saint-Germain Football Club|PSG]]
+| 4 || 2 || 1
+|-
+! 5
+|{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]
+| 3 || 2 || 1
+|-
+! 6
+| {{GER-d}} [[Bayern Munich]]
+| 2 || 1 || 2
+|-
+! 7
+| {{ENG-d}} [[Manchester United]]
+| 1 || 3 || 1
+|-
+! 8
+| {{ENG-d}} [[Arsenal FC]]
+| 0 || 2 || 1
+|-
+!9
+|{{ENG-d}} [[Liverpool FC]]
+|0
+|1
+|3
+|-
+! rowspan="2" | 10
+| {{FRA-d}} [[Olympique de Marseille]]
+| 0 || 1 || 0
+|-
+| {{ENG-d}} [[Chelsea FC]]
+| 0 || 1 || 0
+|-
+! 12
+| {{ENG-d}} [[Tottenham Hotspur]]
+| 0 || 0 || 2
+|-
+! rowspan="4" |13
+| {{ESP-d}} [[Atlético de Madrid]]
+| 0 || 0 || 1
+|-
+| {{ITA-d}} [[ACF Fiorentina]]
+| 0 || 0 || 1
+|-
+| {{ENG-d}} [[Newcastle United]]
+| 0 || 0 || 1
+|-
+| {{ITA-d}} [[AS Rome]]
+| 0 || 0 || 1
+|}
+
+== Notes et références ==
+{{Références}}
+
+== Annexes ==
+=== Articles connexes ===
+* [[Liste des lauréats des The Best FIFA Football Awards]]
+* [[The Best - Joueuse de la FIFA|The Best, Joueuse de la FIFA]]
+* [[The Best, Gardien de but de la FIFA]] (masculin et féminin)
+* [[The Best, Entraîneur de la FIFA]] (équipes masculines et féminines)
+* [[FIFPro World 11]] (équipes masculines et féminines)
+* [[Prix Puskás de la FIFA]] (meilleur buteur, masculin ou féminin)
+
+=== Liens externes ===
+* [http://fr.fifa.com/classicfootball/awards/gala/index.html « {{lang|en|FIFA World player Gala}} »] sur le site FIFA.com
+* {{en}} [http://www.rsssf.com/miscellaneous/fifa-awards.html fifa awards sur www.rsssf.com].
+
+{{Palette|Meilleur footballeur de l'année FIFA|Football masculin international|FIFA}}
+{{Portail|football|récompenses et distinctions}}
+
+[[Catégorie:Palmarès de la FIFA]]
+[[Catégorie:Sportif de l'année]]
+[[Catégorie:Distinction fondée en 1991]]
+[[Catégorie:The Best FIFA Football Awards|Joueur]]
+[[Catégorie:Palmarès de football international]]

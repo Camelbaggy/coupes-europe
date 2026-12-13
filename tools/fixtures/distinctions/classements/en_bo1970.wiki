@@ -1,0 +1,105 @@
+{{Short description|Annual association football award event in France}}
+{{Infobox award
+| name          = 1970 Ballon d'Or
+| image         = Beckenbauer, Müller, Lattek (Muller cropped).jpg
+| image_size    = 
+| alt           = 
+| caption       = 1970 Ballon d'Or winner, [[Gerd Müller]]
+| date          = 29 December 1970
+| location      = [[Paris]], [[France]] 
+| presenter     = ''[[France Football]]''
+| host          = 
+| website       = {{URL|ballondor.com}}
+| award1_type   = Won by
+| award1_winner = {{flagicon|West Germany}} [[Gerd Müller]] (1st award) 
+| award2_type   = 
+| award2_winner = 
+| award3_type   = 
+| award3_winner = 
+| award4_type   = 
+| award4_winner = 
+| award5_type   = 
+| award5_winner = 
+| previous      = [[1969 Ballon d'Or|1969]]
+| main          = [[Ballon d'Or]]
+| next          = [[1971 Ballon d'Or|1971]]
+}}
+The '''1970 Ballon d'Or''', given to the best [[Association football|football]] player in Europe as judged by a panel of sports journalists from [[UEFA]] member countries, was awarded to the [[West Germany|West German]] [[Forward (association football)|forward]] [[Gerd Müller]] on 29 December 1970.<ref>{{Cite web |url=http://www.francefootball.fr/news/1970-gerd-muller/423388 |title=Palmarès Ballon d'Or – 1970 – Gerd Müller – France Football |publisher=[[France Football]] |date=8 December 2013 |access-date = 31 March 2015 }}</ref> There were 26 voters, from Austria, Belgium, Bulgaria, Czechoslovakia, Denmark, East Germany, England, Finland, France, Greece, Hungary, Italy, Luxembourg, the Netherlands, Norway, Poland, Portugal, Republic of Ireland, Romania, Soviet Union, Spain, Sweden, Switzerland, Turkey, West Germany and Yugoslavia.<ref>{{Cite web |url=https://www.rsssf.org/miscellaneous/europa-poy70.html |title=European Footballer of the Year ("Ballon d'Or") 1970 |publisher=[[Rec.Sport.Soccer Statistics Foundation|RSSSF]] |date=22 June 2005 |access-date=31 March 2015 |archive-url=https://web.archive.org/web/20090118061631/http://www.rsssf.com/miscellaneous/europa-poy70.html |archive-date=18 January 2009 |url-status=live}}</ref> Müller became the first West German national and the first [[FC Bayern Munich|Bayern Munich]] player to win the Ballon d'Or.<ref>{{Cite web |url=https://www.rsssf.org/miscellaneous/europa-poy.html |title=European Footballer of the Year ("Ballon d'Or") |publisher=[[Rec.Sport.Soccer Statistics Foundation|RSSSF]] |date=21 January 2011 |access-date=31 March 2015 |archive-url=https://web.archive.org/web/20090116080615/http://www.rsssf.com/miscellaneous/europa-poy.html |archive-date=16 January 2009 |url-status=live}}</ref>
+
+==Rankings==
+{| class="wikitable"
+!Rank
+!Name
+!Club(s)
+!Nationality
+!Points
+|- style="background-color: #FFF68F; font-weight: bold;"
+| 1 || [[Gerd Müller]] ||align="left"| {{fbaicon|West Germany}} [[FC Bayern Munich|Bayern Munich]] || {{flag|West Germany}}  || 77
+|-
+| 2 || [[Bobby Moore]] ||align="left"| {{fbaicon|England}} [[West Ham United F.C.|West Ham United]] || {{flag|England}}  || 70
+|-
+| 3 || [[Gigi Riva]] ||align="left"| {{fbaicon|Italy}} [[Cagliari Calcio|Cagliari]] || {{flag|Italy}} || 65
+|-
+| 4 || [[Franz Beckenbauer]] ||align="left"| {{fbaicon|West Germany}} [[FC Bayern Munich|Bayern Munich]] || {{flag|West Germany}} || 32
+|-
+| 5 || [[Wolfgang Overath]] ||align="left"| {{fbaicon|West Germany}} [[1. FC Köln]] || {{flag|West Germany}}  || 29
+|-
+| 6 || [[Dragan Džajić]] ||align="left"| {{fbaicon|Yugoslavia}} [[Red Star Belgrade]] || {{flag|Yugoslavia}}  || 24
+|-
+| 7 || [[Johan Cruyff]] ||align="left"| {{fbaicon|Netherlands}} [[AFC Ajax|Ajax]] || {{flag|Netherlands}} || 13
+|-
+|rowspan="2"| 8 || [[Gordon Banks]] ||align="left"| {{fbaicon|England}} [[Stoke City F.C.|Stoke City]] || {{flag|England}} ||rowspan="2"| 8
+|-
+|| [[Sandro Mazzola]] ||align="left"| {{fbaicon|Italy}} [[Inter Milan|Internazionale]] || {{flag|Italy}}
+|-
+|rowspan="4"| 10 || [[Rinus Israël]] ||align="left"| {{fbaicon|NED}} [[Feyenoord]] || {{flag|Netherlands}}  ||rowspan="4"| 7
+|-
+| [[Gianni Rivera]] ||align="left"| {{fbaicon|ITA}} [[A.C. Milan|Milan]] || {{flag|Italy}}
+|-
+| [[Uwe Seeler]] ||align="left"| {{fbaicon|West Germany}} [[Hamburger SV]] || {{flag|West Germany}}
+|-
+| [[Albert Shesternyov]] ||align="left"| {{fbaicon|Soviet Union}} [[PFC CSKA Moscow|CSKA Moscow]] || {{flag|Soviet Union}}
+|-
+|rowspan="4"|  14 || [[Angelo Domenghini]] ||align="left"| {{fbaicon|ITA}} [[Cagliari Calcio|Cagliari]] || {{flag|Italy}} ||rowspan="4"| 4
+|-
+| [[Ove Kindvall]] ||align="left"| {{fbaicon|NED}} [[Feyenoord]] || {{flag|Sweden}}
+|-
+| [[Francis Lee (footballer)|Francis Lee]] ||align="left"| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]] || {{flag|England}}
+|-
+| [[Willem van Hanegem]] ||align="left"| {{fbaicon|NED}} [[Feyenoord]] || {{flag|Netherlands}}
+|-
+|rowspan="4"| 18 || [[Alan Ball Jr.|Alan Ball]] ||align="left"| {{fbaicon|ENG}} [[Everton F.C.|Everton]] || {{flag|England}} ||rowspan="4"| 3
+|-
+| [[Terry Cooper (footballer, born 1944)|Terry Cooper]] ||align="left"| {{fbaicon|ENG}} [[Leeds United F.C.|Leeds United]] || {{flag|England}} 
+|-
+| [[Giacinto Facchetti]] ||align="left"| {{fbaicon|ITA}} [[Inter Milan|Internazionale]] || {{flag|Italy}}
+|-
+| [[Geoff Hurst]] ||align="left"| {{fbaicon|ENG}} [[West Ham United F.C.|West Ham United]] || {{flag|England}} 
+|-
+|rowspan="2"| 22 || [[Eusébio]] ||align="left"| {{fbaicon|POR}} [[S.L. Benfica|Benfica]] || {{flag|Portugal}} ||rowspan="2"|  2
+|-
+| [[Josip Skoblar]] ||align="left"| {{fbaicon|FRA}} [[Olympique de Marseille|Marseille]] || {{flag|Yugoslavia}}  
+|-
+|rowspan="6"| 24 || [[Cornel Dinu]] ||align="left"| {{fbaicon|Romania|1965}} [[FC Dinamo București|Dinamo București]] || {{flag|Romania|1965}} ||rowspan="6"| 1
+|-
+| [[Jean Djorkaeff]] ||align="left"| {{fbaicon|FRA}} [[Paris Saint-Germain F.C.|Paris Saint-Germain]] || {{flag|France}}
+|-
+| [[Florea Dumitrache]] ||align="left"| {{fbaicon|Romania|1965}} [[FC Dinamo București|Dinamo București]] || {{flag|Romania|1965}}
+|-
+| [[Franz Hasil]] ||align="left"| {{fbaicon|NED}} [[Feyenoord]] || {{flag|Austria}}
+|-
+| [[Hans-Jürgen Kreische]] ||align="left"| {{fbaicon|DDR}} [[Dynamo Dresden]] || {{flag|East Germany}}
+|-
+| [[Carles Rexach]] ||align="left"| {{fbaicon|ESP|1945}} [[FC Barcelona|Barcelona]] || {{flag|Spain|1945}}
+|}
+
+==References==
+{{reflist}}
+
+==External links==
+* [http://www.francefootball.fr/news/1970-gerd-muller/423388 ''France Football'' Official Ballon d'Or page]
+
+{{Ballon d'Or recipients}}
+
+[[Category:Ballon d'Or by year|1970]]
+[[Category:1970–71 in European football]]

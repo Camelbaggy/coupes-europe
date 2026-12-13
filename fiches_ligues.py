@@ -414,6 +414,11 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             finales_wiki.mettre_a_jour(donnees)          # palmarès Wikipédia (7 jours de cache, un échec garde le fichier précédent)
         except Exception as e:
             print(f"[WARN] palmarès Wikipédia non relus ({e})")
+        try:
+            import distinctions                          # Ballon d'or, The Best, Kopa… (Wikipédia, 7 jours de cache) + Soulier d'or calculé
+            distinctions.construire(donnees, coupes=coupes or os.path.dirname(os.path.abspath(__file__)))
+        except Exception as e:
+            print(f"[WARN] distinctions non relues ({e}), fichiers précédents conservés")
     try:
         n = palmares_effectifs(donnees, base, annee)
         print(f"[PALMARES] {n['joueurs']} joueur(s) avec un palmarès, {n['titres']} titre(s), {n['fiches']} fiche(s) réécrite(s)")
@@ -437,6 +442,18 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
     _ecrire(os.path.join(base, "liens_historique.json"), liens_hist)
     _ecrire(os.path.join(base, "index.json"), {"saison": lib, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),
                                                 "clubs": sorted(index, key=lambda c: (c["ligue"], c["nom"] or ""))})
+    try:
+        import recherche_joueurs                         # index de recherche de l'onglet Joueurs (toutes les 6 h ; jamais bloquant)
+        c_dir = coupes or os.path.dirname(os.path.abspath(__file__))
+        recherche_joueurs.construire(donnees, coupes=c_dir if os.path.isfile(os.path.join(c_dir, "clubs", "index.json")) else None)
+    except Exception as e:
+        print(f"[WARN] index de recherche des joueurs non reconstruit ({e}), fichiers précédents conservés")
+    try:
+        import fil_joueurs                               # fil de l'onglet Joueurs (7 derniers jours, saison ; jamais bloquant)
+        c_dir = coupes or os.path.dirname(os.path.abspath(__file__))
+        fil_joueurs.construire(donnees, coupes=c_dir if os.path.isdir(os.path.join(c_dir, "soirees")) else None)
+    except Exception as e:
+        print(f"[WARN] fil des joueurs non reconstruit ({e}), fichiers précédents conservés")
     print(f"[FICHES] {ligues.REQUETES['n']} requête(s) ESPN ; {len(corr)} correspondance(s) UEFA")
     return {"clubs": len(index), "correspondances": len(corr)}
 

@@ -1,0 +1,1886 @@
+{{Short description|Annual football award}}
+{{Use dmy dates|date=June 2021}}
+{{multiple image
+| footer = [[Elías Figueroa]] and [[Carlos Tevez]] were each named the South American Footballer of the Year three times in succession, three decades apart.
+| image1 = efigueroa1973.JPG
+| width1 = 140
+| image2 = Carlos Tévez.jpg
+| width2 = 139
+}}
+
+The '''Rey de América''' ("King of America"), often referred to as the '''South American Footballer of the Year''', is an annual association football award presented to the best footballer in South America over the previous calendar year. The award was conceived by Venezuelan newspaper ''[[El Mundo (Venezuela)|El Mundo]]'', which awarded it from 1971 to 1992. Uruguayan newspaper ''[[El País (Uruguay)|El País]]'' took over from 1986 onwards, and their award was considered official, but ''[[El Mundo (Venezuela)|El Mundo]]'' continued their award until 1992.<ref>{{Cite web|title=South American Coach and Player of the Year|url=https://www.rsssf.org/miscellaneous/sam-poy.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+
+Originally for the ''[[El Mundo (Venezuela)|El Mundo]]'' award, journalists could vote for any South American and Central American players at any club around the world.<ref>{{Cite web |title=Best soccer player in America ("El Mundo" of Venezuela) |url=https://www.bigsoccer.com/threads/best-soccer-player-in-america-el-mundo-of-venezuela.2107483/ |access-date=2022-08-30 |website=BigSoccer Forum |language=en-US}}</ref> From 1986 the ''[[El País (Uruguay)|El País]]'' award became official and only South American players playing in South America were eligible. From 1998, eligibility extended to South Americans playing in Mexico due to the participation of Mexican clubs in the [[Copa Libertadores]].
+
+From 1980 to 1983 the Argentinian newspaper ''[[El Gráfico (Argentina)|El Gráfico]]'' also chose their '''El Futbolista De América''' ("Footballer of the Americas"). Any South American player playing the Americas at any point in the year was eligible.<ref>{{Cite web |title=El Gráfico Américas player of the year (1980-1983) |url=https://www.bigsoccer.com/threads/el-gr%C3%A1fico-am%C3%A9ricas-player-of-the-year-1980-1983.2113387/ |access-date=2022-03-13 |website=BigSoccer Forum |language=en-US}}</ref>
+
+The inaugural winner was [[Tostão]] of [[Cruzeiro Esporte Clube|Cruzeiro]]. Three players have won the award three times each: [[Elías Figueroa]] of [[Sport Club Internacional|Internacional]], [[Zico (footballer)|Zico]] of [[Clube de Regatas do Flamengo|Flamengo]], and [[Carlos Tevez]] of [[Boca Juniors]] and [[Sport Club Corinthians Paulista|Corinthians]]; Figueroa and Tevez did so in consecutive years. As of 2025, Brazilian players have won the most awards (18), with Argentinian players a close second with 16 wins. Argentine club [[Club Atlético River Plate|River Plate]] have had the most winners with nine awards. The most recent recipient of the award is [[Giorgian de Arrascaeta]], playing for [[CR Flamengo|Flamengo]] in 2025.
+
+==Winners==
+
+=== ''El Mundo'' award (1971–1985) ===
+
+The award was officially awarded by newspaper ''[[El Mundo (Venezuela)|El Mundo]]'' to the best South American footballer between 1971 and 1985. [[El Mundo (Venezuela)|''El Mundo'']] continued their award until 1992, but it may not considered official.<ref>{{Cite web |title=Best soccer player in America ("El Mundo" of Venezuela) |url=https://www.bigsoccer.com/threads/best-soccer-player-in-america-el-mundo-of-venezuela.2107483/ |access-date=2022-03-22 |website=BigSoccer Forum |language=en-US}}</ref><ref>{{Cite web |title=Best soccer player in America ("El Mundo" of Venezuela) |url=https://www.bigsoccer.com/threads/best-soccer-player-in-america-el-mundo-of-venezuela.2107483/page-2 |access-date=2022-10-17 |website=BigSoccer Forum |language=en-US}}</ref> It was open to any South American player, no matter where they play.<ref>{{cite web | title=South American Coach and Player of the Year | url=https://www.rsssf.org/miscellaneous/sam-poy.html }}</ref>
+
+{| class="wikitable"
+!Year
+!Rank
+!Player
+!Club
+!Points
+|-
+|align="center" rowspan="3"|'''1971'''<ref>{{Cite web|title=South American Player of the Year 1971|url=https://www.rsssf.org/miscellaneous/sampoy71.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Tostão]]'''
+|{{fbaicon|Brazil|1968}} '''[[Cruzeiro Esporte Clube|Cruzeiro]]'''
+| align="center" |'''24'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[José Pastoriza]]
+|{{fbaicon|Argentina}} [[Club Atlético Independiente|Independiente]]
+| align="center" |21
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Luis Artime]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |19
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1972'''<ref>{{Cite web|title=South American Player of the Year 1972|url=https://www.rsssf.org/miscellaneous/sampoy72.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Peru|football}} '''[[Teófilo Cubillas]]'''
+|{{fbaicon|Peru}} '''[[Alianza Lima]]'''
+| align="center" |'''41'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Pelé]]
+|{{fbaicon|Brazil|1968}} [[Santos FC|Santos]]
+| align="center" |32
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Jairzinho]]
+|{{fbaicon|Brazil|1968}} [[Botafogo de Futebol e Regatas|Botafogo]]
+| align="center" |28
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1973'''<ref>{{Cite web|title=South American Player of the Year 1973|url=https://www.rsssf.org/miscellaneous/sampoy73.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Pelé]]'''
+|{{fbaicon|Brazil|1968}} '''[[Santos FC|Santos]]'''
+| align="center" |'''54'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Miguel Ángel Brindisi]]
+|{{fbaicon|Argentina}} [[Club Atlético Huracán|Huracán]]
+| align="center" |43
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Rivellino]]
+|{{fbaicon|Brazil|1968}} [[Sport Club Corinthians Paulista|Corinthians]]
+| align="center" |33
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1974'''<ref>{{Cite web|title=South American Player of the Year 1974|url=https://www.rsssf.org/miscellaneous/sampoy74.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Chile}} '''[[Elías Figueroa]]'''
+|{{fbaicon|Brazil|1968}} '''[[Sport Club Internacional|Internacional]]'''
+| align="center" |'''39'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Marinho Chagas]]
+|{{fbaicon|Brazil|1968}} [[Botafogo de Futebol e Regatas|Botafogo]]
+| align="center" |26
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Carlos Babington]]
+|{{fbaicon|Germany}} [[SG Wattenscheid 09]]
+| align="center" |22
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1975'''<ref>{{Cite web|title=South American Player of the Year 1975|url=https://www.rsssf.org/miscellaneous/sampoy75.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Chile}} '''[[Elías Figueroa]]'''
+|{{fbaicon|Brazil|1968}} '''[[Sport Club Internacional|Internacional]]'''
+| align="center" |'''50'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Norberto Alonso]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |24
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Fernando Morena]]
+|{{fbaicon|Uruguay}} [[Peñarol]]
+| align="center" |23
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1976'''<ref>{{Cite web|title=South American Player of the Year 1976|url=https://www.rsssf.org/miscellaneous/sampoy76.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Chile}} '''[[Elías Figueroa]]'''
+|{{fbaicon|Brazil|1968}} '''[[Sport Club Internacional|Internacional]]'''
+| align="center" |'''–'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Zico (footballer)|Zico]]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |–
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Rivellino]]
+|{{fbaicon|Brazil|1968}} [[Fluminense FC|Fluminense]]
+| align="center" |–
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1977'''<ref>{{Cite web|title=South American Player of the Year 1977|url=https://www.rsssf.org/miscellaneous/sampoy77.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Zico (footballer)|Zico]]'''
+|{{fbaicon|Brazil|1968}} '''[[Clube de Regatas do Flamengo|Flamengo]]'''
+| align="center" |'''–'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Rivellino]]
+|{{fbaicon|Brazil|1968}} [[Fluminense FC|Fluminense]]
+| align="center" |–
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Chile}} [[Elías Figueroa]]
+|{{fbaicon|Chile}} [[Club Deportivo Palestino|Palestino]]
+| align="center" |–
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1978'''<ref>{{Cite web|title=South American Player of the Year 1978|url=https://www.rsssf.org/miscellaneous/sampoy78.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Mario Kempes]]'''
+|{{fbaicon|Spain|1977}} '''[[Valencia CF|Valencia]]'''
+| align="center" |'''78'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Ubaldo Fillol]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |59
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Dirceu]]
+|{{fbaicon|Mexico}} [[Club América|América]]
+| align="center" |48
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1979'''<ref>{{Cite web|title=South American Player of the Year 1979|url=https://www.rsssf.org/miscellaneous/sampoy79.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Diego Maradona]]'''
+|{{fbaicon|Argentina}} '''[[Argentinos Juniors]]'''
+| align="center" |'''80'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1954}} [[Romerito]]
+|{{fbaicon|Paraguay|1954}} [[Sportivo Luqueño]]
+| align="center" |40
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Paulo Roberto Falcão|Falcão]]
+|{{fbaicon|Brazil|1968}} [[Sport Club Internacional|Internacional]]
+| align="center" |29
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1980'''<ref>{{Cite web|title=South American Player of the Year 1980|url=https://www.rsssf.org/miscellaneous/sampoy80.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Diego Maradona]]'''
+|{{fbaicon|Argentina}} '''[[Argentinos Juniors]]'''
+| align="center" |'''89'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Zico (footballer)|Zico]]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |37
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Waldemar Victorino]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |22
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1981'''<ref>{{Cite web|title=South American Player of the Year 1981|url=https://www.rsssf.org/miscellaneous/sampoy81.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Zico (footballer)|Zico]]'''
+|{{fbaicon|Brazil|1968}} '''[[Clube de Regatas do Flamengo|Flamengo]]'''
+| align="center" |'''–'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Diego Maradona]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |–
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Leovegildo Lins da Gama Júnior|Júnior]]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |–
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1982'''<ref>{{Cite web|title=South American Player of the Year 1982|url=https://www.rsssf.org/miscellaneous/sampoy82.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Zico (footballer)|Zico]]'''
+|{{fbaicon|Brazil|1968}} '''[[Clube de Regatas do Flamengo|Flamengo]]'''
+| align="center" |'''78'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Paulo Roberto Falcão|Falcão]]
+|{{fbaicon|Italy}} [[A.S. Roma|Roma]]
+| align="center" |46
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Diego Maradona]]
+|{{fbaicon|Spain}} [[FC Barcelona|Barcelona]]
+| align="center" |31
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1983'''<ref>{{Cite web|title=South American Player of the Year 1983|url=https://www.rsssf.org/miscellaneous/sampoy83.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Sócrates]]'''
+|{{fbaicon|Brazil|1968}} '''[[Sport Club Corinthians Paulista|Corinthians]]'''
+| align="center" |'''59'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Ubaldo Fillol]]
+|{{fbaicon|Argentina}} [[Argentinos Juniors]]
+| align="center" |30
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Éder Aleixo de Assis|Éder]]
+|{{fbaicon|Brazil|1968}} [[Clube Atlético Mineiro|Atlético Mineiro]]
+| align="center" |29
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1984'''<ref>{{Cite web|title=South American Player of the Year 1984|url=https://www.rsssf.org/miscellaneous/sampoy84.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Enzo Francescoli]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''–'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Ubaldo Fillol]]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |–
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Ricardo Bochini]]
+|{{fbaicon|Argentina}} [[Club Atlético Independiente|Independiente]]
+| align="center" |–
+|-
+!colspan="4"|
+!
+|-
+|align="center" rowspan="3"|'''1985'''<ref>{{Cite web|title=South American Player of the Year 1985|url=https://www.rsssf.org/miscellaneous/sampoy85.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+|scope=col style="background-color: gold" | '''1st'''
+|{{flagicon|Paraguay|1954}} '''[[Romerito]]'''
+|{{fbaicon|Brazil|1968}} '''[[Fluminense FC|Fluminense]]'''
+| align="center" |'''–'''
+|-
+|scope=col style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Enzo Francescoli]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |–
+|-
+|scope=col style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Claudio Borghi (football manager)|Claudio Borghi]]
+|{{fbaicon|Argentina}} [[Argentinos Juniors]]
+| align="center" |–
+|}
+
+=== Unofficial ''El Mundo'' award (1986–1992) ===
+
+{| class="wikitable"
+!Year
+!Rank
+!Player
+!Club
+!Points
+|-
+| rowspan="3" align="center" |'''1986<ref>{{Cite web|title=South American Player of the Year 1986|url=https://www.rsssf.org/miscellaneous/sampoy86.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>'''
+| scope="col" style="background-color: gold" | '''1st'''
+|'''{{flagicon|Argentina}} [[Diego Maradona]]'''
+|{{fbaicon|Italy}} [[S.S.C. Napoli|'''Napoli''']]
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Careca]]
+|{{fbaicon|Brazil|1968}} [[São Paulo FC|São Paulo]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|MEX}} [[Hugo Sánchez]]
+|{{fbaicon|Spain}} [[Real Madrid CF|Real Madrid]]
+| align="center" |–
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1987'''<ref>{{Cite web|title=South American Player of the Year 1987|url=https://www.rsssf.org/miscellaneous/sampoy87.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Colombia}} '''[[Carlos Valderrama]]'''
+|{{fbaicon|Colombia}} '''[[Deportivo Cali]]'''
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1954}} [[Roberto Cabañas]]
+|{{fbaicon|Colombia}} [[América de Cali|América Cali]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Antonio Alzamendi]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |–
+|-
+! colspan="4" |
+!
+|-
+| rowspan="4" align="center" |'''1988'''<ref>{{Cite web|title=South American Player of the Year 1988|url=https://www.rsssf.org/miscellaneous/sampoy88.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Rubén Paz]]'''
+|'''{{fbaicon|Argentina}} [[Racing Club de Avellaneda|Racing Club]]'''
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Hugo de León]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |–
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Geovani Faria da Silva|Geovani Silva]]
+|{{fbaicon|Brazil|1968}} [[CR Vasco da Gama|Vasco da Gama]]
+| align="center" |–
+|-
+|{{flagicon|Brazil|1968}} [[Cláudio Taffarel]]
+|{{fbaicon|Brazil|1968}} [[Sport Club Internacional|Internacional]]
+| align="center" |–
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1989'''<ref>{{Cite web|title=South American Player of the Year 1989|url=https://www.rsssf.org/miscellaneous/sampoy89.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+| scope="col" style="background-color: gold" | '''1st'''
+|'''{{flagicon|Argentina}} [[Diego Maradona]]'''
+|{{fbaicon|Italy}} [[S.S.C. Napoli|'''Napoli''']]
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Rubén Sosa|Ruben Sosa]]
+|{{fbaicon|Italy}} [[S.S. Lazio|Lazio]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Bebeto]]
+|{{fbaicon|Brazil|1968}} [[CR Vasco da Gama|Vasco da Gama]]
+| align="center" |–
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1990'''<ref>{{Cite web|title=South American Player of the Year 1990|url=https://www.rsssf.org/miscellaneous/sampoy90.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+| scope="col" style="background-color: gold" | '''1st'''
+|'''{{flagicon|Argentina}} [[Diego Maradona]]'''
+|{{fbaicon|Italy}} [[S.S.C. Napoli|'''Napoli''']]
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Claudio Caniggia]]
+|{{fbaicon|Italy}} [[Atalanta B.C.|Atalanta]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Colombia}} [[René Higuita]]
+|{{fbaicon|Colombia}} [[Atlético Nacional]]
+| align="center" |–
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1991'''<ref>{{Cite web|title=South American Player of the Year 1991|url=https://www.rsssf.org/miscellaneous/sampoy91.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref>
+| scope="col" style="background-color: gold" | '''1st'''
+|'''{{flagicon|Argentina}} [[Gabriel Batistuta]]'''
+|'''{{fbaicon|Italy}} [[ACF Fiorentina|Fiorentina]]'''
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Claudio Caniggia]]
+|{{fbaicon|Italy}} [[Atalanta B.C.|Atalanta]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Chile}} [[Iván Zamorano]]
+|{{fbaicon|Spain|1990}} [[Sevilla FC|Sevilla]]
+| align="center" |–
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1992'''<ref>{{Cite web |title=South American Player of the Year 1992 |url=https://www.rsssf.org/miscellaneous/sampoy92.html |access-date=2022-08-08 |website=[[RSSSF]]}}</ref>
+| scope="col" style="background-color: gold" | '''1st'''
+|'''{{flagicon|Argentina}} [[Diego Maradona]]'''
+|{{fbaicon|Spain|1990}} [[Sevilla FC|'''Sevilla''']]
+| align="center" |'''32'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Bebeto]]
+|{{fbaicon|Spain|1990}} [[Deportivo de La Coruña|Deportivo La Coruña]]
+| align="center" |31
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil|1968}} [[Raí (footballer)|Raí]]
+|{{fbaicon|Brazil|1968}} [[São Paulo FC|São Paulo]]
+| align="center" |25
+|}
+
+=== ''El Gráfico'' award (1980–1983) ===
+From 1980 to 1983 ''[[El Gráfico (Argentina)|El Gráfico]]'' gave out their Footballer of the Americas award.<ref>{{Cite web |title=El Gráfico Américas player of the year (1980-1983) |url=https://www.bigsoccer.com/threads/el-gr%C3%A1fico-am%C3%A9ricas-player-of-the-year-1980-1983.2113387/ |access-date=2022-03-13 |website=BigSoccer Forum |language=en-US}}</ref>
+{| class="wikitable"
+!Year
+!Rank
+!Player
+!Club
+!Points
+|-
+| rowspan="3" align="center" |'''1980'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Diego Maradona]]'''
+|{{fbaicon|Argentina}} '''[[Argentinos Juniors]]'''
+| align="center" |'''485'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Zico (footballer)|Zico]]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |292
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Ubaldo Fillol]]
+|{{fbaicon|Argentina}} [[Argentinos Juniors]]
+| align="center" |120
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1981'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Diego Maradona]]'''
+|'''{{fbaicon|Argentina}} [[Boca Juniors]]'''
+| align="center" |'''572'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Zico (footballer)|Zico]]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |524
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Peru|football}} [[Julio César Uribe]]
+|{{fbaicon|Peru}} [[Sporting Cristal]]
+| align="center" |131
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1982'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} [[Zico (footballer)|'''Zico''']]
+|{{fbaicon|Brazil|1968}} [[Clube de Regatas do Flamengo|'''Flamengo''']]
+| align="center" |'''381'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Diego Maradona]]
+|{{fbaicon|Spain}} [[FC Barcelona|Barcelona]]
+| align="center" |296
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Fernando Morena]]
+|{{fbaicon|Uruguay}} [[Peñarol]]
+| align="center" |214
+|-
+! colspan="4" |
+!
+|-
+| rowspan="3" align="center" |'''1983'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Sócrates]]'''
+|{{fbaicon|Brazil|1968}} '''[[Sport Club Corinthians Paulista|Corinthians]]'''
+| align="center" |'''286'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Ubaldo Fillol]]
+|{{fbaicon|Argentina}} [[Argentinos Juniors]]
+| align="center" |251
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Rodolfo Rodríguez (Uruguayan footballer)|Rodolfo Rodríguez]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |144
+|}
+
+=== ''El País'' award (1986–present) ===
+
+From 1986, the South American Footballer of the Year was named by ''[[El País (Uruguay)|El País]]''.<ref>{{Cite web|title=South American Coach and Player of the Year|url=https://www.rsssf.org/miscellaneous/sam-poy.html|access-date=2021-12-19|website=[[RSSSF]]}}</ref> Only South American players of South American clubs are eligible.<ref>{{cite web | title=South American Coach and Player of the Year | url=https://www.rsssf.org/miscellaneous/sam-poy.html }}</ref>
+
+{| class="wikitable"
+!Year
+!Rank
+!Player
+!Club
+!Points
+|-
+| rowspan="3" align="center" |'''1986'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Antonio Alzamendi]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Careca]]
+|{{fbaicon|Brazil|1968}} [[São Paulo FC|São Paulo]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay|1954}} [[Romerito]]
+|{{fbaicon|Brazil}} [[Fluminense FC|Fluminense]]
+| align="center" |–
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1987'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Colombia}} '''[[Carlos Valderrama]]'''
+|{{fbaicon|Colombia}} '''[[Deportivo Cali]]'''
+| align="center" |'''56'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Obdulio Trasante]]
+|{{fbaicon|Uruguay}} [[Peñarol]]
+| align="center" |27
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[José Perdomo]]
+|{{fbaicon|Uruguay}} [[Peñarol]]
+| align="center" |25
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1988'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Rubén Paz]]'''
+|{{fbaicon|Argentina}} '''[[Racing Club de Avellaneda|Racing Club]]'''
+| align="center" |'''–'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Hugo de León]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |–
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[José Pintos Saldanha]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |–
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1989'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil|1968}} '''[[Bebeto]]'''
+|{{fbaicon|Brazil|1968}} '''[[CR Vasco da Gama|Vasco da Gama]]'''
+| align="center" |'''74'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil|1968}} [[Mazinho]]
+|{{fbaicon|Brazil|1968}} [[CR Vasco da Gama|Vasco da Gama]]
+| align="center" |42
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Colombia}} [[René Higuita]]
+|{{fbaicon|Colombia}} [[Atlético Nacional]]
+| align="center" |34
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''1990'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Paraguay|1990}} '''[[Raúl Vicente Amarilla]]'''
+|{{fbaicon|Paraguay|1990}} '''[[Club Olimpia|Olimpia]]'''
+| align="center" |'''57'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Rubén da Silva]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |32
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Colombia}} [[Leonel Álvarez (footballer, born 1965)|Leonel Álvarez]]
+|{{fbaicon|Colombia}} [[Atlético Nacional]]
+| rowspan="2" align="center" |25
+|-
+|{{flagicon|Colombia}} [[René Higuita]]
+|{{fbaicon|Colombia}} [[Atlético Nacional]]
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1991'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Oscar Ruggeri]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético Vélez Sarsfield|Vélez Sarsfield]]'''
+| align="center" |'''44'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Ramón Díaz]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |28
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Chile}} [[Patricio Toledo]]
+|{{fbaicon|Chile}} [[Club Deportivo Universidad Católica|Universidad Católica]]
+| align="center" |23
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''1992'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Raí]]'''
+|{{fbaicon|Brazil}} '''[[São Paulo FC|São Paulo]]'''
+| align="center" |'''55'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Sergio Goycochea]]
+|{{fbaicon|Paraguay}} [[Club Olimpia|Olimpia]]
+| align="center" |24
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Alberto Acosta]]
+|{{fbaicon|Argentina}} [[San Lorenzo de Almagro|San Lorenzo]]
+| rowspan="2" align="center" |20
+|-
+|{{flagicon|Argentina}} [[Fernando Gamboa]]
+|{{fbaicon|Argentina}} [[Newell's Old Boys]]
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''1993'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Colombia}} '''[[Carlos Valderrama]]'''
+|{{fbaicon|Colombia}} '''[[Atlético Junior|Junior]]'''
+| align="center" |'''46'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Bolivia}} [[Marco Etcheverry]]
+|{{fbaicon|Chile}} [[Colo-Colo]]
+| align="center" |30
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Cafu]]
+|{{fbaicon|Brazil}} [[São Paulo FC|São Paulo]]
+| rowspan="2" align="center" |28
+|-
+|{{flagicon|Colombia}} [[Freddy Rincón]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras|Palmeiras]]
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1994'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Cafu]]'''
+|{{fbaicon|Brazil}} '''[[São Paulo FC|São Paulo]]'''
+| align="center" |'''36'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1990}} [[José Luis Chilavert]]
+|{{fbaicon|Argentina}} [[Club Atlético Vélez Sarsfield|Vélez Sarsfield]]
+| align="center" |35
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Gustavo Adrián López]]
+|{{fbaicon|Argentina}} [[Club Atlético Independiente|Independiente]]
+| align="center" |22
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1995'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Enzo Francescoli]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''34'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Diego Maradona]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |28
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Edmundo (footballer)|Edmundo]]
+|{{fbaicon|Brazil}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |24
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''1996'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Paraguay|1990}} '''[[José Luis Chilavert]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético Vélez Sarsfield|Vélez Sarsfield]]'''
+| align="center" |'''80'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Enzo Francescoli]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |69
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Ariel Ortega]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| rowspan="2" align="center" |41
+|-
+|{{flagicon|Colombia}} [[Carlos Valderrama]]
+|{{fbaicon|Colombia}} [[Atlético Junior|Junior]]
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1997'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Chile}} '''[[Marcelo Salas]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''87'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Peru|football}} [[Nolberto Solano]]
+|{{fbaicon|Peru|football}} [[Sporting Cristal]]
+| align="center" |39
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay|1990}} [[José Luis Chilavert]]
+|{{fbaicon|Argentina}} [[Club Atlético Vélez Sarsfield|Vélez Sarsfield]]
+| align="center" |37
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1998'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Martín Palermo]]'''
+|{{fbaicon|Argentina}} '''[[Boca Juniors]]'''
+| align="center" |'''73'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1990}} [[Carlos Gamarra]]
+|{{fbaicon|Brazil}} [[Sport Club Corinthians Paulista|Corinthians]]
+| align="center" |70
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay|1990}} [[José Luis Chilavert]]
+|{{fbaicon|Argentina}} [[Club Atlético Vélez Sarsfield|Vélez Sarsfield]]
+| align="center" |63
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''1999'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Javier Saviola]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''55'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1990}} [[Francisco Arce]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras|Palmeiras]]
+| align="center" |45
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Juan Román Riquelme]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |42
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''2000'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Romário]]'''
+|{{fbaicon|Brazil}} '''[[CR Vasco da Gama|Vasco da Gama]]'''
+| align="center" |'''67'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Juan Román Riquelme]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |64
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Colombia}} [[Óscar Córdoba]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| rowspan="2" align="center" |53
+|-
+|{{flagicon|Argentina}} [[Martín Palermo]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2001'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Juan Román Riquelme]]'''
+|{{fbaicon|Argentina}} '''[[Boca Juniors]]'''
+| align="center" |'''88'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Colombia}} [[Óscar Córdoba]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |59
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Romário]]
+|{{fbaicon|Brazil}} [[CR Vasco da Gama|Vasco da Gama]]
+| align="center" |41
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2002'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Paraguay|1990}} '''[[José Cardozo]]'''
+|{{fbaicon|Mexico}} '''[[Deportivo Toluca F.C.|Toluca]]'''
+| align="center" |'''39'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Sergio Órteman]]
+|{{fbaicon|Paraguay|1990}} [[Club Olimpia|Olimpia]]
+| align="center" |32
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Alejandro Lembo]]
+|{{fbaicon|Uruguay}} [[Club Nacional de Football|Nacional]]
+| align="center" |30
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2003'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Carlos Tevez]]'''
+|{{fbaicon|Argentina}} '''[[Boca Juniors]]'''
+| align="center" |'''73'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1990}} [[José Cardozo]]
+|{{fbaicon|Mexico}} [[Deportivo Toluca F.C.|Toluca]]
+| align="center" |39
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Diego (footballer, born 1985)|Diego]]
+|{{fbaicon|Brazil}} [[Santos FC|Santos]]
+| align="center" |33
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''2004'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Carlos Tevez]]'''
+|{{fbaicon|Argentina}} '''[[Boca Juniors]]'''
+| align="center" |'''76'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Javier Mascherano]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |56
+|-
+| rowspan="2" scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Lucho González]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| rowspan="2" align="center" |37
+|-
+|{{flagicon|Brazil}} [[Robinho]]
+|{{fbaicon|Brazil}} [[Santos FC|Santos]]
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2005'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Carlos Tevez]]'''
+|{{fbaicon|Brazil}} '''[[Sport Club Corinthians Paulista|Corinthians]]'''
+| align="center" |'''77'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Diego Lugano]]
+|{{fbaicon|Brazil}} [[São Paulo FC|São Paulo]]
+| align="center" |54
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Cicinho]]
+|{{fbaicon|Brazil}} [[São Paulo FC|São Paulo]]
+| align="center" |37
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2006'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Chile}} '''[[Matías Fernández (footballer, born 1986)|Matías Fernández]]'''
+|{{fbaicon|Chile}} '''[[Colo-Colo]]'''
+| align="center" |'''62'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Rodrigo Palacio]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |53
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Fernando Gago]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |50
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2007'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Paraguay|1990}} '''[[Salvador Cabañas]]'''
+|{{fbaicon|Mexico}} '''[[Club América|América]]'''
+| align="center" |'''67'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Paraguay|1990}} [[Claudio Morel Rodríguez]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |61
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Hugo Ibarra]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |57
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2008'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Juan Sebastián Verón]]'''
+|{{fbaicon|Argentina}} '''[[Estudiantes de La Plata|Estudiantes]]'''
+| align="center" |'''66'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Juan Román Riquelme]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |63
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay|1990}} [[Salvador Cabañas]]
+|{{fbaicon|Mexico}} [[Club América|América]]
+| align="center" |47
+|-
+! colspan="5" |
+|-
+| rowspan="4" align="center" |'''[[2009 South American Footballer of the Year|2009]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Juan Sebastián Verón]]'''
+|{{fbaicon|Argentina}} '''[[Estudiantes de La Plata|Estudiantes]]'''
+| align="center" |'''109'''
+|-
+| rowspan="2" scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Ecuador}} [[Édison Méndez]]
+|{{fbaicon|Ecuador}} [[L.D.U. Quito|LDU Quito]]
+| rowspan="2" align="center" |64
+|-
+|{{flagicon|Chile}} [[Humberto Suazo]]
+|{{fbaicon|Mexico}} [[C.F. Monterrey|Monterrey]]
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Leandro Desábato]]
+|{{fbaicon|Argentina}} [[Estudiantes de La Plata|Estudiantes]]
+| align="center" |52
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2010 South American Footballer of the Year|2010]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Andrés D'Alessandro]]'''
+|{{fbaicon|Brazil}} '''[[Sport Club Internacional|Internacional]]'''
+| align="center" |'''61'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Juan Sebastián Verón]]
+|{{fbaicon|Argentina}} [[Estudiantes de La Plata|Estudiantes]]
+| align="center" |51
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Neymar]]
+|{{fbaicon|Brazil}} [[Santos FC|Santos]]
+| align="center" |47
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2011 South American Footballer of the Year|2011]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Neymar]]'''
+|{{fbaicon|Brazil}} '''[[Santos FC|Santos]]'''
+| align="center" |'''130'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Chile}} [[Eduardo Vargas]]
+|{{fbaicon|Chile}} [[Club Universidad de Chile|Universidad de Chile]]
+| align="center" |70
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Paulo Henrique Ganso]]
+|{{fbaicon|Brazil}} [[Santos FC|Santos]]
+| align="center" |33
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2012 South American Footballer of the Year|2012]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Neymar]]'''
+|{{fbaicon|Brazil}} '''[[Santos FC|Santos]]'''
+| align="center" |'''199'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Peru|football}} [[Paolo Guerrero]]
+|{{fbaicon|Brazil}} [[Sport Club Corinthians Paulista|Corinthians]]
+| align="center" |50
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Lucas Moura]]
+|{{fbaicon|Brazil}} [[São Paulo FC|São Paulo]]
+| align="center" |21
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2013 South American Footballer of the Year|2013]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Ronaldinho]]'''
+|{{fbaicon|Brazil}} '''[[Clube Atlético Mineiro|Atlético Mineiro]]'''
+| align="center" |'''156'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Neymar]]
+|{{fbaicon|Brazil}} [[Santos FC|Santos]]
+| align="center" |81
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Maxi Rodríguez]]
+|{{fbaicon|Argentina}} [[Newell's Old Boys]]
+| align="center" |79
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2014'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Colombia}} '''[[Teófilo Gutiérrez]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''102'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Carlos Andrés Sánchez|Carlos Sánchez]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |49
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Leonardo Pisculichi]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |30
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2015'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Carlos Andrés Sánchez|Carlos Sánchez]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''182'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Carlos Tevez]]
+|{{fbaicon|Argentina}} [[Boca Juniors]]
+| align="center" |61
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Ecuador}} [[Miller Bolaños]]
+|{{fbaicon|Ecuador}} [[C.S. Emelec|Emelec]]
+| align="center" |23
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2016'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Colombia}} '''[[Miguel Borja]]'''
+|{{fbaicon|Colombia}} '''[[Atlético Nacional]]'''
+| align="center" |'''85'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Gabriel Jesus]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras|Palmeiras]]
+| align="center" |76
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Venezuela}} [[Alejandro Guerra]]
+|{{fbaicon|Colombia}} [[Atlético Nacional]]
+| align="center" |50
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2017'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Luan Vieira|Luan]]'''
+|{{fbaicon|Brazil}} '''[[Grêmio Foot-Ball Porto Alegrense|Grêmio]]'''
+| align="center" |'''182'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Peru|football}} [[Paolo Guerrero]]
+|{{fbaicon|Brazil}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |65
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Arthur Melo|Arthur]]
+|{{fbaicon|Brazil}} [[Grêmio Foot-Ball Porto Alegrense|Grêmio]]
+| align="center" |46
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2018 South American Footballer of the Year|2018]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Pity Martínez]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''130'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Colombia}} [[Juan Fernando Quintero]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |49
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Franco Armani]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |40
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2019 South American Footballer of the Year|2019]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Gabriel Barbosa]]'''
+|{{fbaicon|Brazil}} '''[[Clube de Regatas do Flamengo|Flamengo]]'''
+| align="center" |'''168'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Bruno Henrique Pinto|Bruno Henrique]]
+|{{fbaicon|Brazil}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |83
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Giorgian de Arrascaeta]]
+|{{fbaicon|Brazil}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |40
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2020'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Marinho (footballer, born 1990)|Marinho]]'''
+|{{fbaicon|Brazil}} '''[[Santos FC|Santos]]'''
+| align="center" |'''80'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Ignacio Fernández (footballer)|Ignacio Fernández]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |59
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay}} [[Gustavo Gómez]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras|Palmeiras]]
+| align="center" |57
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2021'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Julián Alvarez]]'''
+|{{fbaicon|Argentina}} '''[[Club Atlético River Plate|River Plate]]'''
+| align="center" |'''59'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Gabriel Barbosa]]
+|{{fbaicon|Brazil}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |45
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay}} [[Gustavo Gómez]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras|Palmeiras]]
+| align="center" |30
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2022 South American Footballer of the Year|2022]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Pedro (footballer, born 1997)|Pedro]]'''
+|{{fbaicon|Brazil}} '''[[Clube de Regatas do Flamengo|Flamengo]]'''
+| align="center" |'''68'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Giorgian de Arrascaeta]]
+|{{fbaicon|Brazil}} [[Clube de Regatas do Flamengo|Flamengo]]
+| align="center" |64
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Julián Alvarez]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |34
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2023'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Argentina}} '''[[Germán Cano]]'''
+|{{fbaicon|Brazil}} '''[[Fluminense FC|Fluminense]]'''
+| align="center" |'''167'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Uruguay}} [[Luis Suárez (Uruguayan footballer)|Luis Suárez]]
+|{{fbaicon|Brazil}} [[Grêmio Foot-Ball Porto Alegrense|Grêmio]]
+| align="center" |40
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Uruguay}} [[Nicolás de la Cruz]]
+|{{fbaicon|Argentina}} [[Club Atlético River Plate|River Plate]]
+| align="center" |8
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2024'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon| Brazil}} '''[[Luiz Henrique (footballer, born 2001)|Luiz Henrique]]'''
+|{{fbaicon|Brazil}} '''[[Botafogo de Futebol e Regatas|Botafogo]]'''
+| align="center" |'''128'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Venezuela}} [[Jefferson Savarino]]
+|{{fbaicon|Brazil}} [[Botafogo de Futebol e Regatas|Botafogo]]
+| align="center" |28
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Colombia}} [[Juan Fernando Quintero]]
+|{{fbaicon|Argentina}} [[Racing Club de Avellaneda|Racing Club]]
+| align="center" |17
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2025'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Uruguay}} '''[[Giorgian de Arrascaeta]]'''
+|{{fbaicon|Brazil}} '''[[CR Flamengo|Flamengo]]'''
+| align="center" |'''179'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Argentina}} [[Lionel Messi]]
+|{{fbaicon|USA}} [[Inter Miami CF]]
+| align="center" |39
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Adrián Martínez (footballer, born July 1992)|Adrián Martínez]]
+|{{fbaicon|Argentina}} [[Racing Club de Avellaneda|Racing Club]]
+| align="center" |12
+|}
+
+===Wins by player===
+{{multiple image
+| footer = [[Javier Saviola]] and [[Germán Cano]] were the youngest and oldest winners at age 18 and age 35, respectively.
+| image1 = Javier Saviola - S.L. Benfica player.jpg
+| width1 = 140
+| image2 = GECano (cropped).jpg
+| width2 = 113
+}}
+
+{| class="sortable wikitable" style="text-align: center;"
+!Player
+!1st
+!2nd
+!3rd
+|-
+|align=left|{{flagicon|BRA}} [[Zico (footballer)|Zico]]
+|3 (1977, 1981, 1982) || 2 (1976, 1980) || 
+|-
+|align=left|{{flagicon|ARG}} [[Carlos Tevez]]
+|3 (2003, 2004, 2005) || 1 (2015) || —
+|-
+|align=left|{{flagicon|CHI}} [[Elías Figueroa]]
+|3 (1974, 1975, 1976) || — || 1 (1977)
+|-
+|align=left|{{flagicon|ARG}} [[Diego Maradona]]
+|2 (1979, 1980) || 2 (1981, 1995) || 1 (1982)
+|-
+|align=left|{{flagicon|URU}} [[Enzo Francescoli]]
+|2 (1984, 1995) || 2 (1985, 1996) || —
+|-
+|align=left|{{flagicon|BRA}} [[Neymar]]
+|2 (2011, 2012) || 1 (2013) || 1 (2010)
+|-
+|align=left|{{flagicon|ARG}} [[Juan Sebastián Verón]]
+|2 (2008, 2009) || 1 (2010) || —
+|-
+|align=left|{{flagicon|COL}} [[Carlos Valderrama (footballer)|Carlos Valderrama]]
+|2 (1987, 1993) || — || 1 (1996)
+|-
+|align=left|{{flagicon|ARG}} [[Juan Román Riquelme]]
+|1 (2001) || 2 (2000, 2008) || 1 (1999)
+|-
+|align=left|{{flagicon|PAR}} [[José Luis Chilavert]]
+|1 (1996) || 1 (1994) || 2 (1997, 1998)
+|-
+|align=left|{{flagicon|PAR}} [[Romerito]]
+|1 (1985) || 1 (1979) || 1 (1986)
+|-
+|align=left|{{flagicon|URU}} [[Giorgian de Arrascaeta]]
+|1 (2025) || 1 (2022) || 1 (2019)
+|-
+|align=left|{{flagicon|BRA}} [[Pelé]] 
+| 1 (1973) || 1 (1972) || —
+|-
+|align=left|{{flagicon|PAR}} [[José Cardozo]]
+|1 (2002) || 1 (2003) || —
+|-
+|align=left|{{flagicon|URU}} [[Carlos Andrés Sánchez]]
+|1 (2015) || 1 (2014) || —
+|-
+|align=left|{{flagicon|BRA}} [[Gabriel Barbosa]]
+|1 (2019) || 1 (2021) || —
+|-
+|align=left|{{flagicon|BRA}} [[Cafu]]
+|1 (1994) || — || 1 (1993)
+|-
+|align=left|{{flagicon|ARG}} [[Martín Palermo]]
+|1 (1998) || — || 1 (2000)
+|-
+|align=left|{{flagicon|BRA}} [[Romário]]
+|1 (2000) || — || 1 (2001)
+|-
+|align=left|{{flagicon|PAR}} [[Salvador Cabañas]]
+|1 (2007) || — || 1 (2008)
+|-
+|align=left|{{flagicon|ARG}} [[Julián Alvarez]]
+|1 (2021) || — || 1 (2022)
+|-
+|align=left|{{flagicon|BRA}} [[Tostão]]
+|1 (1971) || — || —
+|-
+|align=left|{{flagicon|PER|football}} [[Teófilo Cubillas]]
+|1 (1972) || — || —
+|-
+|align=left|{{flagicon|Argentina}} [[Mario Kempes]]
+|1 (1978) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Sócrates]]
+|1 (1983) || — || —
+|-
+|align=left|{{flagicon|Uruguay}} [[Antonio Alzamendi]]
+|1 (1986) || — || —
+|-
+|align=left|{{flagicon|Uruguay}} [[Rubén Paz]]
+|1 (1988) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Bebeto]]
+|1 (1989) || — || —
+|-
+|align=left|{{flagicon|Paraguay|1990}} [[Raúl Vicente Amarilla]]
+|1 (1990) || — || —
+|-
+|align=left|{{flagicon|Argentina}} [[Oscar Ruggeri]]
+|1 (1991) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Raí]]
+|1 (1992) || — || —
+|-
+|align=left|{{flagicon|CHI}} [[Marcelo Salas]]
+|1 (1997) || — || —
+|-
+|align=left|{{flagicon|ARG}} [[Javier Saviola]]
+|1 (1999) || — || —
+|-
+|align=left|{{flagicon|CHI}} [[Matías Fernández (footballer, born 1986)|Matías Fernández]]
+|1 (2006) || — || —
+|-
+|align=left|{{flagicon|ARG}} [[Andrés D'Alessandro]]
+|1 (2010) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Ronaldinho]]
+|1 (2013) || — || —
+|-
+|align=left|{{flagicon|COL}} [[Teófilo Gutiérrez]]
+|1 (2014) || — || —
+|-
+|align=left|{{flagicon|COL}} [[Miguel Borja]]
+|1 (2016) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Luan Vieira|Luan]]
+|1 (2017) || — || —
+|-
+|align=left|{{flagicon|ARG}} [[Pity Martínez]]
+|1 (2018) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Marinho (footballer, born 1990)|Marinho]]
+|1 (2020) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Pedro (footballer, born 1997)|Pedro]]
+|1 (2022) || — || —
+|-
+|align=left|{{flagicon|ARG}} [[Germán Cano]]
+|1 (2023) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Luiz Henrique (footballer, born 2001)|Luiz Henrique]]
+|1 (2024) || — || —
+|}
+
+===Wins by nationality===
+{| class="wikitable sortable" style="text-align: center;"   
+|-
+!Country
+!Players
+!Total
+|-
+|align=left|{{BRA}}
+|15
+|18
+|-
+|align=left|{{ARG}}
+|12
+|16
+|-
+|align=left|{{PAR}}
+|5
+|5
+|-
+|align=left|{{URU}}
+|5
+|5
+|-
+|align=left|{{CHI}}
+|3
+|5
+|-
+|align=left|{{COL}}
+|3
+|4
+|-
+|align=left|{{PER}}
+|1
+|1
+|}
+
+===Wins by club===
+{| class="wikitable sortable" style="text-align: center;"   
+|-
+!Club
+!Players
+!Total
+|-
+|align=left|{{fbaicon|ARG}} [[Club Atlético River Plate|River Plate]]
+|8||9
+|-
+| align="left" |{{fbaicon|BRA}} [[CR Flamengo|Flamengo]]
+|4||6
+|-
+|align=left|{{fbaicon|ARG}} [[Boca Juniors]]
+|3||4
+|-
+|align=left|{{fbaicon|BRA}} [[Santos FC|Santos]]
+|3||3
+|-
+|align=left|{{fbaicon|BRA}} [[SC Internacional|Internacional]]
+|2||4
+|-
+|align=left|{{fbaicon|BRA}} [[São Paulo FC|São Paulo]]
+|2||2
+|-
+|align=left|{{fbaicon|BRA}} [[CR Vasco da Gama|Vasco da Gama]]
+|2||2
+|-
+|align=left|{{fbaicon|BRA}} [[SC Corinthians Paulista|Corinthians]]
+|2||2
+|-
+|align=left|{{fbaicon|ARG}} [[Club Atlético Vélez Sársfield|Vélez Sársfield]]
+|2||2
+|-
+|align=left|{{fbaicon|BRA}} [[Fluminense FC|Fluminense]]
+|2||2
+|-
+|align=left|{{fbaicon|ARG}} [[Argentinos Juniors]]
+|1||2
+|-
+|align=left|{{fbaicon|ARG}} [[Estudiantes de La Plata|Estudiantes]]
+|1||2
+|-
+|align=left|{{fbaicon|PER|football}} [[Alianza Lima]]
+|1||1
+|-
+|align=left|{{fbaicon|MEX}} [[Club América|América]]
+|1||1
+|-
+|align=left|{{fbaicon|BRA}} [[Clube Atlético Mineiro|Atlético Mineiro]]
+|1||1
+|-
+|align=left|{{fbaicon|COL}} [[Atlético Nacional]]
+|1||1
+|-
+|align=left|{{fbaicon|BRA}} [[Botafogo FR|Botafogo]]
+|1||1
+|-
+|align=left|{{fbaicon|CHI}} [[Colo-Colo]]
+|1||1
+|-
+|align=left|{{fbaicon|BRA}} [[Cruzeiro EC|Cruzeiro]]
+|1||1
+|-
+|align=left|{{fbaicon|COL}} [[Deportivo Cali]]
+|1||1
+|-
+|align=left|{{fbaicon|BRA}} [[Grêmio FBPA|Grêmio]]
+|1||1
+|-
+|align=left|{{fbaicon|COL}} [[Junior Barranquilla|Junior]]
+|1||1
+|-
+|align=left|{{fbaicon|PAR}} [[Club Olimpia|Olimpia]]
+|1||1
+|-
+|align=left|{{fbaicon|ARG}} [[Racing Club de Avellaneda|Racing Club]]
+|1||1
+|-
+|align=left|{{fbaicon|MEX}} [[Toluca FC|Toluca]]
+|1||1
+|-
+|align=left|{{fbaicon|ESP}} [[Valencia CF|Valencia]]
+|1||1
+|}
+
+==Women's award==
+=== ''El País'' award (2021–present) ===
+
+From 2021, the South American Footballer of the Year was named by ''[[El País (Uruguay)|El País]]'', with the accolade being named ''Reina de América''.
+{| class="wikitable"
+!Year
+!Rank
+!Player
+!Club
+!Points
+|-
+| rowspan="3" align="center" |'''2021'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Tamires]]'''
+|{{fbaicon|Brazil}} '''[[Sport Club Corinthians Paulista (women)|Corinthians]]'''
+| align="center" |'''30'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Colombia}} [[Catalina Usme]]
+|{{fbaicon|Colombia}} [[América de Cali (women)|América de Cali]]
+| align="center" |29
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Gabi Zanotti]]
+|{{fbaicon|Brazil}} [[Sport Club Corinthians Paulista (women)|Corinthians]]
+| align="center" |20
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''[[2022 South American Footballer of the Year|2022]]'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Colombia}} '''[[Linda Caicedo]]'''
+|{{fbaicon|Colombia}} '''[[Deportivo Cali (women)|Deportivo Cali]]'''
+| align="center" |'''76'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Bia Zaneratto]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras (women)|Palmeiras]]
+| align="center" |21
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Argentina}} [[Yamila Rodríguez]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras (women)|Palmeiras]]
+| align="center" |20
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2023'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Priscila (footballer, born 2004)|Priscila]]'''
+|{{fbaicon|Brazil}} '''[[Sport Club Internacional (women)|Internacional]]'''
+| align="center" |'''34'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Millene]]
+|{{fbaicon|Brazil}} [[Sport Club Corinthians Paulista (women)|Corinthians]]
+| align="center" |31
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Bia Zaneratto]]
+|{{fbaicon|Brazil}} [[Sociedade Esportiva Palmeiras (women)|Palmeiras]]
+| align="center" |23
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2024'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Gabi Zanotti]]'''
+|{{fbaicon|Brazil}} '''[[Sport Club Corinthians Paulista (women)|Corinthians]]'''
+| align="center" |'''34'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Gabi Portilho]]
+|{{fbaicon|Brazil}} [[Sport Club Corinthians Paulista (women)|Corinthians]]
+| align="center" |31
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Brazil}} [[Victória (footballer)|Vic Albuquerque]]
+|{{fbaicon|Brazil}} [[Sport Club Corinthians Paulista (women)|Corinthians]]
+| align="center" |23
+|-
+! colspan="5" |
+|-
+| rowspan="3" align="center" |'''2025'''
+| scope="col" style="background-color: gold" | '''1st'''
+|{{flagicon|Brazil}} '''[[Gabi Zanotti]]'''
+|{{fbaicon|Brazil}} '''[[Sport Club Corinthians Paulista (women)|Corinthians]]'''
+| align="center" |'''71'''
+|-
+| scope="col" style="background-color: silver" | 2nd
+|{{flagicon|Brazil}} [[Marta (footballer)|Marta]]
+|{{fbaicon|United States}} [[Orlando Pride]]
+| align="center" |27
+|-
+| scope="col" style="background-color: #cc9966" | 3rd
+|{{flagicon|Paraguay}} [[Claudia Martínez]]
+|{{fbaicon|Paraguay}} [[Club Olimpia|Olimpia]]
+| align="center" |19
+|}
+
+===Wins by player===
+[[File:Supercopa Feminina 2023 - Corinthians 4x1 Flamengo - Tamires.jpg|thumb|right|150px|[[Tamires]] was the first winner of the accolade in women's football in 2021.]]
+
+{| class="sortable wikitable" style="text-align: center;"
+!Player
+!1st
+!2nd
+!3rd
+|-
+|align=left|{{flagicon|BRA}} [[Gabi Zanotti]]
+|2 (2024, 2025) || — || 1 (2021)
+|-
+|align=left|{{flagicon|BRA}} [[Tamires]]
+|1 (2021) || — || —
+|-
+|align=left|{{flagicon|COL}} [[Linda Caicedo]]
+|1 (2022) || — || —
+|-
+|align=left|{{flagicon|BRA}} [[Priscila (footballer, born 2004)|Priscila]]
+|1 (2023) || — || —
+|}
+
+===Wins by nationality===
+{| class="wikitable sortable" style="text-align: center;"   
+|-
+!Country
+!Players
+!Total
+|-
+|align=left|{{BRA}}
+|3
+|4
+|-
+|align=left|{{COL}}
+|1
+|1
+|}
+
+===Wins by club===
+{| class="wikitable sortable" style="text-align: center;"   
+|-
+!Club
+!Players
+!Total
+|-
+|align="left"|{{fbaicon|BRA}} [[SC Corinthians Paulista (women)|Corinthians]]
+|2||3
+|-
+|align="left"|{{fbaicon|COL}} [[Deportivo Cali (women)|Deportivo Cali]]
+|1||1
+|-
+|align="left"|{{fbaicon|BRA}} [[SC Internacional (women)|Internacional]]
+|1||1
+|}
+
+==South American Team of the Year==
+The '''Equipo Ideal de América''' ("Ideal XI of America") or '''South American Team of the Year''' is an annual football XI. It is chosen by the ''El País'' newspaper of Uruguay through votes from sports journalists across the continent.<ref>{{cite web|title=South American Team of the Year|url=https://www.rsssf.org/miscellaneous/sam-toy.html|website=RSSSF}}</ref>
+
+{| class="wikitable"
+!Year
+!Goalkeeper
+!Defenders
+!Midfielders
+!Forwards
+|-
+|1986
+|{{fbicon|ARG}} [[Nery Pumpido]]
+|{{fbicon|BRA}} [[Josimar (footballer, born 1961)|Josimar]]<br>{{fbicon|URU}} [[Nelson Gutiérrez]]<br>{{fbicon|ARG}} [[Oscar Ruggeri]]<br>{{fbicon|ARG}} [[José Luis Cuciuffo]]
+|{{fbicon|ARG}} [[Héctor Enrique]]<br>{{fbicon|ARG}} [[Sergio Batista]]<br>{{fbicon|PAR}} [[Romerito]]
+|{{fbicon|URU}} [[Antonio Alzamendi]]<br>{{fbicon|BRA}} [[Careca]]<br>{{fbicon|PAR}} [[Roberto Cabañas]]
+|-
+|1987
+|{{fbicon|URU}} [[Eduardo Pereira]]
+|{{fbicon|BRA}} [[Josimar (footballer, born 1961)|Josimar]]<br>{{fbicon|URU}} [[Nelson Gutiérrez]]<br>{{fbicon|URU}} [[Obdulio Trasante]]<br>{{fbicon|URU}} [[Alfonso Domínguez]]
+|{{fbicon|ARG}} [[Ricardo Giusti]]<br>{{fbicon|URU}} [[José Perdomo]]<br>{{fbicon|COL}} [[Carlos Valderrama]]
+|{{fbicon|URU}} [[Antonio Alzamendi]]<br>{{fbicon|URU}} [[Diego Aguirre]]<br>{{fbicon|URU}} [[Rubén Paz]]
+|-
+|1988
+|{{fbicon|URU}} [[Jorge Seré]]
+|{{fbicon|URU}} [[José Pintos]]<br>{{fbicon|CHI}} [[Fernando Astengo]]<br>{{fbicon|URU}} [[Hugo de León]]<br>{{fbicon|URU}} [[Alfonso Domínguez]]
+|{{fbicon|BRA}} [[Geovani Silva]]<br>{{fbicon|ARG}} [[Sergio Batista]]<br>{{fbicon|URU}} [[Rubén Paz]]
+|{{fbicon|URU}} [[Ernesto Vargas]]<br>{{fbicon|URU}} [[Rubén da Silva]]<br>{{fbicon|COL}} [[Arnoldo Iguarán]]
+|-
+|1989
+|{{fbicon|COL}} [[René Higuita]]
+|{{fbicon|BRA}} [[Mazinho]]<br>{{fbicon|ARG}} [[Juan Simón]]<br>{{fbicon|URU}} [[Hugo de León]]<br>{{fbicon|URU}} [[Alfonso Domínguez]]
+|{{fbicon|URU}} [[Santiago Ostolaza]]<br>{{fbicon|ARG}} [[Sergio Batista]]<br>{{fbicon|ECU}} [[Álex Aguinaga]]<br>{{fbicon|ARG}} [[Ricardo Bochini]]
+|{{fbicon|BRA}} [[Bebeto]]<br>{{fbicon|ARG}} [[Carlos Alfaro Moreno]]
+|-
+|1990
+|{{fbicon|COL}} [[René Higuita]]
+|{{fbicon|ARG}} [[Fabián Basualdo]]<br>{{fbicon|ARG}} [[Juan Simón]]<br>{{fbicon|URU}} [[Daniel Revelez]]<br>{{fbicon|ARG}} [[Carlos Enrique]]
+|{{fbicon|COL}} [[Leonel Álvarez (footballer, born 1965)|Leonel Álvarez]]<br>{{fbicon|URU}} [[Santiago Ostolaza]]<br>{{fbicon|PAR}} [[Luis Monzón]]
+|{{fbicon|URU}} [[Rubén da Silva]]<br>{{fbicon|PAR}} [[Raúl Amarilla (footballer, born 1960)|Raúl Amarilla]]<br>{{fbicon|PAR}} [[Adriano Samaniego]]
+|-
+|1991
+|{{fbicon|CHI}} [[Patricio Toledo]]
+|{{fbicon|CHI}} [[Gabriel Mendoza]]<br>{{fbicon|PER}} [[José del Solar]]<br>{{fbicon|ARG}} [[Oscar Ruggeri]]<br>{{fbicon|ECU}} [[Hólger Quiñónez]]
+|{{fbicon|ARG}} [[Leonardo Astrada]]<br>{{fbicon|ARG}} [[Juan José Borrelli]]<br>{{fbicon|ARG}} [[Diego Latorre]]
+|{{fbicon|BRA}} [[Mário Tilico]]<br>{{fbicon|PAN}} [[Julio Dely Valdés]]<br>{{fbicon|ARG}} [[Ramón Díaz]]
+|-
+|1992
+|{{fbicon|ARG}} [[Sergio Goycochea]]
+|{{fbicon|BRA}} [[Cafu]]<br>{{fbicon|ARG}} [[Fernando Gamboa]]<br>{{fbicon|ARG}} [[Fernando Cáceres]]<br>{{fbicon|ARG}} [[Julio Saldaña]]
+|{{fbicon|BRA}} [[Léo Júnior]]<br>{{fbicon|BRA}} [[Marco Antônio Boiadeiro]]<br>{{fbicon|ARG}} [[Alberto Márcico]]<br>{{fbicon|BRA}} [[Raí]]
+|{{fbicon|ARG}} [[Alberto Acosta]]<br>{{fbicon|BRA}} [[Renato Gaúcho]]
+|-
+|1993
+|{{fbicon|ARG}} [[Sergio Goycochea]]
+|{{fbicon|BRA}} [[Cafu]]<br>{{fbicon|COL}} [[Luis Carlos Perea]]<br>{{fbicon|URU}} [[Fernando Kanapkis]]<br>{{fbicon|ECU}} [[Luis Capurro]]
+|{{fbicon|COL}} [[Carlos Valderrama]]<br>{{fbicon|COL}} [[Leonel Álvarez (footballer, born 1965)|Leonel Álvarez]]<br>{{fbicon|ARG}} [[Diego Maradona]]<br>{{fbicon|BOL}} [[Marco Etcheverry]]
+|{{fbicon|COL}} [[Freddy Rincón]]<br>{{fbicon|BRA}} [[Müller (footballer, born 1966)|Müller]]
+|-
+|1994
+|{{fbicon|PAR}} [[José Luis Chilavert]]
+|{{fbicon|BRA}} [[Cafu]]<br>{{fbicon|ARG}} [[Roberto Ayala]]<br>{{fbicon|BRA}} [[Ricardo Rocha (footballer, born 1962)|Ricardo Rocha]]<br>{{fbicon|BRA}} [[Branco (footballer)|Branco]]
+|{{fbicon|URU}} [[Enzo Francescoli]]<br>{{fbicon|BRA}} [[Zinho]]<br>{{fbicon|ARG}} [[Ariel Ortega]]<br>{{fbicon|COL}} [[Albeiro Usuriaga]]
+|{{fbicon|ARG}} [[Sebastián Rambert]]<br>{{fbicon|ARG}} [[Gustavo López (footballer, born 1973)|Gustavo López]]
+|-
+|1995
+|{{fbicon|PAR}} [[José Luis Chilavert]]
+|{{fbicon|BRA}} [[Cafu]]<br>{{fbicon|ARG}} [[Roberto Trotta]]<br>{{fbicon|PAR}} [[Carlos Gamarra]]<br>{{fbicon|ECU}} [[Luis Capurro]]
+|{{fbicon|COL}} [[Leonel Álvarez (footballer, born 1965)|Leonel Álvarez]]<br>{{fbicon|URU}} [[Eber Moas]]<br>{{fbicon|URU}} [[Enzo Francescoli]]<br>{{fbicon|ARG}} [[Diego Maradona]]
+|{{fbicon|BRA}} [[Romário]]<br>{{fbicon|BRA}} [[Edmundo (footballer)|Edmundo]]
+|-
+|1996
+|{{fbicon|PAR}} [[José Luis Chilavert]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|PAR}} [[Celso Ayala]]<br>{{fbicon|PAR}} [[Carlos Gamarra]]<br>{{fbicon|ARG}} [[Juan Pablo Sorín]]
+|{{fbicon|PAR}} [[Roberto Acuña]]<br>{{fbicon|BRA}} [[Palhinha (footballer, born 1967)|Palhinha]]<br>{{fbicon|COL}} [[Carlos Valderrama]]<br>{{fbicon|URU}} [[Enzo Francescoli]]
+|{{fbicon|ARG}} [[Ariel Ortega]]<br>{{fbicon|CHI}} [[Marcelo Salas]]
+|-
+|1997
+|{{fbicon|PAR}} [[José Luis Chilavert]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|PAR}} [[Celso Ayala]]<br>{{fbicon|COL}} [[Jorge Bermúdez]]<br>{{fbicon|PER}} [[Nolberto Solano]]
+|{{fbicon|ARG}} [[Leonardo Astrada]]<br>{{fbicon|BRA}} [[Denílson (footballer, born 1977)|Denílson]]<br>{{fbicon|ARG}} [[Marcelo Gallardo]]<br>{{fbicon|URU}} [[Enzo Francescoli]]
+|{{fbicon|CHI}} [[Marcelo Salas]]<br>{{fbicon|BRA}} [[Edmundo (footballer)|Edmundo]]
+|-
+|1998
+|{{fbicon|PAR}} [[José Luis Chilavert]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|PAR}} [[Carlos Gamarra]]<br>{{fbicon|COL}} [[Jorge Bermúdez]]<br>{{fbicon|BRA}} [[Felipe (footballer, born 1977)|Felipe]]
+|{{fbicon|ARG}} [[Diego Cagna]]<br>{{fbicon|COL}} [[Mauricio Serna]]<br>{{fbicon|ARG}} [[Marcelo Gallardo]]<br>{{fbicon|BRA}} [[Marcelinho Carioca|Marcelinho Carioca]]
+|{{fbicon|ARG}} [[Martín Palermo]]<br>{{fbicon|MEX}} [[Luis Hernández (footballer, born 1968)|Luis Hernández]]
+|-
+|1999
+|{{fbicon|PAR}} [[José Luis Chilavert]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|COL}} [[Iván Córdoba]]<br>{{fbicon|ARG}} [[Walter Samuel]]
+|{{fbicon|BRA}} [[Vampeta]]<br>{{fbicon|BRA}} [[Alex (footballer, born 1977)|Alex]]<br>{{fbicon|ARG}} [[Juan Román Riquelme]]<br>{{fbicon|ARG}} [[Pablo Aimar]]<br>{{fbicon|COL}} [[Freddy Rincón]]
+|{{fbicon|BRA}} [[Ronaldinho]]<br>{{fbicon|ARG}} [[Javier Saviola]]
+|-
+|2000
+|{{fbicon|COL}} [[Óscar Córdoba]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|PAR}} [[Carlos Gamarra]]<br>{{fbicon|COL}} [[Jorge Bermúdez]]<br>{{fbicon|ARG}} [[Juan Pablo Sorín]]
+|{{fbicon|COL}} [[Mauricio Serna]]<br>{{fbicon|ARG}} [[Juan Román Riquelme]]<br>{{fbicon|ARG}} [[Pablo Aimar]]<br>{{fbicon|BRA}} [[Juninho Paulista]]
+|{{fbicon|BRA}} [[Romário]]<br>{{fbicon|ARG}} [[Martín Palermo]]
+|-
+|2001
+|{{fbicon|COL}} [[Óscar Córdoba]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|COL}} [[Mario Yepes]]<br>{{fbicon|URU}} [[Alejandro Lembo]]<br>{{fbicon|ARG}} [[Juan Pablo Sorín]]
+|{{fbicon|COL}} [[Mauricio Serna]]<br>{{fbicon|ARG}} [[Juan Román Riquelme]]<br>{{fbicon|ARG}} [[Ariel Ortega]]<br>{{fbicon|BRA}} [[Juninho Paulista]]
+|{{fbicon|BRA}} [[Romário]]<br>{{fbicon|ARG}} [[Andrés D'Alessandro]]
+|-
+|2002
+|{{fbicon|ARG}} [[Sebastián Saja]]
+|{{fbicon|PAR}} [[Francisco Arce]]<br>{{fbicon|PAR}} [[Gabriel Milito]]<br>{{fbicon|URU}} [[Alejandro Lembo]]
+|{{fbicon|URU}} [[Sergio Órteman]]<br>{{fbicon|BRA}} [[Kaká]]<br>{{fbicon|COL}} [[Freddy Grisales]]<br>{{fbicon|ARG}} [[Andrés D'Alessandro]]
+|{{fbicon|ARG}} [[Marcelo Delgado]]<br>{{fbicon|PAR}} [[José Saturnino Cardozo]]<br>{{fbicon|BRA}} [[Robinho]]
+|-
+|2003
+|{{fbicon|ARG}} [[Roberto Abbondanzieri]]
+|{{fbicon|BRA}} [[Elano]]<br>{{fbicon|ARG}} [[Rolando Schiavi]]<br>{{fbicon|ARG}} [[Clemente Rodríguez]]
+|{{fbicon|ARG}} [[Sebastián Battaglia]]<br>{{fbicon|URU}} [[Marcelo Sosa]]<br>{{fbicon|BRA}} [[Diego (footballer, born 1985)|Diego]]<br>{{fbicon|BRA}} [[Alex (footballer, born 1977)|Alex]]
+|{{fbicon|ARG}} [[Carlos Tevez]]<br>{{fbicon|PAR}} [[José Saturnino Cardozo]]<br>{{fbicon|BRA}} [[Robinho]]
+|-
+|2004
+|{{fbicon|COL}} [[Juan Carlos Henao]]
+|{{fbicon|BRA}} [[Cicinho]]<br>{{fbicon|URU}} [[Diego Lugano]]<br>{{fbicon|ARG}} [[Rolando Schiavi]]<br>{{fbicon|BRA}} [[Léo (footballer, born 1975)|Léo]]
+|{{fbicon|ARG}} [[Javier Mascherano]]<br>{{fbicon|BRA}} [[Elano]]<br>{{fbicon|ARG}} [[Lucho González]]
+|{{fbicon|ARG}} [[Carlos Tevez]]<br>{{fbicon|PAR}} [[José Saturnino Cardozo]]<br>{{fbicon|BRA}} [[Robinho]]
+|-
+|2005
+|{{fbicon|BRA}} [[Rogério Ceni]]
+|{{fbicon|BRA}} [[Cicinho]]<br>{{fbicon|URU}} [[Diego Lugano]]<br>{{fbicon|PAR}} [[Carlos Gamarra]]<br>{{fbicon|BRA}} [[Gustavo Nery]]
+|{{fbicon|ARG}} [[Javier Mascherano]]<br>{{fbicon|ARG}} [[Fernando Gago]]<br>{{fbicon|ARG}} [[Daniel Bilos]]
+|{{fbicon|ARG}} [[Carlos Tevez]]<br>{{fbicon|ARG}} [[Rodrigo Palacio]]<br>{{fbicon|ARG}} [[Sergio Agüero]]
+|-
+|2006
+|{{fbicon|BRA}} [[Rogério Ceni]]
+|{{fbicon|ARG}} [[Hugo Ibarra]]<br>{{fbicon|ARG}} [[Cata Díaz]]<br>{{fbicon|BRA}} [[Fabão (footballer, born 1976)|Fabão]]
+|{{fbicon|ARG}} [[Fernando Gago]]<br>{{fbicon|ARG}} [[Juan Sebastián Verón]]<br>{{fbicon|CHI}} [[Matías Fernández (footballer, born 1986)|Matías Fernández]]<br>{{fbicon|ARG}} [[Rodrigo Palacio]]
+|{{fbicon|ARG}} [[Gonzalo Higuaín]]<br>{{fbicon|CHI}} [[Humberto Suazo]]<br>{{fbicon|BRA}} [[Fernandão (footballer, born 1978)|Fernandão]]
+|-
+|2007
+|{{fbicon|MEX}} [[Guillermo Ochoa]]
+|{{fbicon|ARG}} [[Hugo Ibarra]]<br>{{fbicon|PAR}} [[Paulo da Silva]]<br>{{fbicon|PAR}} [[Claudio Morel]]
+|{{fbicon|ARG}} [[Fernando Belluschi]]<br>{{fbicon|ARG}} [[Éver Banega]]<br>{{fbicon|CHI}} [[Jorge Valdivia]]<br>{{fbicon|CHI}} [[Carlos Villanueva (Chilean footballer)|Carlos Villanueva]]<br>{{fbicon|ARG}} [[Diego Valeri]]
+|{{fbicon|PAR}} [[Salvador Cabañas]]<br>{{fbicon|COL}} [[Radamel Falcao]]
+|-
+|2008
+|{{fbicon|ECU}} [[José Cevallos (footballer, born 1971)|José Cevallos]]
+|{{fbicon|ARG}} [[Marcos Angeleri]]<br>{{fbicon|PAR}} [[Julio César Cáceres]]<br>{{fbicon|BRA}} [[Thiago Silva]]<br>{{fbicon|PAR}} [[Claudio Morel]]
+|{{fbicon|ARG}} [[Andrés D'Alessandro]]<br>{{fbicon|ARG}} [[Juan Sebastián Verón]]<br>{{fbicon|ARG}} [[Juan Román Riquelme]]<br>{{fbicon|BRA}} [[Alex (footballer, born March 1982)|Alex]]
+|{{fbicon|BRA}} [[Nilmar]]<br>{{fbicon|PAR}} [[Salvador Cabañas]]
+|}
+
+==See also==
+* [[South American Coach of the Year]]
+* [[UEFA Men's Player of the Year Award]]
+
+==References==
+*{{cite web |url=https://www.rsssf.org/miscellaneous/sam-poy.html |title=South American Coach and Player of the Year |publisher=[[Rec.Sport.Soccer Statistics Foundation]] |date=16 January 2009 |access-date=18 January 2016 |first=José Luis |last=Pierrend }}
+{{reflist}}
+
+==External links==
+* [http://www.elmundo.com.ve/ Diario ''El Mundo'']
+* [http://www.elpais.com.uy/ Diario ''El Pais'']
+
+{{South American Footballer of the Year}}
+{{South American football}}
+
+{{DEFAULTSORT:South American Footballer of the Year}}
+[[Category:South American football trophies and awards]]
+[[Category:South American Footballer of the Year winners| ]]
+[[Category:Association football player of the year awards|*South]]
+[[Category:Awards established in 1971]]

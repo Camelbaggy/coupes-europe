@@ -1,0 +1,856 @@
+{{Short description|International football awards}}
+{{Infobox award
+| name             = The Best FIFA Football Awards 2023
+| image            = File:CINvMIA 2023-08-23 - Lionel Messi, Tata Martino (PXL 20230824 010525464) (Messi crop).jpg
+| caption          = [[Lionel Messi]], The Best FIFA Men's Player 2023
+| date             = 15 January 2024
+| presenter        = [[FIFA]]
+| location         = [[London]]
+| host             = [[Thierry Henry]] & [[Reshmin Chowdhury]]
+| website          = {{URL|FIFA.com}}
+| award1_type      = The Best FIFA Player
+| award1_winner    = '''Men's:'''<br>{{flagicon|ARG}} [[Lionel Messi]] <br>'''Women's:'''<br>{{flagicon|ESP}} [[Aitana Bonmatí]]
+| award2_type      = The Best FIFA Coach
+| award2_winner    = '''Men's:'''<br>{{flagicon|ESP}} [[Pep Guardiola]] <br>'''Women's:'''<br>{{flagicon|NED}} [[Sarina Wiegman]]
+| award3_type      = The Best FIFA Goalkeeper
+| award3_winner    = '''Men's:'''<br>{{flagicon|BRA}} [[Ederson (footballer, born 1993)|Ederson]] <br>'''Women's:'''<br>{{flagicon|ENG}} [[Mary Earps]]
+| award4_type      = FIFA Puskás Award
+| award4_winner    = {{flagicon|BRA}} [[Guilherme Madruga]]
+| award5_type      = The Best FIFA Special Award
+| award5_winner    = {{flagicon|BRA}} [[Marta (footballer)|Marta]]
+| previous         = [[The Best FIFA Football Awards 2022|2022]]
+| main             = [[The Best FIFA Football Awards]]
+| next             = [[The Best FIFA Football Awards 2024|2024]]
+}}
+'''The Best FIFA Football Awards 2023''' were held on 15 January 2024 in London.<ref name="circular-1858">{{cite web|title=The Best FIFA Football Awards™ 2023|url=https://digitalhub.fifa.com/m/433143757d297887/original/-1858-The-Best-FIFA-Football-Awards-2023_EN.pdf|work=FIFA.com|access-date=15 September 2023|date=7 September 2023}}</ref><ref>{{Cite news |date=8 December 2023 |title=London to host The Best FIFA Football Awards 2023 |work=AfrikPage |url=https://afrikpage.com/2023/12/08/london-to-host-the-best-fifa-football-awards-2023/}}</ref><ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/bonmati-guardiola-messi-wiegman-2023-stats-statistics|title=The Best FIFA Football Awards in stats|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+==Winners and nominees==
+
+===The Best FIFA Men's Player===
+{{see also|The Best FIFA Men's Player}}Twelve players were initially shortlisted on 14 September 2023.<ref name="men's nominees">{{cite news|url=https://www.fifa.com/fifaplus/en/news/articles/the-best-mens-player-nominees-in-focus-2023|title=The Best FIFA Men's Player: Nominees in focus|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=14 September 2023|access-date=15 September 2023}}</ref> The three finalists were revealed on 14 December 2023.<ref>{{Cite news |date=14 December 2023 |title=The Best FIFA Men's Player finalists revealed |pages=FIFA.com |work=Fédération Internationale de Football Association |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/mens-player-award-finalists-haaland-mbappe-messi |access-date=14 December 2023}}</ref>
+
+[[Lionel Messi]] won the award with 48 scoring points.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/lionel-messi-wins-best-fifa-mens-player-award-2023|title=Lionel Messi wins The Best FIFA Men's Player Award|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref name="all winners">{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/every-winner-bonmati-messi-crowned-2023|title=Bonmati and Messi crowned at The Best FIFA Football Awards 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref name="result breakdown">{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/who-coaches-captains-journalists-voted-for-the-best-awards-2023|title=The Best Awards 2023: who the coaches, captains and journalists voted for|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref>{{cite web|url=https://digitalhub.fifa.com/m/7509d02470633f73/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_The-Best-FIFA-Men-s-Player.pdf|title=Voting Breakdown: The Best FIFA Men's Player 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+The selection criteria for the men's players and coaches was: respective achievements during the period from 19 December 2022 to 20 August 2023.<ref name="men's nominees"/>
+{{Multiple image
+| direction         = vertical
+| image1            = Erling Haaland 2023 (cropped-v2).jpg
+| caption1          = [[Erling Haaland]]
+| image2            = Kylian Mbappe France v Senegal 16 June 2026-391 (cropped).jpg
+| caption2          = [[Kylian Mbappé]]
+| align             = right
+| width1            = 165
+| width2            = 165
+}}
+{| class="wikitable plainrowheaders sortable"
+!Rank
+!Player
+!Club(s) played for
+!National team
+!Points
+|-
+! colspan="5" |The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|[[Lionel Messi]]
+|{{ubl|{{fbaicon|FRA}} [[Paris Saint-Germain F.C.|Paris Saint-Germain]]|{{fbaicon|USA}} [[Inter Miami CF|Inter Miami]]}}
+|{{fb|ARG}}
+| align="center" |48*{{efn|*As per the Rules of Allocation (art. 12), Lionel Messi (Argentina) won the Award on the basis of the votes cast by the men's national-team captains.}}
+|-
+| align="center" |2
+|[[Erling Haaland]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|{{fb|NOR}}
+| align="center" |48
+|-
+| align="center" |3
+|[[Kylian Mbappé]]
+|{{fbaicon|FRA}} [[Paris Saint-Germain F.C.|Paris Saint-Germain]]
+|{{fb|FRA}}
+| align="center" |35
+|-
+! colspan="5" |Other candidates
+|-
+| align="center" |4
+|[[Kevin De Bruyne]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|{{fb|BEL}}
+| align="center" |32
+|-
+| align="center" |5
+|[[Victor Osimhen]]
+|{{fbaicon|ITA}} [[SSC Napoli|Napoli]] 
+|{{fb|NGR}}
+| align="center" |24
+|-
+| align="center" |6
+|[[Rodri (footballer, born 1996)|Rodri]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|{{fb|ESP}}
+| align="center" |24
+|-
+| align="center" |7
+|[[Julián Álvarez]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|{{fb|ARG}}
+| align="center" |21
+|-
+| align="center" |8
+|[[Bernardo Silva]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|{{fb|POR}}
+| align="center" |18
+|-
+| align="center" |9
+|[[İlkay Gündoğan]]
+|{{ubl|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]|{{fbaicon|ESP}} [[FC Barcelona|Barcelona]]}}
+|{{fb|GER}}
+| align="center" |13
+|-
+| align="center" |10
+|[[Khvicha Kvaratskhelia]]
+|{{fbaicon|ITA}} [[SSC Napoli|Napoli]]
+|{{fb|GEO}}
+| align="center" |7
+|-
+| align="center" |11
+|[[Marcelo Brozović]]
+|{{ubl|{{fbaicon|ITA}} [[Inter Milan]]|{{fbaicon|KSA}} [[Al Nassr FC|Al Nassr]]}}
+|{{fb|CRO}}
+| align="center" |7
+|-
+| align="center" |12
+|[[Declan Rice]]
+|{{ubl|{{fbaicon|ENG}} [[West Ham United F.C.|West Ham United]]|{{fbaicon|ENG}} [[Arsenal F.C.|Arsenal]]}}
+|{{fb|ENG}}
+| align="center" |1
+|}
+{{notelist}}
+
+===The Best FIFA Men's Goalkeeper===
+{{see also|The Best FIFA Goalkeeper}}
+Five players were initially shortlisted on 14 September 2023.<ref>{{cite news |date=14 September 2023 |title=The Best FIFA Men's Goalkeeper: Nominees in focus |url=https://www.fifa.com/fifaplus/en/news/articles/the-best-mens-goalkeeper-2023-award-nominees |access-date=15 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref> The three finalists were revealed on 12 December 2023.<ref>{{cite news |date=12 December 2023 |title=The Best FIFA Men's Goalkeeper finalists revealed |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/the-best-mens-goalkeeper-finalists-revealed-bonou-courtois-ederson |access-date=12 December 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref>
+[[File:Ederson (cropped).png|thumb|237x237px|[[Ederson (footballer, born 1993)|Ederson]]]]
+[[Ederson (footballer, born 1993)|Ederson]] won the award with 23 scoring points.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/ederson-wins-the-best-mens-goalkeeper-award|title=Ederson wins The Best Men's Goalkeeper Award|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/718ecc7c30dc057f/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_men_gk.pdf|title=Voting Breakdown: The Best FIFA Men's Goalkeeper 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+{| class="wikitable plainrowheaders sortable"
+!Rank
+!Player
+!Club(s) played for
+!National team
+!Points
+|-
+!colspan="5"|The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|[[Ederson (footballer, born 1993)|Ederson]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|{{fb|BRA}}
+| align="center" |23
+|-
+| align="center" |2
+|[[Thibaut Courtois]]
+|{{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|{{fb|BEL}}
+| align="center" |20
+|-
+| align="center" |3
+|[[Yassine Bounou]]
+|{{ubl|{{fbaicon|ESP}} [[Sevilla FC|Sevilla]]|{{fbaicon|KSA}} [[Al Hilal SFC|Al Hilal]]}}
+|{{fb|MAR}}
+| align="center" |16
+|-
+!colspan="5"|Other candidates
+|-
+| align="center" |4
+|[[Marc-André ter Stegen]]
+|{{fbaicon|ESP}} [[FC Barcelona|Barcelona]]
+|{{fb|GER}}
+| align="center" |8
+|-
+| align="center" |5
+|[[André Onana]]
+|{{ubl|{{fbaicon|ITA}} [[Inter Milan]]|{{fbaicon|ENG}} [[Manchester United F.C.|Manchester United]]}}
+|{{fb|CMR}}
+| align="center" |5
+|}
+
+===The Best FIFA Men's Coach===
+{{see also|The Best FIFA Football Coach}}
+Five coaches were initially shortlisted on 14 September 2023.<ref>{{cite news |date=14 September 2023 |title=The Best FIFA Men's Coach: Nominees in focus |url=https://www.fifa.com/fifaplus/en/news/articles/the-best-mens-coach-award-2023-nominees |access-date=15 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref> The three finalists were revealed on 13 December 2023.<ref>{{cite news |date=13 December 2023 |title=The Best FIFA Men's Coach finalists revealed |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/mens-coach-award-finalists-guardiola-inzaghi-spalletti |access-date=13 December 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref>
+[[File:Pep Guardiola 2021.jpg|thumb|197x197px|[[Pep Guardiola]]]]
+[[Pep Guardiola]] won the award with 28 scoring points.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/pep-guardiola-best-mens-coach-manchester-city|title=Guardiola wins The Best Men's Coach Award|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/6fb11fa631dac894/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_men_coach.pdf|title=Voting Breakdown: The Best FIFA Men's Coach 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+{| class="wikitable plainrowheaders sortable"
+!Rank
+!Coach
+!Team(s) managed
+!Points
+|-
+!colspan="4"|The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|{{flagicon|ESP}} [[Pep Guardiola]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+| align="center" |28
+|-
+| align="center" |2
+|{{flagicon|ITA}} [[Luciano Spalletti]]
+|{{ubl|{{fbaicon|ITA}} [[SSC Napoli|Napoli]]|{{fb|ITA}}}}
+| align="center" |18
+|-
+| align="center" |3
+|{{flagicon|ITA}} [[Simone Inzaghi]]
+|{{fbaicon|ITA}} [[Inter Milan]]
+| align="center" |11
+|-
+!colspan="4"|Other candidates
+|-
+| align="center" |4
+|{{flagicon|ESP}} [[Xavi (footballer, born 1980)|Xavi]]
+|{{fbaicon|ESP}} [[FC Barcelona|Barcelona]]
+| align="center" |11
+|-
+| align="center" |5
+|{{flagicon|AUS}} [[Ange Postecoglou]]
+|{{ubl|{{fbaicon|SCO}} [[Celtic F.C.|Celtic]]|{{fbaicon|ENG}} [[Tottenham Hotspur F.C.|Tottenham Hotspur]]}}
+| align="center" |4
+|}
+
+===The Best FIFA Women's Player===
+{{see also|The Best FIFA Women's Player}}{{Multiple image
+| direction         = vertical
+| image1            = 2019-05-17 Fußball, Frauen, UEFA Women's Champions League, Olympique Lyonnais - FC Barcelona StP 0804 LR10 by Stepro (cropped).jpg
+| caption1          = [[Aitana Bonmatí]]
+| image2            = 20240124-Linda Caicedo (cropped).jpg
+| caption2          = [[Linda Caicedo]]
+| align             = right
+| width1            = 165
+| image3            = Atletico de Madrid Femenino - Reguero (cropped).jpg
+| width3            = 165
+| caption3          = [[Jenni Hermoso]]
+| width2            = 165
+}}
+
+Sixteen players were initially shortlisted on 14 September 2023.<ref>{{cite web |date=14 September 2023 |title=The Best FIFA Women's Player: Nominees in focus |url=https://www.fifa.com/fifaplus/en/articles/the-best-womens-player-nominees-2023 |access-date=15 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref> The three finalists were revealed on 14 December 2023.<ref>{{Cite news |date=14 December 2023 |title=The Best FIFA Women's Player finalists revealed |work=FIFA.com |publisher=Fédération Internationale de Football Association |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/womens-player-finalists-2023-bonmati-caicedo-hermoso |access-date=14 December 2023}}</ref>
+
+[[Aitana Bonmatí]] won the award with 52 scoring points.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/aitana-bonmati-wins-the-best-fifa-womens-player-award-2023|title=The Best FIFA Women's Player award caps Bonmati's dream year|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/70e6cc6c69e618a/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_The-Best-FIFA-Women-s-Player.pdf|title=Voting Breakdown: The Best FIFA Women's Player 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+The selection criteria for the women's players and coaches was: respective achievements during the period from 1 August 2022 to 20 August 2023.<ref name="circular-1858"/>
+
+{| class="wikitable plainrowheaders sortable"
+!Rank
+!Player
+!Club(s) played for
+!National team
+!Points
+|-
+!colspan="5"|The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|[[Aitana Bonmatí]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|{{fbw|ESP}}
+| align="center" |52
+|-
+| align="center" |2
+|[[Linda Caicedo]]
+|{{ubl|{{fbaicon|COL}} [[Deportivo Cali (women)|Deportivo Cali]]|{{fbaicon|ESP}} [[Real Madrid Femenino|Real Madrid]]}}
+|{{fbw|COL}}
+| align="center" |40
+|-
+| align="center" |3
+|[[Jenni Hermoso]]
+|{{fbaicon|MEX}} [[C.F. Pachuca (women)|Pachuca]]
+|{{fbw|ESP}}
+| align="center" |36
+|-
+!colspan="5"|Other candidates
+|-
+| align="center" |4
+|[[Salma Paralluelo]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|{{fbw|ESP}}
+| align="center" |32
+|-
+| align="center" |5
+|[[Sam Kerr]]
+|{{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+|{{fbw|AUS}}
+| align="center" |32
+|-
+| align="center" |6
+|[[Lauren James]]
+|{{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+|{{fbw|ENG}}
+| align="center" |18
+|-
+| align="center" |7
+|[[Rachel Daly]]
+|{{fbaicon|ENG}} [[Aston Villa W.F.C.|Aston Villa]]
+|{{fbw|ENG}}
+| align="center" |15
+|-
+| align="center" |8
+|[[Hinata Miyazawa]]
+|{{fbaicon|JPN}} [[MyNavi Sendai]]
+|{{fbw|JPN}}
+| align="center" |13
+|-
+| align="center" |9
+|[[Keira Walsh]]
+|{{ubl|{{fbaicon|ENG}} [[Manchester City W.F.C.|Manchester City]]|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]}}
+|{{fbw|ENG}}
+| align="center" |11
+|-
+| align="center" |10
+|[[Kadidiatou Diani]]
+|{{fbaicon|FRA}} [[Paris Saint-Germain Féminine|Paris Saint-Germain]]
+|{{fbw|FRA}}
+| align="center" |10
+|-
+| align="center" |11
+|[[Mapi León]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|{{fbw|ESP}}
+| align="center" |10
+|-
+| align="center" |12
+|[[Alex Greenwood]]
+|{{fbaicon|ENG}} [[Manchester City W.F.C.|Manchester City]]
+|{{fbw|ENG}}
+| align="center" |5
+|-
+| align="center" |13
+|[[Lindsey Horan]]
+|{{fbaicon|FRA}} [[Olympique Lyonnais Féminin|Lyon]]
+|{{fbw|USA}}
+| align="center" |2
+|-
+| align="center" |14
+|[[Mary Fowler (soccer)|Mary Fowler]]
+|{{fbaicon|ENG}} [[Manchester City W.F.C.|Manchester City]]
+|{{fbw|AUS}}
+| align="center" |0
+|-
+| align="center" |15
+|[[Amanda Ilestedt]]
+|{{fbaicon|FRA}} [[Paris Saint-Germain Féminine|Paris Saint-Germain]]
+|{{fbw|SWE}}
+| align="center" |0
+|-
+| align="center" |16
+|[[Caitlin Foord]]
+|{{fbaicon|ENG}} [[Arsenal W.F.C.|Arsenal]]
+|{{fbw|AUS}}
+| align="center" |0
+|}
+
+===The Best FIFA Women's Goalkeeper===
+{{see also|The Best FIFA Goalkeeper}}
+Seven players were initially shortlisted on 14 September 2023.<ref>{{cite news |date=14 September 2023 |title=The Best FIFA Women's Goalkeeper: Nominees in focus |url=https://www.fifa.com/fifaplus/en/news/articles/the-best-womens-goalkeeper-award-nominees-in-focus-2023 |access-date=15 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref> The three finalists were revealed on 12 December 2023.<ref>{{Cite news |date=12 December 2023 |title=The Best FIFA Women's Goalkeeper finalists revealed |work=FIFA.com |publisher=Fédération Internationale de Football Association |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/womens-goalkeeper-finalists-arnold-coll-earps-2023 |access-date=14 December 2023}}</ref>
+[[File:Mary Earps Man Utd.jpg|thumb|183x183px|[[Mary Earps]]]]
+[[Mary Earps]] won the award with 28 scoring points.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/mary-earps-wins-the-best-fifa-womens-goalkeeper-2023|title=Earps makes history with Women's Goalkeeper award double|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/d9d9641fccab669/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_women_gk.pdf|title=Voting Breakdown: The Best FIFA Women's Goalkeeper 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+{| class="wikitable plainrowheaders sortable"
+!Rank
+!Player
+!Club(s) played for
+!National team
+!Points
+|-
+!colspan="5"|The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|[[Mary Earps]]
+|{{fbaicon|ENG}} [[Manchester United W.F.C.|Manchester United]]
+|{{fbw|ENG}}
+| align="center" |28
+|-
+| align="center" |2
+|[[Cata Coll]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|{{fbw|ESP}}
+| align="center" |14
+|-
+| align="center" |3
+|[[Mackenzie Arnold]]
+|{{fbaicon|ENG}} [[West Ham United F.C. Women|West Ham United]]
+|{{fbw|AUS}}
+| align="center" |12
+|-
+!colspan="5"|Other candidates
+|-
+| align="center" |4
+|[[Zećira Mušović]]
+|{{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+|{{fbw|SWE}}
+| align="center" |10
+|-
+| align="center" |5
+|[[Sandra Paños]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|{{fbw|ESP}}
+| align="center" |5
+|-
+| align="center" |6
+|[[Christiane Endler]]
+|{{fbaicon|FRA}} [[Olympique Lyonnais Féminin|Lyon]]
+|{{fbw|CHI}}
+| align="center" |2
+|-
+| align="center" |7
+|[[Ann-Katrin Berger]]
+|{{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+|{{fbw|GER}}
+| align="center" |1
+|}
+
+===The Best FIFA Women's Coach===
+{{see also|The Best FIFA Football Coach}}
+Six coaches were initially shortlisted on 14 September 2023.<ref>{{cite web |date=14 September 2023 |title=The Best FIFA Women's Coach: nominees in focus |url=https://www.fifa.com/fifaplus/en/articles/the-best-fifa-womens-coach-2022-bompastor-hayes-priestman-sundhage-voss-tecklenburg-wiegman |access-date=15 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref> The three finalists were revealed on 13 December 2023.<ref>{{cite news |date=13 December 2023 |title=The Best FIFA Women's Coach finalists revealed |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/womens-coach-award-finalists-giraldez-hayes-wiegman |access-date=13 December 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref>
+[[File:Eng Women 0 Czech Rep 0 11 10 2022-258 (52427094508) (cropped).jpg|thumb|240x240px|[[Sarina Wiegman]]]]
+[[Sarina Wiegman]] won the award with 28 scoring points.<ref>{{Cite web |date=15 January 2023 |title=Wiegman wins The Best FIFA Women's Coach Award |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/wiegman-wins-the-best-fifa-womens-coach-award |access-date=16 January 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/75e26db79dada629/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_women_coach.pdf|title=Voting Breakdown: The Best FIFA Women's Coach 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+{| class="wikitable"
+!Rank
+!Coach
+!Team(s) managed
+!Points
+|-
+!colspan="4"|The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|{{flagicon|NED}} [[Sarina Wiegman]]
+|{{fbw|ENG}}
+| align="center" |28
+|-
+| align="center" |2
+|{{flagicon|ENG}} [[Emma Hayes]]
+|{{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+| align="center" |18
+|-
+| align="center" |3
+|{{flagicon|ESP}} [[Jonatan Giráldez]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+| align="center" |14
+|-
+!colspan="4"|Other candidates
+|-
+| align="center" |4
+|{{flagicon|SWE}} [[Peter Gerhardsson]]
+|{{fbw|SWE}}
+| align="center" |7
+|-
+| align="center" |5
+|{{flagicon|SWE}} [[Tony Gustavsson]]
+|{{fbw|AUS}}
+| align="center" |5
+|}
+
+===FIFA Puskás Award===
+{{see also|FIFA Puskás Award}} 
+The eleven players initially shortlisted for the award were announced on 22 September 2023.<ref>{{Cite web |date=22 September 2023 |title=The FIFA Puskás Award: Nominees in focus |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/puskas-award-vote-now-contenders-announced-best-goal-2023 |access-date=22 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref> The three finalists were revealed on 14 December 2023.<ref>{{Cite news |date=14 December 2023 |title=Top three contenders for FIFA Puskás Award revealed |work=FIFA.com |publisher=Fédération Internationale de Football Association |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/puskas-award-contenders-revealed-enciso-madruga-santos |access-date=15 December 2023}}</ref> All goals up for consideration were scored from 19 December 2022 to 20 August 2023.
+
+[[Guilherme Madruga]] won the award with 22 scoring points.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/guilherme-madruga-wins-puskas-award-botofogo-sp|title=Madruga wins Puskás Award for stunning overhead kick|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=27 February 2023|access-date=27 February 2023}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/197e1b49cc4fe790/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_The-FIFA-Puska-s-Award.pdf|title=Voting Breakdown: The Best FIFA Puskás Award 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref> 
+
+{| class="wikitable"
+!Rank
+!Player
+!Match
+!Competition
+!Date
+!Points
+|-
+!colspan="6"|The finalists
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|{{flagicon|BRA}} [[Guilherme Madruga]]
+|[[Grêmio Novorizontino|Novorizontino]] – '''[[Botafogo Futebol Clube (SP)|Botafogo-SP]]'''
+|[[2023 Campeonato Brasileiro Série B]]
+|27 June 2023
+| align="center" |22
+|-
+| align="center" |2
+|{{flagicon|POR}} [[Nuno Santos (footballer, born 1995)|Nuno Santos]]
+|'''[[Sporting CP]]''' – [[Boavista F.C.|Boavista]]
+|[[2022–23 Primeira Liga]]
+|12 March 2023
+| align="center" |18
+|-
+| align="center" |3
+|{{flagicon|PAR}} [[Julio Enciso (footballer, born 2004)|Julio Enciso]]
+|'''[[Brighton & Hove Albion F.C.|Brighton & Hove Albion]]''' – [[Manchester City F.C.|Manchester City]]
+|[[2022–23 Premier League]]
+|24 May 2023
+| align="center" |17
+|-
+!colspan="6"|Other candidates
+|-
+|rowspan="8"; align="center" |Unranked
+|{{flagicon|Argentina}} [[Álvaro Barreal]]
+|'''[[FC Cincinnati]]''' – [[Pittsburgh Riverhounds]]
+|[[2023 U.S. Open Cup]]
+|6 June 2023
+|rowspan="8"; align="center" |N/A
+|-
+|{{flagicon|COL}} [[Linda Caicedo]]
+|'''[[Colombia women's national football team|Colombia]]''' – [[Germany women's national football team|Germany]]
+|[[2023 FIFA Women's World Cup]]
+|30 July 2023
+|-
+|{{flagicon|KOR}} [[Kang Seong-jin]]
+|[[Jordan national under-20 football team|Jordan U-20]] – '''[[South Korea national under-20 football team|South Korea U-20]]'''
+|[[2023 AFC U-20 Asian Cup]]
+|5 March 2023
+|-
+|{{flagicon|AUS}} [[Sam Kerr]]
+|'''[[Australia women's national soccer team|Australia]]''' – [[England women's national football team|England]]
+|[[2023 FIFA Women's World Cup]]
+|16 August 2023
+|-
+|{{flagicon|URU}} [[Brian Lozano]]
+|'''[[Atlas F.C.|Atlas]]''' – [[Club América|América]]
+|[[2022–23 Liga MX season|2022–23 Liga MX Clausura]]
+|26 February 2023
+|-
+|{{flagicon|ESP}} [[Iván Morante]]
+|'''[[UD Ibiza|Ibiza]]''' – [[Burgos CF|Burgos]]
+|[[2022–23 Segunda División]]
+|25 March 2023
+|-
+|{{flagicon|KAZ}} [[Askhat Tagybergen]]
+|'''[[Kazakhstan men's national football team|Kazakhstan]]''' – [[Denmark men's national football team|Denmark]]
+|[[UEFA Euro 2024 qualifying]]
+|26 March 2023
+|-
+|{{flagicon|BRA}} [[Bia Zaneratto]]
+|'''[[Brazil women's national football team|Brazil]]''' – [[Panama women's national football team|Panama]]
+|[[2023 FIFA Women's World Cup]]
+|24 July 2023
+|}
+
+===FIFA Fan Award===
+{{see also|FIFA Fan Award}}
+The award celebrated the best fan moments or gestures of August 2022 to August 2023, regardless of championship, gender or nationality. The shortlist was compiled by a panel of FIFA experts.<ref>{{cite web |date=14 September 2023 |title=The FIFA Fan Award: Nominees in focus |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/the-fifa-fan-award-2023-nominees-in-focus |access-date=15 September 2023 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref>
+
+[[Club Atlético Colón|Colón de Santa Fe]] fan Hugo Daniel "Toto" Iniguez won the award with 264,591 registered votes.<ref>{{cite web|url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/iconic-moment-wins-colon-de-santa-fe-fan-award-the-best|title=Iconic moment wins Colon de Santa Fe supporter The FIFA Fan Award|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=27 February 2023|access-date=27 February 2023}}</ref><ref name="all winners"/><ref name="result breakdown"/><ref>{{cite web|url=https://digitalhub.fifa.com/m/65a38ad152c4107b/original/The-Best-FIFA-Football-Awards-2023-Result-Breakdown_The-FIFA-Fan-Award.pdf|title=Voting Breakdown: The Best FIFA Fan Award 2023|website=FIFA.com|publisher=Fédération Internationale de Football Association|date=15 January 2024|access-date=15 January 2024}}</ref>
+
+{| class="wikitable"
+!Rank
+!width="140"|Fan(s)
+!Reason
+!Votes
+! width="110" |% of total votes
+|-
+! colspan="5" |Nominees
+|-
+|- style="background-color: #FFF68F; font-weight: bold;"
+| align="center" |1
+|{{flagicon|ARG}} Hugo Daniel Iñiguez, [[Club Atlético Colón|Colón]] fan
+|The TV cameras panned in on a Colón fan who was cradling his son in his arms while feeding him his bottle during the team's Argentinian top-tier encounter against [[Barracas Central]]. The heart-warming scene reflected the supporter's will to kindle a passion for the club in his son from the earliest age.
+|264,591
+| align="center" |36.5%
+|-
+| align="center" |2
+|{{flagicon|COL}} Miguel Ángel, [[Millonarios F.C.|Millonarios]] fan
+|Colombian youngster, who was a big Millonarios fan, fulfilled his final wish before being [[Euthanasia|euthanised]] due to an unknown illness. On the eve of his passing, the fanatical fan got to meet the members of the first-team squad ahead of their league clash against [[Alianza Petrolera F.C.|Alianza Petrolera]].
+|253,167
+| align="center" |35%
+|-
+| align="center" |3
+|{{flagicon|AUS}} Fran Hurndall
+|Dribbling a football for an average of 32&nbsp;km a day for 32 days from the [[Gold Coast, Queensland|Gold Coast]] to [[Sydney]], the challenge undertaken by Fran Hurndall aimed to inspire women and girls in sport to dare to dream and fulfil their potential at all levels, on and off the pitch, while her 1,000&nbsp;km run raised money for the Women Sport Australia charity.
+|206,553
+| align="center" |28.5%
+|}
+
+===FIFA Fair Play Award===
+{{see also|FIFA Fair Play Award}}
+
+{| class="wikitable"
+! width="160" |Winner
+!Reason
+|- style="background-color: #FFF68F; font-weight: bold;"
+|{{fbaicon|BRA}} [[Brazil national football team|Brazil national team]]
+|In a friendly against [[Guinea national football team|Guinea]] in June 2023, the Seleção swapped their traditional yellow jerseys for an all-black kit in an anti-racism statement.<ref>{{cite web |date=15 January 2024 |title=Brazil win FIFA Fair Play award for powerful anti-racism message |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/brazil-win-fair-play-award |access-date=15 January 2024 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref>
+|}
+
+=== The Best FIFA Special Award ===
+An additional award was given to Brazilian female footballer [[Marta (footballer)|Marta]], to recognize her role and contribution to the sport of football. FIFA also announced the introduction of a new award starting from 2025, to honour her achievements and role in women's football. The best goal scored in women’s football would receive the Marta Award.<ref>{{cite web |date=15 January 2024 |title=Incredible Marta honoured with FIFA Special Award |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/incredible-marta-honoured-with-special-award |access-date=16 January 2024 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref>
+{| class="wikitable"
+! width="150" |Winner
+!Reason
+|- style="background-color: #FFF68F; font-weight: bold;"
+|{{flagicon|BRA}} [[Marta (footballer)|Marta]]
+|Special recognition for her role in women's football.
+|}
+
+===FIFA FIFPRO Men's World 11===
+{{Main|FIFA FIFPRO World 11}}
+The 23–player men's shortlist was announced on 3 January 2024.<ref>{{cite web |date=3 January 2024 |title=Who is in the running for the 2023 FIFA FIFPRO Men's World 11? |url=https://fifpro.org/en/supporting-players/player-influence/world11/who-is-in-the-running-for-the-2023-fifa-fifpro-men-s-world-11 |website=FIFPRO}}</ref>
+
+The players chosen were [[Thibaut Courtois]] as goalkeeper, [[Kyle Walker]], [[Rúben Dias]] and [[John Stones]] as defenders, [[Kevin De Bruyne]], [[Bernardo Silva]] and [[Jude Bellingham]] as midfielders, and [[Lionel Messi]], [[Vinícius Júnior]], [[Erling Haaland]] and [[Kylian Mbappé]] as forwards.<ref>{{cite web |date=15 January 2024 |title=Messi extends record as City stars dominate Men's World 11 |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/fifpro-mens-world-11-lionel-messi-manchester-city |access-date=16 January 2024 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref><ref>{{cite web |date=15 January 2024 |title=Who made the 2023 FIFA FIFPRO Men's World 11? |url=https://fifpro.org/en/supporting-players/player-influence/world11/who-made-the-2023-fifa-fifpro-men-s-world-11 |access-date=16 January 2024 |website=FIFPRO}}</ref>
+
+{{football squad on pitch|align=right
+| GK  = '''[[Thibaut Courtois|Courtois]]'''
+| RB  = '''[[Kyle Walker|Walker]]'''
+| CB  = '''[[Rúben Dias|Dias]]'''
+| LB  = '''[[John Stones|Stones]]'''
+| RM  = '''[[Bernardo Silva|Silva]]'''
+| CM  = '''[[Kevin De Bruyne|De Bruyne]]'''
+| LM  = '''[[Jude Bellingham|Bellingham]]'''
+| RW  = '''[[Lionel Messi|Messi]]'''
+| RCF = '''[[Erling Haaland|Haaland]]'''
+| LCF = '''[[Kylian Mbappé|Mbappé]]'''
+| LW  = '''[[Vinícius Júnior|Vinícius]]'''
+| caption = 2023 FIFA FIFPRO Men's World 11
+}}
+
+{| class="wikitable"
+! Player
+! Club(s)
+|-
+! colspan="2"| Goalkeeper
+|-
+| {{flagicon|BEL}} [[Thibaut Courtois]]
+| {{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|-
+! colspan="2"| Defenders
+|- 
+| {{flagicon|ENG}} [[Kyle Walker]]
+| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|POR}} [[Rúben Dias]]
+| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|ENG}} [[John Stones]]
+| {{fbaicon|ENG}}  [[Manchester City F.C.|Manchester City]]
+|-
+! colspan="2"| Midfielders
+|-
+| {{flagicon|POR}} [[Bernardo Silva]]
+|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|BEL}} [[Kevin De Bruyne]]
+| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|ENG}} [[Jude Bellingham]]
+| {{ubl|{{fbaicon|GER}} [[Borussia Dortmund]]|{{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]}}
+|-
+! colspan="2"| Forwards
+|-
+| {{flagicon|BRA}} [[Vinícius Júnior]]
+| {{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|-
+| {{flagicon|NOR}} [[Erling Haaland]]
+| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|FRA}} [[Kylian Mbappé]]
+| {{fbaicon|FRA}} [[Paris Saint-Germain F.C.|Paris Saint-Germain]]
+|-
+| {{flagicon|ARG}} [[Lionel Messi]]
+| {{ubl|{{fbaicon|FRA}} [[Paris Saint-Germain F.C.|Paris Saint-Germain]]|{{fbaicon|USA}} [[Inter Miami CF|Inter Miami]]}}
+|}
+
+; Other nominees
+{| class="wikitable mw-collapsible mw-collapsed"
+!Player
+!Club(s)
+|-
+! colspan="2"| Goalkeepers
+|-
+| {{flagicon|BRA}} [[Ederson (footballer, born 1993)|Ederson]]
+| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|ARG}} [[Emiliano Martínez]]
+| {{fbaicon|ENG}} [[Aston Villa F.C.|Aston Villa]]
+|-
+! colspan="2"| Defenders
+|-
+| {{flagicon|NED}} [[Virgil van Dijk]]
+| {{fbaicon|ENG}} [[Liverpool F.C.|Liverpool]]
+|-
+| {{flagicon|BRA}} [[Éder Militão]]
+| {{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|-
+| {{flagicon|GER}} [[Antonio Rüdiger]]
+| {{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|-
+! colspan="2"| Midfielders
+|-
+| {{flagicon|GER}} [[İlkay Gündoğan]]
+| {{ubl|{{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]|{{fbaicon|ESP}} [[FC Barcelona|Barcelona]]}}
+|-
+| {{flagicon|CRO}} [[Luka Modrić]]
+| {{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|-
+| {{flagicon|ESP}} [[Rodri (footballer, born 1996)|Rodri]]
+| {{fbaicon|ENG}} [[Manchester City F.C.|Manchester City]]
+|-
+| {{flagicon|URU}} [[Federico Valverde]]
+| {{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]
+|-
+! colspan="2"| Forwards
+|-
+| {{flagicon|FRA}} [[Karim Benzema]]
+| {{ubl|{{fbaicon|ESP}} [[Real Madrid CF|Real Madrid]]|{{fbaicon|KSA}} [[Al-Ittihad Club (Jeddah)|Al Ittihad]]}}
+|-
+| {{flagicon|ENG}} [[Harry Kane]]
+| {{ubl|{{fbaicon|ENG}} [[Tottenham Hotspur F.C.|Tottenham Hotspur]]|{{fbaicon|GER}} [[FC Bayern Munich|Bayern Munich]]}}
+|-
+| {{flagicon|POR}} [[Cristiano Ronaldo]]
+| {{fbaicon|KSA}} [[Al Nassr FC|Al Nassr]]
+|}
+
+===FIFA FIFPRO Women's World 11===
+{{see also|FIFA FIFPRO World 11}}
+The 23–player women's shortlist was announced on 3 January 2024.<ref>{{cite web |date=3 January 2024 |title=Who is in the running for the 2023 FIFA FIFPRO Women's World 11? |url=https://fifpro.org/en/supporting-players/player-influence/world11/who-is-in-the-running-for-the-2023-fifa-fifpro-women-s-world-11 |website=FIFPRO}}</ref>
+
+The players chosen were [[Mary Earps]] as goalkeeper, [[Lucy Bronze]], [[Olga Carmona]] and [[Alex Greenwood]] as defenders, [[Aitana Bonmatí]], [[Ella Toone]] and [[Keira Walsh]] as midfielders, and [[Lauren James]], [[Sam Kerr]], [[Alex Morgan]] and [[Alessia Russo]] as forwards (a different formation was used in media releases and in video at the ceremony, with Russo and James placed in the midfield).<ref>{{cite web |date=15 January 2024 |title=Seven Lionesses named in Women's World 11 |url=https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards/articles/fifpro-womens-world-11-england-spain-players |access-date=16 January 2024 |website=FIFA.com |publisher=Fédération Internationale de Football Association}}</ref><ref>{{cite web |date=15 January 2024 |title=Who made the 2023 FIFA FIFPRO Women's World 11? |url=https://fifpro.org/en/supporting-players/player-influence/world11/who-made-the-2023-fifa-fifpro-women-s-world-11 |access-date=16 January 2024 |website=FIFPRO}}</ref><ref>{{cite news |date=15 January 2024 |title=England's Wiegman and Earps win at Fifa Best Awards |url=https://www.bbc.com/sport/football/67984793 |access-date=16 January 2024 |work=BBC Sport}}</ref><ref>{{cite news |date=15 January 2024 |title=Spain star Bonmatí wins FIFA The Best award |url=https://www.espn.com/soccer/story/_/id/39314722/spain-barcelona-aitana-bonmati-adds-fifa-best-award-collection |access-date=16 January 2024 |website=ESPN}}</ref>
+
+{{football squad on pitch|align=right
+| GK  = '''[[Mary Earps|Earps]]'''
+| RCB  = '''[[Lucy Bronze|Bronze]]'''
+| ACB  = '''[[Alex Greenwood|Greenwood]]'''
+| LCB  = '''[[Olga Carmona|Carmona]]'''
+| RCM  =  '''[[Ella Toone|Toone]]'''
+| AM  =  '''[[Aitana Bonmatí|Bonmatí]]'''
+| LCM  = '''[[Keira Walsh|Walsh]]'''
+|RW='''[[Lauren James|James]]'''
+|RCF='''[[Sam Kerr|Kerr]]'''
+|LCF='''[[Alex Morgan|Morgan]]'''
+|LW='''[[Alessia Russo|Russo]]'''
+| caption = 2023 FIFA FIFPRO Women's World 11}}
+<!--
+{{football squad on pitch|align=right
+| GK  = '''[[Mary Earps|Earps]]'''
+| RB  = '''[[Lucy Bronze|Bronze]]'''
+| ACB  = '''[[Alex Greenwood|Greenwood]]'''
+| LB  = '''[[Olga Carmona|Carmona]]'''
+| LSS  =  '''[[Ella Toone|Toone]]'''
+| RSS  =  '''[[Aitana Bonmatí|Bonmatí]]'''
+| CM  = '''[[Keira Walsh|Walsh]]'''
+|RM='''[[Lauren James|James]]'''
+|RCF='''[[Sam Kerr|Kerr]]'''
+|LCF='''[[Alex Morgan|Morgan]]'''
+|LM='''[[Alessia Russo|Russo]]'''
+| caption = 2023 FIFA FIFPRO Women's World 11 (alternative formation)}}-->
+
+{| class="wikitable"
+! Player
+! Club(s)
+|-
+! colspan="2"| Goalkeeper
+|- 
+| {{flagicon|ENG}} [[Mary Earps]]
+| {{fbaicon|ENG}} [[Manchester United W.F.C.|Manchester United]]
+|-
+! colspan="2"| Defenders
+|- 
+| {{flagicon|ENG}} [[Lucy Bronze]]
+| {{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|- 
+| {{flagicon|ESP}} [[Olga Carmona]]
+| {{fbaicon|ESP}} [[Real Madrid Femenino|Real Madrid]]
+|- 
+| {{flagicon|ENG}} [[Alex Greenwood]]
+| {{fbaicon|ENG}} [[Manchester City W.F.C.|Manchester City]]
+|-
+! colspan="2"| Midfielders
+|-
+| {{flagicon|ESP}} [[Aitana Bonmatí]]
+| {{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+|{{flagicon|ENG}} [[Ella Toone]]
+|{{fbaicon|ENG}} [[Manchester United W.F.C.|Manchester United]]
+|- 
+| {{flagicon|ENG}} [[Keira Walsh]]
+| <!--{{ubl|{{fbaicon|ENG}} [[Manchester City W.F.C.|Manchester City]]|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]}}-->{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+! colspan="2"| Forwards
+|-
+| {{flagicon|ENG}} [[Lauren James]]
+| {{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+|-
+| {{flagicon|AUS}} [[Sam Kerr]]
+| {{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]
+|-
+| {{flagicon|USA}} [[Alex Morgan]]
+| {{fbaicon|USA}} [[San Diego Wave FC|San Diego Wave]]
+|-
+|{{flagicon|ENG}} [[Alessia Russo]]
+|{{ubl|{{fbaicon|ENG}} [[Manchester United W.F.C.|Manchester United]]|{{fbaicon|ENG}} [[Arsenal W.F.C.|Arsenal]]}}
+|}
+
+; Other nominees
+{| class="wikitable mw-collapsible mw-collapsed"
+!Player
+!Club(s)
+|-
+! colspan="2"| Goalkeepers
+|-
+| {{flagicon|AUS}} [[Mackenzie Arnold]]
+| {{fbaicon|ENG}} [[West Ham United F.C. Women|West Ham United]]
+|-
+| {{flagicon|USA}} [[Alyssa Naeher]]
+| {{fbaicon|USA}} [[Chicago Red Stars]]
+|-
+! colspan="2"| Defenders
+|-
+| {{flagicon|SWE}} [[Amanda Ilestedt]]
+| {{ubl|{{fbaicon|FRA}} [[Paris Saint-Germain Féminine|Paris Saint-Germain]]|{{fbaicon|ENG}} [[Arsenal W.F.C.|Arsenal]]}}
+|-
+| {{flagicon|CAN}} [[Ashley Lawrence (soccer)|Ashley Lawrence]]
+| {{ubl|{{fbaicon|FRA}} [[Paris Saint-Germain Féminine|Paris Saint-Germain]]|{{fbaicon|ENG}} [[Chelsea F.C. Women|Chelsea]]}}
+|-
+|{{flagicon|ESP}} [[Mapi León]]
+|{{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+| {{flagicon|ESP}} [[Irene Paredes]]
+| {{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+! colspan="2"| Midfielders
+|-
+| {{flagicon|ESP}} [[Clàudia Pina]]
+| {{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+| {{flagicon|SWE}} [[Fridolina Rolfö]]
+| {{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+| {{flagicon|ENG}} [[Georgia Stanway]]
+| {{fbaicon|GER}} [[FC Bayern Munich (women)|Bayern Munich]]
+|-
+! colspan="2"| Forwards
+|-
+| {{flagicon|ESP}} [[Jenni Hermoso]]
+| {{ubl|{{fbaicon|MEX}} [[C.F. Pachuca (women)|Pachuca]]|{{fbaicon|MEX}} [[Tigres UANL (women)|UANL]]}}
+|-
+| {{flagicon|ESP}} [[Salma Paralluelo]]
+| {{fbaicon|ESP}} [[FC Barcelona Femení|Barcelona]]
+|-
+| {{flagicon|GER}} [[Alexandra Popp]]
+| {{fbaicon|GER}} [[VfL Wolfsburg (women)|VfL Wolfsburg]]
+|}
+
+==References==
+{{reflist}}
+
+==External links==
+* [https://www.fifa.com/fifaplus/en/the-best-fifa-football-awards Official website]
+
+{{The Best FIFA Football Awards}}
+{{FIFA Player of the Year}}
+{{FIFA Women's Player of the Year}}
+{{The Best FIFA Goalkeeper}}
+{{FIFA Coach of the Year}}
+{{FIFA Women's Coach of the Year}}
+{{FIFA Puskás Award winners}}
+{{FIFA navbox}}
+
+{{DEFAULTSORT:Best FIFA Football Awards 2023, The}}
+[[Category:The Best FIFA Football Awards|2023]]
+[[Category:2023 in association football]]
+[[Category:2023 sports awards]]
+[[Category:Women's association football trophies and awards]]
+[[Category:2023 in women's association football]]
