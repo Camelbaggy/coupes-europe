@@ -33,6 +33,7 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -192,8 +193,75 @@ def correspondances(ancien: Dict[str, Any], pays: List[str]) -> Dict[str, Any]:
 # ------------------------------------------------------------------------------
 # Construction des fiches
 # ------------------------------------------------------------------------------
+CLUB_ENCYCLO_CLES = ("wikidata", "wikipedia", "entraineur", "histoire", "championnat_hist")
+JOUEUR_ENCYCLO_CLES = ("wd", "wp")
+
+
+def _lire_club_git(donnees: str, ref: str, cid: str) -> Dict[str, Any]:
+    """Lit une ancienne fiche club depuis `ref` git sans modifier l'espace de travail."""
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", donnees, "show", f"{ref}:championnats/clubs/espn-{cid}.json"],
+            stderr=subprocess.DEVNULL,
+        )
+        d = json.loads(out.decode("utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _restaurer_anciens(donnees: str, anciens: Dict[str, Dict[str, Any]], ref: str) -> int:
+    """Comble dans `anciens` les champs encyclopédiques perdus depuis `ref`."""
+    rest = 0
+    for cid, cur in list(anciens.items()):
+        old = _lire_club_git(donnees, ref, cid)
+        if not old:
+            continue
+        mod = False
+        for k in CLUB_ENCYCLO_CLES:
+            if old.get(k) and not cur.get(k):
+                cur[k] = old[k]
+                mod = True
+        par_old = {str(p.get("id")): p for p in (old.get("effectif") or []) if p.get("id")}
+        par_cur = {str(p.get("id")): p for p in (cur.get("effectif") or []) if p.get("id")}
+        for pid, pj in par_cur.items():
+            opj = par_old.get(pid)
+            if not opj:
+                continue
+            for k in JOUEUR_ENCYCLO_CLES:
+                if opj.get(k) and not pj.get(k):
+                    pj[k] = opj[k]
+                    mod = True
+        if mod:
+            rest += 1
+    return rest
+
+
+def _preserver_encyclo(fiches: Dict[str, Dict[str, Any]], anciens: Dict[str, Dict[str, Any]]) -> None:
+    """Conserve les données Wikidata / Wikipédia / entraîneurs / historiques sur `fiches` lors d'un `--sans-encyclo`."""
+    prec = {j["id"]: j for a in anciens.values() for j in (a.get("effectif") or []) if j.get("id")}
+    for cid, f in fiches.items():
+        anc = anciens.get(cid) or {}
+        for k in CLUB_ENCYCLO_CLES:
+            if anc.get(k) and not f.get(k):
+                f[k] = anc[k]
+        if anc.get("stade") and isinstance(anc["stade"], dict):
+            st = f.setdefault("stade", dict(anc["stade"]))
+            for sk in ("capacite", "ville", "qid"):
+                if anc["stade"].get(sk) and not st.get(sk):
+                    st[sk] = anc["stade"][sk]
+        for j in f.get("effectif") or []:
+            pj = prec.get(j.get("id"))
+            if not pj:
+                continue
+            for k in JOUEUR_ENCYCLO_CLES:
+                if pj.get(k) and not j.get(k):
+                    j[k] = pj[k]
+
+
 def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool = True, avec_encyclo: bool = True,
-               budget_historique_s: float = 480, budget_joueurs_s: float = 240, coupes: Optional[str] = None) -> Dict[str, Any]:
+               budget_historique_s: float = 480, budget_joueurs_s: float = 240, coupes: Optional[str] = None,
+               restaurer_encyclo: Optional[str] = None) -> Dict[str, Any]:
     import run_ligues
     maintenant = datetime.now(timezone.utc)
     fin_historique = time.time() + budget_historique_s
@@ -320,6 +388,10 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         moy = {k: round(sum(p.get(k, 0) for p in pms) / len(pms), 2) for k in {k for p in pms for k in p}} if pms else {}
         # Encyclopédie (Wikidata / Wikipédia) et historique européen : jamais bloquants (encyclo_ligues.py)
         anciens = {cid: _lire(os.path.join(base, f"espn-{cid}.json")) or {} for cid in fiches}
+        if restaurer_encyclo:
+            nb_r = _restaurer_anciens(donnees, anciens, restaurer_encyclo)
+            if nb_r:
+                print(f"[RESTAURER] {meta['name']} : {nb_r} fiche(s) complétées depuis {restaurer_encyclo}")
         if avec_encyclo:
             try:
                 n = encyclo_ligues.enrichir(fiches, anciens, lg, annee, journees_doc, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"))
@@ -365,6 +437,8 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                         for k in ("wd", "wp"):
                             if (prec.get(j["id"]) or {}).get(k):
                                 j[k] = prec[j["id"]][k]
+        else:
+            _preserver_encyclo(fiches, anciens)
         for cid, f in fiches.items():
             if f["stats"]:
                 f["stats"][lg]["moyenne_competition"] = {"valeurs": moy, "clubs": len(pms), "maj": maintenant.date().isoformat()}
@@ -540,6 +614,14 @@ def _test() -> None:
     jb = stats_joueurs([m("A", "B", 2, 0, s1, pl)], "B", "fl1")
     assert jb["p2"]["stats"]["goals_conceded"] == 2 and "clean_sheet" not in jb["p2"]["stats"]
     assert resultat(1, 1) == "N" and resultat(0, 2) == "D"
+    f_anc = {"177": {"wikidata": {"qid": "Q177"}, "wikipedia": {"extrait": "FC Metz"}, "entraineur": "S. Le Mignan",
+                     "histoire": {"uefa_id": "1"}, "championnat_hist": [{"s": "2024"}],
+                     "effectif": [{"id": "espn-163924", "wd": {"qid": "Q3274491", "photo": {"url": "https://commons/sav.png"}}, "wp": {"titre": "Sav"}}]}}
+    f_nouv = {"177": {"id": "espn-177", "effectif": [{"id": "espn-163924", "nom": "Téji Savanier"}]}}
+    _preserver_encyclo(f_nouv, f_anc)
+    assert f_nouv["177"]["wikidata"]["qid"] == "Q177" and f_nouv["177"]["entraineur"] == "S. Le Mignan"
+    assert f_nouv["177"]["effectif"][0]["wd"]["photo"]["url"] == "https://commons/sav.png"
+    assert f_nouv["177"]["effectif"][0]["wp"]["titre"] == "Sav"
     print("[OK] fiches_ligues : tests passés")
 
 
@@ -550,6 +632,7 @@ if __name__ == "__main__":
     ap.add_argument("--coupes", help="dossier coupes-europe (pour clubs/<id>.json)")
     ap.add_argument("--sans-effectifs", action="store_true")
     ap.add_argument("--sans-encyclo", action="store_true", help="ni Wikidata / Wikipédia ni historique européen")
+    ap.add_argument("--restaurer-encyclo", help="référence git dans --donnees pour restaurer wikidata/wd/wp manquants")
     ap.add_argument("--budget-historique", type=float, default=8, help="minutes au plus pour l'historique européen (reprenable)")
     ap.add_argument("--budget-joueurs", type=float, default=4, help="minutes au plus, par championnat, pour les photos et extraits des joueurs")
     ap.add_argument("--test", action="store_true")
@@ -557,4 +640,5 @@ if __name__ == "__main__":
     if a.test:
         _test()
         sys.exit(0)
-    construire(a.donnees, a.ligues.split(","), not a.sans_effectifs, not a.sans_encyclo, a.budget_historique * 60, a.budget_joueurs * 60, coupes=a.coupes)
+    construire(a.donnees, a.ligues.split(","), not a.sans_effectifs, not a.sans_encyclo, a.budget_historique * 60, a.budget_joueurs * 60,
+               coupes=a.coupes, restaurer_encyclo=a.restaurer_encyclo)
