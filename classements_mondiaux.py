@@ -13,8 +13,12 @@
 - CONCACAF (accord du 12/12/2026) : tableaux HTML du prestataire de la CONCACAF intégrés à concacaf.com/rankings
   (`hypercube.nl/CCR/ranking.php?type=Club|League`) : « Concacaf Club Ranking Index » (clubs) et classement des championnats.
 
+- CONMEBOL (accord du 12/12/2026) : « Ranking de Clubes de la CONMEBOL », publié UNE fois par an (mi-décembre, avant les tirages) en PDF
+  dans l'article `conmebol.com/noticias/ranking-de-clubes-conmebol-<année>/` ; lu par `pdftotext -layout` (poppler-utils, installé par
+  classements.yml ; absent = classement CONMEBOL laissé tel quel). PDF relu seulement si son adresse change. Aucun classement des pays.
+
 Fichiers (JSON compact, jamais édités à la main) dans `clubs/classements/` : `fifa.json`, `uefa_clubs.json`, `afc_pays.json`,
-`afc_clubs.json`, `concacaf_clubs.json`, `concacaf_ligues.json`.
+`afc_clubs.json`, `concacaf_clubs.json`, `concacaf_ligues.json`, `conmebol_clubs.json`.
 Règle commune : une réponse illisible, incomplète ou incohérente (rangs ou identifiants en double) ne remplace JAMAIS le fichier
 précédent ; un fichier n'est réécrit que si son contenu change (hors `maj`). Aucune valeur n'est recalculée : rangs, points et
 évolutions sont ceux de la source.
@@ -71,6 +75,15 @@ def _num(x: Any) -> Optional[float]:
 
 def _entier(x: Any) -> Optional[int]:
     return x if isinstance(x, int) and not isinstance(x, bool) else None
+
+
+def _lire(chemin: str) -> Optional[Dict[str, Any]]:
+    import json
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
 
 
 def _coherent(lignes: List[Dict[str, Any]], cle: str) -> bool:
@@ -305,11 +318,109 @@ def lire_concacaf(type_: str, get_texte: Callable[[str], Optional[str]] = fetch_
 
 
 # ------------------------------------------------------------------------------
+# CONMEBOL (PDF annuel)
+# ------------------------------------------------------------------------------
+CONMEBOL_ARTICLE = "https://www.conmebol.com/noticias/ranking-de-clubes-conmebol-{annee}/"
+PAYS_CONMEBOL = {"Argentina": "ARG", "Bolivia": "BOL", "Brasil": "BRA", "Brazil": "BRA", "Chile": "CHI", "Colombia": "COL", "Ecuador": "ECU",
+                 "Paraguay": "PAR", "Perú": "PER", "Peru": "PER", "Uruguay": "URU", "Venezuela": "VEN", "Mexico": "MEX", "México": "MEX",
+                 "Costa Rica": "CRC", "Honduras": "HON", "United States": "USA", "Estados Unidos": "USA"}
+CONMEBOL_MIN = 150
+
+
+def _nombre_es(t: str) -> Optional[float]:
+    t = (t or "").replace(".", "").replace(",", ".").strip()   # « 9828,6 » ; séparateur de milliers « . » éventuel
+    return float(t) if re.fullmatch(r"\d+(\.\d+)?", t) else None
+
+
+def extraire_conmebol(texte: Optional[str]) -> Dict[str, Any]:
+    """Texte `pdftotext -layout` -> {edition, emis, lignes, ecartees, sans_rang}. Ligne gardée seulement si ses 6 colonnes sont lisibles
+    et si Total = Histórico + Performance (à 0,05 près) ; « S/R » (sans rang) comptés, jamais classés."""
+    out: List[Dict[str, Any]] = []
+    ecartees = sans_rang = 0
+    texte = texte or ""
+    m = re.search(r"RANKING DE CLUBES DE LA CONMEBOL (\d{4})", texte)
+    e = re.search(r"Emitido el (\d{2})/(\d{2})/(\d{4})", texte)
+    for brut in texte.splitlines():
+        if not re.match(r"^\s*(\d+|S/R)\s", brut):
+            continue
+        t = re.split(r"\s{2,}", brut.strip())
+        if t[0] == "S/R":
+            sans_rang += 1
+            continue
+        if len(t) != 6:
+            ecartees += 1
+            continue
+        h, p, tot = _nombre_es(t[3]), _nombre_es(t[4]), _nombre_es(t[5])
+        if h is None or p is None or tot is None or abs(h + p - tot) > 0.05:
+            ecartees += 1
+            continue
+        code = PAYS_CONMEBOL.get(t[2], "")
+        ligne: Dict[str, Any] = {"rang": int(t[0]), "nom": t[1], "pays": code, "drapeau": drapeau(code) if code else "", "points": tot,
+                                 "historique": h, "performance": p}
+        if not code:
+            ligne["pays_nom"] = t[2]
+        out.append(ligne)
+    out.sort(key=lambda x: (x["rang"], x["nom"]))
+    return {"edition": int(m.group(1)) if m else None, "emis": f"{e.group(3)}-{e.group(2)}-{e.group(1)}" if e else "",
+            "lignes": out if len(out) >= CONMEBOL_MIN else [], "ecartees": ecartees, "sans_rang": sans_rang}
+
+
+def pdf_conmebol(page: Optional[str]) -> Optional[str]:
+    """Adresse du PDF du classement dans l'article (le nom change à chaque édition)."""
+    liens = re.findall(r"https://cdn\.conmebol\.com/wp-content/uploads/[^\"'\s<>]+\.pdf", page or "")
+    liens = [l for l in dict.fromkeys(liens) if "anking" in l]
+    return liens[0] if len(liens) == 1 else None
+
+
+def pdf_vers_texte(url: str) -> Optional[str]:
+    import shutil
+    import subprocess
+    import tempfile
+    import urllib.request
+    if not shutil.which("pdftotext"):
+        print("[WARN] pdftotext absent (poppler-utils) : classement CONMEBOL non relu")
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "r.pdf")
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=60) as r, open(f, "wb") as o:
+                o.write(r.read())
+            return subprocess.run(["pdftotext", "-layout", f, "-"], capture_output=True, text=True, timeout=60, check=True).stdout
+        except Exception as e:
+            print(f"[WARN] PDF CONMEBOL illisible : {type(e).__name__} : {e}")
+            return None
+
+
+def lire_conmebol(precedent: Optional[Dict[str, Any]], aujourdhui: dt.date, get_texte: Callable[[str], Optional[str]] = fetch_text,
+                  vers_texte: Callable[[str], Optional[str]] = pdf_vers_texte) -> Optional[Dict[str, Any]]:
+    """Dernière édition publiée (année suivante, puis année en cours, puis la précédente). None = rien de nouveau ou illisible
+    (le fichier précédent reste)."""
+    for annee in (aujourdhui.year + 1, aujourdhui.year, aujourdhui.year - 1):
+        if precedent and (precedent.get("edition") or 0) > annee:
+            return None   # une édition plus récente est déjà publiée
+        page = get_texte(CONMEBOL_ARTICLE.format(annee=annee))
+        url = pdf_conmebol(page)
+        if not url:
+            continue
+        if precedent and precedent.get("pdf") == url:
+            return None   # même PDF : rien à relire
+        d = extraire_conmebol(vers_texte(url))
+        if not d["lignes"] or d["edition"] != annee:
+            print(f"[WARN] classement CONMEBOL {annee} illisible ou incomplet ({len(d['lignes'])} ligne(s), {d['ecartees']} écartée(s)) : fichier précédent conservé")
+            return None
+        print(f"[CLASSEMENTS] CONMEBOL {annee} : {len(d['lignes'])} club(s), {d['ecartees']} ligne(s) écartée(s), {d['sans_rang']} sans rang")
+        return {"source": "CONMEBOL", "edition": annee, "publication": d["emis"], "pdf": url, "article": CONMEBOL_ARTICLE.format(annee=annee),
+                "sans_rang": d["sans_rang"], "lignes": d["lignes"]}
+    return None
+
+
+# ------------------------------------------------------------------------------
 # Écriture
 # ------------------------------------------------------------------------------
 def mettre_a_jour(saison: int, dossier: str = DOSSIER, maintenant: Optional[str] = None,
                   get: Callable[[str], Any] = fetch_json, ecrire: Optional[Callable[[str, Any], bool]] = None,
-                  get_texte: Callable[[str], Optional[str]] = fetch_text) -> Dict[str, bool]:
+                  get_texte: Callable[[str], Optional[str]] = fetch_text, vers_texte: Callable[[str], Optional[str]] = pdf_vers_texte,
+                  aujourdhui: Optional[dt.date] = None) -> Dict[str, bool]:
     """Écrit les classements lisibles ; jamais bloquant. {nom de fichier: réécrit ?}."""
     if ecrire is None:
         from clubs import ecrire as ecrire_clubs
@@ -318,7 +429,9 @@ def mettre_a_jour(saison: int, dossier: str = DOSSIER, maintenant: Optional[str]
     res: Dict[str, bool] = {}
     taches = (("fifa.json", lambda: lire_fifa(get)), ("uefa_clubs.json", lambda: lire_uefa_clubs(saison, get)),
               ("afc_pays.json", lambda: lire_afc("menNation", saison, get)), ("afc_clubs.json", lambda: lire_afc("menClub", saison, get)),
-              ("concacaf_clubs.json", lambda: lire_concacaf("Club", get_texte)), ("concacaf_ligues.json", lambda: lire_concacaf("League", get_texte)))
+              ("concacaf_clubs.json", lambda: lire_concacaf("Club", get_texte)), ("concacaf_ligues.json", lambda: lire_concacaf("League", get_texte)),
+              ("conmebol_clubs.json", lambda: lire_conmebol(_lire(os.path.join(dossier, "conmebol_clubs.json")), aujourdhui or dt.date.today(),
+                                                            get_texte, vers_texte)))
     for nom, lire in taches:
         try:
             d = lire()
@@ -416,6 +529,32 @@ def _test() -> None:
     # source en panne : rien n'est écrit
     ecrits.clear()
     assert mettre_a_jour(2027, "x", get=lambda url: None, ecrire=lambda p, data: ecrits.setdefault(p, data) is data, get_texte=lambda url: None) == {} and not ecrits
+    # CONMEBOL : PDF annuel (lignes réelles du classement 2026, `pdftotext -layout`)
+    fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "classements", "conmebol_2026.txt")
+    with open(fx, encoding="utf-8") as f:
+        brut = f.read()
+    lignes = [l for l in brut.splitlines() if re.match(r"^\s*\d+\s", l)]
+    corps = "\n".join(lignes)
+    tete = brut[:brut.index(lignes[0])]
+    # ligne fabriquée : total incohérent (écartée) ; pays inconnu (sans code)
+    fausse = "  999                Club Faux                Brasil                10,0             5         99,0"
+    inconnu = "  998                Club Lointain                Atlantis                10,0             5         15,0"
+    texte = tete + "\n".join([corps] * 20) + "\n" + fausse + "\n" + inconnu + "\nS/R      Club Sans Rang      Bolivia      0      0      0\n"
+    d = extraire_conmebol(texte)
+    assert d["edition"] == 2026 and d["emis"] == "2025-12-15", (d["edition"], d["emis"])
+    assert d["lignes"][0]["rang"] == 1 and d["lignes"][0]["nom"] == "Palmeiras" and d["lignes"][0]["pays"] == "BRA" and d["lignes"][0]["drapeau"] == "br"
+    assert d["lignes"][0]["points"] == 9828.6 and d["lignes"][0]["historique"] == 1157.6 and d["lignes"][0]["performance"] == 8671.0
+    assert d["ecartees"] == 1 and d["sans_rang"] == 1 and not any(l["nom"] == "Club Faux" for l in d["lignes"])
+    assert [l for l in d["lignes"] if l["nom"] == "Club Lointain"][0]["pays_nom"] == "Atlantis"
+    assert extraire_conmebol(tete + corps)["lignes"] == []   # trop peu de lignes : rien
+    page = '<a href="https://cdn.conmebol.com/wp-content/uploads/2025/12/Ranking-de-Clubes-CONMEBOL-2026-1.pdf">PDF</a>'
+    url = "https://cdn.conmebol.com/wp-content/uploads/2025/12/Ranking-de-Clubes-CONMEBOL-2026-1.pdf"
+    assert pdf_conmebol(page) == url and pdf_conmebol("rien") is None
+    pages = {CONMEBOL_ARTICLE.format(annee=2026): page}
+    r = lire_conmebol(None, dt.date(2026, 12, 13), get_texte=lambda u: pages.get(u), vers_texte=lambda u: texte)
+    assert r and r["edition"] == 2026 and r["pdf"] == url and r["publication"] == "2025-12-15" and len(r["lignes"]) > 150
+    assert lire_conmebol(r, dt.date(2026, 12, 13), get_texte=lambda u: pages.get(u), vers_texte=lambda u: 1 / 0) is None   # même PDF : pas relu
+    assert lire_conmebol(None, dt.date(2026, 12, 13), get_texte=lambda u: pages.get(u), vers_texte=lambda u: None) is None   # illisible
     print("[OK] classements_mondiaux : tests passés")
 
 
@@ -424,12 +563,17 @@ def main() -> int:
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--saison", type=int)
     ap.add_argument("--dossier", default=DOSSIER)
+    ap.add_argument("--coefficients", action="store_true", help="met aussi à jour clubs/coefficients_pays.json")
     a = ap.parse_args()
     if a.test:
         _test()
         return 0
     import uefa
-    mettre_a_jour(a.saison or uefa.season_year_for(dt.date.today()), a.dossier)
+    saison = a.saison or uefa.season_year_for(dt.date.today())
+    mettre_a_jour(saison, a.dossier)
+    if a.coefficients:   # coefficients UEFA des pays (clubs/coefficients_pays.json), même cadence que les autres classements
+        import clubs
+        clubs.mettre_a_jour_coefficients(saison)
     return 0
 
 
