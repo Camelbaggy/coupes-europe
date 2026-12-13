@@ -856,7 +856,19 @@ def extraire_coefficients(rep: Any) -> List[Dict[str, Any]]:
         code, rang, pts = mb.get("countryCode"), cl.get("position"), cl.get("totalValue")
         if not code or not isinstance(rang, int) or isinstance(rang, bool) or not isinstance(pts, (int, float)) or isinstance(pts, bool):
             continue
-        out.append({"code": code, "nom": mb.get("countryName") or mb.get("displayName") or code, "rang": rang, "points": round(float(pts), 3)})
+        ligne = {"code": code, "nom": mb.get("countryName") or mb.get("displayName") or code, "rang": rang, "points": round(float(pts), 3),
+                 "drapeau": FLAG_CODES.get(code, "")}
+        # compléments affichés par l'onglet Classements de la page Équipes (absents = absents)
+        if cl.get("trend") in ("UP", "DOWN", "STABLE"):
+            ligne["tendance"] = cl["trend"].lower()
+        cible = cl.get("targetSeasonYear")
+        sp = [x for x in (m.get("seasonRankings") or []) if cible and x.get("seasonYear") == cible
+              and isinstance(x.get("totalValue"), (int, float)) and not isinstance(x.get("totalValue"), bool)]
+        if sp:
+            ligne["saison_points"] = round(float(sp[0]["totalValue"]), 3)
+        if isinstance(cl.get("numberOfTeams"), int) and isinstance(cl.get("numberOfTeamsStillInPlaying"), int):
+            ligne["equipes"] = [cl["numberOfTeamsStillInPlaying"], cl["numberOfTeams"]]
+        out.append(ligne)
     out.sort(key=lambda x: x["rang"])
     if len({x["code"] for x in out}) != len(out) or len({x["rang"] for x in out}) != len(out):
         return []   # doublons : réponse incohérente, jamais devinée
@@ -894,6 +906,11 @@ def mettre_a_jour(ids: Optional[List[str]] = None, saison: Optional[int] = None,
     saison = saison or uefa.season_year_for(dt.date.today())
     maintenant = maintenant_iso()
     mettre_a_jour_coefficients(saison, dossier, maintenant)   # jamais bloquant, indépendant des listes de saison
+    try:   # classements mondiaux (FIFA, coefficients UEFA des clubs) de la page Équipes : jamais bloquant
+        import classements_mondiaux
+        classements_mondiaux.mettre_a_jour(saison, os.path.join(dossier, "classements"), maintenant)
+    except Exception as e:
+        print(f"[WARN] classements mondiaux non écrits : {type(e).__name__} : {e}")
     ctx = Contexte(saison, dossier, dossier_soirees)
     if not ctx.charger(avec_inscrits=complet):
         return 1

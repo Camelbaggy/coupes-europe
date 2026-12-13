@@ -1246,6 +1246,29 @@
     .eq-d > summary:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     .eq-c > .comp-row { border-top: 1px solid var(--border); border-bottom: none; }
     .eq-d.n2 > .eq-c > .comp-row .menu-ligne { padding-left: 28px; } .eq-d.n3 > .eq-c > .comp-row .menu-ligne { padding-left: 36px; }
+    .eq-seg, .cl-types { display: flex; gap: 4px; padding: 4px; margin: 0 0 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+    .eq-seg button, .cl-types button { flex: 1; min-height: 40px; border: none; border-radius: 9px; background: none; color: var(--text-muted); font: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .eq-seg button[aria-selected="true"], .cl-types button[aria-selected="true"] { background: var(--accent-ucl); color: #fff; }
+    .cl-types { background: none; border: none; padding: 0; }
+    .cl-types button { background: var(--bg-card); border: 1px solid var(--border); }
+    .cl-types button[aria-selected="true"] { border-color: var(--accent-ucl); }
+    .cl-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+    .cl-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 6px; border-radius: 999px; border: 1px solid var(--border); border-left: 4px solid var(--c-accent, var(--border));
+      background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent, var(--accent-ucl)) 14%, var(--bg-card)), var(--bg-card)); color: var(--text-main); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .cl-chip[aria-pressed="true"] { border-color: var(--c-accent, var(--accent-ucl)); box-shadow: 0 0 0 1px var(--c-accent, var(--accent-ucl)) inset; }
+    .cl-chip .eq-globe { width: 22px; height: 22px; }
+    .cl-rech { margin: 4px 0 10px; }
+    .cl-table td.cl-r { width: 34px; font-weight: 700; text-align: center; }
+    .cl-table td.cl-e { width: 30px; padding-left: 0; padding-right: 0; text-align: center; }
+    .cl-ev { font-size: 0.68rem; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+    .cl-ev.up { color: #22c55e; } .cl-ev.down { color: #f43f5e; }
+    .cl-table td.cl-p, .cl-table td.cl-s { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cl-table td.cl-p { font-weight: 700; }
+    .cl-table td.cl-s { color: var(--text-muted); font-size: 0.82rem; }
+    .cl-n { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .cl-n > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cl-logo { width: 22px; height: 22px; object-fit: contain; flex: none; }
+    .cl-sous { display: block; color: var(--text-muted); font-size: 0.72rem; margin-left: 30px; }
     .eq-fav { --c-accent: #facc15; border-left: 4px solid var(--c-accent); border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 16%, var(--bg-card)), var(--bg-card) 70%); }
     .eq-fav .comp-sec-h { gap: 8px; }
     .eq-fav-ic { flex: none; }
@@ -2555,7 +2578,8 @@
       const favs = favEq.map(k => eqParCle.get(k)).filter(Boolean);
       const reorg = favs.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEqEdit}" onclick="favEqEditer()">${favEqEdit ? 'Terminé' : 'Réorganiser'}</button>` : '';
       const ouvF = lsLire(OUV_EQ, {})['favoris'] !== false;
-      document.getElementById('page-aux').innerHTML = `<div class="comp-page eq-page"><h1>Équipes</h1>`
+      if (eqVue === 'classements') { renderClassements(); return; }
+      document.getElementById('page-aux').innerHTML = `<div class="comp-page eq-page"><h1>Équipes</h1>${eqSegHtml()}`
         + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
         + `<input type="search" id="eq-rech" placeholder="Rechercher une équipe" aria-label="Rechercher une équipe" autocomplete="off" enterkeyhint="search" value="${esc(rechEq)}" oninput="filtrerEquipes(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechEq(); }">`
         + `<button type="button" id="eq-rech-x" aria-label="Effacer la recherche" onclick="effacerRechEq()"${rechEq ? '' : ' hidden'}>✕</button></div>`
@@ -2609,6 +2633,7 @@
       const page = document.getElementById('page-aux');
       if (!eqListe) page.innerHTML = '<div class="comp-page"><h1>Équipes</h1><div class="empty-state" aria-busy="true">Chargement des équipes…</div></div>';
       favEq = lsLire(FAV_EQ, []); if (!Array.isArray(favEq)) favEq = [];
+      { const u = urlParams(); eqVue = u.vue === 'classements' ? 'classements' : 'equipes'; if (u.cl) clChoix = u.cl; }
       try { await Promise.all([clubIndex ? null : loadClubIndex(), chargerCoefficients(), nationIdx.size ? null : loadIntlRef()]); } catch (e) { console.warn('[équipes]', e); }
       if (vue !== 'equipes') return;
       construireEquipes();
@@ -2619,10 +2644,115 @@
       window.scrollTo(0, 0);
     }
 
+
+    // ===== CLASSEMENTS (page Équipes, 13/12/2026) =====
+    // Classements publiés tels quels par les sources (rangs, points, évolutions) : FIFA (sélections), coefficients UEFA (pays, clubs) et, quand
+    // un fichier est publié, leurs équivalents des autres confédérations (classements_mondiaux.py). Un classement sans fichier n'apparaît pas.
+    let eqVue = 'equipes', clChoix = null, clFiltre = '', clTout = false;
+    const clCache = {};
+    const CL_TYPES = [['nations', 'Sélections'], ['pays', 'Pays'], ['clubs', 'Clubs']];
+    const CLASSEMENTS = [
+      { id: 'fifa', type: 'nations', conf: null, titre: 'Classement mondial FIFA', court: 'Monde (FIFA)', fichier: 'clubs/classements/fifa.json', source: 'FIFA',
+        info: 'Classement mondial masculin de la FIFA (méthode « SUM » : points gagnés ou perdus à chaque match officiel selon l’enjeu et le classement de l’adversaire). Publié par la FIFA après chaque fenêtre internationale ; rangs, points et évolution tels quels.' },
+      { id: 'uefa-pays', type: 'pays', conf: 'UEFA', titre: 'Coefficients UEFA des pays', court: 'Europe (UEFA)', fichier: 'clubs/coefficients_pays.json', source: 'UEFA', liste: 'pays',
+        info: 'Coefficient UEFA des associations : somme des points moyens obtenus par les clubs du pays en coupes d’Europe sur les cinq dernières saisons. Il fixe le nombre de places de chaque championnat en coupes d’Europe. « Cette saison » = points de la saison en cours ; « en lice » = clubs encore qualifiés / clubs engagés.' },
+      { id: 'uefa-clubs', type: 'clubs', conf: 'UEFA', titre: 'Coefficients UEFA des clubs', court: 'Europe (UEFA)', fichier: 'clubs/classements/uefa_clubs.json', source: 'UEFA',
+        info: 'Coefficient UEFA des clubs : points obtenus en coupes d’Europe sur les cinq dernières saisons (ou 20 % du coefficient du pays, si c’est plus). Il sert au tirage au sort et à la répartition des têtes de série. Rangs et points tels que publiés par l’UEFA.' },
+    ];
+    async function clCharger(c) {
+      if (c.id in clCache) return clCache[c.id];
+      const f = await fetchJson(c.fichier);
+      const lignes = f && Array.isArray(c.liste ? f[c.liste] : f.lignes) ? (c.liste ? f[c.liste] : f.lignes).filter(l => l && Number.isInteger(l.rang)) : null;
+      clCache[c.id] = lignes && lignes.length ? { lignes, publication: f.publication || (f.maj || '').slice(0, 10), saison: f.saison } : null;
+      return clCache[c.id];
+    }
+    function eqSegHtml() {
+      return `<div class="eq-seg" role="tablist" aria-label="Affichage">${[['equipes', 'Équipes'], ['classements', 'Classements']].map(([v, l]) =>
+        `<button type="button" role="tab" aria-selected="${eqVue === v}" onclick="eqChoisirVue('${v}')">${l}</button>`).join('')}</div>`;
+    }
+    function eqSyncUrl() {
+      const u = new URL(location.href);
+      if (eqVue === 'classements') { u.searchParams.set('vue', 'classements'); if (clChoix) u.searchParams.set('cl', clChoix); else u.searchParams.delete('cl'); }
+      else { u.searchParams.delete('vue'); u.searchParams.delete('cl'); }
+      try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
+    }
+    function eqChoisirVue(v) {
+      if (eqVue === v) return;
+      eqVue = v; eqSyncUrl(); renderEquipes(); window.scrollTo(0, 0);
+      const b = document.querySelector('.eq-seg [aria-selected="true"]'); if (b) b.focus({ preventScroll: true });
+    }
+    async function renderClassements() {
+      const page = document.getElementById('page-aux');
+      const dispo = [];
+      await Promise.all(CLASSEMENTS.map(async c => { if (await clCharger(c)) dispo.push(c); }));
+      if (vue !== 'equipes' || eqVue !== 'classements') return;
+      const liste = CLASSEMENTS.filter(c => dispo.includes(c));
+      if (!liste.length) { page.innerHTML = `<div class="comp-page eq-page"><h1>Équipes</h1>${eqSegHtml()}<div class="empty-state">Classements indisponibles pour le moment.</div></div>`; return; }
+      let cur = liste.find(c => c.id === clChoix) || liste[0];
+      clChoix = cur.id; eqSyncUrl();
+      const types = CL_TYPES.filter(([t]) => liste.some(c => c.type === t));
+      const confs = liste.filter(c => c.type === cur.type);
+      const chip = (c) => {
+        const st = c.conf ? ` style="--c-accent:${(CONT_STYLE[c.conf] || CONT_STYLE['?'])[0]}"` : '';
+        return `<button type="button" class="cl-chip" aria-pressed="${c === cur}"${st} onclick="clChoisir('${c.id}')">${c.conf ? globe(c.conf).replace('width="34" height="34"', 'width="22" height="22"') : '🌍'}<span>${esc(c.court)}</span></button>`;
+      };
+      page.innerHTML = `<div class="comp-page eq-page cl-page"><h1>Équipes</h1>${eqSegHtml()}
+        <div class="cl-types" role="tablist" aria-label="Type de classement">${types.map(([t, l]) => `<button type="button" role="tab" aria-selected="${t === cur.type}" onclick="clType('${t}')">${l}</button>`).join('')}</div>
+        ${confs.length > 1 ? `<div class="cl-chips" data-noswipe>${confs.map(chip).join('')}</div>` : ''}
+        <div id="cl-tab"></div></div>`;
+      clDessiner();
+    }
+    function clType(t) { const c = CLASSEMENTS.find(x => x.type === t && clCache[x.id]); if (c) clChoisir(c.id); }
+    function clChoisir(id) { clChoix = id; clFiltre = ''; clTout = false; renderClassements(); }
+    function clLien(c, l, html) {
+      if (c.type === 'clubs') return hasClub(l.id) ? `<button type="button" class="club-link" onclick="openClub('${esc(l.id)}')">${html}</button>` : html;
+      const code = l.code;
+      return code && nationIdx.has(code) ? `<button type="button" class="club-link" onclick="openNation('${esc(code)}')">${html}</button>` : html;
+    }
+    function clEvol(l) {
+      if (Number.isInteger(l.rang_prec) && l.rang_prec !== l.rang) {
+        const d = l.rang_prec - l.rang;
+        return `<span class="cl-ev ${d > 0 ? 'up' : 'down'}" title="${d > 0 ? 'Gagne' : 'Perd'} ${Math.abs(d)} place${Math.abs(d) > 1 ? 's' : ''}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`;
+      }
+      if (l.tendance === 'up') return '<span class="cl-ev up" title="En progression">▲</span>';
+      if (l.tendance === 'down') return '<span class="cl-ev down" title="En recul">▼</span>';
+      return '<span class="cl-ev"></span>';
+    }
+    const clNum = (v, d) => (typeof v === 'number' ? v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) : '');
+    function clDessiner() {
+      const c = CLASSEMENTS.find(x => x.id === clChoix), d = c && clCache[c.id], el = document.getElementById('cl-tab');
+      if (!c || !d || !el) return;
+      const mots = normRech(clFiltre).split(' ').filter(Boolean);
+      const nomDe = (l) => (c.type !== 'clubs' && l.code && nationIdx.get(l.code) && nationIdx.get(l.code).nom) || l.nom;
+      const filtre = mots.length ? d.lignes.filter(l => { const n = normRech(nomDe(l) + ' ' + (l.code || '') + ' ' + (l.pays || '')).split(' '); return mots.every(m => n.some(x => x.startsWith(m))); }) : d.lignes;
+      const lim = mots.length || clTout ? filtre.length : Math.min(filtre.length, 50);
+      const dec = c.id === 'fifa' ? 2 : 3;
+      const extra = c.type === 'clubs' ? ['Saison', l => clNum(l.saison_points, dec)] : c.type === 'pays' ? ['Saison', l => clNum(l.saison_points, dec)] : null;
+      const img = (l) => c.type === 'clubs' && l.logo ? `<img class="cl-logo" src="${esc(l.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`
+        : flag({ flag: l.drapeau || ((nationIdx.get(l.code) || {}).drapeau) || '', country_name: nomDe(l) });
+      const sous = (l) => c.type === 'clubs' ? (l.drapeau ? flag({ flag: l.drapeau, country_name: l.pays }) : '')
+        : c.type === 'pays' && Array.isArray(l.equipes) ? `<small class="cl-sous">${l.equipes[0]}/${l.equipes[1]} en lice</small>` : '';
+      const lignes = filtre.slice(0, lim).map(l => `<tr${c.type !== 'clubs' && l.code === 'FRA' || c.type === 'clubs' && l.pays === 'FRA' ? ' class="is-fr-row"' : ''}>
+        <td class="cl-r">${l.rang}</td><td class="cl-e">${clEvol(l)}</td>
+        <td class="col-team">${clLien(c, l, `<span class="cl-n">${img(l)}<span>${esc(nomDe(l))}</span>${c.type === 'clubs' ? sous(l) : ''}</span>`)}${c.type === 'pays' ? sous(l) : ''}</td>
+        ${extra ? `<td class="cl-s">${extra[1](l)}</td>` : ''}<td class="cl-p">${clNum(l.points, dec)}</td></tr>`).join('');
+      const pub = d.publication ? `Publication du ${dateLongue(d.publication)}` : '';
+      el.innerHTML = `<div class="section-header"><h2 class="section-title">${esc(c.titre)} ${infoBtn(esc(c.info) + `<br><br>Source : ${esc(c.source)}${pub ? ' · ' + esc(pub.toLowerCase()) : ''}.`, 'À propos de ce classement')}</h2><span class="section-sub">${esc(pub)}</span></div>
+        <div class="comp-rech cl-rech" role="search"><input type="search" id="cl-rech" placeholder="Filtrer le classement" aria-label="Filtrer le classement" autocomplete="off" value="${esc(clFiltre)}" oninput="clFiltrer(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); clFiltrer(''); this.value=''; }"></div>
+        <div class="standings-card"><table class="standings-table cl-table"><thead><tr><th>#</th><th aria-label="Évolution"></th><th class="col-team">${c.type === 'clubs' ? 'Club' : c.type === 'pays' ? 'Pays' : 'Sélection'}</th>${extra ? `<th>${extra[0]}</th>` : ''}<th>Pts</th></tr></thead>
+        <tbody>${lignes || `<tr><td colspan="5" class="empty-state">Aucune ligne ne correspond.</td></tr>`}</tbody></table></div>
+        ${filtre.length > lim ? `<button type="button" class="pm-plus" onclick="clTout=true;clDessiner()">Afficher tout (${filtre.length})</button>` : ''}`;
+    }
+    function clFiltrer(q) {
+      clFiltre = q; const pos = document.getElementById('cl-rech'); const sel = pos ? pos.selectionStart : null;
+      clDessiner(); const i = document.getElementById('cl-rech'); if (i) { i.focus(); if (sel != null) i.setSelectionRange(sel, sel); }
+    }
+    // ===== CLASSEMENTS : fin =====
+
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
-      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'),
+      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), cl: p.get('cl'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'),
         soiree: [p.get('soiree'), h].find(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v)) || null };
     }
     function syncUrl() {
@@ -2817,7 +2947,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' }); return;
       }
       const u = new URL(location.href);
-      ['c', 'p', 'j', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      ['c', 'p', 'j', 'cl', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
       if (p !== 'matchs') u.searchParams.set('p', p);
       try { history.pushState({ nav: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
       route();
