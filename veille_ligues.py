@@ -46,7 +46,7 @@ WF_INTERNATIONALES = "collecte_internationales.yml"
 ETAT_INTERNATIONALES = "etat_internationales.json"
 WF_COUPES_NATIONALES = "collecte_coupes_nationales.yml"
 ETAT_COUPES_NATIONALES = "etat_coupes_nationales.json"
-COUPES_NATIONALES = ["cdf", "tdc"]
+COUPES_NATIONALES = ["cdf", "tdc", "fac", "dfb", "cit", "cdr"]
 API = "https://api.github.com"
 
 try:
@@ -136,21 +136,37 @@ def lancer(repo: str, wf: str, inputs: Dict[str, str]) -> bool:
 
 def matchs_espn(jour: str, lgs: Optional[List[str]] = None) -> Optional[List[Dict[str, Any]]]:
     import ligues
+    cibles = lgs or ligues.PRINCIPAUX
     if any(k in COUPES_NATIONALES for k in lgs or []):
         import coupes_nationales
-        coupes_nationales.enregistrer()
-    out, vus = [], set()
+        coupes_nationales.enregistrer([k for k in (lgs or []) if k in COUPES_NATIONALES])
+    out, vus, nb_ok = [], set(), 0
     veille = (dt.date.fromisoformat(jour) - dt.timedelta(days=1)).isoformat()
-    for lg in lgs or ligues.PRINCIPAUX:
+    for lg in cibles:
+        evs_lg: List[Dict[str, Any]] = []
+        lg_ok = True
         for j in (veille, jour):
             evs, st = ligues.scoreboard(lg, j)
             if st != "ok":
-                return None
-            for ev in evs:
-                m = ligues.match_de_base(lg, ev)
-                if m["date"] == jour and m["espn_id"] not in vus:
-                    vus.add(m["espn_id"])
-                    out.append(m)
+                if len(cibles) == 1:
+                    return None
+                print(f"[WARN] veille : {lg} {j} illisible")
+                lg_ok = False
+                break
+            evs_lg.extend(evs)
+        if not lg_ok:
+            continue
+        nb_ok += 1
+        for ev in evs_lg:
+            if lg in COUPES_NATIONALES and not coupes_nationales.tour_inclus(lg, coupes_nationales.slug_tour(ev)):
+                continue
+            m = ligues.match_de_base(lg, ev)
+            mid = m.get("espn_id") or m.get("fm_id") or m.get("match_id")
+            if m["date"] == jour and mid and mid not in vus:
+                vus.add(mid)
+                out.append(m)
+    if nb_ok == 0:
+        return None
     return out
 
 

@@ -28,14 +28,27 @@ import ligues
 import ratings
 
 _SAISONS: Dict[str, Any] = {}      # ligue -> matchs de la saison (ligues.saison), lus une fois par processus
-_CLUBS: Dict[str, Any] = {}        # ligue -> {id ESPN brut: ligne du classement ESPN actuel} (noms, logos)
+_CLUBS: Dict[str, Any] = {}        # ligue -> {id brut (ESPN/FotMob): ligne du classement actuel} (noms, logos)
+
+
+def _mid(m: Dict[str, Any]) -> str:
+    """Extrait l'identifiant brut (sans préfixe `espn-` / `fm-`) d'un match ESPN ou FotMob."""
+    brut = str(m.get("espn_id") or m.get("fm_id") or "").strip()
+    if brut:
+        return brut
+    return str(m.get("id") or m.get("match_id") or "").strip().split("-", 1)[-1]
 
 
 def matchs_saison(lg: str, annee: int) -> Optional[List[Dict[str, Any]]]:
     if lg not in _SAISONS:
-        rows, _ = ligues.classement(lg)
-        _CLUBS[lg] = {r["team_id"].replace("espn-", ""): r for r in rows}
-        _SAISONS[lg] = ligues.saison(lg, annee, {c: [] for c in _CLUBS[lg]}) if rows else None
+        rows, poules, _ = ligues.classement_complet(lg)
+        clubs: Dict[str, Dict[str, Any]] = {}
+        for r in list(rows or []) + [x for p in (poules or []) for x in (p.get("rows") or [])]:
+            cid = str(r.get("team_id") or "").split("-", 1)[-1]
+            if cid and cid not in clubs:
+                clubs[cid] = r
+        _CLUBS[lg] = clubs
+        _SAISONS[lg] = ligues.saison(lg, annee, {c: [] for c in _CLUBS[lg]}) if _CLUBS[lg] else None
     return _SAISONS[lg]
 
 
@@ -61,9 +74,13 @@ def statut_jour(bilan: Dict[str, Any]) -> str:
 
 
 def fichier_etat(lgs: List[str]) -> str:
-    """etat_championnats.json (championnats principaux, lu par la notification) ; etat_secondaires.json si TOUS les championnats
-    demandés sont secondaires (collecte séparée, jamais notifiée ni alertée)."""
-    return ligues.FAMILLES["secondaires"]["etat"] if lgs and all(ligues.famille(l) == "secondaires" for l in lgs) else ETAT
+    """Retourne le fichier d'état de la famille commune à `lgs` (etat_championnats.json, etat_secondaires.json,
+    etat_ameriques.json, etat_monde.json) ; `ETAT` par défaut si vide ou multi-familles."""
+    if lgs:
+        fams = {ligues.famille(l) for l in lgs}
+        if len(fams) == 1:
+            return ligues.FAMILLES[next(iter(fams))]["etat"]
+    return ETAT
 
 
 def ecrire_saisons(donnees: str, lgs: List[str], jour: str) -> None:
@@ -156,11 +173,17 @@ def ecrire_si_change(chemin: str, obj: Any) -> bool:
 
 # Championnats sans source de journées (pas de page Wikipédia exploitable, décision du propriétaire du 26/11/2026) : numéro
 # déduit du calendrier ESPN (journees_ordre.py ; mesuré : 0 erreur sur 850 matchs joués, 2 sur 1 634 à venir, matchs reportés)
-JOURNEES_DEDUITES = {"por", "ned", "bel", "gre"}
+JOURNEES_DEDUITES = {
+    "por", "ned", "bel", "gre",
+    "eng2", "bl2", "sb", "ll2",
+    "bra", "arg", "col", "ecu", "uru",
+    "mex", "mls", "crc", "hon", "gua",
+    "rsa", "ksa", "jpn",
+}
 
 
 def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[str, Any]:
-    """Journées de la saison (cache relu ; Wikipédia relu une fois par jour au plus) et programme des matchs à venir
+    """Journées de la saison (cache relu ; Wikipédia ou FotMob relu une fois par jour au plus) et programme des matchs à venir
     (`programme.json`, une fois par jour au plus, indépendamment des journées). Jamais bloquant."""
     chemin = os.path.join(dossier, "journees.json")
     cache = _lire(chemin) or {}
@@ -173,8 +196,31 @@ def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[
         clubs = ligues.equipes(lg)
         ms = ligues.saison(lg, annee, clubs)
         if not ms:
-            print(f"[WARN] {lg} : calendrier ESPN de la saison illisible ; journées et programme inchangés")
+            src_nom = "FotMob" if ligues.est_fotmob(lg) else "ESPN"
+            print(f"[WARN] {lg} : calendrier {src_nom} de la saison illisible ; journées et programme inchangés")
             return cache
+        if ligues.est_fotmob(lg):
+            now = datetime.now(timezone.utc)
+            maj = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+            jr = {_mid(m): int(m["journee"]) for m in ms if m.get("journee")}
+            if any(type(m.get("journee")) is not int for m in ms):
+                ded, _ = journees_ordre.calculer(ms)
+                jr = {**ded, **jr}
+            prog = ligues.programme(lg, ms, jr, now)
+            prog["maj"] = maj
+            ecrire_si_change(os.path.join(dossier, "programme.json"), prog)
+            print(f"[PROGRAMME] {lg} : {len(prog['matchs'])} match(s) à venir, "
+                  f"{sum(1 for x in prog['matchs'] if x.get('journee'))} avec journée")
+            res = {
+                "journees": jr,
+                "anomalies": [],
+                "source": "FotMob",
+                "maj": maj,
+                "calendrier": {_mid(m): m["date_utc"] for m in ms},
+            }
+            ecrire_si_change(chemin, res)
+            print(f"[JOURNÉES] {lg} : {len(res['journees'])}/{len(ms)} match(s) avec journée (FotMob)")
+            return res
         res = journees_wiki.calculer(lg, annee, ms, clubs, cache) if besoin_jr else {"erreur": True, "deja_lues": True}
         if lg in JOURNEES_DEDUITES and res.get("erreur") and not res.get("deja_lues"):
             # page Wikipédia illisible ou incohérente (Pays-Bas) : la déduction ne dépend pas d'elle. Journées Wikipédia du cache gardées
@@ -204,19 +250,19 @@ def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[
         if res.get("erreur"):
             print(f"[WARN] {lg} : journées Wikipédia non mises à jour : {res.get('anomalies', [])[:3]}")
             return cache
-        res["calendrier"] = {m["espn_id"]: m["date_utc"] for m in ms}
+        res["calendrier"] = {_mid(m): m["date_utc"] for m in ms}
         ecrire_si_change(chemin, res)
         print(f"[JOURNÉES] {lg} : {len(res['journees'])}/{len(ms)} match(s) avec journée ; "
               f"{len(res['anomalies'])} anomalie(s) : {res['anomalies'][:2]}")
         return res
     except Exception as e:   # la journée est un complément : rien ne doit arrêter la collecte
-        print(f"[WARN] {lg} : journées Wikipédia en erreur : {e}")
+        print(f"[WARN] {lg} : journées en erreur : {e}")
         return cache
 
 
 def classement_valable(jour: str, calendrier: Dict[str, str], maintenant: datetime) -> bool:
-    """Le classement ESPN ACTUEL décrit-il l'état à l'issue du jour `jour` ? Oui tant qu'aucun match du championnat
-    postérieur à ce jour n'a commencé (calendrier ESPN de la saison) ; sans calendrier : avant 10 h UTC le lendemain."""
+    """Le classement actuel décrit-il l'état à l'issue du jour `jour` ? Oui tant qu'aucun match du championnat
+    postérieur à ce jour n'a commencé (calendrier de la saison) ; sans calendrier : avant 10 h UTC le lendemain."""
     fin = datetime.fromisoformat(jour + "T00:00:00+00:00") + timedelta(days=1)
     suivants = sorted(d for d in calendrier.values() if d and d >= fin.strftime("%Y-%m-%dT%H:%M"))
     if suivants:
@@ -234,12 +280,16 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
         dossier = os.path.join(donnees, "championnats", lg, libelle_saison(annee, lg))
         chemin = os.path.join(dossier, f"{jour}.json")
         precedent = _lire(chemin) or {}
-        deja = {m["espn_id"]: m for m in ((precedent.get("competitions") or {}).get(lg) or {}).get("matches", [])
-                if m.get("finished") and m.get("players") and not m.get("detail_manquant")}
+        deja = {
+            _mid(m): m
+            for m in ((precedent.get("competitions") or {}).get(lg) or {}).get("matches", [])
+            if m.get("finished") and not m.get("detail_manquant") and not m.get("en_attente")
+            and (bool(m.get("players")) or (ligues.est_fotmob(lg) and bool(m.get("source"))))
+        }
         jr = journees_saison(lg, annee, dossier, avec_wiki)
         journees = jr.get("journees") or {}
 
-        # Matchs du jour (heure de Paris) : jours ESPN de la veille et du jour
+        # Matchs du jour (heure de Paris) : jours de la veille et du jour
         veille = (date.fromisoformat(jour) - timedelta(days=1)).isoformat()
         vus, matchs, incomplet, nouveaux = set(), [], False, 0
         for j in (veille, jour):
@@ -247,12 +297,13 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
             incomplet |= st != "ok"
             for ev in evs:
                 m = ligues.match_de_base(lg, ev)
-                if m["date"] != jour or m["espn_id"] in vus:
+                mid = _mid(m)
+                if m["date"] != jour or not mid or mid in vus:
                     continue
-                vus.add(m["espn_id"])
+                vus.add(mid)
                 coup = ligues._dt(m.get("date_utc", ""))
-                if m["espn_id"] in deja:
-                    m = deja[m["espn_id"]]
+                if mid in deja:
+                    m = deja[mid]
                 elif m["finished"] and coup and maintenant < coup + timedelta(minutes=DELAI_APRES_COUP_MIN):
                     # Fini depuis trop peu : Opta complète encore ses statistiques ; collecté au passage suivant
                     m["en_attente"] = True
@@ -264,13 +315,14 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
                     if r != "ok":
                         m["detail_manquant"] = True
                         incomplet = True
-                n = journees.get(m["espn_id"])
+                n = journees.get(_mid(m)) or m.get("journee")
                 m.pop("matchday", None)
                 m.update({"matchday": f"Journée {n}" if n else "", "matchday_short": f"J{n}" if n else "",
                           "journee": n, "round": {"name": f"Journée {n}" if n else "", "type": "LEAGUE"}})
                 matchs.append(m)
         if incomplet and not matchs and precedent:
-            print(f"[WARN] {lg} {jour} : ESPN illisible ; fichier précédent conservé")
+            src_nom = "FotMob" if ligues.est_fotmob(lg) else "ESPN"
+            print(f"[WARN] {lg} {jour} : {src_nom} illisible ; fichier précédent conservé")
             ancien = next((l for l in (_lire(os.path.join(dossier, "index.json")) or []) if l.get("date") == jour), {})
             bilan[lg] = {"statut": "partiel", "matchs": ancien.get("matchs", 0), "termines": ancien.get("termines", 0)}
             continue
@@ -311,8 +363,12 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
             "incomplet": incomplet, **({"standings_poules": poules} if poules else {}),
             **({"standings_at": calc_at} if calc_at else {}),
         }
+        if ligues.est_fotmob(lg):
+            sortie_source = "FotMob (Opta)" if (any(m.get("source") == "FotMob (Opta)" for m in matchs) or not ligues.flux_reduit(lg)) else "FotMob"
+        else:
+            sortie_source = ligues.SOURCE + " ; journées : Wikipédia"
         sortie = {"last_updated": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "target_dates": [jour],
-                  "source": ligues.SOURCE + " ; journées : Wikipédia", "saison": libelle_saison(annee, lg),
+                  "source": sortie_source, "saison": libelle_saison(annee, lg),
                   "competitions": {lg: comp}}
         if reconstituee or precedent.get("reconstituee"):
             sortie["reconstituee"] = True
@@ -336,7 +392,13 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
               f"{nouveaux} nouveau(x), classement {source}, fichier {'écrit' if ecrit else 'inchangé'}")
         if avec_stats:
             stats_saison(lg, dossier)
-    print(f"[INFO] {ligues.REQUETES['n']} requête(s) ESPN, {ligues.REQUETES['erreurs']} en erreur")
+    try:
+        import enrichir_matchs
+        fm_n = enrichir_matchs.REQUETES["fm"] + enrichir_matchs.REQUETES["ltc"]
+        print(f"[INFO] {ligues.REQUETES['n']} requête(s) ESPN ({ligues.REQUETES['erreurs']} en erreur), "
+              f"{fm_n} requête(s) FotMob ({enrichir_matchs.REQUETES['erreurs']} en erreur)")
+    except Exception:
+        print(f"[INFO] {ligues.REQUETES['n']} requête(s) ESPN, {ligues.REQUETES['erreurs']} en erreur")
     return bilan
 
 

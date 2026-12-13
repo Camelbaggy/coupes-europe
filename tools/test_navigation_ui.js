@@ -60,41 +60,42 @@ const { chromium, devices } = require('playwright');
   await page.screenshot({ path: `${out}/01-matchs.png` });
   ok(await debord() <= 0, 'accueil : pas de débordement horizontal');
 
-  // ----- 2. Compétitions : page, sections, ordre
+  // ----- 2. Compétitions : page, sections par confédération, ordre
   await page.click('#bnav a[data-nav="competitions"]'); await page.waitForSelector('.comp-page'); await attente();
   let e = await etat();
   ok(e.vue === 'competitions' && e.actif === 'competitions' && e.url === '?p=competitions' && !e.feuille, 'barre -> Compétitions : ' + JSON.stringify(e));
   const secs = await page.$$eval('.comp-sec', s => s.map(x => x.dataset.sec).join(','));
-  ok(secs === 'clubs,championnats,nations', 'sections (sans Favoris au départ) : ' + secs);
-  ok(await ordre('clubs') === 'ucl,uel,uecl,cdmc,ci' && await ordre('nations') === 'cdm,euro,ldn', 'clubs : ucl,uel,uecl,cdmc,ci ; nations : cdm,euro,ldn');
-  const REPLI = 'pl,sa,liga,bl,fl1,por,bel,ned,tur,gre,nor,aut,fl2,cdf,tdc';
-  ok(await ordre('championnats') === REPLI, 'championnats (repli UEFA du 11/12/2026, fichier absent) : ' + await ordre('championnats'));
-  const info = await page.$('#cs-c-championnats'); void info;
-  ok(await page.$eval('.comp-sec[data-sec="championnats"] .info-btn', b => b.getAttribute('aria-label') === 'Ordre des championnats'), 'info-bulle de l\'ordre présente');
-  await page.click('.comp-sec[data-sec="championnats"] .info-btn'); await attente(250);
+  ok(secs === 'monde,uefa,conmebol,concacaf,caf,afc,ofc', 'sections (7 confédérations sans Favoris au départ) : ' + secs);
+  ok(await ordre('monde') === 'cdm,cdmc,ci', 'monde : cdm,cdmc,ci');
+  const REPLI_UEFA = 'ucl,uel,uecl,euro,ldn,pl,sa,liga,bl,fl1,fl2,cdf,tdc,por,bel,ned,tur,gre,nor,aut,eng2,sb,ll2,bl2,fac,cit,cdr,dfb';
+  ok(await ordre('uefa') === REPLI_UEFA, 'UEFA (repli UEFA du 11/12/2026, fichier absent) : ' + await ordre('uefa'));
+  ok(await page.getAttribute('#cs-h-monde', 'aria-expanded') === 'true' && await page.getAttribute('#cs-h-uefa', 'aria-expanded') === 'true', 'Mondial et UEFA ouverts par défaut');
+  ok(await page.getAttribute('#cs-h-conmebol', 'aria-expanded') === 'false' && await page.getAttribute('#cs-h-ofc', 'aria-expanded') === 'false', 'autres confédérations repliées par défaut');
+  ok(await page.$eval('.comp-sec[data-sec="uefa"] .info-btn', b => b.getAttribute('aria-label') === 'Ordre des championnats'), 'info-bulle de l\'ordre présente');
+  await page.click('.comp-sec[data-sec="uefa"] .info-btn'); await attente(250);
   ok(/coefficient UEFA des pays.*relevé le 11 décembre 2026/.test(await page.$eval('#info-pop', e => e.textContent)), 'info-bulle (repli) : ' + (await page.$eval('#info-pop', e => e.textContent)).slice(0, 90));
   await page.keyboard.press('Escape');
-  const ligne = await page.$eval('#cs-c-championnats .menu-ligne[data-k="fl1"]', e => e.textContent.replace(/\s+/g, ' ').trim());
-  ok(/Ligue 1/.test(ligne) && await page.$('#cs-c-championnats .menu-ligne[data-k="fl1"] img.flag') !== null, 'ligne Ligue 1 : drapeau + nom + sous-titre (' + ligne + ')');
+  const ligne = await page.$eval('#cs-c-uefa .menu-ligne[data-k="fl1"]', e => e.textContent.replace(/\s+/g, ' ').trim());
+  ok(/Ligue 1/.test(ligne) && await page.$('#cs-c-uefa .menu-ligne[data-k="fl1"] img.flag') !== null, 'ligne Ligue 1 : drapeau + nom + sous-titre (' + ligne + ')');
   // sections repliables, état mémorisé
-  await page.click('#cs-h-nations'); await attente(200);
-  ok(await page.getAttribute('#cs-h-nations', 'aria-expanded') === 'false' && await page.isHidden('#cs-c-nations'), 'section repliée (aria-expanded=false)');
+  await page.click('#cs-h-conmebol'); await attente(200);
+  ok(await page.getAttribute('#cs-h-conmebol', 'aria-expanded') === 'true' && !(await page.isHidden('#cs-c-conmebol')), 'section dépliée (aria-expanded=true)');
   await page.reload(); await page.waitForSelector('.comp-page'); await attente(500);
-  ok(await page.getAttribute('#cs-h-nations', 'aria-expanded') === 'false', 'état des sections mémorisé après rechargement');
-  await page.click('#cs-h-nations'); await attente(200);
+  ok(await page.getAttribute('#cs-h-conmebol', 'aria-expanded') === 'true', 'état des sections mémorisé après rechargement');
+  await page.click('#cs-h-conmebol'); await attente(200);
   await page.screenshot({ path: `${out}/02-competitions.png`, fullPage: true });
   ok(await debord() <= 0, 'Compétitions : pas de débordement horizontal');
 
   // ----- 3. Étoiles et favoris
-  const etoile = (k) => page.$(`#cs-c-championnats .star[data-star="${k}"], #cs-c-clubs .star[data-star="${k}"], #cs-c-nations .star[data-star="${k}"]`);
+  const etoile = (k) => page.$(`.comp-sec:not([data-sec="favoris"]) .star[data-star="${k}"]`);
   const s0 = await etoile('ucl');
   ok(await s0.getAttribute('aria-pressed') === 'false' && /Ajouter Ligue des Champions aux favoris/.test(await s0.getAttribute('aria-label')), 'étoile : vide, aria-pressed=false, « Ajouter … aux favoris »');
-  const bb = await s0.boundingBox(), lb = await (await page.$('#cs-c-clubs .menu-ligne[data-k="ucl"]')).boundingBox();
+  const bb = await s0.boundingBox(), lb = await (await page.$('#cs-c-uefa .menu-ligne[data-k="ucl"]')).boundingBox();
   ok(bb.width >= 44 && bb.height >= 44 && bb.x > lb.x + lb.width - 2, `étoile : 44 px, à droite de la ligne (${bb.width}x${bb.height})`);
   await s0.click(); await attente(300);
   e = await etat();
   ok(!e.feuille && e.url === '?p=competitions', 'toucher l\'étoile n\'ouvre pas la compétition');
-  ok(await page.$$eval('.comp-sec', s => s.map(x => x.dataset.sec).join(',')) === 'favoris,clubs,championnats,nations' && await ordre('favoris') === 'ucl', 'Favoris apparaît (en premier) avec la LDC');
+  ok(await page.$$eval('.comp-sec', s => s.map(x => x.dataset.sec).join(',')) === 'favoris,monde,uefa,conmebol,concacaf,caf,afc,ofc' && await ordre('favoris') === 'ucl', 'Favoris apparaît (en premier) avec la LDC');
   const s1 = await etoile('ucl');
   ok(await s1.getAttribute('aria-pressed') === 'true' && /Retirer Ligue des Champions des favoris/.test(await s1.getAttribute('aria-label')) && await s1.evaluate(x => x.classList.contains('on') && getComputedStyle(x).color === 'rgb(251, 191, 36)'), 'étoile pleine jaune, « Retirer … des favoris »');
   ok(await page.$('.fav-reorg') === null, 'un seul favori : pas de bouton Réorganiser');
@@ -131,9 +132,9 @@ const { chromium, devices } = require('playwright');
   const rangs = { ENG: 1, ITA: 2, NOR: 3, AUT: 4, ESP: 5, GER: 6, POR: 7, BEL: 8, NED: 9, TUR: 10, GRE: 11, FRA: 12 };
   await pf.route('**/clubs/coefficients_pays.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ source: 'UEFA', maj: '2026-12-11T10:00:00Z', saison: 2027, pays: Object.entries(rangs).map(([code, rang]) => ({ code, nom: code, rang, points: 100 - rang })) }) }));
   await pf.goto(`${base}/?p=competitions&${q}`); await pf.waitForSelector('.comp-page'); await pf.waitForTimeout(600);
-  const ordF = await pf.$$eval('#cs-c-championnats .menu-ligne', x => x.map(y => y.dataset.k).join(','));
-  ok(ordF === 'pl,sa,nor,aut,liga,bl,por,bel,ned,tur,gre,fl1,fl2,cdf,tdc', 'ordre d\'après clubs/coefficients_pays.json, L2 / CdF / TdC en bas : ' + ordF);
-  await pf.click('.comp-sec[data-sec="championnats"] .info-btn'); await pf.waitForTimeout(250);
+  const ordF = await pf.$$eval('#cs-c-uefa .menu-ligne', x => x.map(y => y.dataset.k).join(','));
+  ok(ordF === 'ucl,uel,uecl,euro,ldn,pl,sa,liga,bl,fl1,fl2,cdf,tdc,nor,aut,por,bel,ned,tur,gre,eng2,sb,ll2,bl2,fac,cit,cdr,dfb', 'ordre d\'après clubs/coefficients_pays.json : ' + ordF);
+  await pf.click('.comp-sec[data-sec="uefa"] .info-btn'); await pf.waitForTimeout(250);
   ok(/mis à jour le 11 décembre 2026/.test(await pf.$eval('#info-pop', x => x.textContent)), 'info-bulle (fichier) : date de mise à jour');
   await ctxF.close();
   // fichier incomplet = repli entier (jamais un mélange)
@@ -141,14 +142,14 @@ const { chromium, devices } = require('playwright');
   const pi = await ctxI.newPage();
   await pi.route('**/clubs/coefficients_pays.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ pays: [{ code: 'FRA', rang: 1 }] }) }));
   await pi.goto(`${base}/?p=competitions&${q}`); await pi.waitForSelector('.comp-page'); await pi.waitForTimeout(600);
-  ok(await pi.$$eval('#cs-c-championnats .menu-ligne', x => x.map(y => y.dataset.k).join(',')) === REPLI, 'fichier incomplet : repli codé');
+  ok(await pi.$$eval('#cs-c-uefa .menu-ligne', x => x.map(y => y.dataset.k).join(',')) === REPLI_UEFA, 'fichier incomplet : repli codé');
   await ctxI.close();
 
   // ----- 5. Stockage corrompu / valeurs inconnues
   const pc = await nouvelle(() => { try { localStorage.setItem('favoris-competitions', 'xx{'); localStorage.setItem('competitions-sections-ouvertes', '[[['); } catch (e) { /* */ } });
   await pc.goto(`${base}/?p=competitions&${q}`); await pc.waitForSelector('.comp-page'); await pc.waitForTimeout(500);
-  ok(await pc.$$eval('.comp-sec', s => s.map(x => x.dataset.sec).join(',')) === 'clubs,championnats,nations', 'stockage corrompu : page normale, sans Favoris');
-  await pc.click('#cs-c-clubs .star[data-star="uel"]'); await pc.waitForTimeout(300);
+  ok(await pc.$$eval('.comp-sec', s => s.map(x => x.dataset.sec).join(',')) === 'monde,uefa,conmebol,concacaf,caf,afc,ofc', 'stockage corrompu : page normale, sans Favoris');
+  await pc.click('#cs-c-uefa .star[data-star="uel"]'); await pc.waitForTimeout(300);
   ok(await pc.$$eval('#cs-c-favoris .menu-ligne', x => x.map(y => y.dataset.k).join(',')) === 'uel', 'stockage corrompu : un favori s\'ajoute quand même');
   await pc.context().close();
   const pu = await nouvelle(() => { try { localStorage.setItem('favoris-competitions', '["zzz","fl1","fl1",42,"cdf"]'); } catch (e) { /* */ } });
@@ -157,11 +158,11 @@ const { chromium, devices } = require('playwright');
   await pu.context().close();
 
   // ----- 6. Feuille d'une compétition depuis Compétitions
-  await page.click('#cs-c-championnats .menu-ligne[data-k="fl1"]'); await page.waitForSelector(OUVERT); await attente(900);
+  await page.click('#cs-c-uefa .menu-ligne[data-k="fl1"]'); await page.waitForSelector(OUVERT); await attente(900);
   e = await etat();
   ok(e.feuille && e.vue === 'competitions' && e.actif === 'competitions' && e.url.startsWith('?c=fl1'), 'ouverture : feuille Ligue 1, fond = Compétitions, onglet actif = Compétitions (' + JSON.stringify(e) + ')');
   ok(/Ligue 1/.test(await page.textContent('#comp-titre')) && await page.$('#comp-titre img.flag') !== null, 'en-tête : drapeau + nom complet (' + (await page.textContent('#comp-titre')).trim() + ')');
-  ok(await page.$('#tabs-bar') === null && await page.$('#ligue-nav') !== null, 'plus d\'onglets de compétitions ; barre Cette saison / Saisons passées dans la feuille');
+  ok(await page.$('#tabs-bar') === null && await page.$('#comp-tabs') !== null, 'plus d\'onglets de compétitions ; barre #comp-tabs dans la feuille');
   const sz = await page.$eval('#comp-sheet', x => { const r = x.getBoundingClientRect(); return { h: r.height, bas: r.bottom, vh: innerHeight }; });
   ok(sz.h > 700 && Math.abs(sz.bas - sz.vh) < 1 && await page.evaluate(() => document.body.style.overflow === 'hidden'), `feuille plein écran (h ${Math.round(sz.h)}), défilement de la page verrouillé`);
   ok(await page.$eval('#comp-sheet', x => getComputedStyle(x).zIndex > 0 || true) && await page.evaluate(() => Number(document.getElementById('comp-modal').style.zIndex) > 40), 'feuille au-dessus de la barre du bas (z-index)');
@@ -172,25 +173,25 @@ const { chromium, devices } = require('playwright');
   e = await etat();
   ok(!e.feuille && e.url === '?p=competitions' && e.actif === 'competitions', '✕ : feuille fermée, URL ?p=competitions : ' + JSON.stringify(e));
   // défilement conservé
-  await page.evaluate(() => window.scrollTo(0, 400)); await attente(200);
+  await page.$eval('#cs-c-uefa .menu-ligne[data-k="eng2"]', el => el.scrollIntoView({ block: 'center' })); await attente(200);
   const y0 = await page.evaluate(() => scrollY);
-  await page.click('#cs-c-championnats .menu-ligne[data-k="liga"]'); await page.waitForSelector(OUVERT); await attente(700);
+  await page.click('#cs-c-uefa .menu-ligne[data-k="eng2"]'); await page.waitForSelector(OUVERT); await attente(700);
   await page.keyboard.press('Escape'); await page.waitForFunction(() => !feuilleOuverte()); await attente(300);
   ok(Math.abs(await page.evaluate(() => scrollY) - y0) <= 2 && y0 > 100, `Échap : feuille fermée, défilement de la page conservé (${y0})`);
   // glissement vers le bas (vrais TouchEvent)
-  await page.click('#cs-c-clubs .menu-ligne[data-k="ucl"]'); await page.waitForSelector(OUVERT); await attente(900);
+  await page.click('#cs-c-uefa .menu-ligne[data-k="ucl"]'); await page.waitForSelector(OUVERT); await attente(900);
   ok(/Champions/.test(await page.textContent('#comp-titre')), 'LDC ouverte : ' + (await page.textContent('#comp-titre')).trim());
   await swipeBas(page, 120); await attente(700);
   await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {});
   ok(!(await etat()).feuille, 'glissement vers le bas (120 px sur 800 : > 25 %) : feuille fermée');
   // petit glissement : revient en place
-  await page.click('#cs-c-clubs .menu-ligne[data-k="ucl"]'); await page.waitForSelector(OUVERT); await attente(800);
+  await page.click('#cs-c-uefa .menu-ligne[data-k="ucl"]'); await page.waitForSelector(OUVERT); await attente(800);
   await swipeBas(page, 40); await attente(600);
   ok((await etat()).feuille && await page.$eval('#comp-sheet', x => x.style.transform === '' || x.style.transform === 'none'), 'petit glissement (40 px) : la feuille revient en place');
   await swipeBas(page, 400); await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {});
   ok(!(await etat()).feuille, 'grand glissement : feuille fermée');
   // retour arrière
-  await page.click('#cs-c-championnats .menu-ligne[data-k="sa"]'); await page.waitForSelector(OUVERT); await attente(700);
+  await page.click('#cs-c-uefa .menu-ligne[data-k="sa"]'); await page.waitForSelector(OUVERT); await attente(700);
   await page.goBack(); await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {}); await attente(300);
   e = await etat();
   ok(!e.feuille && e.vue === 'competitions' && e.url === '?p=competitions', 'retour arrière : ferme la feuille, reste sur Compétitions : ' + JSON.stringify(e));
@@ -199,7 +200,7 @@ const { chromium, devices } = require('playwright');
   await page.goBack(); await attente(400);
 
   // ----- 7. Fiche de match ouverte depuis la feuille, puis fermée : la feuille reste
-  await page.click('#cs-c-clubs .menu-ligne[data-k="ucl"]'); await page.waitForSelector(OUVERT); await attente(1200);
+  await page.click('#cs-c-uefa .menu-ligne[data-k="ucl"]'); await page.waitForSelector(OUVERT); await attente(1200);
   const tuile = await page.$('#comp-body .match-tile');
   if (tuile) {
     await tuile.click(); await page.waitForSelector('#match-modal.open', { timeout: 10000 }); await attente(500);
@@ -250,17 +251,17 @@ const { chromium, devices } = require('playwright');
 
   // ----- 10. Équipes / Joueurs
   await aller('', '#mj-liste .mj-comp');
-  await page.click('#bnav a[data-nav="equipes"]'); await attente(400);
+  await page.click('#bnav a[data-nav="equipes"]'); await attente(700);
   e = await etat();
-  ok(e.vue === 'equipes' && e.actif === 'equipes' && e.url === '?p=equipes' && /Bientôt disponible/.test(await page.textContent('#page-aux')), 'Équipes : « Bientôt disponible » (' + JSON.stringify(e) + ')');
-  await page.click('#bnav a[data-nav="joueurs"]'); await attente(400);
-  ok((await etat()).actif === 'joueurs' && /Bientôt disponible/.test(await page.textContent('#page-aux')), 'Joueurs : « Bientôt disponible »');
+  ok(e.vue === 'equipes' && e.actif === 'equipes' && e.url === '?p=equipes' && /Équipes/.test(await page.textContent('#page-aux')), 'Équipes affiché (' + JSON.stringify(e) + ')');
+  await page.click('#bnav a[data-nav="joueurs"]'); await attente(700);
+  ok((await etat()).actif === 'joueurs' && /Joueurs/.test(await page.textContent('#page-aux')), 'Joueurs affiché');
   await page.screenshot({ path: `${out}/07-joueurs.png` });
   await page.goBack(); await attente(400);
   ok((await etat()).vue === 'equipes', 'retour arrière : Équipes');
   await page.goBack(); await attente(500);
   ok((await etat()).vue === 'accueil' && (await etat()).actif === 'matchs', 'retour arrière : Matchs');
-  await aller('p=equipes', '.bientot');
+  await aller('p=equipes', '#page-aux h1');
   ok((await etat()).actif === 'equipes', 'URL directe ?p=equipes');
   ok(await debord() <= 0, 'pas de débordement horizontal');
 

@@ -500,7 +500,7 @@ def _test() -> None:
     assert publies_coupes_nationales(J, cn(cdf=cc(["round-of-64"], True), tdc=cc([], None, edition="2026")), f_cn) == {"cdf": 4, "tdc": 4}
     assert vus_cn == [DEPOT_DONNEES + "coupes/cdf/2026-27/index.json", DEPOT_DONNEES + "coupes/tdc/2026/index.json"], vus_cn
     import coupes_nationales as _cn
-    assert TOURS_REGIONAUX == _cn.TOURS_REGIONAUX and COUPES_NATIONALES == list(_cn.COUPES), "constantes à garder alignées"
+    assert TOURS_REGIONAUX == _cn.TOURS_REGIONAUX and COUPES_NATIONALES == list(_cn.COUPES_FR), "constantes à garder alignées"
 
     # publication vérifiée sur l'index publié de l'édition : internationales/<comp>/<édition>/index.json, champ `termines` du jour
     vus: List[str] = []

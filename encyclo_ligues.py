@@ -98,6 +98,8 @@ def articles(ligue: str, saison: int, journees: Dict[str, Any],
              developper: Callable[..., Any] = developper_modele) -> Dict[str, Dict[str, str]]:
     """{id ESPN: {lang, titre, preuve}} pour les clubs de la ligue."""
     corr = journees.get("correspondances") or {}
+    if ligue not in journees_wiki.PAGES or not corr:
+        return {}
     lang, modele = journees_wiki.PAGES[ligue]
     page = modele.format(a=saison, b=saison + 1, b2=str(saison + 1)[2:])
     if lang in MODELE_NOMS:
@@ -325,20 +327,55 @@ def enrichir(fiches: Dict[str, Dict[str, Any]], anciens: Dict[str, Dict[str, Any
     return n
 
 
-LANG_SOURCES = {"Wikipédia FR": "fr", "Wikipédia EN": "en", "Wikipédia ES": "es", "Wikipédia IT": "it", "Wikipédia DE": "de"}
+LANG_SOURCES = {
+    "Wikipédia FR": "fr", "Wikipédia EN": "en", "Wikipédia ES": "es", "Wikipédia IT": "it",
+    "Wikipédia DE": "de", "Wikipédia PT": "pt", "Wikipédia NL": "nl", "Wikipédia TR": "tr",
+    "Wikipédia NO": "no",
+}
+
+
+def _lignes_saison(sv: Dict[str, Any]) -> List[Tuple[Dict[str, Any], int]]:
+    """Retourne `(ligne, nb_clubs)` depuis `rows`, ou depuis `poules` si `rows` est vide."""
+    rows = sv.get("rows") or []
+    if rows:
+        return [(r, len(rows)) for r in rows]
+    out: List[Tuple[Dict[str, Any], int]] = []
+    for p in sv.get("poules") or []:
+        p_rows = p.get("rows") or []
+        for r in p_rows:
+            out.append((r, len(p_rows)))
+    return out
+
+
+def _resoudre_cid_ligne(r: Dict[str, Any], source: Optional[str], fiches: Dict[str, Dict[str, Any]]) -> Optional[str]:
+    """Résout la clé de `fiches` (brute ou préfixée `espn-`/`fm-`) pour une ligne ESPN ou FotMob."""
+    if source == "ESPN" and r.get("espn_id"):
+        eid = str(r["espn_id"])
+        if eid in fiches:
+            return eid
+        if f"espn-{eid}" in fiches:
+            return f"espn-{eid}"
+    elif source == "FotMob" and r.get("fm_id"):
+        fid = str(r["fm_id"])
+        if fid in fiches:
+            return fid
+        if f"fm-{fid}" in fiches:
+            return f"fm-{fid}"
+    return None
 
 
 def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any], cache: Dict[str, Dict[str, Any]], maintenant: str,
                          get=clubs.get_poli) -> Dict[str, str]:
     """Classements finaux des saisons passées (`championnats/historique/<ligue>.json`) rattachés aux clubs actuels : ligne ESPN =
-    `espn_id` ; ligne Wikipédia = lien `club_wiki` -> élément Wikidata (pageprops, redirections suivies) = élément de la fiche (jamais
-    le nom). Pose `championnat_hist` = {ligue, saisons: [[saison, rang, clubs, pts, mention]]} ; une saison où deux lignes désignent le
-    même club est ignorée pour ce club. `cache` = {"lang|titre": {qid, maj}} (mis à jour en place). Renvoie {club_wiki: "espn-<id>"}."""
+    `espn_id`, ligne FotMob = `fm_id`, ligne Wikipédia = lien `club_wiki` -> élément Wikidata (pageprops, redirections suivies) =
+    élément de la fiche (jamais le nom). Pose `championnat_hist` = {ligue, saisons: [[saison, rang, clubs, pts, mention]]} ; une
+    saison où deux lignes désignent le même club est ignorée pour ce club. `cache` = {"lang|titre": {qid, maj}} (mis à jour en place).
+    Renvoie {club_wiki: "espn-<id>" | "fm-<id>"}."""
     auj = date.fromisoformat(maintenant[:10])
     besoin: Dict[str, set] = {}
     for sv in (hist.get("saisons") or {}).values():
         lang = LANG_SOURCES.get(sv.get("source"))
-        for r in sv.get("rows") or []:
+        for r, _ in _lignes_saison(sv):
             if lang and r.get("club_wiki"):
                 c = cache.get(f"{lang}|{r['club_wiki']}")
                 if not c or clubs.a_rafraichir(c, auj, 30 if c.get("qid") is None else JOURS_HISTORIQUE):
@@ -354,25 +391,25 @@ def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any]
     lignes: Dict[str, List[List[Any]]] = {}
     liens: Dict[str, str] = {}
     for saison, sv in sorted((hist.get("saisons") or {}).items()):
-        if sv.get("statut") == "illisible" or not sv.get("rows"):
+        lignes_sv = _lignes_saison(sv)
+        if sv.get("statut") == "illisible" or not lignes_sv:
             continue
-        lang = LANG_SOURCES.get(sv.get("source"))
-        trouves: Dict[str, List[Dict[str, Any]]] = {}
-        for r in sv["rows"]:
-            cid = None
-            if sv.get("source") == "ESPN" and r.get("espn_id") in fiches:
-                cid = r["espn_id"]
-            elif lang and r.get("club_wiki"):
+        source = sv.get("source")
+        lang = LANG_SOURCES.get(source)
+        trouves: Dict[str, List[Tuple[Dict[str, Any], int]]] = {}
+        for r, nb_clubs in lignes_sv:
+            cid = _resoudre_cid_ligne(r, source, fiches)
+            if not cid and lang and r.get("club_wiki"):
                 q = (cache.get(f"{lang}|{r['club_wiki']}") or {}).get("qid")
                 cid = par_qid.get(q) if q else None
                 if cid:
-                    liens[r["club_wiki"]] = f"espn-{cid}"
+                    liens[r["club_wiki"]] = fiches[cid].get("id") or (cid if str(cid).startswith(("espn-", "fm-")) else f"espn-{cid}")
             if cid:
-                trouves.setdefault(cid, []).append(r)
+                trouves.setdefault(cid, []).append((r, nb_clubs))
         for cid, rs in trouves.items():
             if len(rs) == 1:
-                r = rs[0]
-                lignes.setdefault(cid, []).append([saison, r.get("rang"), len(sv["rows"]), r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
+                r, nb_clubs = rs[0]
+                lignes.setdefault(cid, []).append([saison, r.get("rang"), nb_clubs, r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
             else:
                 print(f"[WARN] {saison} : {len(rs)} lignes pour {fiches[cid].get('nom')} : saison ignorée pour ce club")
     for cid, f in fiches.items():
@@ -385,8 +422,8 @@ def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[
                         liens_hist: Dict[str, Dict[str, str]]) -> int:
     """Clubs des classements passés dont la fiche est dans un AUTRE championnat (club relégué, divisions inférieures) : ligne Wikipédia
     `club_wiki` -> élément Wikidata (`cache`, déjà rempli par `parcours_championnat`) -> fiche de n'importe quel championnat (`par_qid` :
-    {qid: id ESPN}, None si deux fiches portent le même élément : jamais de lien). Un lien déjà posé n'est jamais remplacé. Renvoie le
-    nombre de liens ajoutés (`liens_hist` modifié en place)."""
+    {qid: id ESPN ou FotMob}, None si deux fiches portent le même élément : jamais de lien). Un lien déjà posé n'est jamais remplacé.
+    Renvoie le nombre de liens ajoutés (`liens_hist` modifié en place)."""
     n = 0
     for lg, hist in hists.items():
         liens = liens_hist.setdefault(lg, {})
@@ -394,14 +431,14 @@ def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[
             lang = LANG_SOURCES.get(sv.get("source"))
             if not lang:
                 continue
-            for r in sv.get("rows") or []:
+            for r, _ in _lignes_saison(sv):
                 t = r.get("club_wiki")
                 if not t or t in liens:
                     continue
                 q = (cache.get(f"{lang}|{t}") or {}).get("qid")
                 cid = par_qid.get(q) if q else None
                 if cid:
-                    liens[t] = f"espn-{cid}"
+                    liens[t] = cid if str(cid).startswith(("espn-", "fm-")) else f"espn-{cid}"
                     n += 1
     return n
 
@@ -409,9 +446,9 @@ def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[
 def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]],
                            ordre: List[str]) -> Dict[str, List[Dict[str, Any]]]:
     """Parcours d'un club dans TOUS les championnats dont on a l'historique (club relégué : ses saisons en Ligue 1 ET en Ligue 2).
-    Mêmes règles que `parcours_championnat` : ligne ESPN = `espn_id`, ligne Wikipédia = élément Wikidata (`cache`) = celui de la fiche ;
-    deux lignes du même club dans une saison = saison ignorée. `fiches` = {id ESPN: fiche}. Renvoie {id ESPN: [{ligue, nom, saisons}]}
-    dans l'ordre `ordre` des championnats (inconnus à la fin)."""
+    Mêmes règles que `parcours_championnat` : ligne ESPN = `espn_id`, ligne FotMob = `fm_id`, ligne Wikipédia = élément Wikidata (`cache`) =
+    celui de la fiche ; deux lignes du même club dans une saison = saison ignorée. `fiches` = {id préfixé ou brut: fiche}. Renvoie
+    {clé de fiches: [{ligue, nom, saisons}]} dans l'ordre `ordre` des championnats (inconnus à la fin)."""
     qid_de = {cid: (f.get("wikidata") or {}).get("qid") for cid, f in fiches.items()}
     par_qid: Dict[str, Optional[str]] = {}
     for cid, q in qid_de.items():
@@ -423,23 +460,23 @@ def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, D
         hist = hists[lg]
         lignes: Dict[str, List[List[Any]]] = {}
         for saison, sv in sorted((hist.get("saisons") or {}).items()):
-            if sv.get("statut") == "illisible" or not sv.get("rows"):
+            lignes_sv = _lignes_saison(sv)
+            if sv.get("statut") == "illisible" or not lignes_sv:
                 continue
-            lang = LANG_SOURCES.get(sv.get("source"))
-            trouves: Dict[str, List[Dict[str, Any]]] = {}
-            for r in sv["rows"]:
-                cid = None
-                if sv.get("source") == "ESPN" and r.get("espn_id") in fiches:
-                    cid = r["espn_id"]
-                elif lang and r.get("club_wiki"):
+            source = sv.get("source")
+            lang = LANG_SOURCES.get(source)
+            trouves: Dict[str, List[Tuple[Dict[str, Any], int]]] = {}
+            for r, nb_clubs in lignes_sv:
+                cid = _resoudre_cid_ligne(r, source, fiches)
+                if not cid and lang and r.get("club_wiki"):
                     q = (cache.get(f"{lang}|{r['club_wiki']}") or {}).get("qid")
                     cid = par_qid.get(q) if q else None
                 if cid:
-                    trouves.setdefault(cid, []).append(r)
+                    trouves.setdefault(cid, []).append((r, nb_clubs))
             for cid, rs in trouves.items():
                 if len(rs) == 1:
-                    r = rs[0]
-                    lignes.setdefault(cid, []).append([saison, r.get("rang"), len(sv["rows"]), r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
+                    r, nb_clubs = rs[0]
+                    lignes.setdefault(cid, []).append([saison, r.get("rang"), nb_clubs, r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
         for cid, l in lignes.items():
             out.setdefault(cid, []).append({"ligue": hist.get("ligue") or lg, "nom": hist.get("nom"), "saisons": l})
     return out
@@ -600,6 +637,35 @@ def _test() -> None:
                                  "fl1": dict(h2, ligue="fl1", nom="Ligue 1")}, cache, ["fl1", "fl2"])
     assert [x["ligue"] for x in pt["175"]] == ["fl1", "fl2"] and pt["175"][0]["saisons"] == [["1975-76", 1, 3, None]], pt
     assert pt["176"][0]["saisons"] == [["1975-76", 3, 3, None]], pt
+
+    # FotMob + poules + nouvelles langues + clés préfixées sans collision espn-/fm-
+    assert all(LANG_SOURCES[k] == v for k, v in (("Wikipédia PT", "pt"), ("Wikipédia NL", "nl"), ("Wikipédia TR", "tr"), ("Wikipédia NO", "no")))
+    hist_fm = {"ligue": "egy", "nom": "Premier League", "saisons": {
+        "2025-26": {"source": "FotMob", "statut": "ok", "rows": [], "poules": [
+            {"nom": "Poule A", "rows": [{"rang": 1, "club": "Pyramids", "fm_id": "517894", "pts": 55},
+                                        {"rang": 2, "club": "Ahly", "fm_id": "100", "pts": 50}]},
+            {"nom": "Poule B", "rows": [{"rang": 1, "club": "Zamalek", "fm_id": "200", "pts": 48}]},
+        ]},
+        "2020-21": {"source": "Wikipédia PT", "statut": "ok", "rows": [{"rang": 3, "club": "Pyramids", "club_wiki": "Pyramids_FC", "pts": 52}]},
+    }}
+    fx_fm = {"517894": {"id": "fm-517894", "nom": "Pyramids", "wikidata": {"qid": "Q517"}}}
+    cache_fm: Dict[str, Dict[str, Any]] = {"pt|Pyramids_FC": {"qid": "Q517", "maj": "2026-11-25T00:00:00Z"}}
+    liens_fm = parcours_championnat(fx_fm, hist_fm, cache_fm, "2026-11-25T00:00:00Z")
+    assert liens_fm == {"Pyramids_FC": "fm-517894"}, liens_fm
+    assert fx_fm["517894"]["championnat_hist"]["saisons"] == [["2020-21", 3, 1, 52], ["2025-26", 1, 2, 55]], fx_fm["517894"]
+    lh_mix: Dict[str, Dict[str, str]] = {}
+    assert liens_toutes_ligues({"egy": hist_fm}, cache_fm, {"Q517": "fm-517894"}, lh_mix) == 1
+    assert lh_mix["egy"]["Pyramids_FC"] == "fm-517894"
+    pt_mix = parcours_toutes_ligues(
+        {"espn-100": {"id": "espn-100", "wikidata": {"qid": "Q100"}}, "fm-100": {"id": "fm-100", "wikidata": {"qid": "Q200"}},
+         "fm-517894": {"id": "fm-517894", "wikidata": {"qid": "Q517"}}},
+        {"fl1": {"ligue": "fl1", "nom": "Ligue 1", "saisons": {"2024-25": {"source": "ESPN", "rows": [{"rang": 4, "espn_id": "100", "pts": 61}]}}},
+         "egy": hist_fm},
+        cache_fm, ["fl1", "egy"],
+    )
+    assert pt_mix["espn-100"] == [{"ligue": "fl1", "nom": "Ligue 1", "saisons": [["2024-25", 4, 1, 61]]}], pt_mix
+    assert pt_mix["fm-100"] == [{"ligue": "egy", "nom": "Premier League", "saisons": [["2025-26", 2, 2, 50]]}], pt_mix
+    assert pt_mix["fm-517894"] == [{"ligue": "egy", "nom": "Premier League", "saisons": [["2020-21", 3, 1, 52], ["2025-26", 1, 2, 55]]}], pt_mix
 
     # historiques
     import tempfile

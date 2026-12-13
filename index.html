@@ -30,8 +30,16 @@
       --accent-fl2: #fb7185;
       --accent-por: #4ade80; --accent-ned: #fb923c; --accent-bel: #fde047; --accent-tur: #f87171;
       --accent-aut: #fca5a5; --accent-gre: #60a5fa; --accent-nor: #93c5fd;
-      /* Coupes nationales (Coupe de France, Trophée des champions) */
+      /* Coupes nationales et 2es divisions Big 4 */
       --accent-cdf: #60a5fa; --accent-tdc: #fcd34d;
+      --accent-eng2: #38bdf8; --accent-bl2: #84cc16; --accent-sb: #06b6d4; --accent-ll2: #fb7185;
+      --accent-fac: #818cf8; --accent-dfb: #4ade80; --accent-cit: #2dd4bf; --accent-cdr: #f43f5e;
+      /* Championnats non UEFA (CONMEBOL, CONCACAF, CAF, AFC, OFC) */
+      --accent-bra: #22c55e; --accent-arg: #38bdf8; --accent-col: #facc15; --accent-ecu: #eab308; --accent-uru: #60a5fa;
+      --accent-mex: #10b981; --accent-mls: #ef4444; --accent-crc: #f87171; --accent-hon: #38bdf8; --accent-gua: #2dd4bf;
+      --accent-egy: #ef4444; --accent-mar: #f87171; --accent-alg: #22c55e; --accent-rsa: #eab308; --accent-tun: #fb7185;
+      --accent-ksa: #10b981; --accent-jpn: #f43f5e; --accent-kor: #60a5fa; --accent-uae: #34d399; --accent-qat: #c084fc;
+      --accent-ofcpl: #0ea5e9; --accent-nzl: #2dd4bf;
       /* Compétitions internationales : sélections (CdM, Euro, Ligue des nations) et compétitions mondiales de clubs */
       --accent-cdm: #f472b6; --accent-euro: #818cf8; --accent-ldn: #2dd4bf; --accent-cdmc: #e0a96d; --accent-ci: #c4b5fd; --accent-ccc: #fb923c; --accent-gold: #facc15; --accent-cnl: #34d399;
       --accent-cafcl: #f59e0b; --accent-cafcc: #a3e635; --accent-can: #22c55e; --accent-lib: #eab308; --accent-sud: #60a5fa; --accent-copa: #38bdf8; --accent-acle: #06b6d4; --accent-acl2: #2dd4bf; --accent-acup: #ef4444; --accent-ofccl: #0ea5e9; --accent-ofcn: #14b8a6;
@@ -171,8 +179,13 @@
     .comp-sec-head .info-btn { flex: none; margin-right: 6px; }
     .comp-sec-h:focus-visible, .fav-reorg:focus-visible, .star:focus-visible, .fav-mv:focus-visible, .menu-ligne:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     .fav-reorg { flex: none; min-height: 44px; padding: 0 14px; background: none; border: none; color: var(--accent-ucl); font: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .comp-sec.comp-conf { border-left: 4px solid var(--c-accent); }
+    .comp-sec.comp-conf .comp-sec-head { background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 14%, var(--bg-card)), var(--bg-card) 70%); }
+    .comp-globe { width: 24px; height: 24px; flex: none; object-fit: contain; }
     .comp-sec-c { border-top: 1px solid var(--border); }
-    .comp-sec-c[hidden] { display: none; }
+    .comp-sec-c[hidden], .comp-grp[hidden] { display: none; }
+    .comp-sub { padding: 8px 14px 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-top: 1px solid var(--border); }
+    .comp-grp:first-child > .comp-sub { border-top: none; }
     .comp-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
     .comp-row:last-child { border-bottom: none; }
     .comp-row .menu-ligne { flex: 1; min-width: 0; width: auto; border-bottom: none; }
@@ -1433,6 +1446,7 @@
     details.hs-champ[open] > summary::after { transform: rotate(180deg); }
     .hs-ch { display: grid; grid-template-columns: 64px 1fr; gap: 2px 8px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; }
     .hs-ch .s { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .hs-poule { margin: 14px 12px 6px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
     .ch-row { display: grid; grid-template-columns: 64px 52px 1fr; gap: 6px; padding: 7px 2px; border-top: 1px solid rgba(255, 255, 255, 0.05);
       font-size: 0.84rem; font-variant-numeric: tabular-nums; align-items: baseline; }
     .ch-row .r { font-weight: 700; } .ch-row .r.top { color: var(--club-ink); }
@@ -1746,8 +1760,15 @@
     const COMP_KEYS = ['ucl', 'uel', 'uecl'];
     const COMP_FULL = { ucl: 'Ligue des Champions', uel: 'Ligue Europa', uecl: 'Ligue Conférence',
       fl1: 'Ligue 1', fl2: 'Ligue 2', pl: 'Premier League', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
+      eng2: 'Championship', bl2: '2. Bundesliga', sb: 'Serie B', ll2: 'LaLiga 2',
       por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League (Belgique)', tur: 'Süper Lig', aut: 'Bundesliga (Autriche)',
-      gre: 'Super League (Grèce)', nor: 'Eliteserien', cdf: 'Coupe de France', tdc: 'Trophée des champions',
+      gre: 'Super League (Grèce)', nor: 'Eliteserien',
+      cdf: 'Coupe de France', tdc: 'Trophée des champions', fac: 'FA Cup', dfb: 'DFB-Pokal', cit: 'Coppa Italia', cdr: 'Copa del Rey',
+      bra: 'Brasileirão', arg: 'Liga Profesional (Argentine)', col: 'Categoría Primera A', ecu: 'LigaPro (Équateur)', uru: 'Primera División (Uruguay)',
+      mex: 'Liga MX', mls: 'MLS', crc: 'Primera División (Costa Rica)', hon: 'Liga Nacional (Honduras)', gua: 'Liga Nacional (Guatemala)',
+      egy: 'Premier League (Égypte)', mar: 'Botola Pro', alg: 'Ligue 1 (Algérie)', rsa: 'Premiership (Afrique du Sud)', tun: 'Ligue 1 (Tunisie)',
+      ksa: 'Saudi Pro League', jpn: 'J1 League', kor: 'K League 1', uae: 'UAE Pro League', qat: 'Qatar Stars League',
+      ofcpl: 'OFC Pro League', nzl: 'National League (Nouvelle-Zélande)',
       cdm: 'Coupe du monde', euro: 'Euro', ldn: 'Ligue des nations', cdmc: 'Coupe du monde des clubs', ci: 'Coupe intercontinentale',
       ccc: 'Coupe des champions de la CONCACAF', gold: 'Gold Cup', cnl: 'Ligue des nations de la CONCACAF',
       cafcl: 'Ligue des champions de la CAF', cafcc: 'Coupe de la Confédération de la CAF', can: "Coupe d'Afrique des nations",
@@ -1769,27 +1790,49 @@
     // Championnats nationaux : données du dépôt Camelbaggy/donnees-football (GitHub Pages) ; ?donnees=<url ou dossier> pour un essai local
     // Championnats majeurs (notifiés) et autres championnats (décision du 26/11/2026 : collectés et affichés de la même façon, sans
     // notification ni place dans les « Derniers résultats » de l'accueil)
-    // Coupes nationales (Coupe de France `cdf`, Trophée des champions `tdc`, décision du 11/12/2026) : traitées comme des championnats pour les données
-    // (donnees-football, ESPN, flux réduit, pas de focus clubs français) mais sans journées ni classement : tours = `tour` des matchs, éditions =
-    // coupes/index.json. Rangées avec les championnats majeurs (accueil, prochains matchs, direct) .
-    const NAT_KEYS = ['cdf', 'tdc'];
-    // Niveau (ligue) d'une équipe de coupe nationale : champ `niveau` des fichiers (Wikipédia, ou ESPN pour L1 / L2) ; rien s'il est absent.
+    // Coupes nationales (Coupe de France `cdf`, Trophée des champions `tdc`, puis Big 4) : traitées comme des championnats pour les données
+    // (donnees-football, ESPN, flux réduit hors FA Cup) mais sans journées ni classement : tours = `tour` des matchs, éditions = coupes/index.json.
+    const NAT_MAJEURS = ['cdf', 'tdc'];
+    const NAT_AUTRES = ['fac', 'dfb', 'cit', 'cdr'];
+    const NAT_KEYS = [...NAT_MAJEURS, ...NAT_AUTRES];
+    // Niveau (ligue) d'une équipe de coupe nationale : champ `niveau` des fichiers (Wikipédia, ou ESPN pour L1 / L2 / D1-D2 Big 4) ; rien s'il est absent.
     const niv = (t) => t && t.niveau ? `<span class="niv" aria-label="niveau ${esc(t.niveau)}">${esc(t.niveau)}</span>` : '';
     const NIV_EQ = new Map();   // espn_id -> { niveau, niveau_source } des équipes déjà chargées (bloc « En direct », qui lit ESPN sans niveau)
-    const NIVEAU_INFO = '<p>Niveau de chaque club cette saison (L1, L2, L3, N1 à N3, R1…), d\'après Wikipédia (CC BY-SA) ; L1 / L2 d\'après ESPN.</p>';
+    const NIVEAU_INFO = '<p>Niveau de chaque club cette saison (L1, L2, L3, N1 à N3, R1…), d\'après Wikipédia (CC BY-SA) ; 1re / 2e division d\'après ESPN.</p>';
     const LIGUE_CHAMP = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];
-    const LIGUE_MAJEURS = [...LIGUE_CHAMP, ...NAT_KEYS];
-    const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor'];
+    const LIGUE_MAJEURS = [...LIGUE_CHAMP, ...NAT_MAJEURS];
+    const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor',
+      'eng2', 'bl2', 'sb', 'll2', ...NAT_AUTRES,
+      'bra', 'arg', 'col', 'ecu', 'uru', 'mex', 'mls', 'crc', 'hon', 'gua',
+      'egy', 'mar', 'alg', 'rsa', 'tun', 'ksa', 'jpn', 'kor', 'uae', 'qat', 'ofcpl', 'nzl'];
     const LIGUE_KEYS = [...LIGUE_MAJEURS, ...LIGUE_AUTRES];
     // Drapeau du pays devant le nom de chaque championnat (demande du 26/11/2026 : le pays n'est plus écrit dans le nom) ; drapeaux flagcdn
     const DRAPEAU_LIGUE = { fl1: ['fr', 'France'], fl2: ['fr', 'France'], pl: ['gb-eng', 'Angleterre'], liga: ['es', 'Espagne'], sa: ['it', 'Italie'],
-      bl: ['de', 'Allemagne'], por: ['pt', 'Portugal'], ned: ['nl', 'Pays-Bas'], bel: ['be', 'Belgique'], tur: ['tr', 'Turquie'],
-      aut: ['at', 'Autriche'], gre: ['gr', 'Grèce'], nor: ['no', 'Norvège'], cdf: ['fr', 'France'], tdc: ['fr', 'France'] };
-    const NOM_LIGUE = { por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League', tur: 'Süper Lig', aut: 'Bundesliga', gre: 'Super League', nor: 'Eliteserien' };
-    const drapeauLigue = (k) => DRAPEAU_LIGUE[k] ? `<img class="flag" src="https://flagcdn.com/w40/${DRAPEAU_LIGUE[k][0]}.png" alt="" title="${esc(DRAPEAU_LIGUE[k][1])}" width="18" height="13">` : '';
+      bl: ['de', 'Allemagne'], eng2: ['gb-eng', 'Angleterre'], bl2: ['de', 'Allemagne'], sb: ['it', 'Italie'], ll2: ['es', 'Espagne'],
+      por: ['pt', 'Portugal'], ned: ['nl', 'Pays-Bas'], bel: ['be', 'Belgique'], tur: ['tr', 'Turquie'],
+      aut: ['at', 'Autriche'], gre: ['gr', 'Grèce'], nor: ['no', 'Norvège'],
+      cdf: ['fr', 'France'], tdc: ['fr', 'France'], fac: ['gb-eng', 'Angleterre'], dfb: ['de', 'Allemagne'], cit: ['it', 'Italie'], cdr: ['es', 'Espagne'],
+      bra: ['br', 'Brésil'], arg: ['ar', 'Argentine'], col: ['co', 'Colombie'], ecu: ['ec', 'Équateur'], uru: ['uy', 'Uruguay'],
+      mex: ['mx', 'Mexique'], mls: ['us', 'États-Unis / Canada'], crc: ['cr', 'Costa Rica'], hon: ['hn', 'Honduras'], gua: ['gt', 'Guatemala'],
+      egy: ['eg', 'Égypte'], mar: ['ma', 'Maroc'], alg: ['dz', 'Algérie'], rsa: ['za', 'Afrique du Sud'], tun: ['tn', 'Tunisie'],
+      ksa: ['sa', 'Arabie saoudite'], jpn: ['jp', 'Japon'], kor: ['kr', 'Corée du Sud'], uae: ['ae', 'Émirats arabes unis'], qat: ['qa', 'Qatar'],
+      nzl: ['nz', 'Nouvelle-Zélande'] };
+    const NOM_LIGUE = { eng2: 'Championship', bl2: '2. Bundesliga', sb: 'Serie B', ll2: 'LaLiga 2',
+      por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League', tur: 'Süper Lig', aut: 'Bundesliga', gre: 'Super League', nor: 'Eliteserien',
+      fac: 'FA Cup', dfb: 'DFB-Pokal', cit: 'Coppa Italia', cdr: 'Copa del Rey',
+      bra: 'Brasileirão', arg: 'Liga Profesional', col: 'Categoría Primera A', ecu: 'LigaPro', uru: 'Primera División',
+      mex: 'Liga MX', mls: 'MLS', crc: 'Primera División', hon: 'Liga Nacional', gua: 'Liga Nacional',
+      egy: 'Premier League', mar: 'Botola Pro', alg: 'Ligue 1', rsa: 'Premiership', tun: 'Ligue 1',
+      ksa: 'Saudi Pro League', jpn: 'J1 League', kor: 'K League 1', uae: 'UAE Pro League', qat: 'Stars League',
+      ofcpl: 'OFC Pro League', nzl: 'National League' };
+    const drapeauLigue = (k) => k === 'ofcpl'
+      ? '<img class="flag" src="img/continents/oceanie.svg" alt="" title="Océanie" width="18" height="18" style="width:18px;height:18px;border-radius:50%">'
+      : DRAPEAU_LIGUE[k] ? `<img class="flag" src="https://flagcdn.com/w40/${DRAPEAU_LIGUE[k][0]}.png" alt="" title="${esc(DRAPEAU_LIGUE[k][1])}" width="18" height="13">` : '';
     const nomLigue = (k) => NOM_LIGUE[k] || COMP_FULL[k];
     const estNat = (k) => NAT_KEYS.includes(k);
     const estLigue = (k) => LIGUE_KEYS.includes(k);
+    const estIdClubLigue = (id) => /^(?:espn|fm)-/.test(String(id || ''));
+    const LIGUES_ANNEE_CIVILE = new Set(['nor', 'bra', 'arg', 'col', 'ecu', 'uru', 'mls', 'kor', 'ofcpl', 'nzl']);
     const DONNEES = (() => {
       const v = new URLSearchParams(location.search).get('donnees');
       const b = v || 'https://camelbaggy.github.io/donnees-football/';
@@ -1962,7 +2005,7 @@
     // journée d'origine, à la date où il est joué) ; les matchs sans journée connue forment le tour « Autres matchs ».
     // Coupe nationale : tours = `tour` des matchs (index.json : `par_tour` {« 7e tour »: matchs} de chaque jour) ; les matchs sans tour connu
     // (index.json : `matchs` > somme de `par_tour`) forment « Autres matchs » ; du plus récent au plus ancien.
-    const TOURS_NAT = ['1er tour', '2e tour', '3e tour', '4e tour', '5e tour', '6e tour', '7e tour', '8e tour', '32es de finale', '16es de finale',
+    const TOURS_NAT = ['Tour de qualification', 'Tour préliminaire', '64es de finale', '1er tour', '2e tour', '3e tour', '4e tour', '5e tour', '6e tour', '7e tour', '8e tour', '32es de finale', '16es de finale',
       '8es de finale', 'Quarts de finale', 'Demi-finales', 'Finale'];   // = coupes_nationales.TOURS (ordre chronologique)
     function toursNatDe(k, lignes) {
       const map = new Map();
@@ -2020,7 +2063,11 @@
         if (!ed || !EDITION_OK.test(ed)) { programmeLigue[k] = []; ligueIndex[k] = []; buildToursNat(k); return ligueIndex[k]; }
         saisonDe[k] = ed;
       }
-      if (!saisonDe[k]) saisonDe[k] = (await chargerSaisons())[k] || SAISON_LIGUES;
+      if (!saisonDe[k]) {
+        const ss = await chargerSaisons();
+        if (!ss[k] && Object.keys(ss).length) { programmeLigue[k] = []; ligueIndex[k] = []; buildToursLigue(k); return ligueIndex[k]; }
+        saisonDe[k] = ss[k] || SAISON_LIGUES;
+      }
       const [idx, prog] = await Promise.all([fetchJson(ligueBase(k) + 'index.json'), fetchJson(ligueBase(k) + 'programme.json')]);
       programmeLigue[k] = prog && Array.isArray(prog.matchs) ? prog.matchs : [];
       natSansDrapeau(k, programmeLigue[k]);
@@ -2371,8 +2418,11 @@
     // Ordre des championnats : coefficient UEFA des pays (clubs/coefficients_pays.json, écrit par clubs.py d'après comp.uefa.com). Repli si le
     // fichier est absent ou incomplet : classement UEFA des associations RELEVÉ LE 11/12/2026 (source UEFA, comp.uefa.com/v2/coefficients, saison 2027).
     const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR' };
+    const PAYS_BIG4_D2 = { eng2: 'ENG', sb: 'ITA', ll2: 'ESP', bl2: 'GER' };
+    const PAYS_BIG4_COUPES = { fac: 'ENG', cit: 'ITA', cdr: 'ESP', dfb: 'GER' };
+    const CHAMP_MONDE_ORDRE = ['bra', 'arg', 'col', 'ecu', 'uru', 'mex', 'mls', 'crc', 'hon', 'gua', 'egy', 'mar', 'alg', 'rsa', 'tun', 'ksa', 'jpn', 'kor', 'uae', 'qat', 'ofcpl', 'nzl'];
     const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, NOR: 14, AUT: 17 };
-    const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : toujours en bas, dans cet ordre
+    const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : après les grands championnats européens
     const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc', 'ofccl'];
     const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
     let coefPays = null;   // {rangs, maj, source: 'fichier' | 'repli'}
@@ -2384,15 +2434,18 @@
       const complet = Object.values(PAYS_UEFA).every(c => c in rangs);   // jamais un mélange fichier / repli
       coefPays = complet ? { rangs, maj: f.maj || '', source: 'fichier' } : { rangs: RANG_UEFA_REPLI, maj: '', source: 'repli' };
     }
-    function ordreChampionnats() {
+    function ordreParCoef(cles, paysMap = PAYS_UEFA) {
       const cp = coefPays || { rangs: RANG_UEFA_REPLI };
-      const hauts = Object.keys(PAYS_UEFA).sort((a, b) => cp.rangs[PAYS_UEFA[a]] - cp.rangs[PAYS_UEFA[b]]);
-      return [...hauts, ...CHAMP_BAS];
+      return [...cles].sort((a, b) => (cp.rangs[paysMap[a]] ?? 999) - (cp.rangs[paysMap[b]] ?? 999));
+    }
+    function ordreChampionnats() {
+      return [...ordreParCoef(Object.keys(PAYS_UEFA)), 'fl2', ...ordreParCoef(['eng2', 'sb', 'll2', 'bl2'], PAYS_BIG4_D2),
+        ...NAT_MAJEURS, ...ordreParCoef(NAT_AUTRES, PAYS_BIG4_COUPES), ...CHAMP_MONDE_ORDRE];
     }
     function infoChampionnats() {
       const cp = coefPays || { source: 'repli' };
       const quand = cp.source === 'fichier' && cp.maj ? 'mis à jour le ' + new Date(cp.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : 'relevé le 11 décembre 2026';
-      return `<p>Classés par coefficient UEFA des pays (source UEFA, ${esc(quand)}).</p><p>Ligue 2, Coupe de France et Trophée des champions sont en bas.</p>`;
+      return `<p>Compétitions européennes classées par coefficient UEFA des pays (source UEFA, ${esc(quand)}) : grands championnats, autres championnats européens, 2es divisions et coupes nationales (Ligue 2, Coupe de France et Trophée des champions restent avec les grands championnats).</p>`;
     }
     // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
     const FAV_CLE = 'favoris-competitions', SEC_CLE = 'competitions-sections-ouvertes';
@@ -2447,9 +2500,24 @@
 
     // Recherche de la page Compétitions : chaque mot saisi (sans accents ni casse) doit commencer un mot du nom, du nom court, du pays ou d'un sigle
     const SIGLES_COMP = { ucl: 'ldc c1 champions league', uel: 'c3 europa league', uecl: 'c4 conference league', cdmc: 'cdm des clubs club world cup mondial des clubs',
-      ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1', fl2: 'l2', cdf: 'cdf', tdc: 'tdc supercoupe',
-      pl: 'epl', liga: 'laliga', sa: 'calcio', bl: 'bundesliga', ned: 'pays-bas', por: 'liga portugal',
-      ccc: 'concacaf champions cup ligue des champions', gold: 'concacaf gold cup', cnl: 'concacaf nations league',
+      ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1 ligue 1', fl2: 'l2 ligue 2', cdf: 'cdf coupe de france', tdc: 'tdc supercoupe trophee',
+      pl: 'epl premier league angleterre england', liga: 'laliga espagne spain', sa: 'calcio serie a italie italy', bl: 'bundesliga allemagne germany',
+      eng2: 'efl championship d2 angleterre england second division', bl2: '2 bundesliga zweite d2 allemagne germany',
+      sb: 'serie b d2 italie italy', ll2: 'laliga 2 segunda division d2 espagne spain',
+      fac: 'fa cup coupe d angleterre england', dfb: 'dfb pokal coupe d allemagne germany',
+      cit: 'coppa italia coupe d italie italy', cdr: 'copa del rey coupe d espagne spain coupe du roi',
+      ned: 'eredivisie pays-bas hollande', por: 'liga portugal primeiraliga', bel: 'jupiler pro league belgique', tur: 'super lig turquie', aut: 'bundesliga autriche', gre: 'super league grece', nor: 'eliteserien norvege',
+      bra: 'brasileirao serie a bresil brazil conmebol amerique du sud', arg: 'liga profesional argentina argentine primeira conmebol amerique du sud',
+      col: 'categoria primera a colombie colombia betplay conmebol amerique du sud', ecu: 'ligapro serie a equateur ecuador conmebol amerique du sud',
+      uru: 'primera division uruguay campeonato uruguayo conmebol amerique du sud',
+      mex: 'liga mx mexique mexico concacaf amerique du nord', mls: 'major league soccer usa etats unis canada concacaf amerique du nord',
+      crc: 'primera division costa rica fpd concacaf amerique centrale', hon: 'liga nacional honduras concacaf amerique centrale', gua: 'liga nacional guatemala concacaf amerique centrale',
+      egy: 'premier league egypte egypt caf afrique', mar: 'botola pro maroc morocco caf afrique', alg: 'ligue 1 algerie algeria caf afrique',
+      rsa: 'premiership psl afrique du sud south africa caf afrique', tun: 'ligue 1 tunisie tunisia caf afrique',
+      ksa: 'saudi pro league spl arabie saoudite saudi arabia afc asie', jpn: 'j1 league j league japon japan afc asie',
+      kor: 'k league 1 coree du sud korea afc asie', uae: 'uae pro league adnoc emirats arabes unis afc asie', qat: 'stars league qatar qsl afc asie',
+      ofcpl: 'ofc pro league oceanie oceania', nzl: 'national league nouvelle zelande new zealand ofc oceanie',
+      ccc: 'concacaf champions cup ligue des champions amerique du nord', gold: 'concacaf gold cup amerique du nord', cnl: 'concacaf nations league amerique du nord',
       cafcl: 'caf champions league afrique', cafcc: 'caf confederation cup afrique', can: 'can afcon afrique africa cup of nations',
       acle: 'afc acl elite asie asia champions league', acl2: 'afc acl two asie asia champions league', acup: 'afc asian cup asie coupe d asie', ofccl: 'ofc oceanie oceania champions league', ofcn: 'ofc oceanie oceania nations cup',
       lib: 'conmebol libertadores amerique du sud', sud: 'conmebol sudamericana amerique du sud', copa: 'conmebol copa america amerique du sud' };
@@ -2466,6 +2534,7 @@
       document.querySelectorAll('.comp-page .comp-sec').forEach(sec => {
         let vis = 0;
         sec.querySelectorAll('.comp-row').forEach(r => { const ok = !actif || compCorrespond(r.querySelector('.menu-ligne').dataset.k, q); r.hidden = !ok; if (ok) vis++; });
+        sec.querySelectorAll('.comp-grp').forEach(g => { const gVis = [...g.querySelectorAll('.comp-row')].some(r => !r.hidden); g.hidden = actif && !gVis; });
         if (sec.dataset.sec !== 'favoris') n += vis;
         sec.hidden = actif && !vis;
         const c = sec.querySelector('.comp-sec-c'), h = sec.querySelector('.comp-sec-h');
@@ -2485,23 +2554,63 @@
         + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favoris.length - 1) : '')
         + `<button type="button" class="star${estFav ? ' on' : ''}" data-star="${k}" aria-pressed="${estFav}" aria-label="${esc(estFav ? 'Retirer ' + nom + ' des favoris' : 'Ajouter ' + nom + ' aux favoris')}" onclick="favBascule('${k}')">${ETOILE}</button></div>`;
     }
-    function compSectionHtml(id, titre, cles, extra) {
-      const ouvert = sectionsEtat()[id] !== false;
-      return `<section class="comp-sec" data-sec="${id}"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="cs-h-${id}" aria-expanded="${ouvert}" aria-controls="cs-c-${id}" onclick="compSecBascule('${id}')"><span class="chev" aria-hidden="true">›</span><span>${esc(titre)}</span><span class="n">${cles.length}</span></button>${extra || ''}</div>
-        <div class="comp-sec-c" id="cs-c-${id}" role="group" aria-labelledby="cs-h-${id}"${ouvert ? '' : ' hidden'}>${cles.map(k => compLigneHtml(k, id === 'favoris')).join('')}</div></section>`;
+    function compSectionHtml(id, titre, groupesOuCles, opts = {}) {
+      const { extra = '', defaut = true, cf = null } = opts;
+      const st = sectionsEtat();
+      const ouvert = id in st ? st[id] !== false : defaut;
+      const groupes = Array.isArray(groupesOuCles) && groupesOuCles.length && typeof groupesOuCles[0] === 'object'
+        ? groupesOuCles : [{ t: '', cles: groupesOuCles || [] }];
+      const total = groupes.reduce((s, g) => s + g.cles.length, 0);
+      const fav = id === 'favoris';
+      const coul = cf ? ` style="--c-accent:${(CONT_STYLE[cf] || CONT_STYLE['?'])[0]}"` : '';
+      const ic = cf ? `<img class="comp-globe" src="img/continents/${(CONT_STYLE[cf] || CONT_STYLE['?'])[1]}.svg" alt="" width="24" height="24" loading="lazy">` : '';
+      const corps = groupes.map(g => (g.t ? `<div class="comp-grp"><div class="comp-sub">${esc(g.t)}</div>${g.cles.map(k => compLigneHtml(k, fav)).join('')}</div>`
+        : g.cles.map(k => compLigneHtml(k, fav)).join(''))).join('');
+      return `<section class="comp-sec${cf ? ' comp-conf' : ''}" data-sec="${id}"${coul}><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="cs-h-${id}" aria-expanded="${ouvert}" aria-controls="cs-c-${id}" onclick="compSecBascule('${id}')"><span class="chev" aria-hidden="true">›</span>${ic}<span>${esc(titre)}</span><span class="n">${total}</span></button>${extra}</div>
+        <div class="comp-sec-c" id="cs-c-${id}" role="group" aria-labelledby="cs-h-${id}"${ouvert ? '' : ' hidden'}>${corps}</div></section>`;
     }
     function renderCompetitions() {
       if (favoris.length < 2) favEdition = false;
       const reorg = favoris.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEdition}" onclick="favEditer()">${favEdition ? 'Terminé' : 'Réorganiser'}</button>` : '';
+      const big5 = ordreParCoef(['fl1', 'pl', 'liga', 'sa', 'bl']);
+      const autresUefa = ordreParCoef(['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor']);
+      const d2Big4 = ordreParCoef(['eng2', 'sb', 'll2', 'bl2'], PAYS_BIG4_D2);
+      const coupesBig4 = ordreParCoef(['fac', 'cit', 'cdr', 'dfb'], PAYS_BIG4_COUPES);
       document.getElementById('page-aux').innerHTML = `<div class="comp-page"><h1>Compétitions</h1>`
         + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
         + `<input type="search" id="comp-rech" placeholder="Rechercher une compétition" aria-label="Rechercher une compétition" autocomplete="off" enterkeyhint="search" value="${esc(rechComp)}" oninput="filtrerCompetitions(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRecherche(); }">`
         + `<button type="button" id="comp-rech-x" aria-label="Effacer la recherche" onclick="effacerRecherche()" hidden>✕</button></div>`
         + `<div class="empty-state" id="comp-rech-vide" hidden>Aucune compétition ne correspond.</div>`
-        + (favoris.length ? compSectionHtml('favoris', 'Favoris', favoris, reorg) : '')
-        + compSectionHtml('clubs', 'Internationaux clubs', CLUBS_INTL_KEYS)
-        + compSectionHtml('championnats', 'Championnats', ordreChampionnats(), infoBtn(infoChampionnats(), 'Ordre des championnats'))
-        + compSectionHtml('nations', 'Internationaux nations', SEL_KEYS) + '</div>';
+        + (favoris.length ? compSectionHtml('favoris', 'Favoris', favoris, { extra: reorg }) : '')
+        + compSectionHtml('monde', 'Mondial', ['cdm', 'cdmc', 'ci'], { cf: '?' })
+        + compSectionHtml('uefa', 'Europe · UEFA', [
+            { t: "Coupes d'Europe & sélections", cles: ['ucl', 'uel', 'uecl', 'euro', 'ldn'] },
+            { t: 'Grands championnats & France', cles: [...big5, 'fl2', 'cdf', 'tdc'] },
+            { t: 'Autres championnats', cles: autresUefa },
+            { t: '2es divisions', cles: d2Big4 },
+            { t: 'Coupes nationales', cles: coupesBig4 },
+          ], { cf: 'UEFA', extra: infoBtn(infoChampionnats(), 'Ordre des championnats') })
+        + compSectionHtml('conmebol', 'Amérique du Sud · CONMEBOL', [
+            { t: 'Coupes & sélections', cles: ['lib', 'sud', 'copa'] },
+            { t: 'Championnats', cles: ['bra', 'arg', 'col', 'ecu', 'uru'] },
+          ], { cf: 'CONMEBOL', defaut: false })
+        + compSectionHtml('concacaf', 'Amérique du Nord, centrale et Caraïbes · CONCACAF', [
+            { t: 'Coupes & sélections', cles: ['ccc', 'gold', 'cnl'] },
+            { t: 'Championnats', cles: ['mex', 'mls', 'crc', 'hon', 'gua'] },
+          ], { cf: 'CONCACAF', defaut: false })
+        + compSectionHtml('caf', 'Afrique · CAF', [
+            { t: 'Coupes & sélections', cles: ['cafcl', 'cafcc', 'can'] },
+            { t: 'Championnats', cles: ['egy', 'mar', 'alg', 'rsa', 'tun'] },
+          ], { cf: 'CAF', defaut: false })
+        + compSectionHtml('afc', 'Asie · AFC', [
+            { t: 'Coupes & sélections', cles: ['acle', 'acl2', 'acup'] },
+            { t: 'Championnats', cles: ['ksa', 'jpn', 'kor', 'uae', 'qat'] },
+          ], { cf: 'AFC', defaut: false })
+        + compSectionHtml('ofc', 'Océanie · OFC', [
+            { t: 'Coupes & sélections', cles: ['ofccl', 'ofcn'] },
+            { t: 'Championnats', cles: ['ofcpl', 'nzl'] },
+          ], { cf: 'OFC', defaut: false })
+        + '</div>';
       if (rechComp) filtrerCompetitions(rechComp);
       marquerDirect();
     }
@@ -2560,8 +2669,15 @@
     // Continent = confédération : celle de la fiche de la sélection du pays (Wikidata, index des sélections), à défaut celle des compétitions jouées
     // (Euro / LdN / coupes d'Europe / championnats = UEFA, CAN / CAF = CAF…). Inconnue = « Autres ». Jamais devinée par le nom.
     const CONTINENTS = [['UEFA', 'Europe'], ['CONMEBOL', 'Amérique du Sud'], ['CONCACAF', 'Amérique du Nord, centrale et Caraïbes'], ['CAF', 'Afrique'], ['AFC', 'Asie'], ['OFC', 'Océanie'], ['?', 'Autres']];
-    const CONF_COMP = { euro: 'UEFA', ldn: 'UEFA', ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA', can: 'CAF', cafcl: 'CAF', cafcc: 'CAF', copa: 'CONMEBOL', lib: 'CONMEBOL', sud: 'CONMEBOL',
-      gold: 'CONCACAF', cnl: 'CONCACAF', ccc: 'CONCACAF', acup: 'AFC', acle: 'AFC', acl2: 'AFC', ofccl: 'OFC', ofcn: 'OFC' };
+    const CONF_COMP = { euro: 'UEFA', ldn: 'UEFA', ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA',
+      fl1: 'UEFA', fl2: 'UEFA', pl: 'UEFA', liga: 'UEFA', sa: 'UEFA', bl: 'UEFA', eng2: 'UEFA', bl2: 'UEFA', sb: 'UEFA', ll2: 'UEFA',
+      por: 'UEFA', ned: 'UEFA', bel: 'UEFA', tur: 'UEFA', aut: 'UEFA', gre: 'UEFA', nor: 'UEFA',
+      cdf: 'UEFA', tdc: 'UEFA', fac: 'UEFA', dfb: 'UEFA', cit: 'UEFA', cdr: 'UEFA',
+      can: 'CAF', cafcl: 'CAF', cafcc: 'CAF', egy: 'CAF', mar: 'CAF', alg: 'CAF', rsa: 'CAF', tun: 'CAF',
+      copa: 'CONMEBOL', lib: 'CONMEBOL', sud: 'CONMEBOL', bra: 'CONMEBOL', arg: 'CONMEBOL', col: 'CONMEBOL', ecu: 'CONMEBOL', uru: 'CONMEBOL',
+      gold: 'CONCACAF', cnl: 'CONCACAF', ccc: 'CONCACAF', mex: 'CONCACAF', mls: 'CONCACAF', crc: 'CONCACAF', hon: 'CONCACAF', gua: 'CONCACAF',
+      acup: 'AFC', acle: 'AFC', acl2: 'AFC', ksa: 'AFC', jpn: 'AFC', kor: 'AFC', uae: 'AFC', qat: 'AFC',
+      ofccl: 'OFC', ofcn: 'OFC', ofcpl: 'OFC', nzl: 'OFC' };
     const FAV_EQ = 'favoris-equipes', OUV_EQ = 'equipes-menus-ouverts';
     // Couleur d'accent et globe de chaque continent (globes dessinés pour le projet d'après Natural Earth, domaine public : img/continents/)
     const CONT_STYLE = { UEFA: ['#3b82f6', 'europe'], CONMEBOL: ['#eab308', 'amerique-sud'], CONCACAF: ['#ef4444', 'amerique-nord'], CAF: ['#22c55e', 'afrique'],
@@ -2570,7 +2686,7 @@
     let favEq = [], favEqEdit = false, rechEq = '', eqListe = null, eqParCle = new Map();
     const lsLire = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
     const lsEcrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
-    const confDeComps = (l) => { for (const x of l || []) { const c = CONF_COMP[String(x).split('-')[0]] || (LIGUE_KEYS.includes(String(x)) ? 'UEFA' : null); if (c) return c; } return null; };
+    const confDeComps = (l) => { for (const x of l || []) { const c = CONF_COMP[String(x).split('-')[0]]; if (c) return c; } return null; };
     function construireEquipes() {
       const confPays = {}, out = [];
       nationIdx.forEach(n => { const c = n.confederation || confDeComps(n.competitions); if (c) confPays[n.code] = c; });
@@ -2581,7 +2697,7 @@
       (clubIndex || new Map()).forEach((c, id) => {
         if (c.source !== 'ligue' && c.espn && clubIndex.has(String(c.espn))) return;   // club des deux mondes : une seule ligne (fiche fusionnée)
         const code = c.code_pays || '';
-        const conf = confPays[code] || confDeComps(c.competitions) || (c.ligue ? 'UEFA' : '?');
+        const conf = confPays[code] || confDeComps(c.competitions) || CONF_COMP[c.ligue] || '?';
         const u = c.uefa_id && clubIndex.get(String(c.uefa_id));   // même club côté UEFA : ses noms servent à la recherche (« Paris », « Paris Saint-Germain »)
         const sigle = /^[A-Z0-9]{2,4}$/.test(c.nom || '');          // nom ESPN réduit à un sigle (« PSG ») : nom officiel UEFA à l'affichage
         out.push({ cle: 'c:' + id, type: 'club', id, nom: (sigle && u && (u.nom_officiel || u.nom)) || c.nom || id,
@@ -2803,7 +2919,13 @@
     // ---------- Fil de l'onglet Joueurs (fil_joueurs.py : 7 derniers jours glissants, forme sur 30 jours, saison) ----------
     let filJ = null, filJTok = 0, filJN = 10;
     const derniersJ = new Map();   // partie (00-31) -> {clé: [3 derniers matchs]}
-    const FIL_COURT = { ucl: 'LDC', uel: 'LE', uecl: 'LC', fl1: 'L1', fl2: 'L2', pl: 'PL', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga', cdf: 'CdF', tdc: 'TdC' };
+    const FIL_COURT = { ucl: 'LDC', uel: 'LE', uecl: 'LC', fl1: 'L1', fl2: 'L2', pl: 'PL', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
+      eng2: 'Championship', bl2: '2. BL', sb: 'Serie B', ll2: 'LaLiga 2',
+      cdf: 'CdF', tdc: 'TdC', fac: 'FA Cup', dfb: 'DFB', cit: 'Coppa', cdr: 'Copa',
+      bra: 'Brésil', arg: 'Argentine', col: 'Colombie', ecu: 'Équateur', uru: 'Uruguay',
+      mex: 'Liga MX', mls: 'MLS', crc: 'Costa Rica', hon: 'Honduras', gua: 'Guatemala',
+      egy: 'Égypte', mar: 'Botola', alg: 'Algérie', rsa: 'AFS', tun: 'Tunisie',
+      ksa: 'Arabie S.', jpn: 'J1', kor: 'K League', uae: 'EAU', qat: 'Qatar', ofcpl: 'OFC PL', nzl: 'NZ' };
     const filComp = (c) => FIL_COURT[c] || (typeof nomCompetition === 'function' && nomCompetition(c)) || c;
     async function chargerFilJ() {
       if (filJ) return filJ;
@@ -4074,16 +4196,19 @@
     // site.web.api.espn.com (et non site.api.espn.com : ce dernier répond « Access Denied » à certains navigateurs, constaté le 26/11/2026)
     const ESPN_WEB = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer';
     const SLUG_ESPN = { ucl: 'uefa.champions', uel: 'uefa.europa', uecl: 'uefa.europa.conf', fl1: 'fra.1', fl2: 'fra.2', pl: 'eng.1', liga: 'esp.1',
-      sa: 'ita.1', bl: 'ger.1', por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1',
+      sa: 'ita.1', bl: 'ger.1', eng2: 'eng.2', bl2: 'ger.2', sb: 'ita.2', ll2: 'esp.2',
+      por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1',
+      bra: 'bra.1', arg: 'arg.1', col: 'col.1', ecu: 'ecu.1', uru: 'uru.1', mex: 'mex.1', mls: 'usa.1', crc: 'crc.1', hon: 'hon.1', gua: 'gua.1',
+      rsa: 'rsa.1', ksa: 'ksa.1', jpn: 'jpn.1',
       cdm: 'fifa.world', euro: 'uefa.euro', ldn: 'uefa.nations', cdmc: 'fifa.cwc', ci: 'fifa.intercontinental_cup',
       ccc: 'concacaf.champions', gold: 'concacaf.gold', cnl: 'concacaf.nations.league',
       cafcl: 'caf.champions', cafcc: 'caf.confed', can: 'caf.nations', lib: 'conmebol.libertadores', sud: 'conmebol.sudamericana', copa: 'conmebol.america',
       acle: 'afc.champions', acl2: 'afc.cup', acup: 'afc.asian.cup',
-      cdf: 'fra.coupe_de_france', tdc: 'fra.super_cup' };
+      cdf: 'fra.coupe_de_france', tdc: 'fra.super_cup', fac: 'eng.fa', dfb: 'ger.dfb_pokal', cit: 'ita.coppa_italia', cdr: 'esp.copa_del_rey' };
     // Actions Opta complètes (~1 400-1 900 par match) : seulement l'API core d'ESPN (le résumé n'en donne que ~100). En-tête CORS « * » vérifié
     // le 11/12/2026 (OPTIONS inutile : requête simple). Championnats à flux d'actions réduit (= ligues.py `flux: reduit`) : pas de momentum.
     const ESPN_CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
-    const FLUX_REDUIT_CLES = new Set(['fl2', 'bel', 'tur', 'aut', 'gre', 'nor', 'cdf', 'tdc']);
+    const FLUX_REDUIT_CLES = new Set(['alg', 'aut', 'bel', 'bl2', 'cdf', 'cdr', 'cit', 'crc', 'dfb', 'ecu', 'fl2', 'gre', 'gua', 'hon', 'jpn', 'ksa', 'll2', 'mar', 'nor', 'nzl', 'ofcpl', 'rsa', 'sb', 'tdc', 'tun', 'tur', 'uru']);
     const DIRECT_APRES_FIN_MIN = 165;   // un match terminé reste dans le bloc jusqu'à 165 min après son coup d'envoi
     const directEtat = { live: {}, listes: {}, pret: false, minuterie: null, jeton: 0, fiche: null, ficheMinuterie: null };
     const jourParisCompact = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).replace(/-/g, '');
@@ -4106,7 +4231,7 @@
       const out = new Map();
       const aj = (x) => {
         if (!x || !x.flag || x.a_determiner) return;
-        const cle = x.espn_id ? 'espn-' + x.espn_id : (x.id || x.fifa_id || x.name);
+        const cle = x.espn_id ? 'espn-' + x.espn_id : (x.fm_id ? 'fm-' + x.fm_id : (x.id || x.fifa_id || x.name));
         if (cle) out.set(String(cle), x);
       };
       (((programmeCoupes || {}).competitions || {})[k] || []).forEach(m => { aj(m.home_team); aj(m.away_team); });
@@ -4466,7 +4591,10 @@
       histLigueCache.set(k, v);
       return v;
     }
-    const histSaisons = (d) => Object.keys(d.saisons).filter(x => (d.saisons[x].rows || []).length).sort().reverse();
+    const poulesDe = (sv) => sv && Array.isArray(sv.poules) && sv.poules.length
+      ? sv.poules.filter(p => (p.rows || []).length)
+      : (sv && (sv.rows || []).length ? [{ nom: '', rows: sv.rows }] : []);
+    const histSaisons = (d) => Object.keys(d.saisons).filter(x => poulesDe(d.saisons[x]).length).sort().reverse();
     // ----- Transfermarkt partagé (joueurs, records historiques, clubs, matchs) -----
     const TM = 'championnats/transfermarkt/';
     const PH = 'championnats/photos/';
@@ -4618,7 +4746,7 @@
     }
     function tmClubDe(f, doc) {
       if (!f || !doc || !doc.clubs) return null;
-      const cands = [f.id, f.espn_id ? 'espn-' + f.espn_id : null, f.uefa_id].filter(Boolean).map(String);
+      const cands = [f.id, f.fm_id ? 'fm-' + f.fm_id : null, f.espn_id ? 'espn-' + f.espn_id : null, f.uefa_id].filter(Boolean).map(String);
       for (const cid of cands) {
         if (doc.clubs[cid]) return { ...doc.clubs[cid], _meta: { source: doc.source, version: doc.version, fige: doc.fige } };
       }
@@ -4636,7 +4764,7 @@
       };
       let sa = '';
       if (estNat(compKey)) sa = saisonDe[compKey] || saisonJuil(dStr);
-      else if (compKey === 'nor') sa = dStr.slice(0, 4) || saisonDe[compKey] || '';
+      else if (LIGUES_ANNEE_CIVILE.has(compKey)) sa = dStr.slice(0, 4) || saisonDe[compKey] || '';
       else sa = saisonJuil(dStr) || saisonDe[compKey] || SAISON_LIGUES;
       if (!sa) return null;
       const cle = `${compKey}-${sa}`;
@@ -4663,32 +4791,35 @@
         document.getElementById('hist-container').innerHTML = '<div class="empty-state">Les classements des saisons passées de ce championnat ne sont pas encore disponibles.</div>';
         return;
       }
-      if (histChoix[k] !== GENERAL && !(v.d.saisons[histChoix[k]] || {}).rows) histChoix[k] = GENERAL;
+      if (histChoix[k] !== GENERAL && !poulesDe(v.d.saisons[histChoix[k]]).length) histChoix[k] = GENERAL;
       const n = histSaisons(v.d).length, ill = Object.keys(v.d.saisons).length - n;
-      document.getElementById('hist-title').innerHTML = `${drapeauLigue(k)} ${esc(nomLigue(k))} · saisons passées ${infoBtn(`<p>Classement <b>final</b> de chaque saison de première division, tel que publié : ESPN depuis 2002-03, Wikipédia avant (page française, sinon page de la langue du championnat). Rien n'est recalculé ni corrigé : le rang est celui de la source, les mentions (déclassement, pénalités) sont affichées telles quelles.</p><p>Contrôles : matchs = victoires + nuls + défaites, buts marqués = buts encaissés sur l'ensemble du championnat ; une saison qui ne les passe pas n'est pas affichée${ill ? ` (${ill} saison${ill > 1 ? 's' : ''} sur ${n + ill})` : ''}. Un nombre de points qui diffère du barème de l'époque est signalé sous le tableau.</p><p>Un club est cliquable quand il est relié à une fiche du dashboard (identifiant ESPN, ou article Wikipédia du club = même élément Wikidata).</p>`, 'Source des saisons passées')}`;
+      document.getElementById('hist-title').innerHTML = `${drapeauLigue(k)} ${esc(nomLigue(k))} · saisons passées ${infoBtn(`<p>Classement <b>final</b> de chaque saison, tel que publié : ESPN (depuis 2002-03), FotMob (depuis 2015 pour les ligues suivies sur FotMob) ou Wikipédia (page française, sinon page de la langue du championnat). Rien n'est recalculé ni corrigé : le rang est celui de la source, les mentions (déclassement, pénalités) sont affichées telles quelles.</p><p>Contrôles : matchs = victoires + nuls + défaites, buts marqués = buts encaissés sur l'ensemble du championnat ; une saison qui ne les passe pas n'est pas affichée${ill ? ` (${ill} saison${ill > 1 ? 's' : ''} sur ${n + ill})` : ''}. Un nombre de points qui diffère du barème de l'époque est signalé sous le tableau.</p><p>Un club est cliquable quand il est relié à une fiche du dashboard (identifiant ESPN ou FotMob, ou article Wikipédia du club = même élément Wikidata).</p>`, 'Source des saisons passées')}`;
       document.getElementById('hist-container').innerHTML = histLigueHtml(k, v, rec);
       sec.hidden = false;
     }
     // « Général » d'un championnat : champions (rang 1 DE LA SOURCE), clubs les plus titrés, records. Tout est calculé sur les classements finaux publiés.
     function generalLigueHtml(k, v, tmRec) {
       const saisons = histSaisons(v.d);   // récente d'abord
-      const idClub = (sv, r) => r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
-      // identité d'un club : fiche ESPN (ligne ESPN, ou article Wikipédia relié par liens_historique.json), sinon article, sinon nom ; le nom affiché est le plus récent
+      const idClub = (sv, r) => r.fm_id ? 'fm-' + r.fm_id : (r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null);
+      // identité d'un club : fiche ESPN/FotMob (ligne source, ou article Wikipédia relié par liens_historique.json), sinon article, sinon nom ; le nom affiché est le plus récent
       const cle = (sv, r) => idClub(sv, r) || (r.club_wiki ? 'w' + r.club_wiki : 'n' + r.club);
       const champs = [], titres = new Map();
       saisons.forEach(y => {
-        const sv = v.d.saisons[y], r = (sv.rows || []).find(z => z.rang === 1);
-        if (!r) return;
-        champs.push({ y, r, id: idClub(sv, r) });
-        if (/d[ée]class|retir/i.test(r.mention || '')) return;   // titre retiré (mention de la source) : listé, jamais compté
-        const t = titres.get(cle(sv, r)) || { n: 0, nom: r.club, id: idClub(sv, r) };
-        t.n++; titres.set(cle(sv, r), t);
+        const sv = v.d.saisons[y];
+        poulesDe(sv).forEach(p => {
+          const r = (p.rows || []).find(z => z.rang === 1);
+          if (!r) return;
+          champs.push({ y: p.nom ? `${y} · ${p.nom}` : y, r, id: idClub(sv, r) });
+          if (/d[ée]class|retir/i.test(r.mention || '')) return;   // titre retiré (mention de la source) : listé, jamais compté
+          const t = titres.get(cle(sv, r)) || { n: 0, nom: r.club, id: idClub(sv, r) };
+          t.n++; titres.set(cle(sv, r), t);
+        });
       });
       const nom = (id, n) => id ? clubLink(id, esc(n)) : esc(n);
       const top = [...titres.values()].sort((a, b) => b.n - a.n).slice(0, 5);
       // records : une ligne par club et saison
       const lignes = [];
-      saisons.forEach(y => { const sv = v.d.saisons[y]; (sv.rows || []).forEach(r => lignes.push({ y, sv, r })); });
+      saisons.forEach(y => { const sv = v.d.saisons[y]; poulesDe(sv).forEach(p => (p.rows || []).forEach(r => lignes.push({ y, sv, r }))); });
       const num = (x) => typeof x === 'number' && isFinite(x);
       const trois = lignes.filter(l => (l.sv.controles || {}).points_victoire === 3 && num(l.r.pts) && num(l.r.j));
       const recPts = trois.sort((a, b) => b.r.pts - a.r.pts || a.r.j - b.r.j)[0];
@@ -4752,7 +4883,7 @@
       return d;
     }
     // ===== PALMARÈS DES FINALES (Wikipédia : coupes/palmares/<cdf|cdmc|ci>.json, finales_wiki.py) =====
-    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc'], FINALES_INTL = ['ccc', 'gold', 'cnl', 'cafcl', 'cafcc', 'can', 'lib', 'sud', 'copa', 'acle', 'acup', 'ofccl', 'ofcn'];
+    const FINALES = {}, FINALES_NAT = ['cdf', 'tdc', 'fac', 'dfb', 'cit', 'cdr'], FINALES_INTL = ['ccc', 'gold', 'cnl', 'cafcl', 'cafcc', 'can', 'lib', 'sud', 'copa', 'acle', 'acup', 'ofccl', 'ofcn'];
     // Palmarès Wikipédia d'une compétition sans historique de matchs (CONCACAF) : équipes les plus titrées + éditions (époque, finale ou poule finale)
     function palmaresWikiHtml(k, d) {
       const sel = estSelection(k);
@@ -4891,41 +5022,54 @@
       if (v) document.getElementById('hist-container').innerHTML = histLigueHtml(k, v, tmRecordsCache.get(k) || null);
     }
     function histLigueHtml(k, v, tmRec) {
-      const x = histChoix[k], sv = v.d.saisons[x] || {}, rows = sv.rows || [];
-      const idClub = (r) => sv.source === 'ESPN' && r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
+      const x = histChoix[k], sv = v.d.saisons[x] || {}, poules = poulesDe(sv);
+      const idClub = (s, r) => r.fm_id ? 'fm-' + r.fm_id : (r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null);
       const opts = `<option value="${GENERAL}"${x === GENERAL ? ' selected' : ''}>Général</option>` + histSaisons(v.d).map(y => `<option value="${esc(y)}"${y === x ? ' selected' : ''}>${esc(y)}</option>`).join('');
       if (x === GENERAL) return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Saison</label>
           <select id="hs-sel" onchange="choisirSaisonHist('${esc(k)}', this.value)">${opts}</select></div>${generalLigueHtml(k, v, tmRec || tmRecordsCache.get(k) || null)}`;
-      const corps = rows.map(r => {
-        const id = idClub(r), nom = esc(r.club);
+      const renderRows = (rows) => rows.map(r => {
+        const id = idClub(sv, r), nom = esc(r.club);
         return `<tr${id && hasClub(id) ? ` class="clickable" onclick="openClub('${esc(id)}')"` : ''}><td class="rank-cell">${esc(r.rang ?? '')}</td>
           <td class="col-team club">${id ? clubLink(id, nom) : nom}${r.mention ? `<span class="mention">${esc(r.mention)}</span>` : ''}${r.penalite ? `<span class="mention">${esc(r.penalite)} pt${r.penalite > 1 ? 's' : ''} retiré${r.penalite > 1 ? 's' : ''}</span>` : ''}</td>
           <td>${esc(r.j ?? '')}</td><td>${esc(r.g ?? '')}-${esc(r.n ?? '')}-${esc(r.p ?? '')}</td><td>${esc(r.bp ?? '')}:${esc(r.bc ?? '')}</td><td style="font-weight:800">${esc(r.pts ?? '')}</td></tr>`;
       }).join('');
+      const tablesHtml = poules.map(p => (poules.length > 1 && p.nom ? `<h4 class="hs-poule">${esc(p.nom)}</h4>` : '')
+        + `<table class="standings-table hs-table"><thead><tr><th>#</th><th class="col-team">Club</th><th>MJ</th><th>V-N-D</th><th>Buts</th><th>Pts</th></tr></thead>
+          <tbody>${renderRows(p.rows || [])}</tbody></table>`).join('');
       const ecarts = ((sv.controles || {}).ecarts_points || []).map(e => `${esc(e.club)} (${esc(e.publie)} publiés, ${esc(e.bareme)} au barème)`).join(' ; ');
       const src = lienSur(sv.url) ? `<a href="${esc(sv.url)}" target="_blank" rel="noopener noreferrer">${esc(sv.titre || sv.source)}</a>` : esc(sv.titre || sv.source);
-      const champions = histSaisons(v.d).map(y => {
-        const s1 = v.d.saisons[y], r = (s1.rows || []).find(z => z.rang === 1);
-        if (!r) return '';
-        const id = s1.source === 'ESPN' && r.espn_id ? 'espn-' + r.espn_id : (r.club_wiki && v.liens[r.club_wiki]) || null;
-        return `<div class="hs-ch"><span class="s">${esc(y)}</span><span>${id ? clubLink(id, esc(r.club)) : esc(r.club)}${r.mention ? ` <span style="color:var(--text-muted);font-size:0.74rem">(${esc(r.mention)})</span>` : ''}</span></div>`;
+      const champions = histSaisons(v.d).flatMap(y => {
+        const s1 = v.d.saisons[y];
+        return poulesDe(s1).map(p => {
+          const r = (p.rows || []).find(z => z.rang === 1);
+          if (!r) return '';
+          const id = idClub(s1, r);
+          const lib = p.nom ? `${y} · ${p.nom}` : y;
+          return `<div class="hs-ch"><span class="s">${esc(lib)}</span><span>${id ? clubLink(id, esc(r.club)) : esc(r.club)}${r.mention ? ` <span style="color:var(--text-muted);font-size:0.74rem">(${esc(r.mention)})</span>` : ''}</span></div>`;
+        });
       }).join('');
       return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Saison</label>
           <select id="hs-sel" onchange="choisirSaisonHist('${esc(k)}', this.value)">${opts}</select></div>
-        <table class="standings-table hs-table"><thead><tr><th>#</th><th class="col-team">Club</th><th>MJ</th><th>V-N-D</th><th>Buts</th><th>Pts</th></tr></thead>
-          <tbody>${corps}</tbody></table>
+        ${tablesHtml}
         <div class="hs-note">Source : ${src} (${esc(sv.source)})${(sv.controles || {}).points_victoire ? ` · victoire à ${esc(sv.controles.points_victoire)} points` : ''}${ecarts ? `<br>Points différents du barème, tels que publiés (pénalité, bonus…) : ${ecarts}.` : ''}</div>
         <details class="hs-champ"><summary>Palmarès : 1er de chaque saison (${histSaisons(v.d).length} saisons)</summary>${champions}
           <div class="hs-note" style="padding:6px 0 0">Club classé 1er dans la source, mention comprise : ce n'est pas une liste officielle des titres (un titre peut avoir été retiré).</div></details>`;
     }
 
     // Classement d'un championnat recalculé depuis les scores (classement_ligue.py) : critères appliqués selon le championnat
+    const CRITERES_H2H = "points, confrontations directes (points puis différence de buts, seulement si l'aller et le retour ont été joués), différence de buts, buts marqués";
+    const CRITERES_GOAL = 'points, différence de buts, buts marqués';
+    const CRITERES_PTS = 'points seulement';
     const CRITERES_LIGUE = {
-      ned: 'points, différence de buts, buts marqués', nor: 'points, différence de buts, buts marqués', aut: 'points, différence de buts, buts marqués',
-      por: 'points seulement', bel: 'points seulement', tur: 'points seulement', gre: 'points seulement',
-      fl2: 'points, différence de buts, buts marqués', pl: 'points, différence de buts, buts marqués', bl: 'points, différence de buts, buts marqués', fl1: 'points, différence de buts, buts marqués',
-      liga: 'points, confrontations directes (points puis différence de buts, seulement si l\'aller et le retour ont été joués), différence de buts, buts marqués',
-      sa: 'points, confrontations directes (points puis différence de buts, seulement si l\'aller et le retour ont été joués), différence de buts, buts marqués',
+      ned: CRITERES_GOAL, nor: CRITERES_GOAL, aut: CRITERES_GOAL,
+      por: CRITERES_PTS, bel: CRITERES_PTS, tur: CRITERES_PTS, gre: CRITERES_PTS,
+      fl2: CRITERES_GOAL, pl: CRITERES_GOAL, bl: CRITERES_GOAL, fl1: CRITERES_GOAL,
+      eng2: CRITERES_GOAL, bl2: CRITERES_GOAL, jpn: CRITERES_GOAL,
+      liga: CRITERES_H2H, sa: CRITERES_H2H, sb: CRITERES_H2H, ll2: CRITERES_H2H,
+      bra: CRITERES_PTS, arg: CRITERES_PTS, col: CRITERES_PTS, ecu: CRITERES_PTS, uru: CRITERES_PTS,
+      mex: CRITERES_PTS, mls: CRITERES_PTS, crc: CRITERES_PTS, hon: CRITERES_PTS, gua: CRITERES_PTS,
+      egy: CRITERES_PTS, mar: CRITERES_PTS, alg: CRITERES_PTS, rsa: CRITERES_PTS, tun: CRITERES_PTS,
+      ksa: CRITERES_PTS, kor: CRITERES_PTS, uae: CRITERES_PTS, qat: CRITERES_PTS, ofcpl: CRITERES_PTS, nzl: CRITERES_PTS,
     };
     function classementLigueInfo(k, at) {
       const d = at ? new Date(at + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
@@ -6382,8 +6526,9 @@
     }
     function espnDe(t) {
       const id = String(t.id || '');
-      if (id.startsWith('espn-')) return id;
+      if (id.startsWith('espn-') || id.startsWith('fm-')) return id;
       if (t.espn_id != null) return 'espn-' + t.espn_id;
+      if (t.fm_id != null) return 'fm-' + t.fm_id;
       const f = t.fifa_id != null ? String(t.fifa_id) : id.startsWith('fifa-') ? id.slice(5) : null;
       return (f && fifaEspn.get(f)) || null;
     }
@@ -6397,7 +6542,7 @@
       const c = corrIntl.get(e);
       if (c) {
         const ids = (c.fiches || []).map(f => String(f.id));
-        const id = ids.find(i => i.startsWith('espn-') && hasClub(i)) || ids.find(hasClub);
+        const id = ids.find(i => estIdClubLigue(i) && hasClub(i)) || ids.find(hasClub);
         if (id) return id;
       }
       return hasClub(e) ? e : null;
@@ -6883,8 +7028,8 @@
     // Matchs internationaux (CdM des clubs, Coupe intercontinentale) ajoutés à une fiche de club : correspondance prouvée (publiée avec les matchs) ;
     // sinon, si l'identifiant FIFA est connu, résultats seuls de l'historique (aucune fiche de match)
     async function enrichirClubIntl(f, token) {
-      const ids = [f.id, f.espn_id && 'espn-' + f.espn_id, ...(clubIndex && clubIndex.get(String(f.id)) ? [clubIndex.get(String(f.id)).espn] : [])].filter(Boolean).map(String);
-      const e = ids.find(i => corrIntl.has(i)) || ids.find(i => i.startsWith('espn-'));
+      const ids = [f.id, f.fm_id && 'fm-' + f.fm_id, f.espn_id && 'espn-' + f.espn_id, ...(clubIndex && clubIndex.get(String(f.id)) ? [clubIndex.get(String(f.id)).espn] : [])].filter(Boolean).map(String);
+      const e = ids.find(i => corrIntl.has(i)) || ids.find(i => estIdClubLigue(i));
       const c = e && corrIntl.get(e);
       if (c && (c.matchs || []).length) { f.matchs_intl = c.matchs; }
       else {
@@ -6942,8 +7087,8 @@
         if (fi) clubCache.set(id, fi);
         return fi;
       }
-      const idUefa = id.startsWith('espn-') ? e.uefa_id : id;
-      const idLigue = id.startsWith('espn-') ? id : e.espn;
+      const idUefa = estIdClubLigue(id) ? e.uefa_id : id;
+      const idLigue = estIdClubLigue(id) ? id : e.espn;
       const eLigue = idLigue && clubIndex && clubIndex.get(idLigue);
       const [u, l] = await Promise.all([
         idUefa ? fetchJson('clubs/' + encodeURIComponent(idUefa) + '.json') : null,
@@ -6976,7 +7121,9 @@
         }
         else eff.push(e);
       });
-      return { ...u, ligue: l.ligue, espn_id: l.espn_id, competitions: [...(l.competitions || []), ...(u.competitions || [])],
+      return { ...u, ligue: l.ligue, espn_id: l.espn_id,
+        ...(l.fm_id ? { fm_id: l.fm_id } : {}), ...(l.fm_entraineur ? { fm_entraineur: l.fm_entraineur } : {}),
+        competitions: [...(l.competitions || []), ...(u.competitions || [])],
         saison: { ...(u.saison || {}), matchs, forme: joues.slice(-5).map(x => x.resultat), prochain: futur ? futur.match_id : null },
         rang: [...(l.rang || []), ...(u.rang || [])], stats: { ...(l.stats || {}), ...(u.stats || {}) },
         stade: u.stade || l.stade, championnat_hist: l.championnat_hist, championnats_hist: l.championnats_hist, effectif: eff, maj: [u.maj, l.maj].filter(Boolean).sort().pop() };
@@ -6984,7 +7131,7 @@
     // Nationalité en français d'après le code drapeau (ESPN donne le nom anglais) ; repli : nom tel que publié
     const NOMS_PAYS = (() => { try { return new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) { return null; } })();
     function nationaliteFr(j) {
-      if (j && /^[a-z]{2}$/.test(j.drapeau || '') && NOMS_PAYS && String(j.id || '').startsWith('espn-')) {
+      if (j && /^[a-z]{2}$/.test(j.drapeau || '') && NOMS_PAYS && estIdClubLigue(j.id)) {
         try { return NOMS_PAYS.of(j.drapeau.toUpperCase()) || j.nationalite; } catch (e) { /* code inconnu */ }
       }
       return (j && j.nationalite) || '';
@@ -7097,8 +7244,9 @@
           <span style="color:var(--text-muted);font-size:0.78rem">${esc(COMP_FULL[prochain.comp] || prochain.comp)} · ${esc(prochain.tour)}${prochain.journee ? ' · ' + esc(prochain.journee) : ''}${prochain.stade ? ' · ' + esc(prochain.stade) : ''}</span></div></div>`);
       }
       const tm = f._tm || null;
-      const entraineur = wd.entraineur || (tm && tm.entraineur) || '';
+      const entraineur = wd.entraineur || (tm && tm.entraineur) || f.fm_entraineur || '';
       const coachTm = !wd.entraineur && !!(tm && tm.entraineur);
+      const coachFm = !wd.entraineur && !(tm && tm.entraineur) && !!f.fm_entraineur;
       const faits = [];
       if (st && st.nom) faits.push(['Stade', esc(st.nom) + (st.capacite ? ` (${esc(st.capacite.toLocaleString('fr-FR'))} places)` : '')]);
       if (st && st.ville) faits.push(['Ville', esc(st.ville)]);
@@ -7115,7 +7263,10 @@
       const tmClubNote = (coachTm || (tm && tm.valeur))
         ? `<p>${[coachTm ? 'Entraîneur (en l\'absence de donnée Wikidata)' : '', (tm && tm.valeur) ? 'Valeur d\'effectif' : ''].filter(Boolean).join(' et ')} d'après Transfermarkt.</p>${tmInfoHtml(tm._meta)}`
         : '';
-      const infoSrc = infoBtn(`<p><b>Sources.</b> Stade : ${st && st.source === 'Wikidata' ? '<b>Wikidata</b> (stade actuel du club ; aucun match à domicile collecté)' : `${st && st.source === 'ESPN' ? 'ESPN' : 'UEFA'} (stade le plus utilisé par le club à domicile cette saison${st && st.autres_stades ? ' ; autres stades : ' + esc(st.autres_stades.join(', ')) : ''})${st && st.complement ? ' ; capacité, ville et ouverture : <b>Wikidata</b> (même stade, nom ou autre nom identique)' : ''}`}. Fondation, surnom, siège, site officiel, entraîneur (P286 unique et actif) : <b>Wikidata</b>${wd.qid ? ` (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, rapproché par ${wd.preuve === 'alias' ? 'un rapprochement validé à la main' : wd.preuve === 'article' ? `l'article Wikipédia du club cité par la page de la saison (${esc((wd.article || {}).preuve || '')})` : 'l\'identifiant d\'équipe UEFA (P7361)'})` : ' (club non rapproché)'}, CC0. Une information absente n'est pas affichée.</p>${tmClubNote}<p>Le logo est celui ${String(f.id).startsWith('espn-') ? 'd\'ESPN' : 'de l\'UEFA'} (lien direct vers son image).</p>`, 'Sources de la fiche');
+      const fmClubNote = coachFm ? '<p>Entraîneur (en l\'absence de donnée Wikidata et Transfermarkt) d\'après FotMob.</p>' : '';
+      const logoSrc = String(f.id).startsWith('espn-') ? 'd\'ESPN' : String(f.id).startsWith('fm-') ? 'de FotMob' : 'de l\'UEFA';
+      const stSrc = st && st.source === 'ESPN' ? 'ESPN' : st && st.source === 'FotMob' ? 'FotMob' : 'UEFA';
+      const infoSrc = infoBtn(`<p><b>Sources.</b> Stade : ${st && st.source === 'Wikidata' ? '<b>Wikidata</b> (stade actuel du club ; aucun match à domicile collecté)' : `${stSrc} (stade le plus utilisé par le club à domicile cette saison${st && st.autres_stades ? ' ; autres stades : ' + esc(st.autres_stades.join(', ')) : ''})${st && st.complement ? ' ; capacité, ville et ouverture : <b>Wikidata</b> (même stade, nom ou autre nom identique)' : ''}`}. Fondation, surnom, siège, site officiel, entraîneur (P286 unique et actif) : <b>Wikidata</b>${wd.qid ? ` (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, rapproché par ${wd.preuve === 'alias' ? 'un rapprochement validé à la main' : wd.preuve === 'article' ? `l'article Wikipédia du club cité par la page de la saison (${esc((wd.article || {}).preuve || '')})` : 'l\'identifiant d\'équipe UEFA (P7361)'})` : ' (club non rapproché)'}, CC0. Une information absente n'est pas affichée.</p>${tmClubNote}${fmClubNote}<p>Le logo est celui ${logoSrc} (lien direct vers son image).</p>`, 'Sources de la fiche');
       if (faits.length) sections.push(`<div class="cl-sec"><h4>Le club ${infoSrc}</h4><dl class="cl-facts">${faits.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl></div>`);
       else sections.push(`<div class="cl-sec"><h4>Le club ${infoSrc}</h4><div class="empty-state">Informations générales indisponibles.</div></div>`);
       if (wp && wp.extrait) {
@@ -7182,15 +7333,18 @@
 
     // Coupe de France / Trophée des champions d'un club (coupes/<cle>/<édition>/clubs.json, coupes_nationales.py) : matchs de la saison en cours
     // (édition courante, et toute édition dont les matchs tombent dans la saison : Trophée d'août), par identifiant ESPN seulement.
+    const natClubsCache = new Map();
     async function enrichirClubNat(f, token) {
-      const ids = [String(f.id), f.espn_id && 'espn-' + f.espn_id].filter(x => x && x.startsWith('espn-'));
+      const ids = [String(f.id), f.fm_id && 'fm-' + f.fm_id, f.espn_id && 'espn-' + f.espn_id].filter(x => x && estIdClubLigue(x));
       if (!ids.length) return;
       await chargerCoupesNat();
       const debut = debutSaisonClub(), deb = debut;
       const out = [];
       for (const k of NAT_KEYS) {
         for (const ed of editionsNat(k).slice(0, 2)) {
-          const d = await fetchJson(`${DONNEES}coupes/${k}/${ed}/clubs.json`).catch(() => null);
+          const ck = k + '|' + ed;
+          if (!natClubsCache.has(ck)) natClubsCache.set(ck, fetchJson(`${DONNEES}coupes/${k}/${ed}/clubs.json`).catch(() => null));
+          const d = await natClubsCache.get(ck);
           const l = d && d.clubs && ids.map(i => d.clubs[i]).find(Boolean);
           (l || []).filter(x => String(x.date || '') >= debut).forEach(x => out.push({ ...x, edition: ed }));
         }
@@ -7262,19 +7416,21 @@
     const mondialesClub = (f) => (f.matchs_intl || []).filter(x => String(x.jour || '') < debutSaisonClub());
     async function renderHistoire(f) {
       const id = String(f.id), tok = ++histoToken, body = document.getElementById('club-body');
-      const h = (String(f.id).startsWith('espn-') && !f.histoire) ? null : await loadHistoire(id, histoChemin(f));
+      const h = (estIdClubLigue(f.id) && !f.histoire) ? null : await loadHistoire(id, histoChemin(f));
       if (tok !== histoToken || currentClubView !== 'histoire' || !activeClub || String(activeClub.id) !== id) return;
-      const europe = h ? histoireHtml(h) : (String(f.id).startsWith('espn-') && !f.histoire)
+      const europe = h ? histoireHtml(h) : (estIdClubLigue(f.id) && !f.histoire)
         ? `<div class="empty-state">Aucun historique européen pour ce club (pas d'identifiant UEFA dans Wikidata).</div>`
         : `<div class="empty-state">L'historique européen de ce club n'est pas encore disponible.</div>`;
       const champ = parcoursChampionnatHtml(f), monde = mondialesClub(f);
-      const [finCdf, finTdc, finMonde] = await Promise.all([finalesClubHtml(f, ['cdf']), finalesClubHtml(f, ['tdc']), finalesClubHtml(f, ['cdmc', 'ci'])]);
+      const [finMonde, ...finsNat] = await Promise.all([finalesClubHtml(f, ['cdmc', 'ci']), ...FINALES_NAT.map(c => finalesClubHtml(f, [c]))]);
       if (tok !== histoToken || currentClubView !== 'histoire' || !activeClub || String(activeClub.id) !== id) return;
       const nCh = parcoursListe(f).reduce((t, ch) => t + ch.saisons.length, 0);
+      const natHtml = FINALES_NAT.map((c, i) => finsNat[i]
+        ? menuClm(COMP_FULL[c], `${finsNat[i].titres} titre${finsNat[i].titres > 1 ? 's' : ''} · finales jouées`, String(finsNat[i]), false)
+        : '').join('');
       body.innerHTML = (champ ? menuClm('Championnat', `${nCh} saison${nCh > 1 ? 's' : ''}`, champ, true) : '')
         + menuClm('Coupes européennes', h && h.ed ? `${h.ed.length} saison${h.ed.length > 1 ? 's' : ''} européenne${h.ed.length > 1 ? 's' : ''}` : '', europe, !champ)
-        + (finCdf ? menuClm('Coupe de France', `${finCdf.titres} titre${finCdf.titres > 1 ? 's' : ''} · finales jouées`, String(finCdf), false) : '')
-        + (finTdc ? menuClm('Trophée des champions', `${finTdc.titres} titre${finTdc.titres > 1 ? 's' : ''} · finales jouées`, String(finTdc), false) : '')
+        + natHtml
         + (monde.length || finMonde ? menuClm('Coupes mondiales', `Coupe du monde des clubs, Coupe intercontinentale${monde.length ? ` · ${monde.length} match${monde.length > 1 ? 's' : ''}` : ''}`,
           String(finMonde) + (!monde.length ? '' : `<div style="display:flex;justify-content:flex-end">${infoBtn('<p>Matchs des éditions passées de la Coupe du monde des clubs et de la Coupe intercontinentale (FIFA), rattachés à la fiche par identifiant. Un score encadré ouvre la fiche du match quand elle existe ; sinon résultat seul (historique publié).</p>', 'Source des coupes mondiales')}</div>` + matchsClubIntlHtml(f, monde)), false) : '');
     }

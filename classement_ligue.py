@@ -44,6 +44,14 @@ CRITERES = {
     "por": ["points"], "bel": ["points"], "tur": ["points"], "gre": ["points"],
     "liga": ["points", "h2h", "gd", "gf"],
     "sa": ["points", "h2h", "gd", "gf"],
+    # Extension mondiale + D2 UEFA
+    "eng2": ["points", "gd", "gf"], "bl2": ["points", "gd", "gf"], "jpn": ["points", "gd", "gf"],
+    "sb": ["points", "h2h", "gd", "gf"], "ll2": ["points", "h2h", "gd", "gf"],
+    "bra": ["points"], "arg": ["points"], "col": ["points"], "ecu": ["points"], "uru": ["points"],
+    "mex": ["points"], "mls": ["points"], "crc": ["points"], "hon": ["points"], "gua": ["points"],
+    "egy": ["points"], "mar": ["points"], "alg": ["points"], "rsa": ["points"], "tun": ["points"],
+    "ksa": ["points"], "kor": ["points"], "uae": ["points"], "qat": ["points"],
+    "ofcpl": ["points"], "nzl": ["points"],
 }
 LIBELLES = {"points": "points", "gd": "différence de buts", "gf": "buts marqués",
             "h2h": "confrontations directes (points puis différence de buts, seulement si tous ces matchs ont été joués)"}
@@ -108,15 +116,15 @@ def _departager(groupe: List[str], criteres: List[str], table: Dict[str, Dict[st
 
 def calculer(ligue: str, matchs_saison: List[Dict[str, Any]], clubs: Dict[str, Dict[str, Any]],
              jusqu_a: str) -> List[Dict[str, Any]]:
-    """Lignes de classement au format de `ligues.classement` (sans zone) + `ex_aequo`. `clubs` : {id ESPN brut: ligne de
-    classement ESPN (nom, logo…)} ; un club sans match terminé à la date figure avec 0 point."""
+    """Lignes de classement au format de `ligues.classement` (sans zone) + `ex_aequo`. `clubs` : {id brut: ligne de
+    classement officiel (nom, logo…)} ; un club sans match terminé à la date figure avec 0 point."""
     joues = [(m["home"], m["away"], int(m["score"][0]), int(m["score"][1])) for m in matchs_saison
              if m.get("score") is not None and jour_paris(m.get("date_utc", "")) <= jusqu_a]
     if not joues:
         return []
     ids = list(clubs)
     table = _table(joues, ids)
-    groupes = _departager(ids, CRITERES[ligue], table, joues)
+    groupes = _departager(ids, CRITERES.get(ligue, ["points"]), table, joues)
     rows, rang = [], 1
     for g in groupes:
         for c in g:
@@ -239,8 +247,8 @@ def valider() -> int:
     auj = dt.datetime.now(PARIS).date().isoformat()
     for lg in ligues.LIGUES:
         officiel, _ = ligues.classement(lg)
-        clubs = {r["team_id"].replace("espn-", ""): r for r in officiel}
-        ms = ligues.saison(lg, int(auj[:4]) if auj[5:7] >= "07" else int(auj[:4]) - 1, {c: [] for c in clubs})
+        clubs = {r["team_id"].split("-", 1)[-1]: r for r in officiel}
+        ms = ligues.saison(lg, ligues.saison_de(auj, lg), {c: [] for c in clubs})
         calc = calculer(lg, ms or [], clubs, auj)
         ec = comparer(calc, officiel)
         total += len(ec)

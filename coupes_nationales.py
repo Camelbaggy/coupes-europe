@@ -43,15 +43,28 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import ligues
 
 SOURCE = "ESPN"
-COUPES: Dict[str, Dict[str, str]] = {
-    "cdf": {"slug": "fra.coupe_de_france", "nom": "Coupe de France", "court": "CdF"},
-    "tdc": {"slug": "fra.super_cup", "nom": "Trophée des champions", "court": "TdC"},
+COUPES_FR = ["cdf", "tdc"]
+COUPES: Dict[str, Dict[str, Any]] = {
+    "cdf": {"slug": "fra.coupe_de_france", "nom": "Coupe de France", "court": "CdF", "country": "FRA", "country_name": "France",
+            "flux": "reduit", "ligues_pro": ("fl1", "fl2"), "labels_pro": ("L1", "L2")},
+    "tdc": {"slug": "fra.super_cup", "nom": "Trophée des champions", "court": "TdC", "country": "FRA", "country_name": "France",
+            "flux": "reduit", "ligues_pro": ("fl1", "fl2"), "labels_pro": ("L1", "L2")},
+    "fac": {"slug": "eng.fa", "nom": "FA Cup", "court": "FAC", "country": "ENG", "country_name": "Angleterre",
+            "flux": "complet", "tours_inclus": {"third-round", "fourth-round", "fifth-round", "quarterfinals", "semifinals", "final"},
+            "ligues_pro": ("pl", "eng2"), "labels_pro": ("PL", "CH")},
+    "dfb": {"slug": "ger.dfb_pokal", "nom": "DFB-Pokal", "court": "DFB", "country": "GER", "country_name": "Allemagne",
+            "flux": "reduit", "tours_exclus": set(), "ligues_pro": ("bl", "bl2"), "labels_pro": ("BL", "BL2")},
+    "cit": {"slug": "ita.coppa_italia", "nom": "Coppa Italia", "court": "CI", "country": "ITA", "country_name": "Italie",
+            "flux": "reduit", "tours_exclus": set(), "ligues_pro": ("sa", "sb"), "labels_pro": ("SA", "SB")},
+    "cdr": {"slug": "esp.copa_del_rey", "nom": "Copa del Rey", "court": "CdR", "country": "ESP", "country_name": "Espagne",
+            "flux": "reduit", "tours_exclus": {"qualifying-round"}, "ligues_pro": ("liga", "ll2"), "labels_pro": ("Liga", "LL2")},
 }
 ORDINAUX = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
 # season.slug ESPN -> libellé français. Les 32es de finale (64 équipes) sont « round-of-64 » chez ESPN (mesuré sur 2025-26 : 32 matchs).
-TOURS: Dict[str, str] = {f"{o}-round": ("1er tour" if i == 0 else f"{i + 1}e tour") for i, o in enumerate(ORDINAUX)}
-TOURS.update({"round-of-64": "32es de finale", "round-of-32": "16es de finale", "round-of-16": "8es de finale",
-              "quarterfinals": "Quarts de finale", "semifinals": "Demi-finales", "final": "Finale"})
+TOURS: Dict[str, str] = {"qualifying-round": "Tour de qualification", "preliminary-round": "Tour préliminaire"}
+TOURS.update({f"{o}-round": ("1er tour" if i == 0 else f"{i + 1}e tour") for i, o in enumerate(ORDINAUX)})
+TOURS.update({"round-of-128": "64es de finale", "round-of-64": "32es de finale", "round-of-32": "16es de finale",
+              "round-of-16": "8es de finale", "quarterfinals": "Quarts de finale", "semifinals": "Demi-finales", "final": "Finale"})
 TOURS_ORDRE = list(TOURS)                               # ordre chronologique des tours
 TOURS_REGIONAUX = {f"{o}-round" for o in ORDINAUX}      # tours 1 à 8 : une majorité de clubs amateurs (règles de notification)
 TOURS_DIRECT = {"quarterfinals", "semifinals", "final"}  # alertes en direct de la Coupe de France : quarts de finale et au-delà
@@ -70,14 +83,28 @@ _PARIS = ligues._PARIS
 
 
 def enregistrer(cles: Optional[List[str]] = None) -> None:
-    """Enregistre `cdf` / `tdc` dans `ligues.LIGUES` (flux réduit ; pays France), dans ce processus seulement."""
+    """Enregistre les coupes demandées dans `ligues.LIGUES`, dans ce processus seulement."""
     for k in cles or list(COUPES):
-        ligues.LIGUES.setdefault(k, {"slug": COUPES[k]["slug"], "name": COUPES[k]["nom"], "short_name": COUPES[k]["court"],
-                                     "country": "FRA", "country_name": "France", "flux": "reduit"})
+        cfg = COUPES[k]
+        ligues.LIGUES.setdefault(k, {
+            "slug": cfg["slug"], "name": cfg["nom"], "short_name": cfg["court"],
+            "country": cfg["country"], "country_name": cfg["country_name"],
+            **({"flux": "reduit"} if cfg.get("flux") == "reduit" else {}),
+        })
 
 
 def slug_tour(ev: Dict[str, Any]) -> str:
     return ((ev.get("season") or {}).get("slug") or "")
+
+
+def tour_inclus(cle: str, slug: str) -> bool:
+    """Indique si le tour `slug` doit être collecté pour la coupe `cle` (`tours_inclus` / `tours_exclus`)."""
+    cfg = COUPES.get(cle) or {}
+    if cfg.get("tours_inclus") is not None:
+        return slug in cfg["tours_inclus"]
+    if cfg.get("tours_exclus") is not None:
+        return slug not in cfg["tours_exclus"]
+    return True
 
 
 def tour_de(cle: str, slug: str) -> str:
@@ -93,11 +120,11 @@ def rang_tour(slug: str) -> int:
 
 
 def edition_de(cle: str, ev: Dict[str, Any], jour: str) -> str:
-    """Édition d'après la source (`season.year` ESPN) : « 2026-27 » pour la Coupe de France, « 2025 » pour le Trophée ; à défaut,
-    la saison du jour (1er juillet -> 30 juin)."""
+    """Édition d'après la source (`season.year` ESPN) : « 2025 » pour le Trophée des champions, « 2026-27 » pour les autres
+    coupes ; à défaut, la saison du jour (1er juillet -> 30 juin)."""
     an = (ev.get("season") or {}).get("year")
     an = int(an) if isinstance(an, int) or str(an or "").isdigit() else ligues.saison_de(jour)
-    return ligues.libelle_saison(an) if cle == "cdf" else str(an)
+    return str(an) if cle == "tdc" else ligues.libelle_saison(an)
 
 
 def _horo(d: datetime) -> str:
@@ -133,31 +160,41 @@ def ecrire_si_change(chemin: str, obj: Any) -> bool:
 
 
 # ------------------------------------------------------------------------------
-# Clubs de Ligue 1 / Ligue 2 (ids ESPN identiques à ceux de la coupe : mesuré le 11/12/2026, 36 clubs)
+# Clubs professionnels par pays (ids ESPN des deux premières divisions, cache quotidien)
 # ------------------------------------------------------------------------------
-def clubs_pro(donnees: str, maintenant: datetime, lecture: Optional[Callable[[str], Dict[str, List[str]]]] = None
-              ) -> Optional[Dict[str, str]]:
-    """{id ESPN: niveau « L1 » / « L2 »} de la saison, d'après les classements ESPN de `fra.1` et `fra.2` (une requête chacun, relus
-    une fois par jour) ; en cas de panne, le fichier publié `coupes/clubs_pro.json` ; None si ni l'un ni l'autre. Jamais par nom."""
+def clubs_pro(donnees: str, maintenant: datetime, lecture: Optional[Callable[[str], Dict[str, List[str]]]] = None,
+              cle: Optional[str] = None) -> Optional[Dict[str, str]]:
+    """{id ESPN: niveau} de la saison pour la coupe `cle`, d'après les classements ESPN des deux premières divisions
+    (une requête chacune, relues une fois par jour) ; en cas de panne, le fichier publié `coupes/clubs_pro.json` ;
+    None si ni l'un ni l'autre. Jamais par nom."""
+    cfg = COUPES.get(cle or "") or {}
+    lg1, lg2 = cfg.get("ligues_pro") or ("fl1", "fl2")
+    lb1, lb2 = cfg.get("labels_pro") or ("L1", "L2")
+    cle_maj = "maj" if lg1 == "fl1" else f"maj_{lg1}"
     chemin = os.path.join(donnees, FICHIER_PRO)
     cache = _lire(chemin) or {}
     auj = maintenant.date().isoformat()
-    if cache and (cache.get("maj") or "")[:10] == auj:
-        return {i: n for n, ids in (("L1", cache.get("fl1") or []), ("L2", cache.get("fl2") or [])) for i in ids}
+    if cache and (cache.get(cle_maj) or "")[:10] == auj:
+        return {i: n for n, ids in ((lb1, cache.get(lg1) or []), (lb2, cache.get(lg2) or [])) for i in ids}
     lecture = lecture or ligues.equipes
     try:
-        l1, l2 = lecture("fl1"), lecture("fl2")
+        l1, l2 = lecture(lg1), lecture(lg2)
     except Exception as e:
-        print(f"[WARN] clubs de Ligue 1 / 2 illisibles ({e})")
+        print(f"[WARN] clubs de {lb1} / {lb2} illisibles ({e})")
         l1 = l2 = {}
     if len(l1) >= 10 and len(l2) >= 10:
-        nouveau = {"saison": ligues.libelle_saison(ligues.saison_de(maintenant.astimezone(_PARIS).date().isoformat())),
-                   "maj": _horo(maintenant), "fl1": sorted(l1), "fl2": sorted(l2)}
+        nouveau = dict(cache)
+        nouveau.update({
+            "saison": ligues.libelle_saison(ligues.saison_de(maintenant.astimezone(_PARIS).date().isoformat())),
+            cle_maj: _horo(maintenant),
+            lg1: sorted(l1),
+            lg2: sorted(l2),
+        })
         ecrire_si_change(chemin, nouveau)
-        return {i: n for n, ids in (("L1", nouveau["fl1"]), ("L2", nouveau["fl2"])) for i in ids}
-    if cache:
-        print("[WARN] clubs de Ligue 1 / 2 : classements ESPN illisibles, fichier du jour précédent utilisé")
-        return {i: n for n, ids in (("L1", cache.get("fl1") or []), ("L2", cache.get("fl2") or [])) for i in ids}
+        return {i: n for n, ids in ((lb1, nouveau[lg1]), (lb2, nouveau[lg2])) for i in ids}
+    if cache and (lg1 in cache or lg2 in cache):
+        print(f"[WARN] clubs de {lb1} / {lb2} : classements ESPN illisibles, fichier du jour précédent utilisé")
+        return {i: n for n, ids in ((lb1, cache.get(lg1) or []), (lb2, cache.get(lg2) or [])) for i in ids}
     return None
 
 
@@ -173,9 +210,12 @@ def match_cn(cle: str, ev: Dict[str, Any], jour: str, pro: Optional[Dict[str, st
     tour = tour_de(cle, slug)
     cs = {c.get("homeAway"): c for c in (ev.get("competitions") or [{}])[0].get("competitors") or []}
     h, a = (cs.get("home") or {}).get("shootoutScore"), (cs.get("away") or {}).get("shootoutScore")
+    reduit = COUPES[cle].get("flux") == "reduit"
+    source = SOURCE if reduit else ligues.SOURCE
     m.update({"stage": "knockout", "phase": "finale", "matchday": "", "tour_court": tour, "tour_slug": slug,
               "round": {"name": tour, "type": "KNOCKOUT"}, "edition": edition_de(cle, ev, jour),
-              "source": SOURCE, "flux": "reduit", "is_french_match": False})
+              "source": source, "is_french_match": COUPES[cle]["country"] == "FRA",
+              **({"flux": "reduit"} if reduit else {})})
     if isinstance(h, int) and isinstance(a, int):
         m["tab"] = [h, a]
         m["penalties"] = f"{h}-{a}"
@@ -199,13 +239,18 @@ def reporter_niveaux(anciens: List[Dict[str, Any]], nouveaux: List[Dict[str, Any
         for side in ("home_team", "away_team"):
             t, ta = m[side], a.get(side) or {}
             if not t.get("niveau") and ta.get("niveau") and str(ta.get("espn_id")) == str(t.get("espn_id")):
-                t["niveau"], t["niveau_source"] = ta["niveau"], ta.get("niveau_source") or ("ESPN" if ta["niveau"] in ("L1", "L2") else "Wikipédia")
+                t["niveau"], t["niveau_source"] = ta["niveau"], ta.get("niveau_source") or (
+                    "ESPN" if ta["niveau"] in ("L1", "L2", "PL", "CH", "BL", "BL2", "SA", "SB", "Liga", "LL2") else "Wikipédia"
+                )
 
 
-def a_recollecter(m: Dict[str, Any], maintenant: datetime) -> bool:
-    """Un match déjà collecté est refait seulement s'il est détaillé (32es et au-delà), que ses buts ne retrouvent pas le score et que
-    son coup d'envoi date de moins de 48 h (ESPN complète parfois les actions après coup). Les tours 1 à 8 n'ont jamais d'actions."""
-    if not m.get("buts_incomplets") or m.get("tour_slug") in TOURS_REGIONAUX:
+def a_recollecter(m: Dict[str, Any], maintenant: datetime, cle: str = "") -> bool:
+    """Un match déjà collecté est refait seulement s'il est détaillé, que ses buts ne retrouvent pas le score et que
+    son coup d'envoi date de moins de 48 h (ESPN complète parfois les actions après coup). Les tours 1 à 8 de Coupe de France
+    n'ont jamais d'actions."""
+    if not m.get("buts_incomplets"):
+        return False
+    if cle in ("cdf", "") and m.get("tour_slug") in TOURS_REGIONAUX:
         return False
     coup = ligues._dt(m.get("date_utc", ""))
     return bool(coup) and maintenant < coup + timedelta(hours=48)
@@ -227,6 +272,8 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
         evs, st = scoreboard(cle, j)
         incomplet |= st != "ok"
         for ev in evs:
+            if not tour_inclus(cle, slug_tour(ev)):
+                continue
             if ligues._jour_paris(ev.get("date", "")) == jour:
                 vus[str(ev.get("id"))] = ev
     if not vus:
@@ -241,8 +288,8 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
     precedent = _lire(chemin) or {}
     anciens = ((precedent.get("competitions") or {}).get(cle) or {}).get("matches") or []
     deja = {m["espn_id"]: m for m in anciens
-            if m.get("finished") and m.get("flux") and not m.get("detail_manquant") and not m.get("en_attente")
-            and not a_recollecter(m, maintenant)}
+            if m.get("finished") and (m.get("flux") or m.get("source")) and not m.get("detail_manquant")
+            and not m.get("en_attente") and not a_recollecter(m, maintenant, cle)}
     matchs, nouveaux = [], 0
     for ev in vus.values():
         if edition_de(cle, ev, jour) != edition:
@@ -269,7 +316,7 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
                 "ecrit": False}
     matchs.sort(key=lambda x: (x.get("date_utc", ""), x["home_team"]["name"]))
     notes: Dict[str, Any] = {}
-    try:   # Complément non bloquant (FotMob / LFP) : notes internes, momentum (si assez d'actions), mi-temps, xG
+    try:   # Complément non bloquant (FotMob / LFP / 365Scores) : notes internes, momentum (si assez d'actions), mi-temps, xG
         import enrichir_matchs
         enrichir_matchs.enrichir_matchs_jour("coupe", cle, matchs, saison=str(edition), donnees=donnees)
     except Exception as e:
@@ -284,7 +331,7 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
     comptes = [m for m in matchs if m.get("status") not in EXCLUS_COMPTE]
     termines = sum(1 for m in comptes if m["finished"] and not m.get("en_attente") and not m.get("detail_manquant"))
     bloc = {"id": cle, "name": COUPES[cle]["nom"], "short_name": COUPES[cle]["court"], "stage_type": "knockout",
-            "type": "coupe_nationale", "pays": "FRA", "matches": matchs, "standings": [], "standings_source": "absent",
+            "type": "coupe_nationale", "pays": COUPES[cle]["country"], "matches": matchs, "standings": [], "standings_source": "absent",
             "french_clubs_focus": [], "notes": notes, "incomplet": incomplet}
     sortie = {"format": FORMAT, "last_updated": _horo(maintenant), "target_dates": [jour], "edition": edition,
               "source": SOURCE, "competitions": {cle: bloc}}
@@ -335,13 +382,15 @@ def programme(cle: str, evs: List[Dict[str, Any]], maintenant: datetime) -> Dict
     seuil = (maintenant - timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M")
     out = []
     for ev in evs:
+        slug = slug_tour(ev)
+        if not tour_inclus(cle, slug):
+            continue
         m = ligues.match_de_base(cle, ev)
         if m["finished"] or m["status"] in ("Annulé", "Arrêté"):
             continue
         if m["status"] != "Reporté" and (m.get("date_utc") or "") < seuil:
             continue
         comp = (ev.get("competitions") or [{}])[0]
-        slug = slug_tour(ev)
         eqs = []
         for e in (m["home_team"], m["away_team"]):
             e = dict(e)
@@ -543,9 +592,14 @@ def traiter_jour(jour: str, donnees: str, cles: Optional[List[str]] = None, main
                  ) -> Dict[str, Any]:
     maintenant = maintenant or datetime.now(timezone.utc)
     cles = cles or list(COUPES)
-    if pro is None:
-        pro = clubs_pro(donnees, maintenant, lecture_pro)
-    bilan = {cle: collecter(cle, jour, donnees, maintenant, False, pro, scoreboard) for cle in cles}
+    bilan = {
+        cle: collecter(
+            cle, jour, donnees, maintenant, False,
+            pro if pro is not None else clubs_pro(donnees, maintenant, lecture_pro, cle=cle),
+            scoreboard,
+        )
+        for cle in cles
+    }
     if avec_programme:
         programme_du_jour(donnees, cles, maintenant, scoreboard)
     if avec_niveaux:
@@ -588,6 +642,8 @@ def a_reconstituer(donnees: str, cles: List[str], maintenant: datetime, du: Opti
             if st != "ok":
                 print(f"[WARN] {cle} {mois} : liste ESPN illisible", file=sys.stderr)
             for ev in evs:
+                if not tour_inclus(cle, slug_tour(ev)):
+                    continue
                 if ((ev.get("status") or {}).get("type") or {}).get("completed"):
                     j = ligues._jour_paris(ev.get("date", ""))
                     if j and debut.isoformat() <= j < auj.isoformat():
@@ -604,13 +660,13 @@ def reconstituer(donnees: str, cles: List[str], budget_min: float, du: Optional[
     debut = datetime.now(timezone.utc)
     todo = a_reconstituer(donnees, cles, debut, du)
     print(f"[RECONSTITUTION] {len(todo)} jour(s) x coupe à reconstituer")
-    pro = clubs_pro(donnees, debut)
+    pro_par_cle = {cle: clubs_pro(donnees, debut, cle=cle) for cle in {c for _, c in todo}}
     faits = 0
     for jour, cle in todo:
         if (datetime.now(timezone.utc) - debut).total_seconds() > budget_min * 60:
             print(f"[RECONSTITUTION] budget de {budget_min} min atteint")
             break
-        collecter(cle, jour, donnees, datetime.now(timezone.utc), True, pro)
+        collecter(cle, jour, donnees, datetime.now(timezone.utc), True, pro_par_cle.get(cle))
         faits += 1
     restants = len(todo) - faits
     if faits:
@@ -637,14 +693,23 @@ def _fixture(nom: str) -> Dict[str, Any]:
 def _test() -> None:
     u = timezone.utc
     # --- tours, éditions ---
+    assert tour_de("cdf", "qualifying-round") == "Tour de qualification" and tour_de("cdf", "preliminary-round") == "Tour préliminaire"
     assert tour_de("cdf", "seventh-round") == "7e tour" and tour_de("cdf", "eighth-round") == "8e tour"
-    assert tour_de("cdf", "round-of-64") == "32es de finale" and tour_de("cdf", "round-of-32") == "16es de finale"
-    assert tour_de("cdf", "round-of-16") == "8es de finale" and tour_de("cdf", "quarterfinals") == "Quarts de finale"
-    assert tour_de("cdf", "semifinals") == "Demi-finales" and tour_de("cdf", "final") == "Finale"
+    assert tour_de("cdf", "round-of-128") == "64es de finale" and tour_de("cdf", "round-of-64") == "32es de finale"
+    assert tour_de("cdf", "round-of-32") == "16es de finale" and tour_de("cdf", "round-of-16") == "8es de finale"
+    assert tour_de("cdf", "quarterfinals") == "Quarts de finale" and tour_de("cdf", "semifinals") == "Demi-finales" and tour_de("cdf", "final") == "Finale"
     assert tour_de("cdf", "first-round") == "1er tour" and tour_de("cdf", "inconnu") == ""
     assert tour_de("tdc", "2025-french-super-cup") == "Finale"
-    assert rang_tour("seventh-round") < rang_tour("round-of-64") < rang_tour("quarterfinals") < rang_tour("final") < rang_tour("x")
+    assert rang_tour("qualifying-round") < rang_tour("preliminary-round") < rang_tour("first-round") < rang_tour("eighth-round") \
+        < rang_tour("round-of-128") < rang_tour("round-of-64") < rang_tour("round-of-32") < rang_tour("round-of-16") \
+        < rang_tour("quarterfinals") < rang_tour("semifinals") < rang_tour("final") < rang_tour("x")
     assert TOURS_DIRECT <= set(TOURS) and TOURS_REGIONAUX <= set(TOURS)
+    # --- filtrage des tours (tour_inclus) ---
+    assert not tour_inclus("fac", "qualifying-round") and not tour_inclus("fac", "first-round") and not tour_inclus("fac", "second-round")
+    assert tour_inclus("fac", "third-round") and tour_inclus("fac", "fifth-round") and tour_inclus("fac", "final")
+    assert not tour_inclus("cdr", "qualifying-round") and tour_inclus("cdr", "first-round") and tour_inclus("cdr", "round-of-64")
+    assert tour_inclus("cit", "preliminary-round") and tour_inclus("cit", "first-round") and tour_inclus("cit", "final")
+    assert tour_inclus("dfb", "first-round") and tour_inclus("dfb", "final")
     e7 = _fixture("scoreboard_cdf_20261115_7e_tour.json")["events"]
     e32 = _fixture("scoreboard_cdf_20251219_32es.json")["events"]
     eq = _fixture("scoreboard_cdf_20260304_quarts.json")["events"]
@@ -654,12 +719,16 @@ def _test() -> None:
     assert edition_de("cdf", e7[0], "2026-11-15") == "2026-27" and edition_de("cdf", e32[0], "2025-12-19") == "2025-26"
     assert edition_de("tdc", t25[0], "2026-01-08") == "2025" and edition_de("tdc", t26[0], "2026-08-16") == "2026"
     assert edition_de("cdf", {}, "2026-11-15") == "2026-27" and edition_de("cdf", {}, "2027-03-01") == "2026-27"   # repli : la saison du jour
+    assert edition_de("fac", {"season": {"year": 2026}}, "2027-01-10") == "2026-27"
+    assert edition_de("dfb", {"season": {"year": 2025}}, "2026-05-23") == "2025-26"
+    assert edition_de("cit", {}, "2026-12-10") == "2026-27"
+    assert edition_de("cdr", {"season": {"year": 2026}}, "2027-01-10") == "2026-27"
     # --- un match : tour, tirs au but (ESPN `shootoutScore`), niveau des clubs pros ---
     pro = {"175": "L1", "2502": "L1"}
     pen = next(m for m in (match_cn("cdf", ev, "2026-11-15") for ev in e7) if m.get("tab"))
     assert pen["stage"] == "knockout" and pen["tour_slug"] == "seventh-round" and pen["round"]["name"] == "7e tour" \
         and pen["tab"] == [1, 3] and pen["penalties"] == "1-3" and pen["flux"] == "reduit" and pen["source"] == "ESPN" \
-        and pen["finished"] and pen["edition"] == "2026-27" and pen["home_team"]["is_french"], pen
+        and pen["finished"] and pen["edition"] == "2026-27" and pen["home_team"]["is_french"] and pen["is_french_match"], pen
     mf = match_cn("cdf", ef[0], "2026-05-22", pro)
     assert (mf["home_team"]["name"], mf["home_team"]["score"], mf["away_team"]["name"], mf["away_team"]["score"]) == ("Lens", 3, "Nice", 1)
     assert mf["home_team"]["niveau"] == "L1" and mf["away_team"]["niveau"] == "L1" and "tab" not in mf and mf["tour_court"] == "Finale"
@@ -669,9 +738,19 @@ def _test() -> None:
     assert mt["tab"] == [4, 1] and mt["tour_court"] == "Finale" and mt["edition"] == "2025" and mt["date"] == "2026-01-08"
     assert mt["home_team"]["official_name"] == "Paris Saint-Germain" and mt["home_team"]["score"] == 2 and mt["away_team"]["score"] == 2
     assert match_cn("tdc", t26[0], "2026-08-16")["edition"] == "2026"
+    # FA Cup : flux complet (pas de flux="reduit"), source="ESPN (Opta)", pays="ENG", is_french_match=False
+    ev_fac = {**e32[5], "id": "88001", "date": "2027-01-10T15:00Z", "season": {"year": 2026, "slug": "third-round"}}
+    mfac = match_cn("fac", ev_fac, "2027-01-10", {mf["home_team"]["espn_id"]: "PL"})
+    assert "flux" not in mfac and mfac["source"] == "ESPN (Opta)" and mfac["is_french_match"] is False \
+        and mfac["edition"] == "2026-27" and mfac["tour_court"] == "3e tour" and mfac["home_team"]["country"] == "ENG", mfac
+    # a_recollecter : TOURS_REGIONAUX bloque seulement cdf, pas dfb/cit/cdr
+    m_reg = {"buts_incomplets": True, "tour_slug": "first-round", "date_utc": "2026-12-11T19:00:00Z"}
+    assert not a_recollecter(m_reg, datetime(2026, 12, 12, 10, tzinfo=u), "cdf")
+    assert a_recollecter(m_reg, datetime(2026, 12, 12, 10, tzinfo=u), "dfb")
 
     # --- collecte d'un jour (réseau simulé : ligues._get) ---
-    scoreboards = {("cdf", "2026-11-15"): e7, ("cdf", "2025-12-19"): e32, ("cdf", "2026-03-04"): eq, ("tdc", "2026-01-08"): t25}
+    scoreboards = {("cdf", "2026-11-15"): e7, ("cdf", "2025-12-19"): e32, ("cdf", "2026-03-04"): eq, ("tdc", "2026-01-08"): t25,
+                   ("fac", "2027-01-10"): [ev_fac, {**ev_fac, "id": "88002", "season": {"year": 2026, "slug": "second-round"}}]}
 
     def sb(cle: str, j: str) -> Tuple[list, str]:
         return scoreboards.get((cle, j), []), "ok"
@@ -716,6 +795,15 @@ def _test() -> None:
             # un match complet n'est jamais recollecté
             b2 = collecter("cdf", "2026-11-15", d, soir, False, None, sb)
             assert len(appels) == n and b2["nouveaux"] == 0 and b2["ecrit"] is False and b2["pro"] is None
+            # FA Cup : second-round filtré par tour_inclus, third-round sans flux="reduit" et jamais recollecté
+            bfac = collecter("fac", "2027-01-10", d, datetime(2027, 1, 10, 22, 0, tzinfo=u), False, None, sb)
+            assert (bfac["statut"], bfac["matchs"], bfac["termines"], bfac["tours"]) == ("complet", 1, 1, ["third-round"]), bfac
+            ffac = _lire(os.path.join(d, "coupes", "fac", "2026-27", "2027-01-10.json"))
+            assert ffac["competitions"]["fac"]["pays"] == "ENG"
+            assert "flux" not in ffac["competitions"]["fac"]["matches"][0]
+            n_fac = len(appels)
+            bfac2 = collecter("fac", "2027-01-10", d, datetime(2027, 1, 10, 23, 0, tzinfo=u), False, None, sb)
+            assert len(appels) == n_fac and bfac2["nouveaux"] == 0 and bfac2["ecrit"] is False
             # fini depuis moins de 2 h : en attente, jour partiel
             tot = datetime(2026, 11, 15, 14, 30, tzinfo=u)
             with tempfile.TemporaryDirectory() as d2:
@@ -760,6 +848,11 @@ def _test() -> None:
             assert [(x["id"], x["tour"], x["date"]) for x in pj["matchs"]] == [("espn-998", "", "2026-12-19"), ("espn-999", "32es de finale", "2026-12-19")] \
                 or [x["id"] for x in pj["matchs"]] == ["espn-998", "espn-999"], pj
             assert all("score" not in x["home_team"] and x["stage"] == "knockout" for x in pj["matchs"])
+            # programme FA Cup exclut first-round / second-round
+            p_fac = programme("fac", [{**futur, "id": "777", "season": {"year": 2026, "slug": "second-round"}},
+                                      {**futur, "id": "778", "season": {"year": 2026, "slug": "third-round"}}],
+                              datetime(2026, 12, 11, 12, tzinfo=u))
+            assert [x["id"] for x in p_fac["matchs"]] == ["espn-778"], p_fac
             vus: List[str] = []
 
             def sb_prog(cle: str, j: str) -> Tuple[list, str]:
@@ -796,7 +889,7 @@ def _test() -> None:
                 assert a_reconstituer(d3, ["cdf"], auj, None, lambda c, m: ([], "erreur")) == []
     finally:
         ligues._get = reel
-    # --- clubs pros : cache quotidien, panne = cache, jamais par nom ---
+    # --- clubs pros : cache quotidien, panne = cache, jamais par nom, multi-pays ---
     with tempfile.TemporaryDirectory() as d:
         l1 = {str(i): ["x"] for i in range(18)}
         l2 = {str(100 + i): ["y"] for i in range(18)}
@@ -804,8 +897,20 @@ def _test() -> None:
         assert r["0"] == "L1" and r["100"] == "L2" and len(r) == 36
         assert clubs_pro(d, datetime(2026, 12, 11, 20, tzinfo=u), lambda lg: 1 / 0) == r                    # relu le même jour : aucune requête
         assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) == r                       # panne : fichier de la veille
+        pl = {str(200 + i): ["p"] for i in range(20)}
+        ch = {str(300 + i): ["c"] for i in range(24)}
+        r_fac = clubs_pro(d, datetime(2026, 12, 11, 8, tzinfo=u), lambda lg: pl if lg == "pl" else ch, cle="fac")
+        assert r_fac["200"] == "PL" and r_fac["300"] == "CH" and len(r_fac) == 44
+        cache_pro = _lire(os.path.join(d, FICHIER_PRO))
+        assert "fl1" in cache_pro and "fl2" in cache_pro and "pl" in cache_pro and "eng2" in cache_pro
+        assert "maj" in cache_pro and "maj_pl" in cache_pro
+        assert clubs_pro(d, datetime(2026, 12, 11, 20, tzinfo=u), lambda lg: 1 / 0, cle="fac") == r_fac
+        assert clubs_pro(d, datetime(2026, 12, 11, 20, tzinfo=u), lambda lg: 1 / 0, cle="cdf") == r
+        assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}, cle="fac") == r_fac
+        assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}, cle="dfb") is None        # pays absent du cache + panne
         assert clubs_pro(tempfile.mkdtemp(), datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) is None   # ni l'un ni l'autre : inconnu
-    assert "cdf" not in ligues.PRINCIPAUX and "cdf" not in ligues.SECONDAIRES
+    for c in COUPES:
+        assert c not in ligues.PRINCIPAUX and c not in ligues.SECONDAIRES
     import niveaux_coupes
     niveaux_coupes._test()
     print("[OK] coupes_nationales : tests passés")
