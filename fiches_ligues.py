@@ -431,6 +431,12 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
     _ecrire(os.path.join(base, "liens_historique.json"), liens_hist)
     _ecrire(os.path.join(base, "index.json"), {"saison": lib, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),
                                                 "clubs": sorted(index, key=lambda c: (c["ligue"], c["nom"] or ""))})
+    try:
+        import recherche_joueurs                         # index de recherche de l'onglet Joueurs (toutes les 6 h ; jamais bloquant)
+        c_dir = coupes or os.path.dirname(os.path.abspath(__file__))
+        recherche_joueurs.construire(donnees, coupes=c_dir if os.path.isfile(os.path.join(c_dir, "clubs", "index.json")) else None)
+    except Exception as e:
+        print(f"[WARN] index de recherche des joueurs non reconstruit ({e}), fichiers précédents conservés")
     print(f"[FICHES] {ligues.REQUETES['n']} requête(s) ESPN ; {len(corr)} correspondance(s) UEFA")
     return {"clubs": len(index), "correspondances": len(corr)}
 

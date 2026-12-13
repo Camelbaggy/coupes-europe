@@ -1292,6 +1292,12 @@
     .eq-cont .eq-d.n2 > summary b::before { content: ""; width: 4px; height: 1em; border-radius: 2px; background: var(--c-accent); margin-right: 2px; }
     .eq-globe { width: 34px; height: 34px; flex: none; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-accent) 60%, transparent); }
     .eq-cont .menu-ligne.eq-l { border-left: 3px solid color-mix(in srgb, var(--c-accent) 55%, transparent); }
+    .menu-ligne.j-l { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; text-align: left; min-width: 0; }
+    .j-l .j-av { width: 38px; height: 38px; flex: none; font-size: .8rem; }
+    .j-t { display: flex; flex-direction: column; min-width: 0; } .j-t b, .j-t .ms { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .j-t .ms img { vertical-align: -2px; }
+    .j-vide { padding: 14px 12px; font-size: .85rem; }
+    #ps-star { margin-left: auto; width: 40px; height: 40px; }
     .eq-l { border-left: none; } .eq-l b { display: inline-flex; align-items: center; gap: 6px; }
     .clm-comp > summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; min-height: 48px; }
     .clm-comp > summary::-webkit-details-marker { display: none; }
@@ -2655,6 +2661,149 @@
       window.scrollTo(0, 0);
     }
 
+    // ===== PAGE JOUEURS (13/12/2026), étape 1 : recherche + « Mes joueurs » =====
+    // Index publié par recherche_joueurs.py (donnees-football championnats/recherche_joueurs/<lettre>.json : un fichier par PREMIÈRE LETTRE de chaque
+    // mot du nom). Entrée : {n, c + p (fiche de club + joueur de son effectif) | i (fiche internationale), ids, cn, d, po, fr, ph}.
+    // Favoris : localStorage `favoris-joueurs` = entrées de l'index (copie légère), dans l'ordre choisi.
+    const FAV_J = 'favoris-joueurs', OUV_J = 'joueurs-sections-ouvertes';
+    const POSTE_J = { G: 'Gardien', D: 'Défenseur', M: 'Milieu', A: 'Attaquant' };
+    const rjCache = new Map();
+    let favJ = [], favJEdit = false, rechJ = '', rechJJeton = 0;
+    const cleJ = (e) => e && (e.i ? 'i:' + e.i : 'c:' + e.c + ':' + e.p);
+    const idsJ = (e) => e.ids || [e.p || e.i];
+    const lettreJ = (w) => /^[a-z]/.test(w) ? w[0] : '_';
+    function chargerLettreJ(l) {
+      let v = rjCache.get(l);
+      if (!v) { v = fetchJson(DONNEES + 'championnats/recherche_joueurs/' + l + '.json').then(d => { if (!Array.isArray(d)) { rjCache.delete(l); return null; } return d; }); rjCache.set(l, v); }
+      return v;
+    }
+    function jLigne(e, fav) {
+      const k = cleJ(e), i = favJ.findIndex(x => cleJ(x) === k), on = i >= 0, edit = fav && favJEdit;
+      const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${esc(k)}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + e.n + ' d\'un rang')}"${off ? ' disabled' : ''} onclick="favJDeplacer(this.dataset.k, ${sens})">${signe}</button>`;
+      const sous = [e.d ? flag({ flag: e.d, country_name: '' }) : '', esc(e.cn || ''), e.po ? esc(POSTE_J[e.po]) : ''].filter(Boolean).join(' · ').replace(/^(<img[^>]*>) · /, '$1 ');
+      return `<div class="comp-row"><button type="button" class="menu-ligne j-l" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)">${avatarJoueur({ nom: e.n, photo: e.ph }, 'j-av')}`
+        + `<span class="j-t"><b>${esc(e.n)}</b><span class="ms">${sous}</span></span></button>`
+        + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favJ.length - 1) : '')
+        + `<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.n + (on ? ' des favoris' : ' aux favoris'))}" onclick="favJBascule(this.dataset.k)">${ETOILE}</button></div>`;
+    }
+    let jVus = new Map();   // clé -> entrée (résultats affichés + favoris), pour ouvrir / basculer une ligne
+    function renderJoueurs() {
+      if (favJ.length < 2) favJEdit = false;
+      favJ.forEach(e => jVus.set(cleJ(e), e));
+      const ouvF = lsLire(OUV_J, {})['favoris'] !== false;
+      const reorg = favJ.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favJEdit}" onclick="favJEditer()">${favJEdit ? 'Terminé' : 'Réorganiser'}</button>` : '';
+      document.getElementById('page-aux').innerHTML = `<div class="comp-page j-page"><h1>Joueurs</h1>`
+        + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+        + `<input type="search" id="j-rech" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" enterkeyhint="search" value="${esc(rechJ)}" oninput="filtrerJoueurs(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechJ(); }">`
+        + `<button type="button" id="j-rech-x" aria-label="Effacer la recherche" onclick="effacerRechJ()"${rechJ ? '' : ' hidden'}>✕</button></div>`
+        + `<div id="j-res" aria-live="polite"></div><div id="j-fil">`
+        + `<section class="comp-sec eq-fav" data-sec="favoris"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="j-h-fav" aria-expanded="${ouvF}" aria-controls="j-c-fav" onclick="jFavSection()"><span class="chev" aria-hidden="true">›</span><svg class="eq-fav-ic" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#facc15"/><path d="M12 5.2l2.05 4.16 4.6.67-3.33 3.24.79 4.57L12 15.68l-4.11 2.16.79-4.57-3.33-3.24 4.6-.67z" fill="#422006"/></svg><span>Mes joueurs</span>${favJ.length ? `<span class="n">${favJ.length}</span>` : ''}</button>${reorg}</div>`
+        + `<div class="comp-sec-c" id="j-c-fav"${ouvF ? '' : ' hidden'}>${favJ.length ? favJ.map(e => jLigne(e, true)).join('')
+          : '<div class="empty-state j-vide">Touchez l\'étoile d\'un joueur (ici ou sur sa fiche) pour le suivre.</div>'}</div></section></div></div>`;
+      if (rechJ) filtrerJoueurs(rechJ);
+    }
+    async function filtrerJoueurs(q) {
+      rechJ = q;
+      const mots = normRech(q).split(' ').filter(Boolean), res = document.getElementById('j-res'), fil = document.getElementById('j-fil');
+      document.getElementById('j-rech-x').hidden = !mots.length;
+      const jeton = ++rechJJeton;
+      if (!mots.length || mots.join('').length < 2) { res.innerHTML = mots.length ? '<div class="empty-state">Tapez au moins deux lettres.</div>' : ''; fil.hidden = false; return; }
+      fil.hidden = true;
+      const long = mots.reduce((a, b) => b.length > a.length ? b : a, '');
+      if (!rjCache.has(lettreJ(long))) res.innerHTML = '<div class="empty-state" aria-busy="true">Recherche…</div>';
+      const liste = await chargerLettreJ(lettreJ(long));
+      if (jeton !== rechJJeton) return;
+      if (!liste) { res.innerHTML = '<div class="empty-state">Recherche indisponible pour le moment.</div>'; return; }
+      const q0 = mots.join(' ');
+      const l = liste.filter(e => { const t = normRech(e.n).split(' '); return mots.every(m => t.some(w => w.startsWith(m))); })
+        .map(e => { const t = normRech(e.n).split(' '); return { e, nom: t.join(' '), ex: mots.filter(m => t.includes(m)).length }; })
+        .sort((a, b) => b.ex - a.ex || (b.e.fr ? 1 : 0) - (a.e.fr ? 1 : 0) || (b.nom.startsWith(q0) || b.nom.includes(' ' + q0)) - (a.nom.startsWith(q0) || a.nom.includes(' ' + q0))
+          || a.e.n.localeCompare(b.e.n, 'fr', { sensitivity: 'base' }))
+        .map(x => x.e);
+      l.slice(0, 50).forEach(e => jVus.set(cleJ(e), e));
+      res.innerHTML = l.length ? `<section class="comp-sec"><div class="comp-sec-head"><span class="comp-sec-h" role="heading" aria-level="2"><span>Résultats</span><span class="n">${l.length > 50 ? '50 / ' : ''}${l.length}</span>${infoBtn('<p>Tous les joueurs qui ont une fiche : effectifs des clubs des championnats et des coupes d\'Europe suivis, joueurs des compétitions internationales et continentales. Les joueurs français sont listés en premier.</p>', 'Joueurs recherchés')}</span></div>`
+        + `<div class="comp-sec-c">${l.slice(0, 50).map(e => jLigne(e)).join('')}</div></section>` : '<div class="empty-state">Aucun joueur ne correspond.</div>';
+    }
+    function effacerRechJ() { const i = document.getElementById('j-rech'); i.value = ''; filtrerJoueurs(''); i.focus(); }
+    function jFavSection() {
+      const h = document.getElementById('j-h-fav'), c = document.getElementById('j-c-fav'), o = h.getAttribute('aria-expanded') !== 'true';
+      h.setAttribute('aria-expanded', String(o)); c.hidden = !o;
+      const v = lsLire(OUV_J, {}); v.favoris = o; lsEcrire(OUV_J, v);
+    }
+    function favJAjouterRetirer(e) {
+      const k = cleJ(e), ids = new Set(idsJ(e).map(String));
+      const i = favJ.findIndex(x => cleJ(x) === k || idsJ(x).some(y => ids.has(String(y))));
+      if (i >= 0) favJ.splice(i, 1); else favJ.push(Object.fromEntries(Object.entries(e).filter(([a]) => ['n', 'c', 'p', 'i', 'ids', 'cn', 'd', 'po', 'fr', 'ph'].includes(a))));
+      lsEcrire(FAV_J, favJ);
+      return i < 0;
+    }
+    function favJBascule(k) {
+      const e = jVus.get(k); if (!e) return;
+      favJAjouterRetirer(e);
+      const y = window.scrollY, q = rechJ; renderJoueurs(); window.scrollTo(0, y);
+      const b = document.querySelector(`#j-${q ? 'res' : 'fil'} .star[data-k="${CSS.escape(k)}"]`); if (b) b.focus({ preventScroll: true });
+      else setTimeout(() => { const c = document.querySelector(`#j-res .star[data-k="${CSS.escape(k)}"]`); if (c) c.focus({ preventScroll: true }); }, 50);
+    }
+    function favJEditer() { favJEdit = !favJEdit; renderJoueurs(); const b = document.querySelector('.j-page .fav-reorg'); if (b) b.focus({ preventScroll: true }); }
+    function favJDeplacer(k, sens) {
+      const i = favJ.findIndex(x => cleJ(x) === k), j = i + sens;
+      if (i < 0 || j < 0 || j >= favJ.length) return;
+      [favJ[i], favJ[j]] = [favJ[j], favJ[i]]; lsEcrire(FAV_J, favJ);
+      const y = window.scrollY; renderJoueurs(); window.scrollTo(0, y);
+      const b = document.querySelector(`.fav-mv[data-k="${CSS.escape(k)}"][data-sens="${sens}"]:not(:disabled)`) || document.querySelector(`.fav-mv[data-k="${CSS.escape(k)}"]:not(:disabled)`);
+      if (b) b.focus({ preventScroll: true });
+    }
+    // Ouverture : fiche internationale, ou fiche de saison du joueur dans l'effectif de son club (même chemin que les classements de statistiques)
+    async function joueurOuvrir(k) {
+      const e = jVus.get(k); if (!e) return;
+      closeInfo();
+      if (e.i) { openJoueurIntl(e.i); return; }
+      if (!clubIndex) await loadClubIndex();
+      const f = hasClub(e.c) ? await loadClub(e.c) : null;
+      if (!f) { if (e.ids && e.ids.length) { const x = e.ids.find(y => !/^espn-/.test(y)); if (x) { openJoueurIntl(x); return; } } toast('La fiche de ce joueur n\'est pas disponible.'); return; }
+      const ids = new Set(idsJ(e).map(String));
+      const j = (f.effectif || []).find(x => String(x.id) === String(e.p)) || (f.effectif || []).find(x => ids.has(String(x.id)) || (x.ids || []).some(y => ids.has(String(y))));
+      if (!j) { openClub(e.c, 'effectif'); return; }
+      const prec = activeClub;
+      activeClub = f;
+      try { openPlayerFromClub(j.id); } finally { if (prec) activeClub = prec; }
+    }
+    // Étoile de la fiche joueur : entrée retrouvée par ses identifiants (favoris, résultats affichés) ou bâtie depuis la fiche ouverte
+    function favJDeFiche(M) {
+      if (!M) return null;
+      const ids = new Set((M.ids || []).map(String));
+      const tous = [...favJ, ...jVus.values()];
+      const deja = tous.find(x => idsJ(x).some(y => ids.has(String(y))));
+      if (deja) return deja;
+      const j = M.j || {}, p = M.p || {};
+      const nom = p.name || j.nom || (M.intl && M.intl.nom); if (!nom) return null;
+      const club = M.club || (M.clubId && clubIndex && clubIndex.get(String(M.clubId)));
+      const pid = j.id || (M.ids || [])[0];
+      if (M.intl && !M.club) return { n: nom, i: String(M.intl.id || pid), ids: [...ids], cn: '', d: M.intl.drapeau, ph: PHOTO_OK(M.intl.photo) ? M.intl.photo : undefined };
+      const cid = club && (club.id || M.clubId); if (!cid || !pid) return null;
+      return { n: nom, c: String(cid), p: String(pid), ids: [...ids], cn: club.nom || '', d: j.drapeau || p.flag, fr: (j.pays === 'FRA' || p.flag === 'fr') ? 1 : undefined,
+        ph: PHOTO_OK(j.photo || p.photo) ? (j.photo || p.photo) : undefined };
+    }
+    function favJEtat(M) { const ids = new Set(((M && M.ids) || []).map(String)), l = lsLire(FAV_J, []); return Array.isArray(l) && l.some(x => idsJ(x).some(y => ids.has(String(y)))); }
+    function favJFiche() {
+      favJ = lsLire(FAV_J, []); if (!Array.isArray(favJ)) favJ = [];
+      const e = favJDeFiche(pjM); if (!e) { toast('Ce joueur ne peut pas être suivi.'); return; }
+      const ajoute = favJAjouterRetirer(e);
+      const b = document.getElementById('ps-star'); if (b) { b.classList.toggle('on', ajoute); b.setAttribute('aria-pressed', String(ajoute)); b.setAttribute('aria-label', ajoute ? 'Retirer de mes joueurs' : 'Ajouter à mes joueurs'); }
+      toast(ajoute ? 'Ajouté à Mes joueurs' : 'Retiré de Mes joueurs');
+      if (vue === 'joueurs') { const y = window.scrollY; renderJoueurs(); window.scrollTo(0, y); }
+    }
+    async function afficherJoueurs() {
+      ++tourToken; ++directEtat.jeton; clearTimeout(directEtat.minuterie);
+      afficherVue('joueurs');
+      favJ = lsLire(FAV_J, []); if (!Array.isArray(favJ)) favJ = [];
+      favJ = favJ.filter(e => e && typeof e === 'object' && e.n && (e.i || (e.c && e.p)));
+      renderJoueurs();
+      majGlobale();
+      window.scrollTo(0, 0);
+      if (!clubIndex) loadClubIndex().catch(() => {});
+    }
+
 
     // ===== CLASSEMENTS (page Équipes, 13/12/2026) =====
     // Classements publiés tels quels par les sources (rangs, points, évolutions) : FIFA (sélections), coefficients UEFA (pays, clubs) et, quand
@@ -2876,7 +3025,7 @@
       const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs') ? u.p : 'accueil';
       if (!u.c && !u.soiree) {   // une page de la barre du bas (la feuille d'une compétition éventuellement ouverte se ferme)
         if (vue === base) { fermerFeuilleComp(); return; }   // retour arrière depuis une feuille : la page dessous est conservée (défilement compris)
-        if (base === 'competitions') await afficherCompetitions(); else if (base === 'equipes') await afficherEquipes(); else if (base === 'accueil') await afficherAccueil(); else afficherBientot(base);
+        if (base === 'competitions') await afficherCompetitions(); else if (base === 'equipes') await afficherEquipes(); else if (base === 'accueil') await afficherAccueil(); else if (base === 'joueurs') await afficherJoueurs(); else afficherBientot(base);
         return;
       }
       // une compétition : feuille par-dessus la page d'origine ; ouverture directe par URL = page Compétitions dessous
@@ -7014,7 +7163,8 @@
       const age = (p && p.age) || j.age;
       const note = M.match ? (p.rating != null ? `<span class="rating-badge ${ratingClass(p.rating)}">${esc(Number(p.rating).toFixed(1))}</span><small>ce match</small>` : '<small>non noté<br>(moins de 10 min)</small>')
         : (M.moy != null ? `<span class="rating-badge ${ratingClass(M.moy)}">${esc(M.moy.toFixed(1))}</span><small>note moy.</small>` : '');
-      return `<div class="modal-close-row"><span class="section-sub">${M.sous || ''}</span><button class="btn-close" onclick="closePlayer()" aria-label="Fermer">✕</button></div>
+      const fv = favJEtat(M);
+      return `<div class="modal-close-row"><span class="section-sub">${M.sous || ''}</span><button type="button" id="ps-star" class="star${fv ? ' on' : ''}" aria-pressed="${fv}" aria-label="${fv ? 'Retirer de mes joueurs' : 'Ajouter à mes joueurs'}" onclick="favJFiche()">${ETOILE}</button><button class="btn-close" onclick="closePlayer()" aria-label="Fermer">✕</button></div>
         <div class="ps-head">${photo}<div>
           <div class="ps-name">${num ? `<span style="color:var(--text-muted)">${esc(num)}</span> ` : ''}${esc(nom)}</div>
           <div class="ps-meta">${natDr ? flag({ flag: natDr, country_name: natNom }) : ''} ${esc(natNom)}${age ? ` · ${esc(age)} ans` : ''}</div></div>
