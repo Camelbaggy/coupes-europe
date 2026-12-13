@@ -65,6 +65,7 @@ python run_internationales.py --liste --donnees DIR      # jours restant à reco
 python run_internationales.py --date 2026-11-15 --donnees /tmp/donnees --etat   # UN jour, TOUTES les compétitions qui jouent ce jour-là (+ etat_internationales.json)
 python veille_ligues.py --test                           # veille des championnats ET des compétitions internationales (sans réseau)
 python recherche_joueurs.py --test                    # index de recherche de l'onglet Joueurs (fusions prouvées, sans réseau)
+python fil_joueurs.py --test && python fil_joueurs.py --donnees DIR --coupes . [--date AAAA-MM-JJ]   # fil de l'onglet Joueurs (sans réseau)
 python fiches_internationales.py --test                 # fiches de nations / clubs du monde / joueurs internationaux (sans réseau ; fixtures réelles : tools/fixtures/fiches_internationales/)
 python fiches_internationales.py --donnees DIR [--coupes DIR] [--budget-joueurs 6] [--sans-wiki]   # internationales/fiches/ d'après les fichiers de jour de DIR (reprenable)
 node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : Éditions passées (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international réduit, PSG -> fiche fusionnée
@@ -801,6 +802,15 @@ partenaire unique (`fusion_equipe`) ; nom identique + même nationalité (drapea
 `REGLE` 3 (13/12/2026, cas Benlahlou, prêté par Lyon à Montpellier, ESPN sans naissance ni nationalité) : nom identique porté par exactement deux entrées dont un mot de 4 lettres ou plus n'apparaît chez aucun autre joueur, rien de contradictoire (`fusion_nom_rare` ; un nom courant ne suffit jamais). Entrée gardée : club de championnat, puis club UEFA, puis fiche internationale avec naissance (`_rang`). Index d'une règle plus ancienne reconstruit sans attendre 6 h. Photo : UEFA seulement (Commons = fiche joueur avec crédit). Ouverture : `joueurOuvrir`
 (fiche internationale, sinon `loadClub` + `openPlayerFromClub`, sinon effectif du club). Mesuré le 13/12/2026 : 18 243 joueurs (909 français), 27 fichiers, 4,1 Mo bruts (« m » : 430 Ko, 110 Ko gzip) ;
 avec la règle 3, 17 924 joueurs, ~230 noms en double restants (homonymes aux naissances différentes, ou rien ne prouve que c'est le même joueur). Tests : `python recherche_joueurs.py --test` ; essai réel : `python recherche_joueurs.py --donnees DIR --forcer --coupes .`.
+**Fil de l'onglet Joueurs** (étape 2, 13/12/2026 ; `fil_joueurs.py`, appelé en fin de `fiches_ligues.construire` après l'index de recherche, jamais bloquant ; index de recherche réduit (< 1 000 ids) = fil précédent gardé) :
+donnees-football `championnats/fil_joueurs/fil.json` {du, au (7 derniers jours glissants, heure de Paris), saison_du, francais [{k, matchs[]}] (TOUS les Français qui ont joué, triés par meilleure note du match, puis buts + passes,
+puis nom), equipe (équipe type de la semaine : `stats_competition.equipe_type` sur la MEILLEURE note de chaque joueur de la période, candidats passés par `candidats=`), forme / jeunes (note moyenne sur 30 jours, >= 3 matchs
+notés de 45 min ou plus ; jeunes = 21 ans ou moins), buteurs / passeurs (cumul de la saison EN COURS : saison de `championnats/saisons.json` pour chaque championnat, Norvège en année civile ; autres compétitions = matchs
+depuis le 1er juillet d'une édition commencée depuis le 1er juillet, donc pas la Coupe du monde de juin-juillet ; compté match par match, buts du déroulé), joueurs {clé: entrée de l'index de recherche}, regles, saisons}
++ `derniers/<NN>.json` (NN = crc32(clé) mod 32 : 3 derniers matchs de chaque joueur qui a joué depuis 30 jours ; ligne « Dernier match » de « Mes joueurs »). Clé = celle de l'index (`c:<club>:<id>` / `i:<id>`), sinon `x:<id>`
+(joueur absent de l'index : affiché, pas cliquable). Match compacté {d, c, m, adv, dom, mn, s, r V/N/D, n note, b buts, pd passes}. Fichiers réécrits seulement si le contenu change (hors `maj`). Mesuré le 13/12/2026 : 831 fichiers
+de jour, 92 588 performances, 2,2 s ; fil.json 140 Ko, derniers 2,6 Mo ; 400 Français sur la semaine. Page (`filJAfficher`, `chargerFilJ`, `derniersDe`, `filEquipeHtml` = terrain `.et-pitch` de la fiche de compétition) :
+sous « Mes joueurs », « Les Français · 7 derniers jours » (10 lignes puis « Voir plus »), « Équipe type de la semaine », « En forme » (30 jours, jeunes talents), « Saison » (buteurs, passeurs) ; toucher un joueur = `joueurOuvrir`.
 
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
