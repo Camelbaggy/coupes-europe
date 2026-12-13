@@ -1,0 +1,241 @@
+{{Autre4|le prix du meilleur joueur africain décerné par la CAF|les autres récompenses|Footballeur africain de l'année|Ballon d'or africain}}
+{{Infobox Récompense sportive
+| charte              = football
+| titre               = Joueur africain de l'année
+| nom original        = African Player of year 
+| image               =Achraf Hakimi vs Niger, 5 Sept 2025.jpg
+| taille image        = 
+| légende             =Achraf Hakimi, joueur africain de l'année 2025 et 2026. 
+| cérémonie actuelle  = <!--La plus récente ou la prochaine-->
+| prix remis          =Annuellement 
+| description         = Distinction individuelle
+| organisateur        = [[Confédération africaine de football|CAF]]
+| pays                = 
+| date de création    = [[1992 en football|1992]]
+| date de suppression = 
+| détenu par          = {{MAR-d}} [[Achraf Hakimi]] (2026)
+| plus titré          ={{CIV-d}} [[Yaya Touré]] 
+| site officiel       =https://www.cafonline.com/fr/ 
+}}
+Le prix du '''Joueur africain de l'année''' est une récompense décernée au meilleur joueur de football africain par la [[Confédération africaine de football]] (CAF), créée en 1992. Élu par les fédérations de football d'Afrique, d'abord parallèlement au [[Ballon d'or africain]] décerné par [[France Football]]<ref>{{Lien web |titre=African Player of the Year |url=https://www.rsssf.org/miscellaneous/afr-poy.html |site=www.rsssf.org |consulté le=2023-11-12}}</ref> jusqu'en 1994, il est depuis l'unique et la plus haute distinction pour un joueur de football africain à l'échelle de l'[[Afrique]].
+
+Avec 7 joueurs, [[Nigeria]] détient le plus de joueurs récompensés.
+
+[[Yaya Touré]] et [[Samuel Eto'o]] sont les joueurs les plus titrés avec 4 récompenses chacun.
+
+Le prix est actuellement détenu par [[Achraf Hakimi]] ([[Paris Saint-Germain Football Club|Paris Saint-Germain]] / [[Équipe du Maroc de football|Maroc]], 2026).
+
+== Historique ==
+Le {{date|2|février|2008|en football}}, [[Frédéric Kanouté]] (né en [[France]]) est élu Joueur Africain de l'année [[2007 en football|2007]] et devient le premier joueur né en dehors du continent africain à remporter ce prix<ref>{{en}} [https://www.fifa.com/aboutfifa/federation/confederations/news/newsid=682981.html#kanoute+named+africas+best Kanoute named Afrijiigca's best]</ref>{{,}}<ref>{{en}} [http://www.goal.com/en-india/Articolo.aspx?ContenutoId=574199 Furious Drogba Slams CAF Over Kanoute Award And Pulls Out]</ref>. [[Pierre-Emerick Aubameyang]] en 2015 et [[Riyad Mahrez]] en 2016 sont également des lauréats nés en France. [[Ademola Lookman]], récompensé en 2024, est lui né à [[Wandsworth (ville)|Wandsworth]] ([[Grand Londres]]).
+
+Les éditions 2020 et 2021 sont annulées en raison de la [[pandémie de Covid-19|pandémie du Covid-19]]<ref>{{site web|langue=fr-FR|titre=Décisions du Comité Exécutif de la CAF - 30 juin 2020|site=fr.cafonline.com|date=2020-06-30|url=https://fr.cafonline.com/news-center/news/decisions-du-comite-executif-de-la-caf-30-juin-2020|consulté le=2020-07-01}}</ref>.
+
+== Palmarès ==
+=== Palmarès par édition ===
+{| class="wikitable 
+|+Palmarès du Joueur africain de l'année<ref name="rsssf">{{en}} {{Lien web |auteur=José Luis Pierrend |titre=African Player of the Year |url=http://www.rsssf.com/miscellaneous/afr-poy.html |site=rsssf.com |date=6 mars 2008 |consulté le=8 novembre 2010}}</ref>
+|-
+!scope=col| Année 
+!scope=col| Vainqueur 
+!scope=col| Nationalité 
+!scope=col| Club
+|-
+| [[1992 en football|1992]] || [[Abedi Pelé]] || {{GHA football}} || {{FRA-d}} [[Olympique de Marseille]]
+|-
+| [[1993 en football|1993]] || [[Rashidi Yekini]] || {{NGR football}} || {{POR-d}} [[Vitória Futebol Clube (Setúbal)|Vitória Setúbal]]
+|-
+| [[1994 en football|1994]] || [[Emmanuel Amunike]]|| {{NGR football}} (2) || {{POR-d}} [[Sporting Portugal|Sporting]]
+|-
+| [[1995 en football|1995]] || [[George Weah]] || {{LBR football}} || {{ITA-d}} [[Associazione Calcio Milan|AC Milan]]
+|-
+| [[1996 en football|1996]] || [[Nwankwo Kanu]] || {{NGR football}} (3) || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]
+|-
+| [[1997 en football|1997]] || [[Victor Ikpeba]] || {{NGR football}} (4) || {{FRA-d}} [[Association sportive de Monaco football club|AS Monaco]]
+|-
+| [[1998 en football|1998]] || [[Mustapha Hadji]] || {{MAR football}} || {{ESP-d}} [[Deportivo La Corogne]]
+|-
+| [[1999 en football|1999]] || [[Nwankwo Kanu]] (2) || {{NGR football}} (5) || {{ENG-d}} [[Arsenal Football Club|Arsenal]]
+|-
+| [[2000 en football|2000]] || [[Patrick Mboma]] || {{CMR football}} || {{ITA-d}} [[Parme Calcio 1913|Parme]]
+|-
+| [[2001 en football|2001]] || [[El-Hadji Diouf]] || {{SEN football}} || {{FRA-d}} [[Racing Club de Lens|RC Lens]]
+|-
+| [[2002 en football|2002]] || [[El-Hadji Diouf]] (2) || {{SEN football}} (2) || {{ENG-d}} [[Liverpool Football Club|Liverpool]]
+|-
+| [[2003 en football|2003]] || [[Samuel Eto'o]] || {{CMR football}} (1) || {{ESP-d}} [[Real Majorque]]
+|-
+| [[2004 en football|2004]] || [[Samuel Eto'o]]<ref>{{Lien web |langue=fr-FR |titre=Eto'o ballon d'or africain |url=https://www.afrik-foot.com/etoo-ballon-dor-africain |site=www.afrik-foot.com |date=2004-05-03 |consulté le=2023-11-12}}</ref> (2) || {{CMR football}} (2) || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|-
+| [[2005 en football|2005]] || [[Samuel Eto'o]]<ref>{{Lien web |langue=fr |titre=Bonaberi.com : Eto'o, ballon d'or africain 2005 |url=https://www.bonaberi.com/article.php?aid=1859 |site=Bonaberi.com |consulté le=2023-11-12}}</ref> (3) || {{CMR football}} (3) || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|-
+| [[2006 en football|2006]] || [[Didier Drogba]] <ref>{{Lien web |langue=fr |titre=Didier Drogba, Ballon d'Or africain ! (2006) |url=https://www.tf1.fr/tf1/telefoot/videos/didier-drogba-ballon-d-or-africain-2006.html |site=MYTF1 |date=2018-01-04 |consulté le=2023-11-12}}</ref>|| {{CIV football}} || {{ENG-d}} [[Chelsea Football Club|Chelsea]]
+|-
+| [[2007 en football|2007]] || [[Frédéric Kanouté]] <ref>{{Lien web |titre=Ballon d'or africain 2007 : C'est Frédéric Oumar Kanouté |url=https://www.afribone.com/ballon-dor-africain-2007-cest-frederic-oumar-kanoute/ |site=Afribone |consulté le=2023-11-12}}</ref>|| {{MLI football}} || {{ESP-d}} [[Séville Fútbol Club|FC Séville]]
+|-
+| [[2008 en football|2008]] || [[Emmanuel Adebayor]] <ref>{{Lien web |langue=fr |prénom=LE |nom=MATIN |titre=Adébayor succède à Kanouté |url=https://lematin.ma/supplement/sport/2009/Classement-2008-Des-Championnats_Le-Maroc-regresse-a-la-59e-place/Ballon-d-or-africain_Adebayor-succede-a-Kanoute/107902.html |site=Le Matin.ma |date=2009-02-16 |consulté le=2023-11-12}}</ref>|| {{TOG football}}|| {{ENG-d}} [[Arsenal Football Club|Arsenal]]
+|-
+| [[2009 en football|2009]] || [[Didier Drogba]]<ref>{{Lien web |langue=fr |titre=Bonaberi.com : Ballon d’or Africain 2009 : pourquoi Drogba et pas Eto’o ? |url=https://www.bonaberi.com/ar,ballon_d_or_africain_2009_pourquoi_drogba_et_pas_eto_o_,7544.html |site=Bonaberi.com |consulté le=2023-11-12}}</ref> (2) || {{CIV football}} (2) || {{ENG-d}} [[Chelsea Football Club|Chelsea]]
+|-
+| [[2010 en football|2010]] ||[[Samuel Eto'o]]<ref>{{Lien web |langue=fr |titre=Bonaberi.com : Ballon d'or africain 2010 : 4e historique pour Eto'o |url=https://www.bonaberi.com/ar,ballon_d_or_africain_2010_4e_historique_pour_eto_o,8137.html |site=Bonaberi.com |consulté le=2023-11-12}}</ref> (4) ||{{CMR football}} (4) || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]
+|-
+| [[2011 en football|2011]] ||[[Yaya Touré]] <ref>{{Lien web |langue=fr |titre=Ballon d’Or africain/ CAF Awards 2011 Il était une fois…Touré Yaya - Abidjan.net News |url=https://news.abidjan.net/articles/420861/ballon-dor-africain-caf-awards-2011-il-etait-une-foistoure-yaya |site=news.abidjan.net |consulté le=2023-11-12}}</ref>||{{CIV football}} (3) || {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+|-
+| [[2012 en football|2012]] ||[[Yaya Touré]] (2)<ref>{{Lien web |titre=Ballon d ’ or africain : Yaya Touré et Drogba pour une 3ème couronne, Obi Mikel pour une 1ère |url=http://news.alome.com/h/9967.html |site=aLome.com |consulté le=2023-11-12}}</ref>||{{CIV football}} (4) || {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+|-
+| [[2013 en football|2013]] ||[[Yaya Touré]]<ref>{{Lien web |langue=fr |titre=Yaya Touré sacré meilleur joueur africain 2013 |url=https://www.france24.com/fr/20140109-yaya-toure-foot-sacre-meilleur-joueur-africain-annee-2013-caf-lagos |site=France 24 |date=2014-01-09 |consulté le=2023-11-12}}</ref> (3) ||{{CIV football}} (5) || {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+|-
+| [[2014 en football|2014]] ||[[Yaya Touré]]<ref>{{Lien web |titre=Ballon d’Or africain 2014 : Yaya TOURE comme Samuel ETO’O |url=http://news.aouaga.com/h/40482.html |site=aOuaga.com |consulté le=2023-11-12}}</ref> (4) ||{{CIV football}} (6) || {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+|-
+|[[2015]]
+|[[Pierre-Emerick Aubameyang]]<ref>{{Lien web |titre=Ballon |url=http://news.abamako.com/p/81966.html |site=abamako.com |consulté le=2023-11-12}}</ref>
+|{{GAB-d}} [[Gabon]]
+|{{ALL-d}} [[BV 09 Borussia Dortmund|Borussia Dortmund]]
+|-
+|[[2016 en football|2016]]
+|[[Riyad Mahrez]]<ref>{{Lien web |langue=fr-FR |prénom=Par Le 6 janvier 2017 |nom=à 14h22 |titre=Ballon d'Or africain : Riyad Mahrez sacré pour sa brillante saison avec Leicester |url=https://www.leparisien.fr/sports/football/ballon-d-or-africain-riyad-mahrez-sacre-pour-sa-brillante-saison-avec-leicester-06-01-2017-6533595.php |site=leparisien.fr |date=2017-01-06 |consulté le=2023-11-12}}</ref>
+|{{ALG-d}} [[Algérie]]
+|{{ENG-d}} [[Leicester City Football Club|Leicester City]]
+|-
+|[[2017 en football|2017]]
+|[[Mohamed Salah]]<ref>{{Lien web |langue=fr-FR |prénom=Isidore |nom=AKOUETE |titre=Le Ballon d'or africain 2017, c'est Salah ! |url=https://www.africatopsports.com/2018/01/05/mohamed-salah-ballon-dor-africain-2017/ |site=Africa Top Sports |date=2018-01-05 |consulté le=2023-11-12}}</ref>
+|{{EGY football}}
+|{{ENG-d}} [[Liverpool Football Club|Liverpool]]
+|-
+|[[2018 en football|2018]]
+|[[Mohamed Salah]]<ref>{{Lien web |langue=fr-FR |prénom=La |nom=Rédaction |titre=CAF Awards: Mohamed Salah sacré Ballon d’Or africain 2018 |url=https://www.pouvoirsafrique.com/2019/01/08/caf-awards-mohamed-salah-sacre-ballon-dor-africain-2018/ |site=Pouvoirs d'Afrique |date=2019-01-08 |consulté le=2023-11-12}}</ref> (2)
+|{{EGY football}} (2)
+|{{ENG-d}} [[Liverpool Football Club|Liverpool]]
+|-
+|[[2019 en football|2019]]
+|[[Sadio Mané]]<ref>{{Lien web |langue=fr |prénom=Ouest-France (avec |nom=AFP) |titre=Liverpool. Sadio Mané élu Ballon d’Or Africain 2019 |url=https://www.ouest-france.fr/sport/football/angleterre/liverpool/liverpool-sadio-mane-elu-ballon-d-or-africain-2019-6680346 |site=Ouest-France.fr |date=2020-01-07 |consulté le=2023-11-12}}</ref>
+|{{SEN football}} (3)
+|{{ENG-d}} [[Liverpool Football Club|Liverpool]]
+|-
+|[[2020 en football|2020]]
+|colspan=3 rowspan=2 align=center | ''Éditions annulées à cause de la [[Pandémie de Covid-19 en Afrique|pandémie du Covid-19]]''.
+|-
+|[[2021 en football|2021]]
+|-
+|[[2022 en football|2022]]
+|[[Sadio Mané]]<ref>{{Lien web |langue=fr-FR |titre=Sadio Mané remporte le Ballon d'or Africain 2022 |url=https://www.90min.com/fr/posts/sadio-mane-remporte-le-ballon-d-or-africain-2022 |site=90min.com |date=2022-07-22 |consulté le=2023-11-12}}</ref> (2)
+|{{SEN football}} (4)
+|{{ENG-d}} [[Liverpool Football Club|Liverpool]] / {{ALL-d}} [[Bayern Munich]]
+|-
+|[[2023 en football|2023]]
+|[[Victor Osimhen]]<ref>{{Lien web |titre=Le Nigérian Victor Osimhen (Naples) élu meilleur footballeur africain de l'année 2023|url=https://www.lequipe.fr/Football/Actualites/Le-nigerian-victor-osimhen-naples-elu-meilleur-footballeur-africain-de-l-annee-2023/1436479|site=lequipe.fr|date=11 décembre 2023|périodique=[[L'Équipe]]}}.</ref>
+|{{NGR football}} (6)
+|{{ITA-d}} [[Società Sportiva Calcio Napoli|SSC Napoli]]
+|-
+|[[2024 en football|2024]]
+|[[Ademola Lookman]]<ref>{{Lien web|auteur=Valentin Feuillette|url=https://www.footmercato.net/a2126376132936141929-ademola-lookman-remporte-le-ballon-dor-africain-2024|titre=Ademola Lookman remporte le Ballon d’Or Africain 2024 !|site=[[Foot Mercato]]|date=16 décembre 2024}}</ref>
+|{{NGR football}} (7)
+|{{ITA-d}} [[Atalanta Bergame]]
+|-
+|[[2025 en football|2025]]
+|[[Achraf Hakimi]]<ref>{{Lien web|auteur=Hanif Ben Berkane |url=https://www.footmercato.net/a5986381380464598464-caf-awards-2025-achraf-hakimi-remporte-le-ballon-dor-africain |titre=CAF Awards 2025 : Achraf Hakimi remporte le Ballon d’Or africain|site=[[Foot Mercato]]|date=19 novembre 2025}}</ref>
+|{{MAR football}} (2)
+|{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] 
+|-
+|[[2026 en football|2026]]
+|[[Achraf Hakimi|Achraf Hakimi (2)]]<ref>{{Lien web|url=https://www.cafonline.com/fr/infos/caf-awards-2026-achraf-hakimi-conserve-son-trone/ |titre=CAF Awards 2026 : Achraf Hakimi conserve son trône |site=[[cafonline.com]]|date=2 décembre 2026}}</ref>
+|{{MAR football}} (3)
+|{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] 
+|}
+
+=== Distinctions multiples ===
+
+{| class="wikitable gauche sortable"
+|+Joueurs distingués au moins deux fois<ref name="rsssf"/>
+|-
+!scope=col| Rang 
+!scope=col width=200| Joueur 
+!scope=col| Titres
+|-
+! scope=row rowspan=2 | 1
+| {{CIV-d}} [[Yaya Touré]] || 4
+|-
+| {{CMR-d}} [[Samuel Eto'o]] || 4
+|-
+! scope=row rowspan=6 | 3
+| {{CIV-d}} [[Didier Drogba]] || 2
+|- 
+| {{NGR-d}} [[Nwankwo Kanu]] || 2
+|- 
+| {{SEN-d}} [[El-Hadji Diouf]] || 2
+|- 
+| {{SEN-d}} [[Sadio Mané]] || 2
+|-
+| {{EGY-d}} [[Mohamed Salah]] || 2
+|-
+| {{MAR-d}} [[Achraf Hakimi]] || 2
+|}
+
+{| class="wikitable gauche sortable"
+|+Nationalités distinguées au moins deux fois<ref name="rsssf"/>
+|-
+!scope=col| Rang 
+!scope=col width=200| Nationalité 
+!scope=col| Titres
+|-
+!scope=row  | 1
+| {{NGR football}} || 7
+|-
+!scope=row  | 2
+| {{CIV football}} || 6
+|-
+! scope=row  | 3
+| {{CMR football}}  || 5
+|-
+! scope=row| 4
+| {{SEN football}} || 4
+|-
+! scope=row| 5
+| {{MAR football}} || 3
+|-
+! scope=row| 6
+| {{EGY football}} || 2
+|-
+|}
+
+{| class="wikitable gauche sortable"
+|+Clubs des joueurs vainqueurs distingués au moins deux fois
+|-
+!scope=col| Rang 
+!scope=col width=200| Club 
+!scope=col| Titres
+|-
+! scope=row|1
+| {{ENG-d}} [[Liverpool Football Club|Liverpool]]  || 5
+|-
+! scope=row|2
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]  || 4
+|-
+! scope=row rowspan=6|3
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]  || 2
+|-
+| {{ENG-d}} [[Arsenal Football Club|Arsenal]]  || 2
+|-
+| {{ENG-d}} [[Chelsea Football Club|Chelsea]]  || 2
+|-
+| {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]  || 2
+|-
+|{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]  || 2
+|}
+{{-}}
+
+== Notes et références ==
+{{Références}}
+
+== Annexes ==
+=== Voir aussi ===
+
+* [[Footballeur africain de l'année]] (''African Footballer of the Year'') décerné par la ''[[BBC]].''
+
+* [[Ballon d'or africain]], décerné par ''[[France Football]]'' de 1970 à 1994.
+* [[CAF Awards]]
+
+{{Palette|Joueur africain de l'année|Football africain}}
+{{Portail|football|Afrique}}
+
+[[Catégorie:Palmarès de la CAF]]
+[[Catégorie:Sportif de l'année]]

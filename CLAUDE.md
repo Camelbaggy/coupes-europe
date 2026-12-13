@@ -66,6 +66,7 @@ python run_internationales.py --date 2026-11-15 --donnees /tmp/donnees --etat   
 python veille_ligues.py --test                           # veille des championnats ET des compétitions internationales (sans réseau)
 python recherche_joueurs.py --test                    # index de recherche de l'onglet Joueurs (fusions prouvées, sans réseau)
 python fil_joueurs.py --test && python fil_joueurs.py --donnees DIR --coupes . [--date AAAA-MM-JJ]   # fil de l'onglet Joueurs (sans réseau)
+python distinctions.py --test && python distinctions.py --donnees DIR --coupes . [--forcer]   # distinctions individuelles (Wikipédia, cache 7 jours) + Soulier d'or calculé
 python fiches_internationales.py --test                 # fiches de nations / clubs du monde / joueurs internationaux (sans réseau ; fixtures réelles : tools/fixtures/fiches_internationales/)
 python fiches_internationales.py --donnees DIR [--coupes DIR] [--budget-joueurs 6] [--sans-wiki]   # internationales/fiches/ d'après les fichiers de jour de DIR (reprenable)
 node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : Éditions passées (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international réduit, PSG -> fiche fusionnée
@@ -811,6 +812,15 @@ depuis le 1er juillet d'une édition commencée depuis le 1er juillet, donc pas 
 (joueur absent de l'index : affiché, pas cliquable). Match compacté {d, c, m, adv, dom, mn, s, r V/N/D, n note, b buts, pd passes}. Fichiers réécrits seulement si le contenu change (hors `maj`). Mesuré le 13/12/2026 : 831 fichiers
 de jour, 92 588 performances, 2,2 s ; fil.json 140 Ko, derniers 2,6 Mo ; 400 Français sur la semaine. Page (`filJAfficher`, `chargerFilJ`, `derniersDe`, `filEquipeHtml` = terrain `.et-pitch` de la fiche de compétition) :
 sous « Mes joueurs », « Les Français · 7 derniers jours » (10 lignes puis « Voir plus »), « Équipe type de la semaine », « En forme » (30 jours, jeunes talents), « Saison » (buteurs, passeurs) ; toucher un joueur = `joueurOuvrir`.
+**Distinctions** (étape 3, 13/12/2026 ; `distinctions.py`, appelé avec l'encyclopédie par `fiches_ligues.construire`, jamais bloquant) : palmarès des trophées individuels lus dans le wikitexte des pages FR (`DISTINCTIONS` :
+Ballon d'or, The Best, Kopa, Yachine, Gerd Müller, Golden Boy, Soulier d'or [groupe Mondial] ; joueur de l'année UEFA, joueur africain de l'année CAF [Continents] ; meilleur joueur, espoir, gardien UNFP [France]) ->
+donnees-football `championnats/distinctions/<id>.json` {id, nom, groupe, source, page, url, licence, maj, info?, unite?, editions[{annee, saison?, laureats[{rang, nom, titre, d, club, valeur?, qid?, cle?}] | non_attribue}]}
++ `index.json` {distinctions[{id, nom, groupe, editions, derniere}], par_qid {qid: [[id, année, rang]]}, par_cle {clé de l'index de recherche: …}} + `soulier.json`. Publiés TELS QUELS (rien de deviné ; « Non attribué » gardé) ;
+lauréat relié à un joueur seulement si l'élément Wikidata de son article (`encyclo_ligues.qids_articles`) est celui d'un joueur de l'index (effectifs ESPN `wd.qid`, fiches internationales), un seul. Relu tous les 7 jours (`REGLE`), lecture
+réduite de plus de 20 % ou éléments Wikidata illisibles = fichier précédent gardé. **Soulier d'or calculé** (`soulier_calcule`, seul classement calculé) : buts de championnat de la saison en cours (`stats.json` de chaque championnat
+suivi, hors Ligue 2 et Norvège) × coefficient du barème ESM d'après le rang du pays au coefficient UEFA (`clubs/coefficients_pays.json` : 1-5 ×2, 6-21 ×1,5, sinon ×1), top 20. Page : barre « Joueurs | Distinctions » (`jSegHtml`,
+`jVue`, `?p=joueurs&vue=distinctions&d=<id>`, glissement `attachTabSwipe`), groupes + pastilles par trophée, « Les plus titrés », éditions (25 puis « Toutes »), carte « Soulier d'or · saison en cours » marquée « calculé » ;
+fiche joueur, onglet Palmarès : « Distinctions individuelles » (`pjDistinctions` : `par_qid` puis `par_cle`). Mesuré le 13/12/2026 : 12 distinctions, 637 lauréats (Ballon d'or 1956-2026, 71 éditions), 261 reliés à une fiche.
 
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante

@@ -1,0 +1,224 @@
+== Palmarès ==
+=== Division 1 / Ligue 1 ===
+==== Meilleurs joueur, espoir, gardien et entraîneur ====
+Des trophées sont remis au meilleur joueur, au meilleur espoir et au meilleur entraîneur de l'année de [[Championnat de France de football|Ligue 1]]. Le trophée du meilleur gardien est remis depuis 2002.
+
+L'équipe ayant remporté le titre de meilleur joueur le plus souvent est le [[Paris Saint-Germain Football Club|Paris Saint-Germain]] (15 fois). Individuellement, [[Kylian Mbappé]] a gagné 5 fois cette récompense, ce qui est un record.
+
+Le Paris Saint-Germain est le club qui possède le plus de trophées de meilleur espoir (8 fois). Individuellement, c'est Kylian Mbappé qui l’a remporté le plus grand nombre de fois (3 fois).
+
+L'[[Olympique lyonnais]] a par ailleurs remporté à 7 reprises le titre de meilleur gardien ce qui en fait le record. [[Steve Mandanda]] détient quant à lui le record individuel en l'ayant emporté 5 fois.
+
+Enfin, l'[[Association sportive de Monaco Football Club|AS Monaco]], le [[LOSC Lille]] et le Paris Saint-Germain ont remporté le titre de meilleur entraîneur le plus grand nombre de fois (5 fois). [[Laurent Blanc]] et [[Christophe Galtier]] l'ont remporté 3 fois.
+
+{| class="wikitable"
+|+Meilleurs joueur, espoir, gardien et entraîneur de l'année en Ligue 1<ref name="palmarès trophées UNFP">{{lien web|titre=Palmarès - Trophées du Football|url=https://www.tropheesunfp.com/palmares/|site=www.tropheesunfp.com|consulté le=25 mai 2021|description=Palmarès des trophées UNFP depuis la saison 1993-1994 ; équipes-types depuis la saison 2002-2003}}</ref>{{,}}<ref name="palmarès oscars du foot">{{Lien archive|titre=Les oscars du foot - Palmarès de 1986 à 2000|url=http://www.canalplus.fr:80/sports/emissions/oscars2002/palmares.asp|site=www.canalplus.fr|consulté le=25 mai 2021|horodatage archive=20020919102831}}.</ref>
+|-
+! Édition
+! Meilleur joueur
+! Meilleur espoir
+! Meilleur gardien
+! Meilleur entraîneur
+|-
+![[Trophées UNFP du football 1987|1987]]
+|
+|bgcolor="beige"|
+|rowspan="2" bgcolor="#efefef"|
+|bgcolor="beige"|{{FRA-d}} [[Aimé Jacquet]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|-
+![[Trophées UNFP du football 1988|1988]]
+|
+|bgcolor="beige"|
+|bgcolor="beige"|{{FRA-d}} [[Arsène Wenger]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|-
+|align="center" colspan="5"|''Non décerné de 1989 à 1993.''
+|-
+![[Trophées UNFP du football 1994|1994]]
+|{{FRA-d}} [[David Ginola]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Zinédine Zidane]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|rowspan="8" bgcolor="#efefef"|
+|bgcolor="beige"|{{FRA-d}} [[Luis Fernandez (football)|Luis Fernandez]] <small>([[Association sportive de Cannes (football)|AS Cannes]])</small>
+|-
+![[Trophées UNFP du football 1995|1995]]
+|{{FRA-d}} [[Vincent Guérin]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Florian Maurice]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Francis Smerecki]] <small>([[En avant de Guingamp|EA Guingamp]])</small>
+|-
+![[Trophées UNFP du football 1996|1996]]
+|{{FRA-d}} [[Zinédine Zidane]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Robert Pirès]] <small>([[Football Club de Metz|FC Metz]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Guy Roux]] <small>([[Association de la jeunesse auxerroise|AJ Auxerre]])</small>
+|-
+![[Trophées UNFP du football 1997|1997]]
+|{{BRA-d}} [[Sonny Anderson]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Thierry Henry]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Jean Tigana]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|-
+![[Trophées UNFP du football 1998|1998]]
+|{{ITA-d}} [[Marco Simone]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[David Trezeguet]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Daniel Leclercq]] <small>([[Racing Club de Lens|RC Lens]])</small>
+|-
+![[Trophées UNFP du football 1999|1999]]
+|{{ALG-d}} [[Ali Benarbia]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Olivier Monterrubio]] <small>([[Football Club de Nantes|FC Nantes]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Élie Baup]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|-
+![[Trophées UNFP du football 2000|2000]]
+|{{ARG-d}} [[Marcelo Gallardo]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Philippe Christanval]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Claude Puel]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|-
+![[Trophées UNFP du football 2001|2001]]
+|{{FRA-d}} [[Éric Carrière (football)|Éric Carrière]] <small>([[Football Club de Nantes|FC Nantes]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Sidney Govou]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Raynald Denoueix]] <small>([[Football Club de Nantes|FC Nantes]])</small>
+|-
+![[Trophées UNFP du football 2002|2002]]
+|{{POR-d}} [[Pauleta]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Djibril Cissé]] <small>([[Association de la jeunesse auxerroise|AJ Auxerre]])</small>
+|{{FRA-d}} [[Ulrich Ramé]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Joël Muller]] <small>([[Racing Club de Lens|RC Lens]])</small>
+|-
+![[Trophées UNFP du football 2003|2003]]
+|{{POR-d}} [[Pauleta]] (2) <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Lionel Mathis]] <small>([[Association de la jeunesse auxerroise|AJ Auxerre]])</small>
+|{{FRA-d}} [[Grégory Coupet]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Guy Lacombe]] <small>([[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]])</small>
+|-
+![[Trophées UNFP du football 2004|2004]]
+|{{CIV-d}} [[Didier Drogba]] <small>([[Olympique de Marseille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Patrice Évra]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|{{FRA-d}} [[Grégory Coupet]] (2) <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Didier Deschamps]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|-
+![[Trophées UNFP du football 2005|2005]]
+|{{GHA-d}} [[Michael Essien]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Jérémy Toulalan]] <small>([[Football Club de Nantes|FC Nantes]])</small>
+|{{FRA-d}} [[Grégory Coupet]] (3) <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Paul Le Guen]] <small>([[Olympique lyonnais]])</small>
+|-
+![[Trophées UNFP du football 2006|2006]]
+|{{BRA-d}} [[Juninho]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Franck Ribéry]] <small>([[Olympique de Marseille]])</small>
+|{{FRA-d}} [[Grégory Coupet]] (4) <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Claude Puel]] (2) <small>([[LOSC Lille]])</small>
+|-
+![[Trophées UNFP du football 2007|2007]]
+|{{FRA-d}} [[Florent Malouda]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Samir Nasri]] <small>([[Olympique de Marseille]])</small>
+|{{FRA-d}} [[Teddy Richert]] <small>([[Football Club Sochaux-Montbéliard|FC Sochaux-Montbéliard]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Gérard Houllier]] <small>([[Olympique lyonnais]])</small>
+|-
+![[Trophées UNFP du football 2008|2008]]
+|{{FRA-d}} [[Karim Benzema]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Hatem Ben Arfa]] <small>([[Olympique lyonnais]])</small>
+|{{FRA-d}} [[Steve Mandanda]] <small>([[Olympique de Marseille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Laurent Blanc]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|-
+![[Trophées UNFP du football 2009|2009]]
+|{{FRA-d}} [[Yoann Gourcuff]] <small>([[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]])</small>
+|bgcolor="beige"|{{BEL-d}} [[Eden Hazard]] <small>([[LOSC Lille]])</small>
+|{{FRA-d}} [[Hugo Lloris]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{BEL-d}} [[Eric Gerets]] <small>([[Olympique de Marseille]])</small>
+|-
+![[Trophées UNFP du football 2010|2010]]
+|{{ARG-d}} [[Lisandro López (football, 1983)|Lisandro López]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{BEL-d}} [[Eden Hazard]] (2) <small>([[LOSC Lille]])</small>
+|{{FRA-d}} [[Hugo Lloris]] (2) <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Jean Fernandez]] <small>([[Association de la jeunesse auxerroise|AJ Auxerre]])</small>
+|-
+![[Trophées UNFP du football 2011|2011]]
+|{{BEL-d}} [[Eden Hazard]] <small>([[LOSC Lille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Mamadou Sakho]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{FRA-d}} [[Steve Mandanda]] (2) <small>([[Olympique de Marseille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Rudi Garcia]] <small>([[LOSC Lille]])</small>
+|-
+![[Trophées UNFP du football 2012|2012]]
+|{{BEL-d}} [[Eden Hazard]] (2) <small>([[LOSC Lille]])</small>
+|bgcolor="beige"|{{MAR-d}} [[Younès Belhanda]] <small>([[Montpellier Hérault Sport Club|Montpellier HSC]])</small>
+|{{FRA-d}} [[Hugo Lloris]] (3) <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[René Girard (football)|René Girard]] <small>([[Montpellier Hérault Sport Club|Montpellier HSC]])</small>
+|-
+![[Trophées UNFP du football 2013|2013]]
+|{{SWE-d}} [[Zlatan Ibrahimović]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Florian Thauvin]] <small>([[Sporting Club de Bastia|SC Bastia]])</small>
+|{{ITA-d}} [[Salvatore Sirigu]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{ITA-d}} [[Carlo Ancelotti]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small><br>{{FRA-d}} [[Christophe Galtier]] <small>([[Association sportive de Saint-Étienne|AS Saint-Étienne]])</small>
+|-
+![[Trophées UNFP du football 2014|2014]]
+|{{SWE-d}} [[Zlatan Ibrahimović]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{ITA-d}} [[Marco Verratti]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{ITA-d}} [[Salvatore Sirigu]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[René Girard (football)|René Girard]] (2) <small>([[LOSC Lille]])</small>
+|-
+![[Trophées UNFP du football 2015|2015]]
+|{{FRA-d}} [[Alexandre Lacazette]] <small>([[Olympique lyonnais]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Nabil Fekir]] <small>([[Olympique lyonnais]])</small>
+|{{FRA-d}} [[Steve Mandanda]] (3) <small>([[Olympique de Marseille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Laurent Blanc]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|-
+![[Trophées UNFP du football 2016|2016]]
+|{{SWE-d}} [[Zlatan Ibrahimović]] (3) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Ousmane Dembélé]] <small>([[Stade rennais Football Club|Stade rennais]])</small>
+|{{FRA-d}} [[Steve Mandanda]] (4) <small>([[Olympique de Marseille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Laurent Blanc]] (3) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|-
+![[Trophées UNFP du football 2017|2017]]
+|{{URU-d}} [[Edinson Cavani]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Kylian Mbappé]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|{{CRO-d}} [[Danijel Subašić]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|bgcolor="beige"|{{POR-d}} [[Leonardo Jardim]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|-
+![[Trophées UNFP du football 2018|2018]]
+|{{BRA-d}} [[Neymar]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Kylian Mbappé]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{FRA-d}} [[Steve Mandanda]] (5) <small>([[Olympique de Marseille]])</small>
+|bgcolor="beige"|{{ESP-d}} [[Unai Emery]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|-
+![[Trophées UNFP du football 2019|2019]]
+|{{FRA-d}} [[Kylian Mbappé]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Kylian Mbappé]] (3) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{FRA-d}} [[Mike Maignan]] <small>([[LOSC Lille]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Christophe Galtier]] (2) <small>([[LOSC Lille]])</small>
+|-
+!{{gris|2020}}
+|align="center" colspan="4"|''Édition annulée en raison de la [[pandémie de Covid-19]].''
+|-
+![[Trophées UNFP du football 2021|2021]]
+|{{FRA-d}} [[Kylian Mbappé]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Aurélien Tchouaméni]] <small>([[Association sportive de Monaco Football Club|AS Monaco]])</small>
+|{{COS-d}} [[Keylor Navas]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Christophe Galtier]] (3) <small>([[LOSC Lille]])</small>
+|-
+![[Trophées UNFP du football 2022|2022]]
+|{{FRA-d}} [[Kylian Mbappé]] (3) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[William Saliba]] <small>([[Olympique de Marseille]])</small>
+|{{ITA-d}} [[Gianluigi Donnarumma]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Bruno Genesio]] <small>([[Stade rennais Football Club|Stade rennais FC]])</small>
+|-
+![[Trophées UNFP du football 2023|2023]]
+|{{FRA-d}} [[Kylian Mbappé]] (4) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{POR-d}} [[Nuno Mendes (football, 2002)|Nuno Mendes]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{FRA-d}} [[Brice Samba (football, 1994)|Brice Samba]] <small>([[Racing Club de Lens|RC Lens]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Franck Haise]] <small>([[Racing Club de Lens|RC Lens]])</small>
+|-
+![[Trophées UNFP du football 2024|2024]]
+|{{FRA-d}} [[Kylian Mbappé]] (5) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Warren Zaïre-Emery]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{ITA-d}} [[Gianluigi Donnarumma]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Éric Roy]] <small>([[Stade brestois 29]])</small>
+|-
+![[Trophées UNFP du football 2025|2025]]
+|{{FRA-d}} [[Ousmane Dembélé]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Désiré Doué]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{FRA-d}} [[Lucas Chevalier]] <small>([[LOSC Lille]])</small>
+|bgcolor="beige"|{{ESP-d}} [[Luis Enrique]] <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|-
+![[Trophées UNFP du football 2026|2026]]
+|{{FRA-d}} [[Ousmane Dembélé]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Désiré Doué]] (2) <small>([[Paris Saint-Germain Football Club|Paris Saint-Germain]])</small>
+|{{FRA-d}} [[Robin Risser]] <small>([[Racing Club de Lens|RC lens]])</small>
+|bgcolor="beige"|{{FRA-d}} [[Pierre Sage]] <small>([[Racing Club de Lens|RC Lens]])</small>
+|}
+

@@ -1268,6 +1268,19 @@
     .eq-seg button:focus-visible, .cl-types button:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     /* Sélections / Pays / Clubs : pastilles, comme Match complet / 1re / 2e mi-temps */
     .cl-types { display: flex; gap: 6px; margin: 0 0 12px; }
+    .d-ed { display: flex; gap: 12px; align-items: flex-start; padding: 9px 12px; border-top: 1px solid var(--border); font-size: 0.86rem; }
+    .d-liste .d-ed:first-child, .d-top .d-ed:first-child { border-top: none; }
+    .d-an { flex: 0 0 62px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+    .d-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .d-l { display: inline; } .d-l small { display: block; color: var(--text-muted); font-size: 0.76rem; }
+    .d-l.d-1 > .club-link, .d-l.d-1 { font-weight: 700; }
+    .d-pod { display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; color: var(--text-muted); }
+    .d-pod .d-l small { display: inline; margin-left: 4px; } .d-pod b { display: inline-block; min-width: 24px; }
+    .d-v { font-weight: 700; color: var(--accent-ucl); margin-left: 4px; }
+    .d-na { color: var(--text-muted); font-style: italic; }
+    .d-calc { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(250, 204, 21, 0.15); color: #facc15; vertical-align: middle; }
+    .d-rg { flex: 0 0 22px; text-align: center; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .d-credit { font-size: 0.72rem; color: var(--text-muted); margin: 6px 2px 0; }
     .cl-types button { min-height: 36px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
       font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .cl-types button[aria-selected="true"] { background: var(--accent-ucl); border-color: var(--accent-ucl); color: #0b0f17; }
@@ -2701,11 +2714,12 @@
     }
     let jVus = new Map();   // clé -> entrée (résultats affichés + favoris), pour ouvrir / basculer une ligne
     function renderJoueurs() {
+      if (jVue === 'distinctions') return renderDistinctions();
       if (favJ.length < 2) favJEdit = false;
       favJ.forEach(e => jVus.set(cleJ(e), e));
       const ouvF = lsLire(OUV_J, {})['favoris'] !== false;
       const reorg = favJ.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favJEdit}" onclick="favJEditer()">${favJEdit ? 'Terminé' : 'Réorganiser'}</button>` : '';
-      document.getElementById('page-aux').innerHTML = `<div class="comp-page j-page"><h1>Joueurs</h1>`
+      document.getElementById('page-aux').innerHTML = `<div class="comp-page j-page"><h1>Joueurs</h1>${jSegHtml()}`
         + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
         + `<input type="search" id="j-rech" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" enterkeyhint="search" value="${esc(rechJ)}" oninput="filtrerJoueurs(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechJ(); }">`
         + `<button type="button" id="j-rech-x" aria-label="Effacer la recherche" onclick="effacerRechJ()"${rechJ ? '' : ' hidden'}>✕</button></div>`
@@ -2898,11 +2912,135 @@
       afficherVue('joueurs');
       favJ = lsLire(FAV_J, []); if (!Array.isArray(favJ)) favJ = [];
       favJ = favJ.filter(e => e && typeof e === 'object' && e.n && (e.i || (e.c && e.p)));
-      renderJoueurs();
+      { const u = urlParams(); jVue = u.vue === 'distinctions' ? 'distinctions' : 'joueurs'; if (u.d) dChoix = u.d; }
+      await renderJoueurs();
       majGlobale();
       window.scrollTo(0, 0);
       if (!clubIndex) loadClubIndex().catch(() => {});
     }
+
+    // ===== DISTINCTIONS (page Joueurs, étape 3, 13/12/2026) =====
+    // Palmarès des trophées individuels lus sur Wikipédia FR par distinctions.py (donnees-football championnats/distinctions/) : publiés TELS QUELS
+    // (année, lauréat, club, valeur) ; un lauréat n'est relié à une fiche que si son élément Wikidata est celui d'un joueur de l'index (`cle`).
+    // Soulier d'or « calculé » (soulier.json) : seul classement CALCULÉ, d'après les buts de championnat collectés et le barème publié de l'ESM.
+    const DIST = DONNEES + 'championnats/distinctions/';
+    const D_GROUPES = ['Mondial', 'Continents', 'France'];
+    let jVue = 'joueurs', dChoix = null, dTout = false;
+    const dCache = {};
+    function dJson(f) { if (!(f in dCache)) dCache[f] = fetchJson(DIST + f).catch(() => null); return dCache[f]; }
+    function dEntree(cle, nom, d, club) {   // entrée minimale de l'index de recherche, d'après la clé publiée (c:<club>:<joueur> | i:<joueur>)
+      if (!cle) return null;
+      if (jVus.has(cle)) return jVus.get(cle);
+      const m = /^c:([^:]+):(.+)$/.exec(cle), i = /^i:(.+)$/.exec(cle);
+      const e = m ? { n: nom, c: m[1], p: m[2], d, cn: club } : i ? { n: nom, i: i[1], d, cn: club } : null;
+      if (e) jVus.set(cle, e);
+      return e;
+    }
+    function jSegHtml() {
+      const ic = {
+        joueurs: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="3.9"/><path d="M4.2 21c0-4.3 3.5-7.6 7.8-7.6s7.8 3.3 7.8 7.6"/></svg>',
+        distinctions: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.6 5 2.6-1.5-7.5"/></svg>' };
+      return `<div class="eq-seg" role="tablist" aria-label="Affichage">${[['joueurs', 'Joueurs'], ['distinctions', 'Distinctions']].map(([v, l]) =>
+        `<button type="button" role="tab" aria-selected="${jVue === v}" onclick="jChoisirVue('${v}')">${ic[v]}${l}</button>`).join('')}</div>`;
+    }
+    function jSyncUrl() {
+      const u = new URL(location.href);
+      if (jVue === 'distinctions') { u.searchParams.set('vue', 'distinctions'); if (dChoix) u.searchParams.set('d', dChoix); else u.searchParams.delete('d'); }
+      else { u.searchParams.delete('vue'); u.searchParams.delete('d'); }
+      try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
+    }
+    async function jChoisirVue(v, slide) {
+      if (jVue === v) return;
+      jVue = v; jSyncUrl();
+      const rendu = renderJoueurs(); window.scrollTo(0, 0);
+      if (slide) { await rendu; const el = document.querySelector('#page-aux > .comp-page'); if (el && vue === 'joueurs') slideIn(el, slide); return; }
+      const b = document.querySelector('.eq-seg [aria-selected="true"]'); if (b) b.focus({ preventScroll: true });
+    }
+    function dLaureat(l, grand) {
+      const nom = esc(l.nom), dr = l.d ? flag({ flag: l.d, country_name: '' }) + ' ' : '';
+      const e = dEntree(l.cle, l.nom, l.d, l.club);
+      const n = e ? `<button type="button" class="club-link" data-k="${esc(l.cle)}" onclick="joueurOuvrir(this.dataset.k)">${nom}</button>` : nom;
+      const v = l.valeur != null ? ` <span class="d-v">${esc(String(l.valeur).replace('.', ','))}</span>` : '';
+      return `<span class="d-l${grand ? ' d-1' : ''}">${dr}${n}${v}${l.club ? `<small>${esc(l.club)}</small>` : ''}</span>`;
+    }
+    function dEdition(e, unite) {
+      const an = esc(e.saison || String(e.annee));
+      if (e.non_attribue) return `<div class="d-ed"><b class="d-an">${an}</b><span class="d-na">Non attribué</span></div>`;
+      const L = e.laureats || [], p = L.filter(l => (l.rang || 1) === 1), aut = L.filter(l => (l.rang || 1) > 1);
+      const rangs = aut.length ? `<div class="d-pod">${aut.map(l => `<span><b>${l.rang}${l.rang === 1 ? 'er' : 'e'}</b> ${dLaureat(l, false)}</span>`).join('')}</div>` : '';
+      return `<div class="d-ed"><b class="d-an">${an}</b><div class="d-c">${p.map(l => dLaureat(l, true)).join('')}${rangs}</div></div>`;
+    }
+    async function dSoulierHtml() {
+      const S = await dJson('soulier.json');
+      if (!S || !(S.lignes || []).length) return '';
+      const ligs = (S.ligues || []).map(x => `${esc(nomCompetition(x.ligue) || x.ligue)} ×${String(x.coefficient).replace('.', ',')}`).join(', ');
+      const info = `<p>Classement <b>calculé</b> par le dashboard, pas le classement officiel de l'ESM : buts de championnat de la saison en cours (feuilles de match collectées) multipliés par le coefficient du championnat (barème publié de l'ESM : ×2 pour les championnats classés 1 à 5 au coefficient UEFA des pays, ×1,5 de 6 à 21, ×1 au-delà).</p><p>Championnats pris en compte : ${ligs}. Un buteur d'un championnat non suivi n'apparaît pas.</p>`;
+      const lignes = S.lignes.slice(0, dTout ? 20 : 10).map(l => {
+        const e = dEntree(l.cle, l.nom, l.d, l.club), k = l.cle;
+        const sous = `${l.d ? flag({ flag: l.d, country_name: '' }) + ' ' : ''}${esc(l.club || '')} · ${l.buts} but${l.buts > 1 ? 's' : ''}`;
+        const droite = `<b class="ap-v">${esc(nfx(l.points, 1))}</b>`;
+        const tag = e ? `button type="button" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)"` : 'div';
+        return `<${tag} class="ap-jr fil-l"><span class="d-rg">${l.rang}</span><span class="cs-id"><b class="nm">${esc(l.nom)}</b><small>${sous}</small></span>${droite}</${e ? 'button' : 'div'}>`;
+      }).join('');
+      return `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Soulier d'or · saison en cours <span class="d-calc">calculé</span> ${infoBtn(info, "Méthode du Soulier d'or calculé")}</h2></div>
+        <div class="cs-card fil-card">${lignes}${S.lignes.length > 10 && !dTout ? `<button type="button" class="pm-plus" onclick="dTout=true;renderJoueurs()">Voir le top ${Math.min(20, S.lignes.length)}</button>` : ''}</div></section>`;
+    }
+    async function renderDistinctions() {
+      const page = document.getElementById('page-aux');
+      const I = await dJson('index.json');
+      if (vue !== 'joueurs' || jVue !== 'distinctions') return;
+      const tete = `<div class="comp-page j-page d-page"><h1>Joueurs</h1>${jSegHtml()}`;
+      const liste = (I && I.distinctions || []).filter(d => d.editions);
+      if (!liste.length) { page.innerHTML = tete + '<div class="empty-state">Distinctions indisponibles pour le moment.</div></div>'; return; }
+      const cur = liste.find(d => d.id === dChoix) || liste[0];
+      dChoix = cur.id; jSyncUrl();
+      const groupes = D_GROUPES.filter(g => liste.some(d => d.groupe === g));
+      const dansG = liste.filter(d => d.groupe === cur.groupe);
+      page.innerHTML = tete + `<div class="cl-types" role="tablist" aria-label="Groupe de distinctions">${groupes.map(g => `<button type="button" role="tab" aria-selected="${g === cur.groupe}" onclick="dGroupe('${g}')">${g}</button>`).join('')}</div>
+        <div class="cl-chips" data-noswipe>${dansG.map(d => `<button type="button" class="cl-chip" aria-pressed="${d === cur}" onclick="dChoisir('${d.id}')"><span>${esc(d.nom)}</span></button>`).join('')}</div>
+        <div id="d-contenu"><div class="empty-state" aria-busy="true">Chargement…</div></div></div>`;
+      const actif = page.querySelector('.cl-chip[aria-pressed="true"]');
+      if (actif && actif.parentElement) { const z = actif.parentElement; z.scrollLeft = Math.max(0, actif.offsetLeft - z.offsetLeft - 16); }
+      const [D, soulier] = await Promise.all([dJson(cur.id + '.json'), cur.id === 'soulier-or' ? dSoulierHtml() : '']);
+      const box = document.getElementById('d-contenu');
+      if (!box || dChoix !== cur.id) return;
+      if (!D || !(D.editions || []).length) { box.innerHTML = '<div class="empty-state">Palmarès indisponible pour le moment.</div>'; return; }
+      const titres = new Map();
+      D.editions.forEach(e => (e.laureats || []).filter(l => (l.rang || 1) === 1).forEach(l => { const k = l.qid || l.nom; const t = titres.get(k) || { l, n: 0 }; t.n++; titres.set(k, t); }));
+      const top = [...titres.values()].filter(t => t.n > 1).sort((a, b) => b.n - a.n || a.l.nom.localeCompare(b.l.nom)).slice(0, 5);
+      const info = `<p>${esc(D.nom)}${D.info ? ' : ' + esc(D.info) : ''}. Palmarès tel que publié par la page Wikipédia « ${esc(D.page)} » (<a href="${esc(D.url)}" target="_blank" rel="noopener">source</a>, licence ${esc(D.licence)}), relu chaque semaine.${D.unite ? ` Nombre : ${esc(D.unite)}.` : ''}</p><p>Un nom est cliquable quand l'élément Wikidata de l'article est celui d'un joueur suivi par le dashboard.</p>`;
+      const lim = dTout ? D.editions.length : Math.min(D.editions.length, 25);
+      box.innerHTML = soulier
+        + (top.length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Les plus titrés</h2></div><div class="cs-card d-top">${top.map(t => `<div class="d-ed"><b class="d-an">${t.n}×</b><div class="d-c">${dLaureat(Object.assign({}, t.l, { valeur: null, club: null }), true)}</div></div>`).join('')}</div></section>` : '')
+        + `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">${esc(D.nom)} <span class="n-sec">${D.editions.length}</span> ${infoBtn(info, 'Source du palmarès')}</h2></div>
+          <div class="cs-card d-liste">${D.editions.slice(0, lim).map(e => dEdition(e, D.unite)).join('')}</div>
+          ${D.editions.length > lim ? `<button type="button" class="pm-plus" onclick="dTout=true;renderJoueurs()">Toutes les éditions (${D.editions.length})</button>` : ''}
+          <p class="d-credit">Source : Wikipédia, CC BY-SA 4.0</p></section>`;
+    }
+    function dGroupe(g) { dDist().then(I => { const d = (I && I.distinctions || []).find(x => x.groupe === g && x.editions); if (d) dChoisir(d.id); }); }
+    function dDist() { return dJson('index.json'); }
+    function dChoisir(id) { dChoix = id; dTout = false; renderJoueurs(); }
+    // Fiche joueur : distinctions du joueur (élément Wikidata, sinon clé de l'index de recherche)
+    async function pjDistinctions(M) {
+      const I = await dJson('index.json');
+      if (!I) return [];
+      const j = M.j || {}, qid = (j.wd && j.wd.qid) || (M.intl && M.intl.wd && M.intl.wd.qid);
+      let l = (qid && I.par_qid && I.par_qid[qid]) || null;
+      if (!l && I.par_cle) for (const id of (M.ids || [])) { l = I.par_cle['c:' + M.clubId + ':' + id] || I.par_cle['i:' + id]; if (l) break; }
+      const noms = new Map((I.distinctions || []).map((d, i) => [d.id, [d.nom, i]]));
+      return (l || []).map(([id, annee, rang]) => ({ id, nom: (noms.get(id) || [id])[0], ordre: (noms.get(id) || [0, 99])[1], annee, rang }));
+    }
+    function pjDistHtml(M) {
+      const L = M.dist || [];
+      if (!L.length) return '';
+      const g = new Map();
+      L.forEach(x => { const k = x.id + '|' + x.rang; if (!g.has(k)) g.set(k, { nom: x.nom, rang: x.rang, ordre: x.ordre, a: [] }); g.get(k).a.push(x.annee); });
+      const rg = (r) => r === 1 ? '🏆' : r === 2 ? '2e' : r === 3 ? '3e' : r + 'e';
+      const lignes = [...g.values()].sort((a, b) => a.rang - b.rang || a.ordre - b.ordre).map(x =>
+        `<div class="pj-pal"><b class="n">${x.rang === 1 ? x.a.length + '×' : rg(x.rang)}</b><span><b>${esc(x.nom)}</b>${x.rang > 1 ? ` · ${rg(x.rang)} place` : ''}<small>${x.a.map(a => esc(String(a))).join(' · ')}</small></span></div>`).join('');
+      return `<div class="ps-section"><h4>Distinctions individuelles ${infoBtn('<p>Trophées individuels d\'après les palmarès Wikipédia (CC BY-SA 4.0) : Ballon d\'or, The Best, trophées Kopa, Yachine et Gerd Müller, Golden Boy, Soulier d\'or, joueur de l\'année UEFA et CAF, trophées UNFP. Rattachés au joueur par son élément Wikidata.</p>', 'Source des distinctions')}</h4>${lignes}</div>`;
+    }
+    // ===== DISTINCTIONS : fin =====
 
 
     // ===== CLASSEMENTS (page Équipes, 13/12/2026) =====
@@ -3035,13 +3173,13 @@
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
-      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), cl: p.get('cl'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'),
+      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), cl: p.get('cl'), d: p.get('d'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'),
         soiree: [p.get('soiree'), h].find(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v)) || null };
     }
     function syncUrl() {
       const u = new URL(location.href), id = tourChoice[currentComp];
       if (vue === 'accueil' && !feuilleOuverte()) {
-        ['c', 'p', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+        ['c', 'p', 'tour', 'soiree', 'vue', 'd', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
         if (mjJourSel) u.searchParams.set('j', mjJourSel); else u.searchParams.delete('j');   // onglet Matchs : ?j=AAAA-MM-JJ (absent = aujourd'hui)
         try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
         return;
@@ -5496,6 +5634,11 @@
       }, { passive: true });
     }
     const MODAL_VIEWS = ['events', 'lineups', 'stats'];
+    attachTabSwipe({   // page Joueurs : glisser pour passer de Joueurs à Distinctions et inversement
+      zone: () => vue === 'joueurs' ? document.getElementById('page-aux') : null,
+      stop: () => document.getElementById('page-aux'),
+      tabs: () => ['joueurs', 'distinctions'], current: () => jVue, go: (v, slide) => jChoisirVue(v, slide),
+    });
     attachTabSwipe({   // page Équipes : glisser pour passer d'Équipes à Classements et inversement
       zone: () => vue === 'equipes' ? document.getElementById('page-aux') : null,
       stop: () => document.getElementById('page-aux'),
@@ -7243,7 +7386,7 @@
         matchs: !!((j.matchs || []).length || (intl && (intl.matchs || []).length)),
         stats: !!(Object.keys(j.stats || {}).length || (intl && Object.keys(intl.cumuls || {}).length) || M.uefaCumul || (M.tm && (M.tm.saisons || []).length)),
         carriere: !!((M.tm && (M.tm.transferts || []).length) || ((j.wd || {}).carriere || []).length || ((intl && intl.wd) || {}).carriere && intl.wd.carriere.length || (intl && (intl.equipes || []).length)),
-        palmares: !!(j.palm || (M.palmIntl && M.palmIntl.length) || (M.tm && (M.tm.titres || []).length)),
+        palmares: !!(j.palm || (M.palmIntl && M.palmIntl.length) || (M.tm && (M.tm.titres || []).length) || (M.dist && M.dist.length)),
       };
       return PJ_VUES.filter(([v]) => ok[v]);
     }
@@ -7335,6 +7478,7 @@
         }
         if (M.intl) M.palmIntl = await pjPalmIntl(M.intl);
         if (!M.tm) M.tm = await tmJoueur(M);
+        if (!M.dist) M.dist = await pjDistinctions(M);
       } catch (e) { console.warn('[joueur]', e); }
       if (jeton === pjJeton && pjM === M && document.getElementById('player-modal').classList.contains('open')) pjRendre(false);
     }
@@ -7541,6 +7685,7 @@
       const tmTit = pjTitresTmUniques(M);
       const ligneTm = (x) => `<div class="pj-pal"><b class="n">🏆</b><span><b>${esc(x[1])}</b><small>${[esc(x[0]), esc(x[2])].filter(Boolean).join(' · ')}${(x[0] || x[2]) ? ' · ' : ''}Transfermarkt</small></span></div>`;
       const info = infoBtn('<p>Palmarès <b>calculé</b> : saisons du joueur d\'après sa carrière Wikidata (années de début et de fin ; une saison à cheval sur un départ ou une arrivée n\'est attribuée que si les mois la tranchent ; prêt : le passage le plus court l\'emporte ; saison en cours : le club où il a joué d\'après nos matchs), résultats de ses clubs d\'après les classements finaux de championnat et les finales UEFA. Titres : champion, Ligue des champions, C2, Ligue Europa, Ligue Conférence, Supercoupe ; places d\'honneur : 2e / 3e de championnat, finale perdue. Sélection : seulement les éditions où il a joué au moins un match collecté. Coupe de France, Trophée des champions, Coupe du monde des clubs et Coupe intercontinentale : d\'après leurs palmarès Wikipédia.</p>' + (tmTit.length ? '<p>Titres complémentaires (hors doublons) : <b>Transfermarkt</b>.</p>' + tmInfoHtml(M.tm && M.tm._meta) : ''), 'Méthode du palmarès');
+      const dist = pjDistHtml(M); if (dist) parts.push(dist);
       const tit = groupe(P.titres || []);
       parts.push(`<div class="ps-section"><h4>Titres ${info}</h4>${tit.length || intlV.length || tmTit.length ? tit.map(ligneG).join('') + intlV.map(ligneI).join('') + tmTit.map(ligneTm).join('') : '<p class="momentum-note">Aucun titre connu.</p>'}</div>`);
       const hon = groupe(P.honneurs || []);

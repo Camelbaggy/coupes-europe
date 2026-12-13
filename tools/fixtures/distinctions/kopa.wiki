@@ -1,0 +1,575 @@
+[[Fichier:Lamine Yamal, Sánchez se reunió con los futbolistas de la selección española tras ganar la Eurocopa 2024 (3) (cropped).jpg|vignette|Lamine Yamal avec le Premier ministre espagnol Pedro Sánchez et des membres de la sélection espagnole après la victoire à l'Euro 2024. Yamal a remporté le Trophée Kopa 2024.]]
+Le '''trophée Kopa''' est une [[trophée|récompense]] annuelle attribuée depuis [[2018 en football|2018]] à l'initiative du magazine ''[[France Football]]''<ref name=":0">{{Lien web|titre=Le mode d'emploi sur le système de votes de chaque trophée du Ballon d'Or France Football|url=https://www.francefootball.fr/news/Le-mode-d-emploi-sur-le-systeme-de-votes-de-chaque-trophee-du-ballon-d-or-france-football/1060530|site=France Football|consulté le=2019-12-19}}</ref> au meilleur espoir mondial de [[football]] âgé de moins de 21 ans<ref>au 31 décembre de l'année</ref>, lors d'une cérémonie commune avec le [[Ballon d'or]]. Le jury est constitué des anciens vainqueurs du Ballon d'or. Le trophée porte le nom du défunt footballeur international français [[Raymond Kopa]] (1931-2017), [[Ballon d'or 1958]].
+
+== Critères ==
+Le trophée Kopa est attribué en fonction de trois critères observés au cours de l'année civile<ref name=":0" /> : 
+
+* performances individuelles et collectives (palmarès) ;
+* classe du joueur (talent et fair-play) ;
+* faculté à s'inscrire dans la durée.
+
+== Jury ==
+Le jury est constitué des vainqueurs encore en vie des [[Ballon d'or|Ballons d'or]] précédents<ref name=":22">{{Lien web |langue=fr |prénom=Paul |nom=Dev |titre=Le Trophée Kopa : nouveau prix de la famille Ballon d'Or qui récompensera le meilleur jeune de moins de 21 ans |url=https://www.francefootball.fr/news/Le-trophee-kopa-nouveau-prix-de-la-famille-ballon-d-or-qui-recompensera-le-meilleur-jeune-de-moins-de-21-ans/943137 |site=France Football |date=24 septembre 2018}}</ref>. Pour le trophée Kopa 2026, 30 vainqueurs encore vivants pouvaient voter :
+
+* quatre Brésiliens [[Ronaldo]], [[Rivaldo]], [[Ronaldinho]] et [[Kaká]],
+* cinq Français [[Michel Platini]], [[Jean-Pierre Papin]], [[Zinédine Zidane]], [[Karim Benzema]] et [[Ousmane Dembélé|Ousmane Dembele]],
+
+* trois Allemands [[Karl-Heinz Rummenigge]], [[Lothar Matthäus]] et [[Matthias Sammer]],
+* trois Italiens [[Roberto Baggio]], [[Gianni Rivera]] et [[Fabio Cannavaro]],
+* trois Ukrainiens [[Oleg Blokhine]], [[Igor Belanov]] et [[Andriy Chevtchenko]],
+* deux Néerlandais [[Ruud Gullit]] et [[Marco van Basten]],
+* deux Portugais [[Cristiano Ronaldo]] et [[Luís Figo]],
+* l’Anglais [[Michael Owen (football)|Michael Owen]], le Croate [[Luka Modrić]], l'Argentin [[Lionel Messi]], le Bulgare [[Hristo Stoitchkov]], le Danois [[Allan Simonsen]], le Libérien [[George Weah]], le Tchèque [[Pavel Nedvěd]] et l’espagnol [[Rodri (football, 1996)|Rodri]]
+
+Chaque juré désigne trois joueurs par ordre décroissant de mérite parmi dix joueurs nommés par ''France Football'' qui reçoivent 5, 3 et 1 points, le joueur totalisant le plus de points étant proclamé vainqueur.
+
+== Trophée ==
+Le trophée 2018 représente un arbre en bronze, fondu en France, de {{unité|2,6|kg}} composé des noms des différents vainqueurs du ballon d'or, le tronc avec les plus anciens et les branches pour les plus récents<ref name="RMC Sports">{{Lien web|langue=fr|nom1=JDD|prénom1=Le|titre=EXCLUSIF. Voici le trophée que pourrait remporter Kylian Mbappé|url=https://www.lejdd.fr/Sport/Football/exclusif-voici-le-trophee-que-pourrait-remporter-kylian-mbappe-3811286|site=lejdd.fr|consulté le=2018-12-05}}</ref>. Le joueur récompensé conserve le trophée.
+
+== Palmarès ==
+
+=== Palmarès par année ===
+{| class="wikitable"
+|-
+! scope="col" | Année
+! scope="col" | Joueur
+! scope="col" | Sélection
+! scope="col" | Club
+! scope="col" | Poste
+|-
+! scope="row" |[[Trophée Kopa 2018|2018]]
+| {{TriNom|Kylian|Mbappé}} || {{FRA football}} || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || [[Attaquant (football)|Attaquant]]
+|-
+! scope="row" |[[Trophée Kopa 2019|2019]]
+| {{TriNom|Matthijs|de Ligt}} || {{NED football}} || {{NED-d}} [[Ajax Amsterdam]] / {{ITA-d}} [[Juventus Football Club|Juventus FC]] || [[Défenseur (football)|Défenseur]]
+|-
+! {{gris|2020}}
+| bgcolor=#DFDFDF colspan=4 | ''Non attribué'' (faute de conditions équitables suffisantes en raison de la [[pandémie de Covid-19]])<ref name="Il n'y aura pas de Ballon d'Or France Football en 2020">{{Lien web|auteur=Pascal Ferré|url=https://www.francefootball.fr/news/Il-n-y-aura-pas-de-ballon-d-or-france-football-en-2020/1153942|titre=Il n'y aura pas de Ballon d'Or France Football en 2020|site=[[France Football]]|date=20 juillet 2020}}</ref>{{,}}<ref name="Le Ballon d'Or France Football ne sera pas décerné cette année">{{Lien web|url=https://www.lequipe.fr/Football/Actualites/Le-ballon-d-or-france-football-ne-sera-pas-decerne-cette-annee/1154046|titre=Le Ballon d'Or France Football ne sera pas décerné cette année|site=[[L'Équipe]]|date=20 juillet 2020}}</ref>
+|-
+! scope="row" |[[Trophée Kopa 2021|2021]]
+| [[Pedri]] || {{ESP football}} || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || [[Milieu de terrain]]
+|-
+! scope="row" |[[Trophée Kopa 2022|2022]]
+| [[Gavi (football)|Gavi]] || {{ESP football}} || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || [[Milieu de terrain]]
+|-
+![[Trophée Kopa 2023|2023]]
+|[[Jude Bellingham]]
+|{{ENG football}}
+|{{GER-d}} [[Borussia Dortmund]] / {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+|[[Milieu de terrain]]
+|-
+![[Trophée Kopa 2024|2024]]
+|[[Lamine Yamal]]
+|{{ESP football}}
+|{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|[[Attaquant (football)|Attaquant]]
+|-
+![[Trophée Kopa 2025|2025]]
+|[[Lamine Yamal]]
+|{{ESP football}}
+|{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|[[Attaquant (football)|Attaquant]]
+|-
+![[Trophée Kopa 2026|2026]]
+|[[Lamine Yamal]]
+|{{ESP football}}
+|{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|[[Attaquant (football)|Attaquant]]
+|}
+
+=== Palmarès par joueur ===
+{| class="wikitable sortable"
+!Rang
+!Joueur
+!Premier
+!Deuxième
+!Troisième
+!''Podium''
+|-
+!1
+|{{ESP-d}} '''[[Lamine Yamal]]'''
+|3
+|0
+|0
+|3
+|-
+!2
+|{{ENG-d}} [[Jude Bellingham]]
+|1
+|1
+|0
+|2
+|-
+!3
+|{{ESP-d}} [[Pedri]]
+|1
+|0
+|1
+|2
+|-
+! rowspan="3" |4
+|{{FRA-d}} [[Kylian Mbappé]]
+|1
+|0
+|0
+|1
+|-
+|{{NED-d}} [[Matthijs de Ligt]]
+|1
+|0
+|0
+|1
+|-
+|{{ESP-d}} [[Gavi (football)|Gavi]]
+|1
+|0
+|0
+|1
+|-
+!7
+|{{GER-d}} [[Jamal Musiala]]
+|0
+|1
+|2
+|3
+|-
+! rowspan="5" |8
+|{{USA-d}} [[Christian Pulisic]]
+|0
+|1
+|0
+|1
+|-
+|{{ENG-d}} [[Jadon Sancho]]
+|0
+|1
+|0
+|1
+|-
+|{{FRA-d}} [[Eduardo Camavinga]]
+|0
+|1
+|0
+|1
+|-
+|{{TUR-d}} [[Arda Güler]]
+|0
+|1
+|0
+|1
+|-
+|{{FRA-d}} [[Désiré Doué]]
+|0
+|1
+|0
+|1
+|-
+! rowspan="4" |13
+|{{NED-d}} [[Justin Kluivert]]
+|0
+|0
+|1
+|1
+|-
+|{{POR-d}} [[João Félix]]
+|0
+|0
+|1
+|1
+|-
+|{{GBR-d}} [[Kobbie Mainoo]]
+|0
+|0
+|1
+|1
+|-
+|{{POR-d}} [[João Neves]]
+|0
+|0
+|1
+|1
+|}
+
+== Éditions ==
+=== 2018 ===
+{{Article détaillé|Trophée Kopa 2018}}
+
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2018<ref>{{Lien web|url=https://www.francefootball.fr/news/Le-classement-du-trophee-kopa-2018/964950|titre=Le classement du Trophée Kopa 2018|site=[[France Football]]|date= 26 septembre 2019}}</ref>
+! Rang
+! Joueur
+! Âge
+! Club
+! Sélection nationale
+! Poste
+! Points
+! %
+|-
+! 1
+| '''{{TriNom|Kylian|Mbappé}} '''
+| 19 ans ||{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || {{FRA football}} || [[Attaquant (football)|Attaquant]] || 110 || 55,56%
+|-
+! 2
+| {{TriNom|Christian|Pulisic}} 
+| 20 ans || {{GER-d}} [[BV 09 Borussia Dortmund|Borussia Dortmund]] || {{USA football}} || [[Milieu de terrain]] || 31  ||  15,66%
+|-
+! 3
+| {{TriNom|Justin|Kluivert}} 
+| 19 ans || {{NED-d}} [[Ajax Amsterdam]] <br> {{ITA-d}} [[Associazione Sportiva Roma|AS Rome]] || {{NED football}} || [[Milieu de terrain]] || 18 || 9,09%
+|-
+! rowspan=2 | 4
+| {{TriNom||Rodrygo}} 
+| 17 ans || {{BRA-d}} [[Santos Futebol Clube (Santos)|Santos FC]] ||{{BRA-d}} [[Équipe du Brésil des moins de 20 ans de football|Brésil -20 ans]]|| [[Attaquant (football)|Attaquant]] || 12 || 6,06%
+|-
+| {{TriNom|Gianluigi|Donnarumma}} 
+| 19 ans || {{ITA-d}} [[Associazione Calcio Milan|AC Milan]] || {{ITA football}} || [[Gardien de but (football)|Gardien de but]] || 12 || 6,06%
+|-
+! 6
+| {{TriNom|Trent|Alexander-Arnold}} 
+| 20 ans || {{ENG-d}} [[Liverpool Football Club|Liverpool FC]] || {{ENG football}} || [[Défenseur (football)|Défenseur]] || 6 || 3,03%
+|-
+! 7
+| {{TriNom|Patrick|Cutrone}} 
+| 20 ans || {{ITA-d}} [[Associazione Calcio Milan|AC Milan]] || {{ITA football}} || [[Attaquant (football)|Attaquant]] || 5 || 2,52%
+|-
+! 8
+| {{TriNom|Houssem|Aouar}} 
+| 20 ans || {{FRA-d}} [[Olympique lyonnais]] || {{FRA-d}} [[Équipe de France espoirs de football|France espoirs]] || [[Milieu de terrain]] || 4 || 2,02%
+|-
+! rowspan=2 | 9
+| {{TriNom|Ritsu|Doan}} 
+| 20 ans || {{NED-d}} [[Football Club Groningue|FC Groningue]] ||  {{JPN football}} || [[Milieu de terrain]] || 0 || 0%
+|-
+| {{TriNom|Amadou|Haidara}} 
+| 20 ans || {{AUT-d}} [[Red Bull Salzbourg]] || {{MLI football}} || [[Milieu de terrain]] || 0 || 0%
+|}
+
+=== 2019 ===
+{{Article détaillé|Trophée Kopa 2019}}
+
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2019<ref>{{Lien web|url=https://www.lequipe.fr/Football/Actualites/Ballon-d-or-france-football-2019-le-classement-complet-du-trophee-kopa-du-meilleur-jeune/1085996|titre=Ballon d'Or France Football 2019 : le classement complet du Trophée Kopa du meilleur jeune|site=[[L'Équipe]]|date=3 décembre 2019}}</ref>
+!scope=col| Rang
+!scope=col| Joueur
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Poste
+!scope=col| Points
+!scope=col| %
+|-
+! 1
+| '''{{TriNom|Matthijs|de Ligt}}''' || {{NED-d}} [[Ajax Amsterdam]] <br>{{ITA-d}} [[Juventus Football Club|Juventus FC]] || {{NED football}} || [[Défenseur (football)|Défenseur]] || 58 || 30,69 %
+|-
+! 2
+| {{TriNom|Jadon|Sancho}} || {{ALL-d}} [[BV 09 Borussia Dortmund|Borussia Dortmund]] || {{ENG football}} || [[Attaquant (football)|Attaquant]] || 49 || 25,93 %
+|-
+! 3
+| {{TriNom|João|Félix}} || {{POR-d}} [[Benfica Lisbonne]] <br>{{ESP-d}} [[Club Atlético de Madrid|Atlético de Madrid]] || {{POR football}} || [[Milieu de terrain]] <br> [[Attaquant (football)|Attaquant]] || 41 || 21,69 %
+|-
+! 4
+| {{TriNom||Vinícius Júnior}} || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{BRA football}} || [[Attaquant (football)|Attaquant]] || 17 || 8,99 %
+|-
+! 5
+| {{TriNom|Andriy|Lunin}} || {{ESP-d}} [[Real Valladolid]] || {{UKR football}} || [[Gardien de but (football)|Gardien de but]] || 9 || 4,76 %
+|-
+! rowspan=2 | 6
+| {{TriNom|Mattéo|Guendouzi}} || {{ENG-d}} [[Arsenal Football Club|Arsenal FC]] || {{FRA-d}} [[Équipe de France espoirs de football|France espoirs]] || [[Milieu de terrain]] || 5 || 2,65 %
+|-
+| {{TriNom|Kai|Havertz}} || {{ALL-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]] || {{GER football}} || [[Milieu de terrain]] || 5 || 2,65 %
+|-
+! 8
+| {{TriNom|Moise|Kean}} || {{ITA-d}} [[Juventus Football Club|Juventus FC]] <br>{{ENG-d}} [[Everton Football Club|Everton FC]] || {{ITA football}} || [[Attaquant (football)|Attaquant]] || 3 || 1,59 %
+|-
+! rowspan=2 | 9
+| {{TriNom|Samuel|Chukwueze}} || {{ESP-d}} [[Villarreal Club de Fútbol|Villarreal CF]] || {{NGR football}} || [[Attaquant (football)|Attaquant]] || 1 || 0,53 %
+|-
+| {{TriNom||Lee Kang-in}} || {{ESP-d}} [[Valence Club de Fútbol|Valence CF]] || {{KOR football}} || [[Milieu de terrain]] <br> [[Attaquant (football)|Attaquant]] || 1 || 0,53 %
+|}
+
+=== 2020 ===
+''Non attribué'' (faute de conditions équitables suffisantes en raison de la [[pandémie de Covid-19]])<ref name="Il n'y aura pas de Ballon d'Or France Football en 2020"/>{{,}}<ref name="Le Ballon d'Or France Football ne sera pas décerné cette année"/>.
+
+=== 2021 ===
+{{Article détaillé|Trophée Kopa 2021}}
+
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2021<ref>{{Lien web|url=https://www.lequipe.fr/France-Football/Actualites/Le-classement-complet-du-trophee-kopa-2021/1302145|titre=Le classement complet du Trophée Kopa 2021|site=[[L'Équipe]]|date=29 novembre 2021}}</ref>
+! Rang
+! Joueur
+! Club
+! Sélection nationale
+! Points
+! {{abr|%|Pourcentage de points}}
+|-
+!scope=row| 1
+| '''{{TriNom||Pedri}}''' || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP football}} || 89 || 39,56 %
+|-
+!scope=row| 2
+| {{TriNom|Jude|Bellingham}} || {{ALL-d}} [[Borussia Dortmund]] || {{ENG football}} || 39 || 17,33 %
+|-
+!scope=row| 3 
+| {{TriNom|Jamal|Musiala}} || {{GER-d}} [[Bayern Munich]] || {{GER football}} || 38 ||16,89 %
+|-
+!scope=row| 4
+| {{TriNom|Nuno|Mendes|Nuno Mendes (football, 2002)}} || {{POR-d}} [[Sporting Clube de Portugal|Sporting CP]]<br />{{FRA-d}} [[Paris Saint-Germain Football Club|Paris SG]] || {{POR football}} || 23 || 10,22 %
+|-
+!scope=row| 5
+| {{TriNom|Mason|Greenwood}} || {{ENG-d}} [[Manchester United Football Club|Manchester United]] || {{ENG football}} || 15 || 6,67 %
+|-
+!scope=row| 6 
+| {{TriNom|Bukayo|Saka}} || {{ENG-d}} [[Arsenal Football Club|Arsenal FC]] || {{ENG football}} || 8 || 3,56 %
+|-
+!scope=row| 7 
+| {{TriNom|Florian|Wirtz}} ||  {{ALL-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]] || {{GER football}} || 8 || 3,56 %
+|-
+!scope=row| 8
+| {{TriNom|Ryan|Gravenberch}} || {{NED-d}} [[Ajax Amsterdam]] || {{NED football}} || 3 || 1,33 %
+|-
+!scope=row rowspan=2| 9
+| {{TriNom|Giovanni|Reyna}} || {{ALL-d}} [[Borussia Dortmund]] || {{USA football}} || 1 || 0,44 %
+|-
+|| {{TriNom|Jérémy|Doku}} || {{FRA-d}} [[Stade rennais Football Club|Stade rennais]] || {{BEL football}} || 1 || 0,44 %
+|}
+
+=== 2022 ===
+{{Article détaillé|Trophée Kopa 2022}}
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2022<ref name=":1">{{Lien web|url=https://www.lequipe.fr/Football/Actualites/Gavi-remporte-le-trophee-kopa-2022/1359893|titre=Gavi remporte le trophée Kopa 2022|site=[[L'Équipe]]|date=17 octobre 2022}}</ref>
+!scope=col| Rang
+!scope=col| Joueur
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Poste
+!scope=col| Points
+!scope=col| {{abr|%|Pourcentage de points}}
+|-
+! scope=row| 1
+| '''{{TriNom||Gavi|Gavi (football)}}''' || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP football}} || [[Milieu de terrain]] ||  59||28,5%
+|-
+! scope=row| 2
+| {{TriNom|Eduardo|Camavinga}} || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{FRA football}} || [[Milieu de terrain]] ||  51||24,64%
+|-
+! scope=row| 3
+| {{TriNom|Jamal|Musiala}} || {{GER-d}} [[Bayern Munich]] || {{GER football}} || [[Milieu de terrain]] ||  47||22,71%
+|-
+! scope=row| 4
+| {{TriNom|Jude|Bellingham}} || {{GER-d}} [[Borussia Dortmund]] || {{ENG football}} || [[Milieu de terrain]] ||  31||14,98%
+|-
+! scope=row| 5
+| {{TriNom|Nuno|Mendes|Nuno Mendes (football, 2002)}} || {{POR-d}} [[Sporting Clube de Portugal|Sporting CP]] <br>{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || {{POR football}} || [[Défenseur (football)|Défenseur]] ||  9||4,35%
+|-
+! scope=row| 6
+| {{TriNom|Ryan|Gravenberch}} || {{NED-d}} [[Ajax Amsterdam]] <br>{{GER-d}} [[Bayern Munich]] || {{NED football}} || [[Milieu de terrain]] ||  3||1,45%
+|-
+! scope=row| 6
+| {{TriNom|Joško|Gvardiol}} || {{GER-d}} [[RB Leipzig]] || {{CRO football}} || [[Défenseur (football)|Défenseur]] ||  3||1,45%
+|-
+! scope=row| 8
+| {{TriNom|Bukayo|Saka}} || {{ENG-d}} [[Arsenal Football Club|Arsenal FC]] || {{ENG football}} || [[Milieu de terrain]] ||  3||1,45%
+|-
+! scope=row| 9
+| {{TriNom|Karim|Adeyemi}} || {{AUT-d}} [[Red Bull Salzbourg]] <br>{{GER-d}} [[Borussia Dortmund]] || {{GER football}} || [[Attaquant (football)|Attaquant]] ||  1||0,48%
+|-
+! scope=row| 10
+| {{TriNom|Florian|Wirtz}} || {{GER-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]] || {{GER football}} || [[Milieu de terrain]] <br> [[Attaquant (football)|Attaquant]] ||  0||0%
+|}
+
+=== 2023 ===
+{{Article détaillé|Trophée Kopa 2023}}
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2023<ref>{{Lien web|auteur=Florian Sermaise|url=https://www.foot-national.com/coupe-du-monde/trophee-kopa-le-meilleur-jeune-2023-842361|titre=Trophée Kopa : Bellingham sacré, Camavinga et Wahi absents du podium|site=foot-national.com|date=30 octobre 2023}}</ref>
+!scope=col| Rang
+!scope=col| Joueur
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Poste
+!scope=col| Points
+!scope=col| %
+|-
+! scope="row" | 1
+| '''[[Jude Bellingham]]'''|| {{GER-d}} [[Borussia Dortmund]] <br> {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{ENG-d}} [[Équipe d'Angleterre de football|Angleterre]]|| [[Milieu de terrain]]|| 90 ||
+|-
+!2
+| [[Jamal Musiala]]|| {{GER-d}} [[Bayern Munich]] || {{GER-d}} [[Équipe d'Allemagne de football|Allemagne]] || [[Milieu de terrain]]||42||
+|-
+!3
+| [[Pedri]] || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP-d}} [[Équipe d'Espagne de football|Espagne]]|| [[Milieu de terrain]]||33||
+|-
+!4
+| [[Eduardo Camavinga]] || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{FRA-d}} [[Équipe de France de football|France]] || [[Milieu de terrain]]||29||
+|-
+!5
+| [[Gavi (football)|Gavi]] || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP-d}} [[Équipe d'Espagne de football|Espagne]] || [[Milieu de terrain]]||20||
+|-
+!6
+| [[Xavi Simons]] || {{NED-d}} [[PSV Eindhoven]] <br> {{GER-d}} [[RB Leipzig]] || {{NED-d}} [[Équipe des Pays-Bas de football|Pays-Bas]] || [[Milieu de terrain]] ||4||
+|-
+!7
+| [[Alejandro Balde]] || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP-d}} [[Équipe d'Espagne de football|Espagne]] || [[Défenseur (football)|Défenseur]] ||4||
+|-
+!8
+| [[António Silva|Antonio Silva]] || {{POR-d}} [[Benfica Lisbonne|SL Benfica]] || {{POR-d}} [[Équipe du Portugal de football|Portugal]] || [[Défenseur (football)|Défenseur]] ||3||
+|-
+! rowspan="2" |9
+| [[Rasmus Højlund|Rasmus Hojlund]] || {{ITA-d}} [[Atalanta Bergame Calcio|Atalanta Bergame]] <br> {{ENG-d}} [[Manchester United Football Club|Manchester United]] || {{DEN-d}} [[Équipe du Danemark de football|Danemark]] || [[Attaquant (football)|Attaquant]]||0||
+|-
+| [[Elye Wahi]] || {{FRA-d}} [[Montpellier Hérault Sport Club|Montpellier HSC]] <br> {{FRA-d}} [[Racing Club de Lens|RC Lens]] || {{FRA-d}} [[Équipe de France de football|France]] || [[Attaquant (football)|Attaquant]] ||0||
+|}
+
+=== 2024 ===
+{{Article détaillé|Trophée Kopa 2024}}
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2024<ref name=":2">{{Lien web |auteur=Chemssdine Belgacem |titre=Lamine Yamal remporte le trophée Kopa 2024 |url=https://www.footmercato.net/a3969895700378017964-lamine-yamal-remporte-le-trophee-kopa-2024 |site=footmercato.net |date=28 octobre 2024 |consulté le=28 octobre 2024}}</ref>
+! scope="col" | Rang
+! scope="col" | Joueur
+! scope="col" | Âge
+! scope="col" | Club
+! scope="col" | Sélection nationale
+! scope="col" | Poste
+! scope="col" | Points
+!%
+|-
+! scope="row" | 1
+| '''[[Lamine Yamal]]'''|| 17 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]|| {{ESP football}}|| [[Attaquant (football)|Attaquant]] ||113
+|54.59%
+|-
+!2
+| [[Arda Güler]]|| 19 ans || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{TUR football}}||[[Milieu de terrain]]||26
+|12.56%
+|-
+!3
+| [[Kobbie Mainoo]] || 19 ans || {{ENG-d}} [[Manchester United Football Club|Manchester United]]|| {{ENG football}}||[[Milieu de terrain]]||20
+|9.66%
+|-
+!4
+| [[Savinho]] || 20 ans || {{ESP-d}} [[Girona Futbol Club|Gérone FC]]
+{{ENG-d}} [[Manchester City Football Club|Manchester City]] 
+| {{BRA football}}||[[Attaquant (football)|Attaquant]]||19
+|9.18%
+|-
+!5
+| [[Pau Cubarsí|Pau Cubarsi]] || 17 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP football}}||[[Défenseur (football)|Défenseur]]||8
+|3.86%
+|-
+! rowspan="2" |6
+| [[Alejandro Garnacho]] || 20 ans || {{ENG-d}} [[Manchester United Football Club|Manchester United]] || {{ARG football}} ||[[Attaquant (football)|Attaquant]]||6
+|2.90%
+|-
+| [[João Neves|Joao Neves]] || 19 ans || {{POR-d}} [[Benfica Lisbonne|SL Benfica]]
+{{FRA-d}} [[Paris Saint-Germain Football Club|Paris SG]] 
+| {{POR football}} ||[[Milieu de terrain]]||6
+|2.90%
+|-
+! rowspan="3" |8
+| [[Warren Zaïre-Emery]] || 18 ans || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris SG]] || {{FRA football}} ||[[Milieu de terrain]]||3
+|1.45%
+|-
+| [[Karim Konaté]] || 20 ans || {{AUT-d}} [[Red Bull Salzbourg|RB Salzbourg]] || {{CIV football}}||[[Attaquant (football)|Attaquant]]||3
+|1.45%
+|-
+| [[Mathys Tel]] || 19 ans || {{GER-d}} [[Bayern Munich]] || {{FRA-d}} [[Équipe de France espoirs de football|France espoirs]] ||[[Attaquant (football)|Attaquant]]||3
+|1.45%
+|}
+
+=== 2025 ===
+{{Article détaillé|Trophée Kopa 2025}}
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Kopa 2025<ref name=":2" />
+! scope="col" | Rang
+! scope="col" | Joueur
+! scope="col" | Âge
+! scope="col" | Club
+! scope="col" | Sélection nationale
+! scope="col" | Poste
+! scope="col" | Points
+!%
+|-
+! scope="row" | 1
+| '''[[Lamine Yamal]]'''|| 18 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]|| {{ESP football}}|| [[Attaquant (football)|Attaquant]] || align="right" |124
+|
+|-
+!2
+| [[Désiré Doué]]|| 20 ans || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris SG]] || {{FRA football}}||[[Milieu de terrain]]|| align="right" |72
+|
+|-
+!3
+| [[João Neves|Joao Neves]] || 20 ans || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris SG]]|| {{POR football}}||[[Milieu de terrain]]|| align="right" |23
+|
+|-
+!4
+| [[Estêvão Willian|Estevao]] || 18 ans || {{ENG-d}} [[Chelsea Football Club|Chelsea]] 
+| {{BRA football}}||[[Attaquant (football)|Attaquant]]|| align="right" |9
+|
+|-
+!5
+| [[Kenan Yıldız|Kenan Yildiz]] || 20 ans || {{ITA-d}} [[Juventus Football Club|Juventus FC]] || {{TUR football}}||[[Milieu de terrain]]|| align="right" |6
+|
+|-
+!6
+|[[Dean Huijsen]]
+|20 ans
+|{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+|{{ESP football}}
+|[[Défenseur (football)|Défenseur]]
+| align="right" |5
+|
+|-
+!7
+|[[Pau Cubarsí|Pau Cubarsi]]
+|18 ans
+|{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+|{{ESP football}}
+|[[Défenseur (football)|Défenseur]]
+| align="right" |3
+|
+|-
+!8
+|[[Rodrigo Mora (football, 2007)|Rodrigo Mora]]
+|18 ans
+|{{POR-d}} [[Futebol Clube do Porto|FC Porto]]
+|{{POR-d}} [[Équipe du Portugal espoirs de football|Portugal espoirs]]
+|[[Milieu de terrain]]
+| align="right" |1
+|
+|-
+!9
+|[[Ayyoub Bouaddi]]
+|17 ans
+|{{FRA-d}} [[LOSC Lille]]
+|{{FRA-d}} [[Équipe de France espoirs de football|France espoirs]]
+|[[Milieu de terrain]]
+| align="right" |0
+|
+|-
+!10
+| [[Myles Lewis-Skelly]] || 18 ans || {{ENG-d}} [[Arsenal Football Club|Arsenal]] || {{ENG football}} ||[[Défenseur (football)|Défenseur]]|| align="right" |0
+|
+|}
+
+== Notes et références ==
+{{Références}}
+
+=== Articles connexes ===
+* [[Ballon d'or]]
+* [[Ballon d'or féminin]]
+* [[Trophée Yachine]]
+* [[Trophée Gerd Müller]]
+* [[Ballon d'Or Dream Team]]
+* [[Meilleur footballeur de l'année FIFA]]
+* [[Prix d'entraîneur de l'année FIFA]]
+* [[Ballon d'or africain]]
+
+=== Liens externes ===
+* [https://www.francefootball.fr/ballon-d-or/kopa/ Site officiel du Trophée Kopa] sur le site de ''[[France Football]]''
+* [http://fr.fifa.com/ballondor/index.html Site officiel du FIFA Ballon d'or] sur le site de la [[Fédération internationale de football association|FIFA]]
+
+
+{{Palette|Trophée Kopa|Ballon d'or|Football masculin international}}
+{{Portail|football|récompenses et distinctions}}
+
+[[Catégorie:Trophée Kopa| ]]
+[[Catégorie:Football en Europe]]
+[[Catégorie:Prix sportif]]
+[[Catégorie:Palmarès de football international]]
+[[Catégorie:Liste publique]]
+[[Catégorie:Distinction fondée en 2018]]
