@@ -783,7 +783,7 @@ Présentation (demande du 12/12/2026, modèle Sofascore) : chaque continent a un
 `img/continents/<europe|amerique-sud|amerique-nord|afrique|asie|oceanie|monde>.svg` (projection orthographique, continent en vert, dessinée pour le projet d'après Natural Earth 1:110m,
 domaine public ; Russie en gris sur le globe de l'Europe).
 
-**Onglet Classements de la page Équipes** (demande du 13/12/2026, bloc `CLASSEMENTS` d'`index.html`, `classements_mondiaux.py`) : barre « Équipes | Classements » (`eqSegHtml`, `eqVue`, URL `?p=equipes&vue=classements&cl=<id>`),
+**Onglet Classements de la page Équipes** (demande du 13/12/2026, bloc `CLASSEMENTS` d'`index.html`, `classements_mondiaux.py`) : barre « Équipes | Classements » (`eqSegHtml`, `eqVue`, URL `?p=equipes&vue=classements&cl=<id>` ; onglets soulignés comme les feuilles, glissement gauche / droite par `attachTabSwipe` sur `#page-aux`, `eqChoisirVue(v, slide)`),
 types « Sélections | Pays | Clubs », puis une pastille par confédération (couleur et globe de `CONT_STYLE`) quand un type a plusieurs classements ; tableau rang / évolution / nom (fiche de club ou de nation si elle existe) / points de la saison / points,
 50 lignes puis « Afficher tout », filtre. `CLASSEMENTS` = liste des classements et de leurs fichiers ; un fichier absent = classement masqué. Données publiées TELLES QUELLES (rangs, points, évolutions de la source) :
 FIFA = `clubs/classements/fifa.json` (API FIFA, accord du 26/11/2026 : `fifarankings/rankingschedules/all` -> dernière publication APPROUVÉE -> `fifarankings/rankings/rankingsbyschedule` ; l'ancienne route `api/v3/rankings` est figée en juillet 2026),
