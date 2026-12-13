@@ -794,10 +794,13 @@ identifiant commun, sinon bâtie depuis la fiche ouverte). **Index** donnees-foo
 fichier du mot le plus long ; chaque mot saisi doit commencer un mot du nom ; tri : mots exacts, puis Français, puis nom ; 50 lignes) + `etat.json`, écrit par `recherche_joueurs.construire` en fin de
 `fiches_ligues.construire` (toutes les 6 h au plus, jamais bloquant ; source incomplète = fichiers précédents gardés). Entrée `{n, c + p | i, ids, cn, d, po, fr, ph}` : joueurs des effectifs de championnat
 (ESPN) et des fiches UEFA des coupes (club des deux mondes fusionné comme `fusionnerFiches`) + joueurs internationaux sans fiche de club (index des fiches internationales, naissances lues dans `joueurs/<NN>.json`).
-Doublons fusionnés seulement sur preuve : même identifiant ou `alias` ; club commun + mot du nom ; même naissance au jour + tous les mots du nom le plus court dans l'autre, candidat unique (`fusion_naissance` ;
-entrée de championnat gardée) ; même fiche de club + nom identique avec une seule naissance connue (`fusion_meme_club`). Photo : UEFA seulement (Commons = fiche joueur avec crédit). Ouverture : `joueurOuvrir`
+Doublons fusionnés seulement par rapprochement logique (`REGLE` 2, demande du 13/12/2026 ; jamais deux naissances connues différentes, jamais deux nationalités différentes) : même identifiant ou `alias` ;
+club commun + mot du nom ; même naissance au jour + tous les mots du nom le plus court dans l'autre, candidat unique (`fusion_naissance`) ; même fiche de club + nom identique, naissance inconnue d'un côté ou
+décalée de 2 jours au plus (`fusion_meme_club`) ; nom identique (au moins deux mots) + club commun (identifiant, ou noms de club concordants : « Toluca » / « Toluca FC », sigles CONCACAF « LAF » / « LAFC »),
+partenaire unique (`fusion_equipe`) ; nom identique + même nationalité (drapeau ; celui d'une sélection déduit de ses joueurs) et SEULEMENT deux joueurs de ce nom et de ce pays (`fusion_nationalite`).
+Entrée gardée : club de championnat, puis club UEFA, puis fiche internationale avec naissance (`_rang`). Index d'une règle plus ancienne reconstruit sans attendre 6 h. Photo : UEFA seulement (Commons = fiche joueur avec crédit). Ouverture : `joueurOuvrir`
 (fiche internationale, sinon `loadClub` + `openPlayerFromClub`, sinon effectif du club). Mesuré le 13/12/2026 : 18 243 joueurs (909 français), 27 fichiers, 4,1 Mo bruts (« m » : 430 Ko, 110 Ko gzip) ;
-~550 noms restent en double faute de preuve (surtout des fiches CONCACAF sans naissance). Tests : `python recherche_joueurs.py --test` ; essai réel : `python recherche_joueurs.py --donnees DIR --forcer --coupes .`.
+avec la règle 2, 17 968 joueurs, ~270 noms en double restants (homonymes aux naissances différentes, ou rien ne prouve que c'est le même joueur). Tests : `python recherche_joueurs.py --test` ; essai réel : `python recherche_joueurs.py --donnees DIR --forcer --coupes .`.
 
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
