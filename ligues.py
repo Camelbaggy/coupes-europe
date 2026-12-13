@@ -685,33 +685,61 @@ ZONES = [("champions", "ucl"), ("europa league", "uel"), ("conference", "uecl"),
          ("relegation", "relegation"), ("promotion playoff", "barrage_promo"), ("promotion", "promotion")]
 
 
-def classement(ligue: str) -> Tuple[List[Dict[str, Any]], str]:
+def _ligne_classement(e: Dict[str, Any], pays: str, country_name: str) -> Optional[Dict[str, Any]]:
+    t = e.get("team") or {}
+    s = {x.get("name"): x.get("value") for x in e.get("stats") or []}
+    if s.get("rank") is None:
+        return None
+    note = ((e.get("note") or {}).get("description") or "").lower()
+    zone = next((z for motif, z in ZONES if motif in note), None)
+    gd = int(s.get("pointDifferential") or 0)
+    return {
+        "rank": int(s["rank"]), "team_id": f"espn-{t.get('id')}", "team": (t.get("shortDisplayName") or t.get("displayName") or "").strip(),
+        "short_name": t.get("abbreviation", ""), "country": pays, "country_name": country_name,
+        "flag": FLAG_CODES.get(pays, ""), "logo": next((l.get("href") for l in t.get("logos") or []), ""),
+        "is_french": pays == "FRA", "played": int(s.get("gamesPlayed") or 0), "won": int(s.get("wins") or 0),
+        "drawn": int(s.get("ties") or 0), "lost": int(s.get("losses") or 0), "gf": int(s.get("pointsFor") or 0),
+        "ga": int(s.get("pointsAgainst") or 0), "gd": f"+{gd}" if gd > 0 else str(gd), "points": int(s.get("points") or 0),
+        **({"zone": zone, "zone_libelle": (e.get("note") or {}).get("description")} if zone else {}),
+        **({"penalite": int(s["deductions"])} if str(s.get("deductions") or "").lstrip("-").isdigit() and s.get("deductions") else {}),
+    }
+
+
+def classement_complet(ligue: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], str]:
+    """Lit `/standings` une seule fois et retourne `(rows, poules, statut)` (poules non vides si `children` > 1 groupe)."""
+    import classement_ligue
+
     data, statut = _get(f"{STANDINGS}/{LIGUES[ligue]['slug']}/standings")
     if statut != "ok":
-        return [], statut
-    entries = (((data.get("children") or [{}])[0].get("standings") or {}).get("entries")) or []
+        return [], [], statut
     pays = LIGUES[ligue]["country"]
-    rows = []
-    for e in entries:
-        t = e.get("team") or {}
-        s = {x.get("name"): x.get("value") for x in e.get("stats") or []}
-        if s.get("rank") is None:
-            continue
-        note = ((e.get("note") or {}).get("description") or "").lower()
-        zone = next((z for motif, z in ZONES if motif in note), None)
-        gd = int(s.get("pointDifferential") or 0)
-        rows.append({
-            "rank": int(s["rank"]), "team_id": f"espn-{t.get('id')}", "team": (t.get("shortDisplayName") or t.get("displayName") or "").strip(),
-            "short_name": t.get("abbreviation", ""), "country": pays, "country_name": LIGUES[ligue]["country_name"],
-            "flag": FLAG_CODES.get(pays, ""), "logo": next((l.get("href") for l in t.get("logos") or []), ""),
-            "is_french": pays == "FRA", "played": int(s.get("gamesPlayed") or 0), "won": int(s.get("wins") or 0),
-            "drawn": int(s.get("ties") or 0), "lost": int(s.get("losses") or 0), "gf": int(s.get("pointsFor") or 0),
-            "ga": int(s.get("pointsAgainst") or 0), "gd": f"+{gd}" if gd > 0 else str(gd), "points": int(s.get("points") or 0),
-            **({"zone": zone, "zone_libelle": (e.get("note") or {}).get("description")} if zone else {}),
-            **({"penalite": int(s["deductions"])} if str(s.get("deductions") or "").lstrip("-").isdigit() and s.get("deductions") else {}),
-        })
+    country_name = LIGUES[ligue]["country_name"]
+    enfants = data.get("children") or []
+    entries = (((enfants[0] if enfants else {}).get("standings") or {}).get("entries")) or []
+    rows = [r for r in (_ligne_classement(e, pays, country_name) for e in entries) if r is not None]
     rows.sort(key=lambda r: r["rank"])
-    return rows, "ok"
+
+    poules = classement_ligue.extraire_poules_espn(data, ligue)
+    if poules:
+        meta_par_id: Dict[str, Dict[str, Any]] = {}
+        for ch in enfants:
+            for e in ((ch.get("standings") or {}).get("entries")) or []:
+                ligne = _ligne_classement(e, pays, country_name)
+                if ligne:
+                    meta_par_id[ligne["team_id"]] = ligne
+        for p in poules:
+            for r in p.get("rows") or []:
+                meta = meta_par_id.get(r.get("team_id") or "")
+                if meta:
+                    for cle in ("country", "country_name", "flag", "logo", "is_french", "zone"):
+                        if cle in meta and cle not in r:
+                            r[cle] = meta[cle]
+    return rows, poules, "ok"
+
+
+def classement(ligue: str) -> Tuple[List[Dict[str, Any]], str]:
+    rows, _poules, statut = classement_complet(ligue)
+    return rows, statut
 
 
 # ------------------------------------------------------------------------------

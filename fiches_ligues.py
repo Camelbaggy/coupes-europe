@@ -193,7 +193,7 @@ def correspondances(ancien: Dict[str, Any], pays: List[str]) -> Dict[str, Any]:
 # Construction des fiches
 # ------------------------------------------------------------------------------
 def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool = True, avec_encyclo: bool = True,
-               budget_historique_s: float = 480, budget_joueurs_s: float = 240) -> Dict[str, Any]:
+               budget_historique_s: float = 480, budget_joueurs_s: float = 240, coupes: Optional[str] = None) -> Dict[str, Any]:
     import run_ligues
     maintenant = datetime.now(timezone.utc)
     fin_historique = time.time() + budget_historique_s
@@ -422,7 +422,8 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
     if avec_encyclo:
         try:
             import transfermarkt                         # valeurs marchandes et transferts (jeu CC0 ; jamais bloquant)
-            r = transfermarkt.mettre_a_jour(donnees)
+            c_dir = coupes or (os.path.dirname(os.path.abspath(__file__)) if os.path.isdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "clubs")) else None)
+            r = transfermarkt.mettre_a_jour(donnees, coupes=c_dir)
             print(f"[TRANSFERMARKT] {r}")
         except Exception as e:
             print(f"[WARN] Transfermarkt non mis à jour ({e}), fichiers précédents conservés")
@@ -523,6 +524,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Fiches de club et de joueur des championnats")
     ap.add_argument("--donnees", default="../donnees-football")
     ap.add_argument("--ligues", default=",".join(ligues.LIGUES))
+    ap.add_argument("--coupes", help="dossier coupes-europe (pour clubs/<id>.json)")
     ap.add_argument("--sans-effectifs", action="store_true")
     ap.add_argument("--sans-encyclo", action="store_true", help="ni Wikidata / Wikipédia ni historique européen")
     ap.add_argument("--budget-historique", type=float, default=8, help="minutes au plus pour l'historique européen (reprenable)")
@@ -532,4 +534,4 @@ if __name__ == "__main__":
     if a.test:
         _test()
         sys.exit(0)
-    construire(a.donnees, a.ligues.split(","), not a.sans_effectifs, not a.sans_encyclo, a.budget_historique * 60, a.budget_joueurs * 60)
+    construire(a.donnees, a.ligues.split(","), not a.sans_effectifs, not a.sans_encyclo, a.budget_historique * 60, a.budget_joueurs * 60, coupes=a.coupes)

@@ -147,7 +147,7 @@ def qids_articles(lang: str, titres: List[str], get=clubs.get_poli) -> Optional[
 
 
 def requete_sparql(qids: List[str]) -> str:
-    return f"""SELECT ?item ?club ?uefa ?inc ?site ?nick ?hqLabel ?frtitle ?stade ?stadeLabel ?cap ?ouv ?villeLabel ?alt WHERE {{
+    return f"""SELECT ?item ?club ?uefa ?inc ?site ?nick ?hqLabel ?frtitle ?coachLabel ?stade ?stadeLabel ?cap ?ouv ?villeLabel ?alt WHERE {{
   VALUES ?item {{ {" ".join("wd:" + q for q in qids)} }}
   BIND(EXISTS {{ ?item wdt:P31/wdt:P279* wd:{CLUB_FOOTBALL} }} AS ?club)
   OPTIONAL {{ ?item wdt:P7361 ?uefa . }}
@@ -156,6 +156,7 @@ def requete_sparql(qids: List[str]) -> str:
   OPTIONAL {{ ?item wdt:P1449 ?nick . FILTER(LANG(?nick) IN ("fr", "")) }}
   OPTIONAL {{ ?item wdt:P159 ?hq . }}
   OPTIONAL {{ ?w schema:about ?item ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?frtitle . }}
+  OPTIONAL {{ ?item p:P286 ?ec . ?ec ps:P286 ?coach . FILTER NOT EXISTS {{ ?ec pq:P582 ?ecfin }} }}
   OPTIONAL {{ ?item p:P115 ?s . ?s ps:P115 ?stade . FILTER NOT EXISTS {{ ?s pq:P582 ?fin }}
              OPTIONAL {{ ?stade wdt:P1083 ?cap . }} OPTIONAL {{ ?stade wdt:P1619 ?ouv . }} OPTIONAL {{ ?stade wdt:P131 ?ville . }}
              OPTIONAL {{ ?stade rdfs:label|skos:altLabel ?alt . FILTER(LANG(?alt) IN ("fr", "en", "it", "es", "de")) }} }}
@@ -169,7 +170,7 @@ def _qid(uri: str) -> str:
 
 def parse_sparql(rep: Any) -> Dict[str, Dict[str, Any]]:
     """{QID: bloc wikidata} ; `club: False` si l'élément n'est pas un club de football. Valeurs multiples : fondation = la plus
-    ancienne ; site / surnom / siège = la première par ordre alphabétique (comme clubs.py) ; id UEFA, stade et capacité : gardés
+    ancienne ; site / surnom / siège = la première par ordre alphabétique (comme clubs.py) ; id UEFA, entraîneur, stade et capacité : gardés
     seulement s'ils sont UNIQUES (sinon absents : jamais de choix arbitraire)."""
     g: Dict[str, Dict[str, set]] = {}
     stades: Dict[str, Dict[str, Dict[str, set]]] = {}
@@ -178,7 +179,7 @@ def parse_sparql(rep: Any) -> Dict[str, Dict[str, Any]]:
         if not q:
             continue
         d = g.setdefault(q, {})
-        for k in ("club", "uefa", "inc", "site", "nick", "hqLabel", "frtitle"):
+        for k in ("club", "uefa", "inc", "site", "nick", "hqLabel", "frtitle", "coachLabel"):
             if (b.get(k) or {}).get("value"):
                 d.setdefault(k, set()).add(b[k]["value"])
         if (b.get("stade") or {}).get("value"):
@@ -197,6 +198,9 @@ def parse_sparql(rep: Any) -> Dict[str, Dict[str, Any]]:
                 f[champ] = sorted(d[cle])[0]
         if d.get("hqLabel") and not re.fullmatch(r"Q\d+", sorted(d["hqLabel"])[0]):
             f["ville_siege"] = sorted(d["hqLabel"])[0]
+        coachs = [c for c in d.get("coachLabel") or () if not re.fullmatch(r"Q\d+", c)]
+        if len(coachs) == 1:
+            f["entraineur"] = coachs[0]
         if len(d.get("uefa") or ()) == 1:
             f["uefa_id"] = next(iter(d["uefa"]))
         st = stades.get(q) or {}
@@ -514,17 +518,18 @@ def _test() -> None:
         return {"value": x}
     rep = {"results": {"bindings": [
         {"item": v("http://www.wikidata.org/entity/Q1"), "club": v("true"), "uefa": v("52747"), "inc": v("+1901-01-01T00:00:00Z"),
-         "hqLabel": v("Rennes"), "frtitle": v("Stade rennais football club"), "stade": v("http://www.wikidata.org/entity/Q9"),
+         "hqLabel": v("Rennes"), "frtitle": v("Stade rennais football club"), "coachLabel": v("Habib Beye"), "stade": v("http://www.wikidata.org/entity/Q9"),
          "stadeLabel": v("Roazhon Park"), "cap": v("29778"), "ouv": v("+1912-09-15T00:00:00Z"), "villeLabel": v("Rennes")},
         {"item": v("http://www.wikidata.org/entity/Q1"), "club": v("true"), "inc": v("+1904-01-01T00:00:00Z"), "cap": v("29778"),
          "stade": v("http://www.wikidata.org/entity/Q9"), "stadeLabel": v("Roazhon Park")},
-        {"item": v("http://www.wikidata.org/entity/Q2"), "club": v("true"), "uefa": v("1"), "stade": v("http://www.wikidata.org/entity/Q7"),
+        {"item": v("http://www.wikidata.org/entity/Q2"), "club": v("true"), "uefa": v("1"), "coachLabel": v("Coach A"), "stade": v("http://www.wikidata.org/entity/Q7"),
          "stadeLabel": v("A")},
-        {"item": v("http://www.wikidata.org/entity/Q2"), "club": v("true"), "uefa": v("2"), "stade": v("http://www.wikidata.org/entity/Q8"),
+        {"item": v("http://www.wikidata.org/entity/Q2"), "club": v("true"), "uefa": v("2"), "coachLabel": v("Coach B"), "stade": v("http://www.wikidata.org/entity/Q8"),
          "stadeLabel": v("B")},
         {"item": v("http://www.wikidata.org/entity/Q3"), "club": v("false")}]}}
     b = parse_sparql(rep)
     assert b["Q1"]["fondation_annee"] == 1901 and b["Q1"]["uefa_id"] == "52747" and b["Q1"]["club"], b["Q1"]
+    assert b["Q1"]["entraineur"] == "Habib Beye" and "entraineur" not in b["Q2"], b
     assert b["Q1"]["stade"] == {"nom": "Roazhon Park", "qid": "Q9", "capacite": 29778, "ouverture": "1912", "ville": "Rennes"}, b["Q1"]
     assert "uefa_id" not in b["Q2"] and "stade" not in b["Q2"] and b["Q3"]["club"] is False   # valeurs multiples : absentes
     f = {"stade": {"nom": "Roazhon Park", "source": "ESPN"}, "wikidata": {"stade": b["Q1"]["stade"]}}

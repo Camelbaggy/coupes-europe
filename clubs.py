@@ -353,7 +353,7 @@ def trier_effectif(effectif: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 def requete_sparql(ids_uefa: List[str], qids_alias: List[str]) -> str:
     vals_uefa = " ".join('"%s"' % i for i in ids_uefa)
     vals_qid = " ".join("wd:%s" % q for q in qids_alias)
-    return f"""SELECT ?item ?uefa ?inc ?site ?nick ?hqLabel ?frtitle WHERE {{
+    return f"""SELECT ?item ?uefa ?inc ?site ?nick ?hqLabel ?frtitle ?coachLabel WHERE {{
   {{ VALUES ?uefa {{ {vals_uefa} }} ?item wdt:P7361 ?uefa . }}
   {"UNION { VALUES ?item { %s } }" % vals_qid if qids_alias else ""}
   OPTIONAL {{ ?item wdt:P571 ?inc . }}
@@ -361,6 +361,7 @@ def requete_sparql(ids_uefa: List[str], qids_alias: List[str]) -> str:
   OPTIONAL {{ ?item wdt:P1449 ?nick . FILTER(LANG(?nick) IN ("fr", "")) }}
   OPTIONAL {{ ?item wdt:P159 ?hq . }}
   OPTIONAL {{ ?w schema:about ?item ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?frtitle . }}
+  OPTIONAL {{ ?item p:P286 ?ec . ?ec ps:P286 ?coach . FILTER NOT EXISTS {{ ?ec pq:P582 ?ecfin }} }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "fr,en". }}
 }}"""
 
@@ -382,7 +383,7 @@ def _qid(uri: str) -> str:
 def parse_wikidata(reponse: Any, alias: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
     """Résultat SPARQL -> {id UEFA: fiche}. Rapprochement par P7361 (preuve « P7361 »), sinon par alias validé (preuve
     « alias »). Plusieurs valeurs différentes d'une même propriété : fondation = la plus ancienne, les autres champs = les
-    premières par ordre alphabétique de la valeur (tri stable) ; aucune valeur n'est fabriquée."""
+    premières par ordre alphabétique de la valeur (tri stable), entraîneur retenu seulement s'il est unique."""
     lignes = (((reponse or {}).get("results") or {}).get("bindings")) or []
     par_qid: Dict[str, Dict[str, set]] = {}
     uefa_de_qid: Dict[str, set] = {}
@@ -391,7 +392,7 @@ def parse_wikidata(reponse: Any, alias: Dict[str, Dict[str, Any]]) -> Dict[str, 
         if not qid:
             continue
         g = par_qid.setdefault(qid, {})
-        for cle in ("inc", "site", "nick", "hqLabel", "frtitle"):
+        for cle in ("inc", "site", "nick", "hqLabel", "frtitle", "coachLabel"):
             if b.get(cle, {}).get("value"):
                 g.setdefault(cle, set()).add(b[cle]["value"])
         if b.get("uefa", {}).get("value"):
@@ -414,6 +415,9 @@ def parse_wikidata(reponse: Any, alias: Dict[str, Dict[str, Any]]) -> Dict[str, 
             f["ville_siege"] = sorted(g["hqLabel"])[0]
         if g.get("frtitle"):
             f["titre_wikipedia"] = sorted(g["frtitle"])[0]
+        coachs = [c for c in g.get("coachLabel") or () if not re.match(r"^Q\d+$", c)]
+        if len(coachs) == 1:
+            f["entraineur"] = coachs[0]
         return f
 
     for qid, ids in uefa_de_qid.items():
@@ -776,16 +780,101 @@ def construire_fiche(ctx: Contexte, entree: Dict[str, Any], ancienne: Optional[D
     return fiche
 
 
+def matchs_joueurs_depuis_soirees(soirees_par_date: Dict[str, Dict[str, Any]], club_id: str,
+                                  debut: Optional[str] = None, fin: Optional[str] = None) -> Dict[str, List[Dict[str, Any]]]:
+    """{id joueur: [{date, match_id, comp, adversaire, domicile, score, minutes, note?, buts?, passes?}]} depuis les
+    fichiers `soirees/*.json` déjà chargés ; aucun doublon de `match_id`, trié chronologiquement."""
+    cid = str(club_id)
+    par_joueur: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    for jour in sorted(soirees_par_date):
+        if debut and jour < debut:
+            continue
+        if fin and jour > fin:
+            continue
+        doc = soirees_par_date[jour] or {}
+        for comp, bloc in (doc.get("competitions") or {}).items():
+            for m in (bloc or {}).get("matches") or []:
+                h, a = m.get("home_team") or {}, m.get("away_team") or {}
+                if str(h.get("id") or "") == cid:
+                    cote, adv = "home", a
+                elif str(a.get("id") or "") == cid:
+                    cote, adv = "away", h
+                else:
+                    continue
+                if h.get("score") is None or a.get("score") is None:
+                    continue
+                mid = str(m.get("match_id") or "")
+                if not mid:
+                    continue
+                score = f"{h['score']}-{a['score']}"
+                d_match = m.get("date") or jour
+                for pid, p in (m.get("players") or {}).items():
+                    if p.get("team") != cote or not p.get("minutes"):
+                        continue
+                    st = p.get("stats") or {}
+                    ent: Dict[str, Any] = {
+                        "date": d_match,
+                        "match_id": mid,
+                        "comp": comp,
+                        "adversaire": adv.get("name") or "",
+                        "domicile": cote == "home",
+                        "score": score,
+                        "minutes": int(p.get("minutes") or 0),
+                    }
+                    if p.get("rating") is not None:
+                        ent["note"] = p["rating"]
+                    if st.get("goals"):
+                        ent["buts"] = int(st["goals"])
+                    if st.get("assists"):
+                        ent["passes"] = int(st["assists"])
+                    par_joueur.setdefault(str(pid), {})[mid] = ent
+    return {
+        pid: sorted(ms.values(), key=lambda x: (x.get("date") or "", x.get("match_id") or ""))
+        for pid, ms in par_joueur.items()
+    }
+
+
+def matchs_joueurs_soirees(dossier_soirees: str, club_id: str, saison: Optional[int] = None) -> Dict[str, List[Dict[str, Any]]]:
+    """Lit les fichiers `YYYY-MM-DD.json` de `dossier_soirees` (filtrés sur la saison UEFA si fournie) et retourne les
+    matchs UEFA de chaque joueur du club."""
+    debut = f"{saison - 1}-06-20" if saison else None
+    fin = f"{saison}-06-19" if saison else None
+    soirees_par_date: Dict[str, Dict[str, Any]] = {}
+    for jour in sorted(soirees_disponibles(dossier_soirees)):
+        if debut and jour < debut:
+            continue
+        if fin and jour > fin:
+            continue
+        doc = lire(os.path.join(dossier_soirees, f"{jour}.json"))
+        if isinstance(doc, dict):
+            soirees_par_date[jour] = doc
+    return matchs_joueurs_depuis_soirees(soirees_par_date, club_id, debut=debut, fin=fin)
+
+
 def completer_stats_joueurs(ctx: Contexte, fiches: Dict[str, Dict[str, Any]]) -> None:
-    """Stats cumulées officielles des joueurs de ces fiches, une requête par lot de 50 et par compétition."""
+    """Stats cumulées officielles et matchs UEFA (depuis `soirees/`) des joueurs de ces fiches."""
     par_comp_ids: Dict[str, List[str]] = {}
     for f in fiches.values():
         for comp in {x["comp"] for x in f["saison"]["matchs"] if x.get("resultat") or x.get("statut_uefa") == "LIVE"}:
             par_comp_ids.setdefault(comp, []).extend(j["id"] for j in f["effectif"])
     tables = {comp: stats_joueurs(comp, ctx.saison, sorted(set(ids))) for comp, ids in par_comp_ids.items()}
+    debut = f"{ctx.saison - 1}-06-20"
+    fin = f"{ctx.saison}-06-19"
+    soirees_cache: Dict[str, Dict[str, Any]] = {}
+    for jour in sorted(ctx.soirees):
+        if debut <= jour <= fin:
+            doc = lire(os.path.join(ctx.dossier_soirees, f"{jour}.json"))
+            if isinstance(doc, dict):
+                soirees_cache[jour] = doc
     for f in fiches.values():
         comps_club = {x["comp"] for x in f["saison"]["matchs"]}
         appliquer_stats_joueurs(f["effectif"], {c: t for c, t in tables.items() if c in comps_club})
+        ms_joueurs = matchs_joueurs_depuis_soirees(soirees_cache, f["id"], debut=debut, fin=fin) if soirees_cache else {}
+        if ms_joueurs:
+            for j in f["effectif"]:
+                ms = ms_joueurs.get(str(j.get("id") or ""))
+                if ms:
+                    j["matchs"] = ms
         f["effectif"] = trier_effectif(f["effectif"])
 
 
@@ -1271,18 +1360,30 @@ def _tests() -> None:
     # --- Wikidata, alias
     sp = {"results": {"bindings": [
         {"item": {"value": "http://www.wikidata.org/entity/Q100"}, "uefa": {"value": "10"}, "inc": {"value": "1905-03-01T00:00:00Z"},
-         "site": {"value": "https://club.example"}, "hqLabel": {"value": "Lens"}, "frtitle": {"value": "RC Lens"}},
+         "site": {"value": "https://club.example"}, "hqLabel": {"value": "Lens"}, "frtitle": {"value": "RC Lens"}, "coachLabel": {"value": "Pierre Sage"}},
         {"item": {"value": "http://www.wikidata.org/entity/Q100"}, "uefa": {"value": "10"}, "inc": {"value": "1906-01-01T00:00:00Z"}},
-        {"item": {"value": "http://www.wikidata.org/entity/Q200"}, "hqLabel": {"value": "Q123"}}]}}
+        {"item": {"value": "http://www.wikidata.org/entity/Q200"}, "hqLabel": {"value": "Q123"}, "coachLabel": {"value": "A"}},
+        {"item": {"value": "http://www.wikidata.org/entity/Q200"}, "coachLabel": {"value": "B"}}]}}
     wd = parse_wikidata(sp, {"20": {"qid": "Q200", "valide_le": "2026-11-25"}, "30": {"qid": "Q999"}})
     check(wd["10"]["qid"] == "Q100" and wd["10"]["preuve"] == "P7361" and "fondation" not in wd["10"] and wd["10"]["fondation_annee"] == 1905, "Wikidata P7361")
     check(wd["10"]["ville_siege"] == "Lens" and wd["10"]["titre_wikipedia"] == "RC Lens" and "surnom" not in wd["10"], "champs Wikidata, surnom absent")
+    check(wd["10"]["entraineur"] == "Pierre Sage" and "entraineur" not in wd["20"], "entraîneur P286 unique seulement")
     check(wd["20"]["preuve"] == "alias" and wd["20"]["valide_le"] == "2026-11-25" and "ville_siege" not in wd["20"], "alias validé, libellé brut Q écarté")
     check("30" not in wd, "alias sans élément lu : rien")
     check("QID absent sans preuve" and "99" not in wd, "club sans P7361 ni alias : absent")
     a = lire_alias(ALIAS)
     check(set(a) == {"79946", "53360", "2603107", "74233", "52883"}, "alias lus")
     check("Q" in requete_sparql(["10"], ["Q1"]) and '"10"' in requete_sparql(["10"], []), "requête SPARQL")
+    # --- matchs UEFA des joueurs depuis soirees/
+    sois = {"2026-11-04": {"competitions": {"ucl": {"matches": [
+        {"match_id": "m1", "date": "2026-11-04", "home_team": {"id": "10", "name": "Dom", "score": 2},
+         "away_team": {"id": "20", "name": "Ext", "score": 1},
+         "players": {"1": {"team": "home", "minutes": 90, "rating": 7.4, "stats": {"goals": 1, "assists": 1}},
+                     "2": {"team": "home", "minutes": 0},
+                     "3": {"team": "away", "minutes": 90, "rating": 6.1}}}]}}}}
+    mj = matchs_joueurs_depuis_soirees(sois, "10")
+    check(set(mj) == {"1"} and mj["1"][0] == {"date": "2026-11-04", "match_id": "m1", "comp": "ucl", "adversaire": "Ext",
+                                              "domicile": True, "score": "2-1", "minutes": 90, "note": 7.4, "buts": 1, "passes": 1}, "matchs UEFA joueur")
     # --- Wikipédia, cache
     par = ("Le RC Lens est un club de football. " * 8).strip()
     rep_wp = {"query": {"normalized": [{"from": "Rc lens", "to": "RC Lens"}], "redirects": [{"from": "RC Lens", "to": "Racing Club de Lens"}],

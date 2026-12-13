@@ -143,7 +143,7 @@ puis autres continents et amicaux.
   secondaires ; « Saisons passées » = vue dédiée par championnat.
 - Toute légende / aide dans une info-bulle ⓘ, jamais en texte permanent.
 - Couleurs des équipes partout où deux équipes s'opposent, SAUF la liste des résultats de l'accueil.
-- Résumés IA rattrapés pour la phase de ligue seulement cette saison ; entraîneur non affiché ; 5 alias Wikidata validés.
+- Résumés IA rattrapés pour la phase de ligue seulement cette saison ; entraîneur affiché UNIQUEMENT sur la fiche de club (jamais dans les matchs) ; 5 alias Wikidata validés.
 - Sources : clés jamais dans le chat (formulaire
   sécurisé, secrets du dépôt).
 
@@ -152,6 +152,15 @@ puis autres continents et amicaux.
 - xG par joueur (ESPN, API core : non exploité).
 - Phase finale (février-mai) : vérifier menu des tours, tableau, finale du samedi.
 
+## 13/12/2026 : complétion des données matchs/compétitions et fiches joueurs (Lots 1 à 4, branche `feat/completion-donnees-tm`)
+
+- **Lot 1 (fiches joueurs, entraîneurs, matchs UEFA individuels)** : `transfermarkt.py` (`REGLE = 2`, source/version configurables `TRANSFERMARKT_BASE` / `TRANSFERMARKT_SOURCE` / `version.json`, `nos_joueurs` étendu aux 3 sources — championnats, clubs UEFA seuls, sélections/clubs internationaux —, `profil`, `transfer_type`, `titres` optionnels, photo de dernier repli hors `default.jpg` + métriques dans `etat.json -> photos`), `clubs.py` (coach `P286` actif unique + `matchs` UEFA individuels depuis `soirees/`), `encyclo_ligues.py` (coach `P286` actif unique), `fiches_ligues.py` (`--coupes`).
+- **Lot 2 (préparation hors ligne sans contournement anti-bot)** : `tools/preparer_transfermarkt.py` (fusion d'exports `dcaribou` et `2scraper`, contrôles anti-régression `--valider`, génération `version.json` / Release GitHub ; zéro solveur CAPTCHA/WAF). Outils étudiés et écartés : `worldfootballR` (archivé sept. 2025) et `whoscored-opta-events-scraper` (WhoScored/Tor).
+- **Lot 3 (records, clubs et matchs Transfermarkt)** : `transfermarkt_matchs.py` (`records/<comp>.json` depuis 2012-13, `clubs.json` par preuve joueurs + valeur d'effectif + `entraineur` de repli, `matchs/<comp>-<saison>.json` avec arbitre/affluence/formations/`valeur_xi` >= 9/11 + `complement` flux réduit).
+- **Lot 4 (secondaires, poules et groupes historiques)** : 7 championnats secondaires ajoutés à `historique_classements.py` ; `groupes_pts_v` et `groupes_classements` précalculés dans `histoire_internationale.py` (dont `--derives` hors ligne) ; `standings_poules` extrait dans `classement_ligue.py` / `ligues.classement_complet` / `run_ligues.py` et affiché dans `index.html`.
+- **Interface (`index.html`)** : records historiques dans Historique -> Général ; suppression complète des entraîneurs sur les matchs ; entraîneur (`P286` puis repli TM) et valeur d'effectif sur les fiches de club ; repli photo TM + crédit, `profil`, fusion `j.matchs` + `e.matchs`, titres dédoublonnés et `transfer_type` sur les fiches joueurs.
+- **À reporter côté `Camelbaggy/donnees-football` après fusion** : passer `--coupes` à `fiches_ligues.py` dans `collecte_championnats.yml`, exécuter `historique_classements.yml` sur les 7 championnats secondaires et `histoire_internationale.py --derives` (détails dans `docs/integration_transfermarkt.md`).
+
 ## 11/12/2026 : statistiques de compétition et équipe type (branche `stats-competition`, non fusionnée)
 
 - `stats_competition.py` : `stats.json` précalculés (classements joueurs / équipes, équipes types par tour terminé) pour coupes d'Europe (`clubs/competitions/`), championnats, internationales, coupes nationales ; branchés (jamais bloquants) dans `clubs.mettre_a_jour`, `run_ligues.collecter` / `reconstituer`,
@@ -159,9 +168,7 @@ puis autres continents et amicaux.
 - **Première génération** : les fichiers n'existent qu'après le prochain passage (ou `python stats_competition.py ...` à la main sur une copie) ; pour les coupes d'Europe un passage de `clubs.yml` (dispatch) suffit.
 - `palmares_coupes.py` (nouveau, PAS encore lancé par un workflow) : palmarès de toutes les éditions des coupes d'Europe ; à brancher dans `clubs.yml` (après `clubs.py --historique`, `python palmares_coupes.py --cache`) si le propriétaire valide.
 - **Historique « Général » : existant** : championnats `championnats/historique/<ligue>.json` (classement final de chaque saison, publié tel quel, jamais re-trié ni décompté en titres) ; internationales `internationales/historique/` (`<comp>.json`, `equipes/<code>.json` : vainqueurs, finalistes, hôtes, bilans) ;
-  coupes d'Europe `clubs/historique/<id UEFA>.json` (finales PAR CLUB seulement, 108 clubs) + `palmares_<comp>.json` (nouveau). **Manque** : meilleurs buteurs / records historiques par compétition (aucune source accordée) ; palmarès des coupes nationales avant 2025 (ESPN n'a rien avant) ; titres de championnat comptés (volontairement non calculés).
-
-
+  coupes d'Europe `clubs/historique/<id UEFA>.json` (finales PAR CLUB seulement, 108 clubs) + `palmares_<comp>.json` (nouveau). **Records historiques** (buteurs, passeurs, apparitions, affluences depuis 2012-13) désormais fournis via `transfermarkt_matchs.py` (`championnats/transfermarkt/records/`).
 
 ## Fiche de compétition à 5 onglets (11/12/2026)
 

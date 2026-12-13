@@ -148,6 +148,46 @@ def comparer(calcule: List[Dict[str, Any]], officiel: List[Dict[str, Any]]) -> L
     return ecarts
 
 
+def extraire_poules_espn(data: Optional[Dict[str, Any]], ligue: str) -> List[Dict[str, Any]]:
+    """Extrait les poules publiées par ESPN (ex. play-offs de Belgique, Autriche, Grèce) quand `children` contient
+    plusieurs groupes, sans jamais diviser ni inventer les points (publiés tels quels)."""
+    enfants = (data or {}).get("children") or []
+    if len(enfants) <= 1:
+        return []
+    poules: List[Dict[str, Any]] = []
+    for ch in enfants:
+        entries = ((ch.get("standings") or {}).get("entries")) or []
+        if not entries:
+            continue
+        rows = []
+        for e in entries:
+            t = e.get("team") or {}
+            s = {x.get("name"): x.get("value") for x in e.get("stats") or []}
+            if s.get("rank") is None:
+                continue
+            gd = int(s.get("pointDifferential") or 0)
+            rows.append({
+                "rank": int(s["rank"]),
+                "team_id": f"espn-{t.get('id')}",
+                "team": t.get("displayName") or t.get("shortDisplayName") or "",
+                "short_name": t.get("shortDisplayName") or t.get("displayName") or "",
+                "played": int(s.get("gamesPlayed") or 0),
+                "won": int(s.get("wins") or 0),
+                "drawn": int(s.get("ties") or 0),
+                "lost": int(s.get("losses") or 0),
+                "gf": int(s.get("pointsFor") or 0),
+                "ga": int(s.get("pointsAgainst") or 0),
+                "gd": f"+{gd}" if gd > 0 else str(gd),
+                "points": int(s.get("points") or 0),
+                **({"zone_libelle": (e.get("note") or {}).get("description")} if (e.get("note") or {}).get("description") else {}),
+            })
+        if rows:
+            rows.sort(key=lambda r: r["rank"])
+            poules.append({"nom": ch.get("name") or ch.get("shortName") or f"Poule {len(poules) + 1}",
+                           "ligue": ligue, "rows": rows})
+    return poules
+
+
 def _test() -> None:
     clubs = {c: {"team_id": f"espn-{c}", "team": c.upper()} for c in "abcd"}
     m = lambda h, a, sh, sa, d="2026-09-01T18:00Z": {"home": h, "away": a, "score": (sh, sa), "date_utc": d}  # noqa: E731
@@ -178,6 +218,18 @@ def _test() -> None:
     assert [x["team"] for x in r] == ["B", "C", "A"], r
     assert comparer([{"team_id": "1", "team": "A", "rank": 1, "points": 3, "played": 1, "gd": "+1"}],
                     [{"team_id": "1", "rank": 1, "points": 3, "played": 1, "gd": "+1"}]) == []
+    # poules finales (ex. Belgique / Autriche / Grèce)
+    p_espn = {"children": [
+        {"name": "Champions Play-Offs", "standings": {"entries": [
+            {"team": {"id": "1", "displayName": "Club A"}, "stats": [{"name": "rank", "value": 1}, {"name": "points", "value": 42}, {"name": "pointDifferential", "value": 15}]},
+        ]}},
+        {"name": "Europe Play-Offs", "standings": {"entries": [
+            {"team": {"id": "2", "displayName": "Club B"}, "stats": [{"name": "rank", "value": 1}, {"name": "points", "value": 28}, {"name": "pointDifferential", "value": -2}]},
+        ]}},
+    ]}
+    poules = extraire_poules_espn(p_espn, "bel")
+    assert len(poules) == 2 and poules[0]["nom"] == "Champions Play-Offs" and poules[0]["rows"][0]["points"] == 42 and poules[1]["rows"][0]["gd"] == "-2", poules
+    assert extraire_poules_espn({"children": [p_espn["children"][0]]}, "bel") == []
     print("[OK] classement_ligue : tests passés")
 
 
