@@ -55,4 +55,17 @@ DERNIER="2026-11-24T22:10:00Z" essai "dernier passage il y a 10 min" rien 2026-1
 DERNIER="2026-11-24T21:50:00Z" essai "dernier passage il y a 30 min" relance 2026-11-24T22:20:00Z 2026-11-24
 DERNIER="2026-11-24T21:56:00Z" essai "dernier passage il y a 24 min" rien 2026-11-24T22:20:00Z
 DERNIER="" essai "aucun passage connu" relance 2026-11-24T22:20:00Z 2026-11-24
+# veille_classements.sh : relance horaire de classements.yml
+essai_cl() { # nom, attendu (relance|rien), MAINTENANT
+  : > "$JOURNAL"
+  sortie=$(MAINTENANT="$3" bash "$RAC/.github/scripts/veille_classements.sh" 2>&1)
+  if [ -s "$JOURNAL" ]; then r=relance; else r=rien; fi
+  if [ "$r" = "$2" ]; then echo "OK   classements : $1 -> $r"; else echo "ECHEC classements : $1 : attendu $2, obtenu $r"; echo "$sortie"; ech=1; fi
+  if [ "$2" = relance ] && ! grep -q "classements.yml" "$JOURNAL"; then echo "ECHEC classements : $1 : mauvais workflow ($(cat "$JOURNAL"))"; ech=1; fi
+}
+EN_COURS=0 DERNIER="2026-12-13T09:00:00Z" essai_cl "dernier passage il y a 65 min" relance 2026-12-13T10:05:00Z
+EN_COURS=0 DERNIER="2026-12-13T09:30:00Z" essai_cl "dernier passage il y a 35 min" rien 2026-12-13T10:05:00Z
+EN_COURS=1 DERNIER="2026-12-13T05:00:00Z" essai_cl "passage en cours" rien 2026-12-13T10:05:00Z
+EN_COURS="?" DERNIER="" essai_cl "liste illisible" rien 2026-12-13T10:05:00Z
+EN_COURS=0 DERNIER="" essai_cl "aucun passage connu" relance 2026-12-13T10:05:00Z
 [ "$ech" = 0 ] && echo "[OK] veille.sh : tous les tests réussis" || { echo "[ECHEC] veille.sh"; exit 1; }

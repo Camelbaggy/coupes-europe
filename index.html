@@ -2666,6 +2666,8 @@
         info: 'Classement des championnats nationaux de la CONCACAF, calculé par la confédération d’après les résultats de leurs clubs. « +/- » = évolution des points depuis la publication précédente.' },
       { id: 'concacaf-clubs', type: 'clubs', conf: 'CONCACAF', titre: 'Concacaf Club Ranking Index', court: 'Am. du Nord (CONCACAF)', fichier: 'clubs/classements/concacaf_clubs.json', source: 'CONCACAF', extra: 'diff', dec: 0,
         info: 'Indice de classement des clubs de la CONCACAF : points tirés des matchs de championnat et des compétitions continentales. « +/- » = évolution des points depuis la publication précédente.' },
+      { id: 'conmebol-clubs', type: 'clubs', conf: 'CONMEBOL', titre: 'Ranking de Clubes de la CONMEBOL', court: 'Am. du Sud (CONMEBOL)', fichier: 'clubs/classements/conmebol_clubs.json', source: 'CONMEBOL (PDF officiel)', extra: 'perf', dec: 1,
+        info: 'Classement des clubs de la CONMEBOL, publié une fois par an, en PDF. Total = points « Histórico » + points « Performance » (Perf.) en Libertadores et Sudamericana, tels que publiés. Les clubs « sans rang » (S/R) du document ne sont pas listés.' },
     ];
     async function clCharger(c) {
       if (c.id in clCache) return clCache[c.id];
@@ -2708,6 +2710,8 @@
         <div class="cl-types" role="tablist" aria-label="Type de classement">${types.map(([t, l]) => `<button type="button" role="tab" aria-selected="${t === cur.type}" onclick="clType('${t}')">${l}</button>`).join('')}</div>
         ${confs.length > 1 ? `<div class="cl-chips" data-noswipe>${confs.map(chip).join('')}</div>` : ''}
         <div id="cl-tab"></div></div>`;
+      const actif = page.querySelector('.cl-chip[aria-pressed="true"]');
+      if (actif && actif.parentElement) { const z = actif.parentElement; z.scrollLeft = Math.max(0, actif.offsetLeft - z.offsetLeft - 16); }
       clDessiner();
     }
     function clType(t) { const c = CLASSEMENTS.find(x => x.type === t && clCache[x.id]); if (c) clChoisir(c.id); }
@@ -2736,7 +2740,7 @@
       const lim = mots.length || clTout ? filtre.length : Math.min(filtre.length, 50);
       const dec = c.dec != null ? c.dec : c.id === 'fifa' ? 2 : 3;
       const sg = (v) => typeof v === 'number' ? `<span class="cl-ev ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${clNum(v, dec)}</span>` : '';
-      const extra = c.extra === 'diff' ? ['+/-', l => sg(l.points_diff)] : c.extra === null || c.type === 'nations' ? null : ['Saison', l => clNum(l.saison_points, dec)];
+      const extra = c.extra === 'diff' ? ['+/-', l => sg(l.points_diff)] : c.extra === 'perf' ? ['Perf.', l => clNum(l.performance, dec)] : c.extra === null || c.type === 'nations' ? null : ['Saison', l => clNum(l.saison_points, dec)];
       const img = (l) => c.type === 'clubs' ? (l.logo ? `<img class="cl-logo" src="${esc(l.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">` : '')
         : flag({ flag: l.drapeau || ((nationIdx.get(l.code) || {}).drapeau) || '', country_name: nomDe(l) });
       const sous = (l) => c.type === 'clubs' ? (l.drapeau ? flag({ flag: l.drapeau, country_name: l.pays }) : '')

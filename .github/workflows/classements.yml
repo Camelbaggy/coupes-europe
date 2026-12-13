@@ -1,0 +1,40 @@
+name: Classements mondiaux (FIFA, UEFA, AFC, CONCACAF, CONMEBOL)
+
+# Relit les classements de la page Équipes (onglet Classements) et ne publie que ceux qui ont changé : clubs/classements/*.json et
+# clubs/coefficients_pays.json (publier.sh --clubs : jamais data.json, soirees/ ni etat_soirees.json). Relancé toutes les heures par la
+# veille (veille_classements.sh, appelée par le battement et veille_secours.yml) pour suivre les sources ; le cron n'est qu'un secours.
+# CONMEBOL : PDF annuel lu par pdftotext (poppler-utils, installé ici s'il manque) ; le PDF n'est relu que si son adresse change.
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: classements
+  cancel-in-progress: false
+
+jobs:
+  classements:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: pdftotext (classement CONMEBOL en PDF)
+        run: |
+          command -v pdftotext || { sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils; } || echo "::warning::pdftotext indisponible : classement CONMEBOL non relu"
+
+      - name: Lecture des classements
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python classements_mondiaux.py --coefficients
+
+      - name: Publication de clubs/ (si modifié)
+        run: bash .github/scripts/publier.sh --clubs
