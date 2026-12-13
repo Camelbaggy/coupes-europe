@@ -7,7 +7,14 @@
 - Coefficients UEFA des CLUBS : `comp.uefa.com/v2/coefficients?coefficientType=MEN_CLUB` (même API que les coefficients des pays,
   écrits par `clubs.mettre_a_jour_coefficients`).
 
-Fichiers (JSON compact, jamais édités à la main) dans `clubs/classements/` : `fifa.json`, `uefa_clubs.json`.
+- AFC (accord total du 12/12/2026) : `api.the-afc.com/sportdb-connector/api/v1/rankings?type=menNation|menClub&season=AAAAAA` (saison
+  « 202627 » ; lignes non triées). Associations = classement des compétitions de clubs (points pondérés sur plusieurs saisons) ;
+  clubs = points de la saison (« Club Points (Single Season) »).
+- CONCACAF (accord du 12/12/2026) : tableaux HTML du prestataire de la CONCACAF intégrés à concacaf.com/rankings
+  (`hypercube.nl/CCR/ranking.php?type=Club|League`) : « Concacaf Club Ranking Index » (clubs) et classement des championnats.
+
+Fichiers (JSON compact, jamais édités à la main) dans `clubs/classements/` : `fifa.json`, `uefa_clubs.json`, `afc_pays.json`,
+`afc_clubs.json`, `concacaf_clubs.json`, `concacaf_ligues.json`.
 Règle commune : une réponse illisible, incomplète ou incohérente (rangs ou identifiants en double) ne remplace JAMAIS le fichier
 précédent ; un fichier n'est réécrit que si son contenu change (hors `maj`). Aucune valeur n'est recalculée : rangs, points et
 évolutions sont ceux de la source.
@@ -18,11 +25,25 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import os
+import re
 import sys
 from typing import Any, Callable, Dict, List, Optional
 
-from netutil import FLAG_CODES, fetch_json
+from netutil import FLAG_CODES, HEADERS, fetch_json
+
+
+def fetch_text(url: str, timeout: int = 40) -> Optional[str]:
+    """Page HTML (une tentative de plus en cas d'erreur réseau) ; None si illisible."""
+    import urllib.request
+    for _ in range(2):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={**HEADERS, "Accept": "text/html"}), timeout=timeout) as r:
+                return r.read().decode("utf-8", "replace")
+        except Exception as e:
+            print(f"[WARN] {url} : {type(e).__name__} : {e}")
+    return None
 
 DOSSIER = os.path.join("clubs", "classements")
 FIFA_API = "https://api.fifa.com/api/v3/fifarankings/"
@@ -148,17 +169,157 @@ def lire_uefa_clubs(saison: int, get: Callable[[str], Any] = fetch_json) -> Opti
 
 
 # ------------------------------------------------------------------------------
+# AFC
+# ------------------------------------------------------------------------------
+AFC_API = "https://api.the-afc.com/sportdb-connector/api/v1/rankings"
+AFC_MIN = {"menNation": 30, "menClub": 30}
+
+
+def saison_afc(saison: int) -> str:
+    """Saison UEFA / européenne (année de fin, 2027) -> format AFC « 202627 »."""
+    return f"{saison - 1}{saison % 100:02d}"
+
+
+SIGLES_CLUBS = {"FC", "SC", "CF", "AC", "FK", "SK", "CD", "CS", "UD", "PSM", "CFC", "FFC"}
+
+
+def nom_afc(brut: str) -> str:
+    """« VISSEL KOBE (JPN) » -> « Vissel Kobe » (pays retiré, casse rétablie seulement pour un nom tout en capitales)."""
+    n = re.sub(r"\s*\([A-Z]{3}\)\s*$", "", (brut or "").strip())
+    if n.isupper() and len(n) > 4:
+        n = " ".join(w if w in SIGLES_CLUBS else w.title() for w in n.split())
+    return n
+
+
+def extraire_afc(rep: Any, type_: str) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    for l in ((rep or {}).get("lines") or []) if isinstance(rep, dict) else []:
+        rang, pts, code = _entier(l.get("rank")), _num(l.get("overall")), (l.get("countryCode") or "").upper()
+        if rang is None or pts is None or not code:
+            continue
+        if type_ == "menNation":
+            try:
+                from afc import PAYS_FR
+            except Exception:
+                PAYS_FR = {}
+            ligne: Dict[str, Any] = {"rang": rang, "code": code, "nom": PAYS_FR.get(code) or (l.get("country") or code).title(), "drapeau": drapeau(code),
+                                     "points": round(pts, 3)}
+        else:
+            nom = nom_afc(l.get("teamName") or "")
+            if not nom:
+                continue
+            ligne = {"rang": rang, "nom": nom, "pays": code, "drapeau": drapeau(code), "points": round(pts, 3)}
+            logo = ((l.get("logo") or {}).get("bigLogo") or "")
+            m = re.search(r"/u(\d+)_\d+x\d+\.png$", logo)
+            if m:   # identifiant Opta de l'équipe (même identifiant que les matchs AFC : `afc-<id>`) ; logo cassé = pas d'id
+                ligne["id"] = f"afc-{m.group(1)}"
+            # logo non repris : logo.the-afc.com est bloqué par les navigateurs (ORB) hors de the-afc.com
+        out.append(ligne)
+    out.sort(key=lambda x: (x["rang"], x["nom"]))
+    return out if len(out) >= AFC_MIN[type_] else []
+
+
+def lire_afc(type_: str, saison: int, get: Callable[[str], Any] = fetch_json) -> Optional[Dict[str, Any]]:
+    rep = get(f"{AFC_API}?type={type_}&season={saison_afc(saison)}")
+    lignes = extraire_afc(rep, type_)
+    if not lignes:
+        print(f"[WARN] classement AFC {type_} illisible ou incomplet : fichier précédent conservé")
+        return None
+    return {"source": "AFC", "saison": saison, "publication": ((rep or {}).get("lastUpdated") or "")[:10], "lignes": lignes}
+
+
+# ------------------------------------------------------------------------------
+# CONCACAF (tableaux Hypercube intégrés à concacaf.com/rankings)
+# ------------------------------------------------------------------------------
+CONCACAF_URL = "https://www.hypercube.nl/CCR/ranking.php?type="
+# noms anglais des pays du tableau -> code FIFA (inconnu = pas de code, jamais deviné)
+PAYS_CONCACAF = {"Antigua and Barbuda": "ATG", "Barbados": "BRB", "Belize": "BLZ", "Canada": "CAN", "Costa Rica": "CRC",
+                 "Dominican Republic": "DOM", "El Salvador": "SLV", "Guatemala": "GUA", "Haiti": "HAI", "Honduras": "HON",
+                 "Jamaica": "JAM", "Martinique": "MTQ", "Mexico": "MEX", "Nicaragua": "NCA", "Panama": "PAN", "Suriname": "SUR",
+                 "Trinidad & Tobago": "TRI", "United States": "USA", "Guadeloupe": "GLP", "French Guiana": "GUF", "Curaçao": "CUW",
+                 "Puerto Rico": "PUR", "Cuba": "CUB", "Grenada": "GRN", "Saint Lucia": "LCA", "Bermuda": "BER", "Guyana": "GUY"}
+MOIS_EN = {m: i + 1 for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September",
+                                           "October", "November", "December"])}
+CONCACAF_MIN = {"Club": 100, "League": 10}
+
+
+def _cellules(tr: str) -> List[str]:
+    return [html.unescape(re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+
+
+def _nombre_en(t: str) -> Optional[float]:
+    t = (t or "").replace(",", "").replace("\u2212", "-").strip()
+    return float(t) if re.fullmatch(r"[+-]?\d+(\.\d+)?", t) else None
+
+
+def extraire_concacaf(page: Optional[str], type_: str) -> Dict[str, Any]:
+    """Tableau Hypercube -> {publication, lignes} ; lignes vides si illisible ou tronqué."""
+    if not page:
+        return {"lignes": []}
+    try:
+        from concacaf import PAYS_FR
+    except Exception:
+        PAYS_FR = {}
+    m = re.search(r"As of ([A-Z][a-z]+) (\d{1,2}), (\d{4})", page)
+    pub = f"{m.group(3)}-{MOIS_EN.get(m.group(1), 0):02d}-{int(m.group(2)):02d}" if m and m.group(1) in MOIS_EN else ""
+    out: List[Dict[str, Any]] = []
+    for tr in re.findall(r"<tr data-region[^>]*>(.*?)</tr>", page, re.S):
+        c = _cellules(tr)
+        noms = [html.unescape(x).strip() for x in re.findall(r'ranking-entry-title-name">([^<]+)<', tr)]
+        rang = int(c[0]) if c and c[0].isdigit() else None
+        if type_ == "Club" and len(c) >= 7 and len(noms) >= 2:
+            pts, diff, pays_en = _nombre_en(c[5]), _nombre_en(c[6]), noms[1]
+        elif type_ == "League" and len(c) >= 6 and noms:
+            pts, diff, pays_en = _nombre_en(c[4]), _nombre_en(c[5]), noms[0]
+        else:
+            continue
+        if rang is None or pts is None:
+            continue
+        code = PAYS_CONCACAF.get(pays_en, "")
+        if type_ == "Club":
+            ligne: Dict[str, Any] = {"rang": rang, "nom": noms[0], "pays": code, "drapeau": drapeau(code) if code else "",
+                                     "ligue": c[3], "points": pts}
+            lg = re.search(r'img/logos/(\d+)\.png', tr)
+            if lg:
+                ligne["logo"] = f"https://www.hypercube.nl/CCR/img/logos/{lg.group(1)}.png"
+        else:
+            ligne = {"rang": rang, "nom": PAYS_FR.get(code) or pays_en, "code": code, "drapeau": drapeau(code) if code else "",
+                     "ligue": c[1], "points": pts}
+        if not code:
+            ligne["pays_nom"] = pays_en
+        if diff is not None:
+            ligne["points_diff"] = diff
+        out.append(ligne)
+    out.sort(key=lambda x: (x["rang"], x["nom"]))
+    if len(out) < CONCACAF_MIN[type_] or len({x["rang"] for x in out}) < len(out) * 0.9:
+        out = []
+    return {"publication": pub, "lignes": out}
+
+
+def lire_concacaf(type_: str, get_texte: Callable[[str], Optional[str]] = fetch_text) -> Optional[Dict[str, Any]]:
+    d = extraire_concacaf(get_texte(CONCACAF_URL + type_), type_)
+    if not d["lignes"]:
+        print(f"[WARN] classement CONCACAF {type_} illisible ou incomplet : fichier précédent conservé")
+        return None
+    return {"source": "CONCACAF", "publication": d["publication"], "lignes": d["lignes"]}
+
+
+# ------------------------------------------------------------------------------
 # Écriture
 # ------------------------------------------------------------------------------
 def mettre_a_jour(saison: int, dossier: str = DOSSIER, maintenant: Optional[str] = None,
-                  get: Callable[[str], Any] = fetch_json, ecrire: Optional[Callable[[str, Any], bool]] = None) -> Dict[str, bool]:
+                  get: Callable[[str], Any] = fetch_json, ecrire: Optional[Callable[[str, Any], bool]] = None,
+                  get_texte: Callable[[str], Optional[str]] = fetch_text) -> Dict[str, bool]:
     """Écrit les classements lisibles ; jamais bloquant. {nom de fichier: réécrit ?}."""
     if ecrire is None:
         from clubs import ecrire as ecrire_clubs
         ecrire = ecrire_clubs
     maintenant = maintenant or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     res: Dict[str, bool] = {}
-    for nom, lire in (("fifa.json", lambda: lire_fifa(get)), ("uefa_clubs.json", lambda: lire_uefa_clubs(saison, get))):
+    taches = (("fifa.json", lambda: lire_fifa(get)), ("uefa_clubs.json", lambda: lire_uefa_clubs(saison, get)),
+              ("afc_pays.json", lambda: lire_afc("menNation", saison, get)), ("afc_clubs.json", lambda: lire_afc("menClub", saison, get)),
+              ("concacaf_clubs.json", lambda: lire_concacaf("Club", get_texte)), ("concacaf_ligues.json", lambda: lire_concacaf("League", get_texte)))
+    for nom, lire in taches:
         try:
             d = lire()
             if d is None:
@@ -214,13 +375,47 @@ def _test() -> None:
     d = lire_uefa_clubs(2027, lambda url: urep)
     assert d["publication"] == "2026-12-10" and d["saison"] == 2027
 
+    # AFC
+    assert saison_afc(2027) == "202627" and nom_afc("VISSEL KOBE (JPN)") == "Vissel Kobe" and nom_afc("AL QADSIAH CLUB (KSA)") == "Al Qadsiah Club"
+    assert nom_afc("TAI PO FC (HKG)") == "Tai Po FC"
+    def afc_l(i: int, code: str, nom: str, logo: str = "") -> Dict[str, Any]:
+        return {"rank": i, "overall": 100.5 - i, "countryCode": code, "teamName": nom, "country": nom, "rankDiff": 0,
+                "logo": {"bigLogo": logo} if logo else {}}
+    rep_n = {"lastUpdated": "2026-12-10T05:10:30Z", "lines": [afc_l(2, "JPN", "JAPAN"), afc_l(1, "KSA", "SAUDI ARABIA")]
+             + [afc_l(10 + i, f"Y{i:02d}", f"PAYS {i}") for i in range(40)]}
+    n = extraire_afc(rep_n, "menNation")
+    assert n[0] == {"rang": 1, "code": "KSA", "nom": "Arabie saoudite", "drapeau": "sa", "points": 99.5} and n[1]["nom"] == "Japon"
+    rep_c = {"lines": [afc_l(1, "JPN", "VISSEL KOBE (JPN)", "https://logo.the-afc.com/u2738_200x200.png"),
+                       afc_l(2, "KSA", "AL QADSIAH CLUB (KSA)", "https://logo.the-afc.com/uAL QADSIAH CLUB (KSA)_200x200.png")]
+             + [afc_l(10 + i, "JPN", f"CLUB {i} (JPN)") for i in range(40)]}
+    c = extraire_afc(rep_c, "menClub")
+    assert c[0]["id"] == "afc-2738" and "logo" not in c[0] and "id" not in c[1]
+    assert extraire_afc({"lines": rep_c["lines"][:5]}, "menClub") == []
+    # CONCACAF (lignes réelles allégées du tableau Hypercube)
+    tr_c = ('<tr data-region="North America" data-compid="2228"><td class="ranking-position">{r}</td><td><div class="ranking-entry-title"><div class="ranking-entry-logo">'
+            '<img src="img/logos/103185.png?1684226190" alt=""></div><span class="ranking-entry-title-name">{n}</span></div></td><td><div class="ranking-entry-title">'
+            '<div class="ranking-entry-logo"><img src="img/flags/3226.png" alt=""></div><span class="ranking-entry-title-name">{p}</span></div></td><td>Liga MX</td>'
+            '<td class="ranking-value"><span class="position"></span></td><td class="ranking-value">1,279</td><td class="ranking-value" style="color: red;">-4</td></tr>')
+    page = "<h2>CONCACAF CLUB RANKING INDEX — As of December 7, 2026</h2>" + "".join(
+        tr_c.format(r=i + 1, n="Deportivo Toluca FC" if i == 0 else f"Club {i}", p="Mexico" if i == 0 else "Atlantis") for i in range(120))
+    d = extraire_concacaf(page, "Club")
+    assert d["publication"] == "2026-12-07" and d["lignes"][0] == {"rang": 1, "nom": "Deportivo Toluca FC", "pays": "MEX", "drapeau": "mx", "ligue": "Liga MX",
+        "points": 1279.0, "logo": "https://www.hypercube.nl/CCR/img/logos/103185.png", "points_diff": -4.0}, d["lignes"][0]
+    assert d["lignes"][1]["pays"] == "" and d["lignes"][1]["pays_nom"] == "Atlantis"   # pays inconnu : jamais deviné
+    assert extraire_concacaf(page[:3000], "Club")["lignes"] == [] and extraire_concacaf(None, "League")["lignes"] == []
+    tr_l = ('<tr data-region="North America"><td class="ranking-position">{r}</td><td>Liga MX</td><td class="ranking-entry-title"><div class="ranking-entry-logo">'
+            '<img src="img/flags/3226.png" alt=""></div><span class="ranking-entry-title-name">Mexico</span></td><td class="ranking-value"><span class="position"></span></td>'
+            '<td class="ranking-value">9,871</td><td class="ranking-value">0</td></tr>')
+    l = extraire_concacaf("As of December 7, 2026" + "".join(tr_l.format(r=i + 1) for i in range(15)), "League")["lignes"]
+    assert l[0] == {"rang": 1, "nom": "Mexique", "code": "MEX", "drapeau": "mx", "ligue": "Liga MX", "points": 9871.0, "points_diff": 0.0}, l[0]
+
     ecrits: Dict[str, Any] = {}
     r = mettre_a_jour(2027, "x", "2026-12-13T10:00:00Z", get=lambda url: urep if "uefa" in url else (sched if "schedules" in url else rep),
-                      ecrire=lambda p, data: ecrits.setdefault(p, data) is data)
+                      ecrire=lambda p, data: ecrits.setdefault(p, data) is data, get_texte=lambda url: None)
     assert r == {"fifa.json": True, "uefa_clubs.json": True} and ecrits[os.path.join("x", "fifa.json")]["maj"] == "2026-12-13T10:00:00Z"
     # source en panne : rien n'est écrit
     ecrits.clear()
-    assert mettre_a_jour(2027, "x", get=lambda url: None, ecrire=lambda p, data: ecrits.setdefault(p, data) is data) == {} and not ecrits
+    assert mettre_a_jour(2027, "x", get=lambda url: None, ecrire=lambda p, data: ecrits.setdefault(p, data) is data, get_texte=lambda url: None) == {} and not ecrits
     print("[OK] classements_mondiaux : tests passés")
 
 
