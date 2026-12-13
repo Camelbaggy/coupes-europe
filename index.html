@@ -2658,6 +2658,14 @@
         info: 'Coefficient UEFA des associations : somme des points moyens obtenus par les clubs du pays en coupes d’Europe sur les cinq dernières saisons. Il fixe le nombre de places de chaque championnat en coupes d’Europe. « Cette saison » = points de la saison en cours ; « en lice » = clubs encore qualifiés / clubs engagés.' },
       { id: 'uefa-clubs', type: 'clubs', conf: 'UEFA', titre: 'Coefficients UEFA des clubs', court: 'Europe (UEFA)', fichier: 'clubs/classements/uefa_clubs.json', source: 'UEFA',
         info: 'Coefficient UEFA des clubs : points obtenus en coupes d’Europe sur les cinq dernières saisons (ou 20 % du coefficient du pays, si c’est plus). Il sert au tirage au sort et à la répartition des têtes de série. Rangs et points tels que publiés par l’UEFA.' },
+      { id: 'afc-pays', type: 'pays', conf: 'AFC', titre: 'Classement AFC des associations', court: 'Asie (AFC)', fichier: 'clubs/classements/afc_pays.json', source: 'AFC', extra: null,
+        info: 'Classement des associations membres de l’AFC pour les compétitions de clubs : points des clubs du pays sur plusieurs saisons, pondérés (les plus récentes comptent davantage). Il fixe le nombre de places de chaque pays en Ligue des champions Élite et Two.' },
+      { id: 'afc-clubs', type: 'clubs', conf: 'AFC', titre: 'Classement AFC des clubs (saison)', court: 'Asie (AFC)', fichier: 'clubs/classements/afc_clubs.json', source: 'AFC', extra: null, dec: 0,
+        info: 'Points obtenus par chaque club dans les compétitions de l’AFC pendant la saison en cours (« Club Points, Single Season » de l’AFC).' },
+      { id: 'concacaf-ligues', type: 'pays', conf: 'CONCACAF', titre: 'Classement CONCACAF des championnats', court: 'Am. du Nord (CONCACAF)', fichier: 'clubs/classements/concacaf_ligues.json', source: 'CONCACAF', extra: 'diff', dec: 0,
+        info: 'Classement des championnats nationaux de la CONCACAF, calculé par la confédération d’après les résultats de leurs clubs. « +/- » = évolution des points depuis la publication précédente.' },
+      { id: 'concacaf-clubs', type: 'clubs', conf: 'CONCACAF', titre: 'Concacaf Club Ranking Index', court: 'Am. du Nord (CONCACAF)', fichier: 'clubs/classements/concacaf_clubs.json', source: 'CONCACAF', extra: 'diff', dec: 0,
+        info: 'Indice de classement des clubs de la CONCACAF : points tirés des matchs de championnat et des compétitions continentales. « +/- » = évolution des points depuis la publication précédente.' },
     ];
     async function clCharger(c) {
       if (c.id in clCache) return clCache[c.id];
@@ -2726,12 +2734,14 @@
       const nomDe = (l) => (c.type !== 'clubs' && l.code && nationIdx.get(l.code) && nationIdx.get(l.code).nom) || l.nom;
       const filtre = mots.length ? d.lignes.filter(l => { const n = normRech(nomDe(l) + ' ' + (l.code || '') + ' ' + (l.pays || '')).split(' '); return mots.every(m => n.some(x => x.startsWith(m))); }) : d.lignes;
       const lim = mots.length || clTout ? filtre.length : Math.min(filtre.length, 50);
-      const dec = c.id === 'fifa' ? 2 : 3;
-      const extra = c.type === 'clubs' ? ['Saison', l => clNum(l.saison_points, dec)] : c.type === 'pays' ? ['Saison', l => clNum(l.saison_points, dec)] : null;
-      const img = (l) => c.type === 'clubs' && l.logo ? `<img class="cl-logo" src="${esc(l.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">`
+      const dec = c.dec != null ? c.dec : c.id === 'fifa' ? 2 : 3;
+      const sg = (v) => typeof v === 'number' ? `<span class="cl-ev ${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${clNum(v, dec)}</span>` : '';
+      const extra = c.extra === 'diff' ? ['+/-', l => sg(l.points_diff)] : c.extra === null || c.type === 'nations' ? null : ['Saison', l => clNum(l.saison_points, dec)];
+      const img = (l) => c.type === 'clubs' ? (l.logo ? `<img class="cl-logo" src="${esc(l.logo)}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">` : '')
         : flag({ flag: l.drapeau || ((nationIdx.get(l.code) || {}).drapeau) || '', country_name: nomDe(l) });
       const sous = (l) => c.type === 'clubs' ? (l.drapeau ? flag({ flag: l.drapeau, country_name: l.pays }) : '')
-        : c.type === 'pays' && Array.isArray(l.equipes) ? `<small class="cl-sous">${l.equipes[0]}/${l.equipes[1]} en lice</small>` : '';
+        : c.type === 'pays' && Array.isArray(l.equipes) ? `<small class="cl-sous">${l.equipes[0]}/${l.equipes[1]} en lice</small>`
+        : c.type === 'pays' && l.ligue ? `<small class="cl-sous">${esc(l.ligue)}</small>` : '';
       const lignes = filtre.slice(0, lim).map(l => `<tr${c.type !== 'clubs' && l.code === 'FRA' || c.type === 'clubs' && l.pays === 'FRA' ? ' class="is-fr-row"' : ''}>
         <td class="cl-r">${l.rang}</td><td class="cl-e">${clEvol(l)}</td>
         <td class="col-team">${clLien(c, l, `<span class="cl-n">${img(l)}<span>${esc(nomDe(l))}</span>${c.type === 'clubs' ? sous(l) : ''}</span>`)}${c.type === 'pays' ? sous(l) : ''}</td>
