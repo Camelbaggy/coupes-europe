@@ -33,7 +33,7 @@ import html
 import os
 import re
 import sys
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from netutil import FLAG_CODES, HEADERS, fetch_json
 
@@ -415,6 +415,154 @@ def lire_conmebol(precedent: Optional[Dict[str, Any]], aujourdhui: dt.date, get_
 
 
 # ------------------------------------------------------------------------------
+# Rapprochement des clubs d'un classement sans identifiant (CONMEBOL) avec les fiches de club
+# ------------------------------------------------------------------------------
+FICHES_CLUBS_URL = "https://camelbaggy.github.io/donnees-football/internationales/fiches/clubs/index.json"
+ALIAS_CLUBS = "alias_clubs_classements.json"
+_TRANSLIT_NOMS = str.maketrans({"ø": "o", "æ": "ae", "ł": "l", "ß": "ss", "œ": "oe"})
+MOTS_GENERIQUES = {"club", "clube", "ca", "cr", "fc", "sc", "ec", "cd", "cs", "se", "ac", "sd", "cf", "de", "da", "do", "del", "la", "el",
+                   "los", "las", "y", "futbol", "football", "futebol", "deportivo", "dep", "deportes", "sociedad", "esporte", "esportivo",
+                   "sport", "sports", "regatas", "associacao", "asociacion", "sociedade"}
+
+
+ABREVIATIONS = {"atl", "ind", "univ", "inter"}   # écrites sans point dans les noms courts ESPN (« Alianza Atl »)
+
+
+def mots_club(nom: str) -> List[Tuple[str, str]]:
+    """Mots distinctifs d'un nom de club : [(mot normalisé, nature)] ; nature « abr » (mot suivi d'un point : « Ind. », ou
+    `ABREVIATIONS`), « ini » (lettre seule : « N Potosí », « Racing (M) » ; sigle de 2-3 capitales : « LDU », « CI » = une initiale par
+    lettre), « mot ». Mots courants des noms de clubs retirés."""
+    from netutil import normalize
+    out: List[Tuple[str, str]] = []
+    for brut in re.split(r"[\s\-/()]+", (nom or "").translate(_TRANSLIT_NOMS)):
+        w = re.sub(r"[^a-z0-9]", "", normalize(brut))
+        if not w or w in MOTS_GENERIQUES:
+            continue
+        lettres = re.sub(r"[^A-Za-z]", "", brut)
+        if 2 <= len(lettres) <= 3 and lettres.isupper() and w.isalpha():
+            out.extend((c, "ini") for c in w)
+        elif len(w) == 1:
+            if w.isalpha():
+                out.append((w, "ini"))
+        else:
+            out.append((w, "abr" if brut.endswith(".") or w in ABREVIATIONS else "mot"))
+    return out
+
+
+def _mot_concorde(a: Tuple[str, str], b: Tuple[str, str], plein: bool = False) -> bool:
+    """`plein` : seulement deux vrais mots (égaux, ou l'un préfixe de l'autre sur 4 lettres au moins)."""
+    (x, nx), (y, ny) = a, b
+    if plein and (nx != "mot" or ny != "mot"):
+        return False
+    if x == y and nx == ny:
+        return True
+    if "ini" in (nx, ny):   # initiale : première lettre de l'autre mot (jamais deux initiales entre elles)
+        return nx != ny and (y if nx == "ini" else x).startswith(x if nx == "ini" else y)
+    if x == y:
+        return True
+    court, long_ = (x, y) if len(x) <= len(y) else (y, x)
+    if len(court) >= 4 and long_.startswith(court):   # forme longue / nom tronqué (Argentinos / Argentinos Juniors)
+        return True
+    abr = (nx == "abr" and x == court) or (ny == "abr" and y == court)
+    return abr and len(court) >= 3 and long_.startswith(court)   # abréviation : « Ind. » = Independiente
+
+
+def noms_concordent(a: str, b: str) -> Tuple[int, bool]:
+    """(score, identiques). Concordants (score > 0) si tous les mots du nom le plus court se retrouvent dans l'autre ET si au moins
+    deux VRAIS mots concordent (une initiale ou une abréviation seule ne suffit jamais : « Ind. Rivadavia » n'est pas « Independiente ») ;
+    score = mots des deux noms qui trouvent leur pendant ; identiques = dans les deux sens."""
+    ma, mb = mots_club(a), mots_club(b)
+    if not ma or not mb or not any(_mot_concorde(x, y, True) for x in ma for y in mb):
+        return 0, False
+    va = [any(_mot_concorde(x, y) for y in mb) for x in ma]
+    vb = [any(_mot_concorde(y, x) for x in ma) for y in mb]
+    if not (all(va) if len(ma) <= len(mb) else all(vb)):
+        return 0, False
+    return sum(va) + sum(vb), all(va) and all(vb)
+
+
+def relier_clubs(lignes: List[Dict[str, Any]], fiches: List[Dict[str, Any]], alias: Optional[Dict[str, Any]] = None) -> Dict[str, int]:
+    """Pose `id` (fiche de club) et `logo` sur les lignes d'un classement sans identifiant. Règle (« rapprochements logiques », demande
+    du 13/12/2026) : MÊME pays ; noms concordants (`noms_concordent`, nom et nom officiel de la fiche) ; plusieurs lignes candidates =
+    les identiques d'abord, puis celles qui retrouvent le plus de mots ; il faut UNE ligne pour la fiche ET une seule fiche pour la ligne (deux fiches du même club, ex.
+    Toluca CONCACAF et ESPN : la fiche ESPN si elle est seule, sinon rien). Table manuelle `alias` {nom de la ligne|pays: {id, preuve}}
+    prioritaire. Jamais deviné : sans rapprochement sûr, la ligne reste sans fiche."""
+    alias = alias or {}
+    par_id = {f["id"]: f for f in fiches if f.get("id")}
+    for l in lignes:
+        l.pop("id", None), l.pop("logo", None), l.pop("lien", None)
+    pris: Dict[int, List[Tuple[str, bool]]] = {}
+    for f in fiches:
+        noms = [n for n in (f.get("nom"), f.get("nom_officiel")) if n]
+        cands = []
+        for i, l in enumerate(lignes):
+            if not l.get("pays") or l["pays"] != f.get("code_pays"):
+                continue
+            res = [noms_concordent(n, l["nom"]) for n in noms]
+            if any(sc for sc, _ in res):
+                cands.append((i, any(e for _, e in res), max(sc for sc, _ in res)))
+        if len(cands) > 1 and any(c[1] for c in cands):
+            cands = [c for c in cands if c[1]]   # identiques d'abord
+        if len(cands) > 1:   # puis le plus de mots retrouvés (CI Petrolero : Independiente Petrolero plutôt que Club Petrolero)
+            m = max(c[2] for c in cands)
+            cands = [c for c in cands if c[2] == m]
+        if len(cands) == 1:
+            pris.setdefault(cands[0][0], []).append((f["id"], cands[0][1]))
+    n = {"nom": 0, "alias": 0, "ambigu": 0}
+    for i, l in enumerate(lignes):
+        a = alias.get(f"{l['nom']}|{l.get('pays', '')}")
+        if a and a.get("id") in par_id:
+            choix, lien = a["id"], "alias"
+        else:
+            fs = pris.get(i, [])
+            if len(fs) > 1:
+                ident = [x for x in fs if x[1]]
+                fs = ident if len(ident) >= 1 else fs
+                espn = [x for x in fs if x[0].startswith("espn-")]
+                fs = espn if len(fs) > 1 and len(espn) == 1 else fs
+            if len(fs) != 1:
+                n["ambigu"] += len(fs) > 1
+                continue
+            choix, lien = fs[0][0], "nom"
+        f = par_id[choix]
+        l["id"], l["lien"] = choix, lien
+        logos = f.get("logos") or {}
+        logo = logos.get("70") or logos.get("240") or next(iter(logos.values()), None)
+        if logo:
+            l["logo"] = logo
+        n[lien] += 1
+    return n
+
+
+def charger_alias_clubs() -> Dict[str, Any]:
+    import json
+    chemin = os.path.join(os.path.dirname(os.path.abspath(__file__)), ALIAS_CLUBS)
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+    except (OSError, ValueError):
+        return {}
+
+
+def conmebol_relie(precedent: Optional[Dict[str, Any]], aujourdhui: dt.date, get: Callable[[str], Any] = fetch_json,
+                   get_texte: Callable[[str], Optional[str]] = fetch_text, vers_texte: Callable[[str], Optional[str]] = pdf_vers_texte,
+                   alias: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
+    """Nouvelle édition du PDF, sinon le fichier précédent ; puis rapprochement des clubs avec les fiches publiées (refait à chaque
+    passage : une fiche créée depuis est reliée). Index des fiches illisible = liens précédents gardés."""
+    d = lire_conmebol(precedent, aujourdhui, get_texte, vers_texte) or precedent
+    if not d or not d.get("lignes"):
+        return None
+    fiches = (get(FICHES_CLUBS_URL) or {}).get("clubs")
+    if isinstance(fiches, list) and len(fiches) >= 50:
+        n = relier_clubs(d["lignes"], fiches, charger_alias_clubs() if alias is None else alias)
+        print(f"[CLASSEMENTS] CONMEBOL : {n['nom']} club(s) reliés par le nom, {n['alias']} par la table manuelle, {n['ambigu']} ambigu(s), "
+              f"{len(d['lignes']) - n['nom'] - n['alias']} sans fiche")
+    else:
+        print("[WARN] index des fiches de club illisible : liens CONMEBOL précédents conservés")
+    return d
+
+
+# ------------------------------------------------------------------------------
 # Écriture
 # ------------------------------------------------------------------------------
 def mettre_a_jour(saison: int, dossier: str = DOSSIER, maintenant: Optional[str] = None,
@@ -430,8 +578,8 @@ def mettre_a_jour(saison: int, dossier: str = DOSSIER, maintenant: Optional[str]
     taches = (("fifa.json", lambda: lire_fifa(get)), ("uefa_clubs.json", lambda: lire_uefa_clubs(saison, get)),
               ("afc_pays.json", lambda: lire_afc("menNation", saison, get)), ("afc_clubs.json", lambda: lire_afc("menClub", saison, get)),
               ("concacaf_clubs.json", lambda: lire_concacaf("Club", get_texte)), ("concacaf_ligues.json", lambda: lire_concacaf("League", get_texte)),
-              ("conmebol_clubs.json", lambda: lire_conmebol(_lire(os.path.join(dossier, "conmebol_clubs.json")), aujourdhui or dt.date.today(),
-                                                            get_texte, vers_texte)))
+              ("conmebol_clubs.json", lambda: conmebol_relie(_lire(os.path.join(dossier, "conmebol_clubs.json")), aujourdhui or dt.date.today(),
+                                                             get, get_texte, vers_texte)))
     for nom, lire in taches:
         try:
             d = lire()
@@ -555,6 +703,24 @@ def _test() -> None:
     assert r and r["edition"] == 2026 and r["pdf"] == url and r["publication"] == "2025-12-15" and len(r["lignes"]) > 150
     assert lire_conmebol(r, dt.date(2026, 12, 13), get_texte=lambda u: pages.get(u), vers_texte=lambda u: 1 / 0) is None   # même PDF : pas relu
     assert lire_conmebol(None, dt.date(2026, 12, 13), get_texte=lambda u: pages.get(u), vers_texte=lambda u: None) is None   # illisible
+    # rapprochement logique avec les fiches (noms réels des fiches ESPN / CONCACAF et du PDF)
+    for x, y, ok in [("Ind. Medellín", "Independiente Medellín", True), ("Ind. Rivadavia", "Independiente", False), ("Racing (M)", "Racing Club (Montevideo)", True),
+                     ("N Potosí", "Nacional Potosí", True), ("N Potosí", "Real Potosí", False), ("Alianza Atl", "Alianza Atlético", True),
+                     ("Alianza Atl", "Carlos A. Mannucci", False), ("Vasco de Gama", "Vasco da Gama", True),
+                     ("Tigres UANL", "Tigres", True), ("U. Católica", "Universidad Católica (Ecuador)", True), ("CIN", "Cincinnati", False)]:
+        assert bool(noms_concordent(x, y)[0]) is ok, (x, y, noms_concordent(x, y))
+    fiches = [{"id": "espn-16", "nom": "CA River Plate", "code_pays": "ARG", "logos": {"70": "r.png"}}, {"id": "espn-7764", "nom": "Platense", "code_pays": "ARG"},
+              {"id": "espn-2022", "nom": "Cruzeiro", "code_pays": "BRA"}, {"id": "espn-20889", "nom": "CI Petrolero", "code_pays": "BOL"},
+              {"id": "concacaf-x", "nom": "Toluca", "code_pays": "MEX"}, {"id": "espn-223", "nom": "Toluca FC", "code_pays": "MEX"},
+              {"id": "espn-9744", "nom": "Ind. Rivadavia", "code_pays": "ARG"}, {"id": "espn-2", "nom": "River Plate", "code_pays": "URU"}]
+    ls = [{"rang": 1, "nom": "River Plate", "pays": "ARG"}, {"rang": 2, "nom": "Platense", "pays": "ARG"}, {"rang": 3, "nom": "Cruzeiro", "pays": "BRA"},
+          {"rang": 4, "nom": "Santa Cruz", "pays": "BRA"}, {"rang": 5, "nom": "Club Petrolero", "pays": "BOL"}, {"rang": 6, "nom": "Chaco Petrolero", "pays": "BOL"},
+          {"rang": 7, "nom": "Independiente Petrolero", "pays": "BOL"}, {"rang": 8, "nom": "Toluca", "pays": "MEX"}, {"rang": 9, "nom": "Independiente", "pays": "ARG"}]
+    n = relier_clubs(ls, fiches, {"Independiente Petrolero|BOL": {"id": "espn-20889"}})
+    ids = {l["nom"]: l.get("id") for l in ls}
+    assert ids == {"River Plate": "espn-16", "Platense": "espn-7764", "Cruzeiro": "espn-2022", "Santa Cruz": None, "Club Petrolero": None,
+                   "Chaco Petrolero": None, "Independiente Petrolero": "espn-20889", "Toluca": "espn-223", "Independiente": None}, ids
+    assert ls[0]["logo"] == "r.png" and "logo" not in ls[1] and n == {"nom": 4, "alias": 1, "ambigu": 0}, (ls[0], n)
     print("[OK] classements_mondiaux : tests passés")
 
 

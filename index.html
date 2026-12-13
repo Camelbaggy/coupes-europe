@@ -1265,8 +1265,11 @@
     .cl-table td.cl-p, .cl-table td.cl-s { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .cl-table td.cl-p { font-weight: 700; }
     .cl-table td.cl-s { color: var(--text-muted); font-size: 0.82rem; }
-    .cl-n { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-    .cl-n > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cl-table td.col-team { width: 100%; max-width: 0; }
+    .cl-table td.col-team > .club-link { display: block; max-width: 100%; }
+    .cl-n { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+    .cl-n > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .cl-n > img, .cl-n > .flag { flex: none; }
     .cl-logo { width: 22px; height: 22px; object-fit: contain; flex: none; }
     .cl-sous { display: block; color: var(--text-muted); font-size: 0.72rem; margin-left: 30px; }
     .eq-fav { --c-accent: #facc15; border-left: 4px solid var(--c-accent); border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--c-accent) 16%, var(--bg-card)), var(--bg-card) 70%); }
