@@ -579,9 +579,11 @@ def _ligne_x(joueurs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             for i, e in enumerate(ordre)]
 
 
-def equipe_type(matchs: List[Dict[str, Any]], tour: Optional[Dict[str, Any]] = None) -> Optional[Dict[str, Any]]:
-    """Équipe type des matchs d'un tour (voir l'en-tête du module). None si aucun gardien ou pas assez de joueurs notés."""
-    cand = _joueurs_du_tour(matchs)
+def equipe_type(matchs: List[Dict[str, Any]], tour: Optional[Dict[str, Any]] = None,
+                candidats: Optional[Dict[str, Dict[str, Any]]] = None) -> Optional[Dict[str, Any]]:
+    """Équipe type des matchs d'un tour (voir l'en-tête du module). None si aucun gardien ou pas assez de joueurs notés.
+    `candidats` (même forme que `_joueurs_du_tour`) remplace les joueurs des matchs (fil de la semaine, toutes compétitions)."""
+    cand = candidats if candidats is not None else _joueurs_du_tour(matchs)
     par_poste: Dict[str, List[Dict[str, Any]]] = {p: sorted((e for e in cand.values() if e["poste"] == p), key=_tri_note) for p in "GDMA"}
     if not par_poste["G"]:
         return None
