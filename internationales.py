@@ -692,14 +692,30 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
             print(f"[WARN] {cfg['court']} {jour} : {len(attendus)} match(s) terminé(s) chez la FIFA, "
                   f"{len([m for m in matchs if m.get('espn_id') and m['finished']])} chez ESPN")
             incomplet = True
-    # Notes : par source (stats UEFA et ESPN différentes), seulement les matchs au flux complet
+    try:   # Complément non bloquant (FotMob / 365Scores) : notes internes, momentum interne, mi-temps, xG
+        import enrichir_matchs
+        enrichir_matchs.enrichir_matchs_jour("internationale", comp, matchs, saison=str(edition))
+    except Exception as e:
+        print(f"[ENRICHIR] {comp} {jour} : ignoré ({type(e).__name__}: {e})")
+    # Notes : par source (stats UEFA, ESPN et compléments distincts)
     notes: Dict[str, Any] = {}
     def src_de(m: Dict[str, Any]) -> str:
+        ns = m.get("notes_source")
+        if ns == "FotMob (Opta)":
+            return "fotmob"
+        if ns == "365Scores":
+            return "365scores"
+        if ns == "LFP (Opta)":
+            return "lfp"
         return "espn" if m.get("espn_id") else "sdp" if m.get("sdp_id") else "uefa"
-    for src in ("uefa", "espn", "sdp"):
-        lot = [m for m in matchs if m.get("players") and not m.get("flux") and src_de(m) == src]
+    srcs = sorted({src_de(m) for m in matchs if m.get("players") and (not m.get("flux") or m.get("notes_source"))})
+    for src in srcs:
+        lot = [m for m in matchs if m.get("players") and (not m.get("flux") or m.get("notes_source")) and src_de(m) == src]
         if lot:
             notes[src] = ratings.rate_matches(lot)
+            for m in lot:
+                if sum(1 for p in (m.get("players") or {}).values() if p.get("rating") is not None) >= 14 and m.get("momentum") and m.get("flux") == "reduit":
+                    m.pop("flux", None)
     for m in matchs:
         m.pop("actions", None)   # jamais publiées (comme data.json) : le dossier IA les relit à l'UEFA
     matchs.sort(key=lambda x: (x.get("date_utc") or x.get("kickoff") or "", x["home_team"]["name"]))

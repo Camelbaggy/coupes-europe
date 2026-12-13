@@ -140,6 +140,13 @@ def completer_xg(dossier: str = historique.DOSSIER, du: Optional[str] = None, au
             except Exception as e:
                 print(f"[WARN] xG impossible pour {m.get('match_id')} : {e}")
                 r = "erreur"
+            if r in ("non_trouve", "absent"):
+                try:
+                    import enrichir_matchs
+                    if enrichir_matchs.ajouter_xg_soiree(k, m, aujourdhui) == "ok":
+                        r = "ok"
+                except Exception as e:
+                    print(f"[WARN] repli xG {m.get('match_id')} : {e}")
             if r == "erreur":
                 restantes += 1
                 continue

@@ -267,12 +267,25 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
         print(f"[WARN] {cle} {jour} : ESPN illisible ; fichier précédent conservé")
         return {"statut": "partiel", "matchs": 0, "termines": 0, "edition": edition, "tours": [], "pro": None, "nouveaux": 0,
                 "ecrit": False}
+    matchs.sort(key=lambda x: (x.get("date_utc", ""), x["home_team"]["name"]))
+    notes: Dict[str, Any] = {}
+    try:   # Complément non bloquant (FotMob / LFP) : notes internes, momentum (si assez d'actions), mi-temps, xG
+        import enrichir_matchs
+        enrichir_matchs.enrichir_matchs_jour("coupe", cle, matchs, saison=str(edition), donnees=donnees)
+    except Exception as e:
+        print(f"[ENRICHIR] {cle} {jour} : ignoré ({type(e).__name__}: {e})")
+    lot_notes = [m for m in matchs if m.get("players") and (m.get("flux") != "reduit" or m.get("notes_source"))]
+    if lot_notes:
+        import ratings
+        notes = ratings.rate_matches(lot_notes)
+        for m in lot_notes:
+            if sum(1 for p in (m.get("players") or {}).values() if p.get("rating") is not None) >= 14 and m.get("momentum") and m.get("flux") == "reduit":
+                m.pop("flux", None)
     comptes = [m for m in matchs if m.get("status") not in EXCLUS_COMPTE]
     termines = sum(1 for m in comptes if m["finished"] and not m.get("en_attente") and not m.get("detail_manquant"))
-    matchs.sort(key=lambda x: (x.get("date_utc", ""), x["home_team"]["name"]))
     bloc = {"id": cle, "name": COUPES[cle]["nom"], "short_name": COUPES[cle]["court"], "stage_type": "knockout",
             "type": "coupe_nationale", "pays": "FRA", "matches": matchs, "standings": [], "standings_source": "absent",
-            "french_clubs_focus": [], "notes": {}, "incomplet": incomplet}
+            "french_clubs_focus": [], "notes": notes, "incomplet": incomplet}
     sortie = {"format": FORMAT, "last_updated": _horo(maintenant), "target_dates": [jour], "edition": edition,
               "source": SOURCE, "competitions": {cle: bloc}}
     if reconstituee or precedent.get("reconstituee"):
