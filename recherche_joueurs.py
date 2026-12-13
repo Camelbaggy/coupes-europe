@@ -21,6 +21,7 @@ Tests : python recherche_joueurs.py --test (sans réseau).
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime as dt
 import json
 import os
@@ -33,6 +34,7 @@ from typing import Any, Callable, Dict, List, Optional
 COUPES_BASE = "https://raw.githubusercontent.com/Camelbaggy/coupes-europe/main/clubs/"
 DOSSIER = os.path.join("championnats", "recherche_joueurs")
 INTERVALLE_H = 6
+REGLE = 2          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
 POSTES = {"GOALKEEPER": "G", "DEFENDER": "D", "MIDFIELDER": "M", "FORWARD": "A", "Gardien": "G", "Défenseur": "D", "Milieu": "M", "Attaquant": "A"}
 
 
@@ -137,6 +139,13 @@ def construire_entrees(ligues: Dict[str, Dict[str, Any]], coupes: Dict[str, Dict
             ajouter(entree_club(j, uid, u.get("nom") or uid), j["ids"], [uid])
     if intl:
         alias = {str(k): str(v) for k, v in (intl.get("alias") or {}).items()}
+        # drapeau d'une sélection = celui de ses joueurs qui n'ont qu'elle pour sélection (vote unanime) : nationalité des fiches CONCACAF sans drapeau
+        votes: Dict[str, set] = {}
+        for j in intl.get("joueurs") or []:
+            sels = [eq.get("id") for eq in (j.get("equipes") or []) if eq.get("type") == "selection"]
+            if len(sels) == 1 and j.get("drapeau"):
+                votes.setdefault(str(sels[0]), set()).add(j["drapeau"])
+        drapeau_sel = {k: next(iter(v)) for k, v in votes.items() if len(v) == 1}
         for j in intl.get("joueurs") or []:
             iid = str(j.get("id") or "")
             if not iid:
@@ -162,11 +171,15 @@ def construire_entrees(ligues: Dict[str, Dict[str, Any]], coupes: Dict[str, Dict
                 continue
             sel = next((eq for eq in (j.get("equipes") or []) if eq.get("type") == "selection"), None)
             club = next((eq for eq in (j.get("equipes") or []) if eq.get("type") == "club"), None)
-            x: Dict[str, Any] = {"n": j.get("nom") or "", "i": iid, "cn": (club or sel or {}).get("nom", "")}
+            x: Dict[str, Any] = {"n": j.get("nom") or "", "i": iid, "cn": (club or sel or {}).get("nom", ""),
+                                 "_eq": [eq.get("nom") or "" for eq in (j.get("equipes") or []) if eq.get("type") == "club"],
+                                 "_eqid": [str(eq.get("id")) for eq in (j.get("equipes") or []) if eq.get("id")]}
             if j.get("naissance"):
                 x["_nais"] = j["naissance"]
             if j.get("drapeau"):
                 x["d"] = j["drapeau"]
+            elif sel and drapeau_sel.get(str(sel.get("id"))):
+                x["d"] = drapeau_sel[str(sel["id"])]
             po = POSTES.get(j.get("poste") or "")
             if po:
                 x["po"] = po
@@ -176,9 +189,10 @@ def construire_entrees(ligues: Dict[str, Dict[str, Any]], coupes: Dict[str, Dict
             if ph:
                 x["ph"] = ph
             ajouter(x, cands, [])
-    entrees = fusion_naissance(fusion_meme_club(entrees))
+    entrees = fusion_nationalite(fusion_equipe(fusion_naissance(fusion_meme_club(entrees))))
     for e in entrees:
-        e.pop("_nais", None)
+        for k in ("_nais", "_eq", "_eqid"):
+            e.pop(k, None)
         if "ids" in e and len(e["ids"]) <= 1:
             del e["ids"]
     return [e for e in entrees if e["n"]]
@@ -198,8 +212,8 @@ def _ids(e: Dict[str, Any]) -> List[str]:
 
 
 def fusion_meme_club(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Même fiche de club, nom IDENTIQUE (sans accents ni casse), un seul côté avec une date de naissance (ESPN n'en publie pas pour certains
-    jeunes) : une seule personne. Deux entrées avec deux naissances différentes restent distinctes."""
+    """Même fiche de club et nom IDENTIQUE (sans accents ni casse), exactement deux entrées, naissance inconnue d'un côté ou décalée de 2 jours
+    au plus (saisie UEFA / ESPN) : une seule personne (fiche UEFA et effectif ESPN que la page n'a pas rapprochés)."""
     groupes: Dict[tuple, List[Dict[str, Any]]] = {}
     for e in entrees:
         if "c" in e:
@@ -209,15 +223,109 @@ def fusion_meme_club(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if len(g) != 2 or not nom:
             continue
         a, b = g
-        if a.get("_nais") and b.get("_nais"):
-            continue
+        if a.get("_nais") and b.get("_nais") and not _proches(a["_nais"], b["_nais"]):
+            continue   # deux naissances éloignées : peut-être deux joueurs (un jeune inscrit à l'UEFA et un aîné du même nom)
         garde, autre = (a, b) if a.get("_nais") else (b, a)
-        garde["ids"] = _ids(garde) + [i for i in _ids(autre) if i not in _ids(garde)]
-        for k in ("ph", "d", "fr", "po"):
-            if autre.get(k) and not garde.get(k):
-                garde[k] = autre[k]
+        _reunir(garde, autre)
         retires.add(id(autre))
     return [e for e in entrees if id(e) not in retires]
+
+
+def _proches(a: str, b: str) -> bool:
+    try:
+        return abs((dt.date.fromisoformat(a[:10]) - dt.date.fromisoformat(b[:10])).days) <= 2
+    except ValueError:
+        return False
+
+
+def _reunir(garde: Dict[str, Any], autre: Dict[str, Any]) -> None:
+    ids = _ids(garde) + [i for i in _ids(autre) if i not in _ids(garde)]
+    if len(ids) > 1:
+        garde["ids"] = ids
+    for k in ("ph", "d", "fr", "po", "_nais"):
+        if autre.get(k) and not garde.get(k):
+            garde[k] = autre[k]
+    for k in ("_eq", "_eqid"):
+        if autre.get(k):
+            garde[k] = list(garde.get(k) or []) + [x for x in autre[k] if x not in (garde.get(k) or [])]
+
+
+def _rang(e: Dict[str, Any]) -> int:
+    """Entrée gardée lors d'une fusion : club de championnat (effectif actuel), puis club UEFA, puis fiche internationale avec naissance."""
+    if "i" in e:
+        return 1 if e.get("_nais") else 0
+    return 3 if any(str(i).startswith("espn-") for i in _ids(e)) else 2
+
+
+def _cle_nom(n: str) -> str:
+    return " ".join(sorted(re.split(r"[^a-z0-9]+", _sans_accents(str(n or "")).lower()))).strip()
+
+
+def _compatibles(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+    """Rien ne contredit l'identité : naissances égales ou l'une inconnue, nationalités égales ou l'une inconnue."""
+    if a.get("_nais") and b.get("_nais") and a["_nais"] != b["_nais"]:
+        return False
+    return not (a.get("d") and b.get("d") and a["d"] != b["d"])
+
+
+def _clubs(e: Dict[str, Any]) -> List[str]:
+    return [x for x in ([e.get("cn")] if "c" in e else []) + list(e.get("_eq") or []) if x]
+
+
+def clubs_concordent(a: str, b: str) -> bool:
+    """Deux noms du même club : égaux, tous les mots de l'un dans l'autre (« Toluca » / « Toluca FC »), ou sigle préfixe d'un sigle
+    (« LAF » / « LAFC », noms courts de la CONCACAF)."""
+    na, nb = _sans_accents(a).lower(), _sans_accents(b).lower()
+    wa, wb = set(re.findall(r"[a-z0-9]+", na)) - {"fc", "cf", "sc", "ac", "club", "de", "the"}, set(re.findall(r"[a-z0-9]+", nb)) - {"fc", "cf", "sc", "ac", "club", "de", "the"}
+    if not wa or not wb:
+        return False
+    if wa <= wb or wb <= wa:
+        return True
+    ca, cb = re.sub(r"[^a-z]", "", na), re.sub(r"[^a-z]", "", nb)
+    return 3 <= len(ca) <= 5 and 3 <= len(cb) <= 5 and (ca.startswith(cb) or cb.startswith(ca)) and " " not in a.strip() and " " not in b.strip()
+
+
+def _fusion_paires(entrees: List[Dict[str, Any]], lien) -> List[Dict[str, Any]]:
+    """Fusionne, par nom identique (au moins deux mots), les paires reliées par `lien` et compatibles, si chacune n'a QU'UN partenaire possible."""
+    groupes: Dict[str, List[Dict[str, Any]]] = {}
+    for e in entrees:
+        k = _cle_nom(e["n"])
+        if len(k.split()) >= 2:
+            groupes.setdefault(k, []).append(e)
+    retires = set()
+    for g in groupes.values():
+        if len(g) < 2:
+            continue
+        paires = [(a, b) for i, a in enumerate(g) for b in g[i + 1:] if _compatibles(a, b) and lien(a, b)]
+        for a, b in paires:
+            if id(a) in retires or id(b) in retires:
+                continue
+            if sum(1 for x, y in paires if a in (x, y)) != 1 or sum(1 for x, y in paires if b in (x, y)) != 1:
+                continue
+            garde, autre = (a, b) if _rang(a) >= _rang(b) else (b, a)
+            _reunir(garde, autre)
+            retires.add(id(autre))
+    return [e for e in entrees if id(e) not in retires]
+
+
+def fusion_equipe(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Nom identique + un club commun (même identifiant de fiche, ou noms de club concordants) + rien de contradictoire, partenaire unique."""
+    def lien(a, b):
+        ia = set(a.get("_eqid") or []) | ({a["c"]} if "c" in a else set())
+        ib = set(b.get("_eqid") or []) | ({b["c"]} if "c" in b else set())
+        return bool(ia & ib) or any(clubs_concordent(x, y) for x in _clubs(a) for y in _clubs(b))
+    return _fusion_paires(entrees, lien)
+
+
+def fusion_nationalite(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Nom identique (au moins deux mots) + même nationalité (drapeau) + naissances non contradictoires, et SEULEMENT deux joueurs de ce nom
+    et de cette nationalité (deux homonymes de même pays aux naissances connues et différentes ne sont jamais réunis)."""
+    def lien(a, b):
+        return bool(a.get("d") and a.get("d") == b.get("d"))
+    groupes: Dict[tuple, int] = {}
+    for e in entrees:
+        groupes[(_cle_nom(e["n"]), e.get("d"))] = groupes.get((_cle_nom(e["n"]), e.get("d")), 0) + 1
+    return _fusion_paires(entrees, lambda a, b: lien(a, b) and groupes[(_cle_nom(a["n"]), a.get("d"))] == 2)
 
 
 def fusion_naissance(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -244,12 +352,7 @@ def fusion_naissance(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 continue
             x = cands[0]
             garde, autre = (x, e) if rang(x) >= rang(e) else (e, x)
-            ids = _ids(garde) + [i for i in _ids(autre) if i not in _ids(garde)]
-            if len(ids) > 1 and "i" not in garde:
-                garde["ids"] = ids
-            for k in ("ph", "d", "fr", "po"):
-                if autre.get(k) and not garde.get(k):
-                    garde[k] = autre[k]
+            _reunir(garde, autre)
             retires.add(id(autre))
     return [e for e in entrees if id(e) not in retires]
 
@@ -299,7 +402,7 @@ def construire(donnees: str, maintenant: Optional[dt.datetime] = None, get: Call
     maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
     dossier = os.path.join(donnees, DOSSIER)
     etat = _lire(os.path.join(dossier, "etat.json")) or {}
-    if not forcer and etat.get("maj"):
+    if not forcer and etat.get("maj") and etat.get("regle") == REGLE:
         try:
             if maintenant - dt.datetime.fromisoformat(etat["maj"].replace("Z", "+00:00")) < dt.timedelta(hours=INTERVALLE_H):
                 return None
@@ -344,7 +447,7 @@ def construire(donnees: str, maintenant: Optional[dt.datetime] = None, get: Call
     for nom in os.listdir(dossier):   # lettre devenue vide
         if nom.endswith(".json") and nom not in ("etat.json",) and nom[:-5] not in parts:
             os.remove(os.path.join(dossier, nom))
-    etat = {"maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "joueurs": len(entrees), "francais": sum(1 for e in entrees if e.get("fr")),
+    etat = {"maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "regle": REGLE, "joueurs": len(entrees), "francais": sum(1 for e in entrees if e.get("fr")),
             "sources": {"championnats": len(ligues), "coupes": len(coupes), "internationaux": len((intl or {}).get("joueurs") or [])},
             "lettres": sorted(parts)}
     _ecrire(os.path.join(dossier, "etat.json"), etat)
@@ -380,7 +483,7 @@ def _test() -> None:
     assert par["Ousmane Dembélé"]["c"] == "52747" and par["Ousmane Dembélé"]["cn"] == "Paris Saint-Germain"   # sigle ESPN : nom UEFA
     assert par["Robin Risser"] == {"n": "Robin Risser", "c": "espn-1", "p": "espn-3", "cn": "Lens", "d": "fr", "po": "G", "fr": 1}
     assert par["Hans Vanaken"]["c"] == "7" and par["Teuira Tehau"] == {"n": "Teuira Tehau", "i": "espn-300", "cn": "Tahiti", "d": "pf", "po": "A"}
-    assert len([e for e in E if "Bellingham" in e["n"]]) == 2   # naissances différentes : deux entrées
+    assert len([e for e in E if "Bellingham" in e["n"]]) == 1   # même effectif, même nom : une personne (naissances UEFA / ESPN discordantes)
     # doublons : deux clubs (naissance + nom), club + fiche internationale, deux fiches internationales ; jumeaux jamais fusionnés
     L2 = {"espn-2": {"nom": "Lille", "effectif": [{"id": "espn-50", "nom": "Ethan Mbappé", "naissance": "2006-12-29", "pays": "FRA", "drapeau": "fr"},
                                                   {"id": "espn-51", "nom": "Kevin Tonnerre", "naissance": "2000-01-01"},
@@ -398,6 +501,31 @@ def _test() -> None:
     E3 = construire_entrees({"espn-160": {"nom": "PSG", "uefa_id": "52747", "effectif": [{"id": "espn-9", "nom": "Adam Mouak"}]}},
                             {"52747": {"nom": "Paris", "effectif": [{"id": 1, "nom": "Adam Mouak", "naissance": "2009-06-01"}]}}, None)
     assert len(E3) == 1 and E3[0]["ids"] == ["1", "espn-9"], E3
+    E4 = construire_entrees(
+        {"espn-9": {"nom": "Villarreal", "uefa_id": "70691", "effectif": [{"id": "espn-1", "nom": "Pau Navarro", "naissance": "2005-05-05"},
+                                                                          {"id": "espn-2", "nom": "Amin Ibrahim", "naissance": "2004-10-19"}]},
+         "espn-8": {"nom": "Bayern Munich", "uefa_id": "50037", "effectif": []}},
+        {"70691": {"nom": "Villarreal", "effectif": [{"id": 1, "nom": "Pau Navarro", "naissance": "2005-05-06"}, {"id": 9, "nom": "Amin Ibrahim", "naissance": "2008-06-23"}]},
+         "50037": {"nom": "Bayern", "effectif": [{"id": 2, "nom": "Alphonso Davies", "naissance": "2000-11-02", "drapeau": "ca"},
+                                                 {"id": 3, "nom": "Dany Jean", "drapeau": "ht"}]}},
+        {"joueurs": [
+            {"id": "concacaf-1", "nom": "Alphonso Davies", "drapeau": "ca", "equipes": [{"id": "CAN", "type": "selection", "nom": "Canada"}]},   # même nationalité
+            {"id": "concacaf-2", "nom": "Hugo González", "equipes": [{"id": "concacaf-t", "type": "club", "nom": "Toluca"}]},                  # club concordant
+            {"id": "espn-3", "nom": "Hugo González", "naissance": "1990-08-01", "equipes": [{"id": "espn-223", "type": "club", "nom": "Toluca FC"}]},
+            {"id": "concacaf-3", "nom": "David Martínez", "equipes": [{"id": "concacaf-l", "type": "club", "nom": "LAF"}]},                      # sigle
+            {"id": "espn-4", "nom": "David Martínez", "equipes": [{"id": "espn-18966", "type": "club", "nom": "LAFC"}]},
+            {"id": "espn-5", "nom": "Kim Tae-Hwan", "drapeau": "kr", "naissance": "1989-07-24", "equipes": [{"id": "a", "type": "club", "nom": "Jeonbuk"}]},  # homonymes
+            {"id": "espn-6", "nom": "Kim Tae-Hwan", "drapeau": "kr", "naissance": "2000-01-01", "equipes": [{"id": "b", "type": "club", "nom": "Gangwon"}]},
+            {"id": "espn-10", "nom": "Dany Jean", "equipes": [{"id": "HAI", "type": "selection"}]},
+            {"id": "espn-11", "nom": "Wilde Jean", "drapeau": "ht", "equipes": [{"id": "HAI", "type": "selection"}]},
+            {"id": "espn-7", "nom": "Mamadou Diallo", "drapeau": "sn", "equipes": []}, {"id": "espn-8", "nom": "Mamadou Diallo", "drapeau": "sn", "equipes": []},
+            {"id": "espn-9", "nom": "Mamadou Diallo", "drapeau": "sn", "equipes": []}]})      # trois homonymes de même pays : rien
+    N4 = collections.Counter(e["n"] for e in E4)
+    assert N4["Pau Navarro"] == 1 and N4["Alphonso Davies"] == 1 and N4["Hugo González"] == 1 and N4["David Martínez"] == 1, N4
+    assert N4["Amin Ibrahim"] == 2 and N4["Dany Jean"] == 1 and N4["Kim Tae-Hwan"] == 2 and N4["Mamadou Diallo"] == 3, N4
+    assert next(e for e in E4 if e["n"] == "Alphonso Davies")["ids"] == ["2", "concacaf-1"]
+    assert next(e for e in E4 if e["n"] == "Hugo González")["i"] == "espn-3"     # fiche avec naissance gardée
+    assert all(not k.startswith("_") for e in E4 for k in e)
     R = repartir(E)
     assert [e["n"] for e in R["m"]] == ["Kylian Mbappé"] and "Kylian Mbappé" in [e["n"] for e in R["k"]] and "Teuira Tehau" in [e["n"] for e in R["t"]]
     # construction complète sur un faux dépôt : sources incomplètes = rien n'est écrit
