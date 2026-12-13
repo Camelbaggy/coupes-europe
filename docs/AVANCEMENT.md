@@ -1,13 +1,13 @@
 # Avancement du projet Coupes d'Europe + championnats (point de reprise)
 
-Dernière mise à jour : 13 décembre 2026 (portraits complémentaires des joueurs via accords ligues / Transfermarkt `salimt` / FotMob + pont CC0 Reep v1 ; Lots 1-4 Transfermarkt/secondaires). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
+Dernière mise à jour : 13 décembre 2026 (portraits complémentaires des joueurs via accords ligues / Transfermarkt `salimt` / FotMob + pont CC0 Reep v1 ; enrichissement des matchs Ligue 2 et compétitions sans notes/momentum/xG via `enrichir_matchs.py` avec notes et momentum calculés en interne). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
 ## Où on en est
 
 Tout ce qui suit est fusionné sur `main` et en ligne (https://camelbaggy.github.io/coupes-europe/). Données des championnats : dépôt
-`Camelbaggy/donnees-football` (Pages), écrit par ses workflows avec le code de `main` d'ici.
+`Camelbaggy/donnees-football` (Pages), écrit par ses workflows avec le code de `main` d'ici. Enrichissement rétroactif et continu (`enrichir_matchs.py`, `enrichir_matchs.yml`) : FotMob SSR + `ltc`, LFP et 365Scores sous accords écrits, notes (`ratings.py`) et momentum (`uefa.py`) strictement calculés en interne.
 
 **Coupes d'Europe**
 - Mises à jour automatiques fiables (état par soirée, page vérifiée avant notification, alertes d'échec, battement + veille de secours).

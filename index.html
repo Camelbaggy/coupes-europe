@@ -5027,7 +5027,7 @@
           <div class="subs-list">
             <div><b style="color:var(--home-ink)">Entrés (${esc(m.home_team.short)})</b> : ${subs(L.home_subs || [])}</div>
             <div><b style="color:var(--away-ink)">Entrés (${esc(m.away_team.short)})</b> : ${subs(L.away_subs || [])}</div>
-            <div class="info-row">${infoBtn(`<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie${hasPlayers ? ' · touchez un joueur pour sa fiche' : ''}</p>${hasPlayers ? `<p>Notes sur 10 calculées à partir des statistiques ${m.source ? 'Opta (ESPN)' : 'officielles UEFA'} (méthode : voir la fiche d'un joueur).</p>` : ''}`, 'Légende et méthode des compositions')}</div>
+            <div class="info-row">${infoBtn(`<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie${hasPlayers ? ' · touchez un joueur pour sa fiche' : ''}</p>${hasPlayers ? `<p>Notes sur 10 calculées en interne à partir des statistiques ${esc(m.notes_source || (m.source ? 'Opta (ESPN)' : 'officielles UEFA'))} (méthode : voir la fiche d'un joueur).</p>` : ''}`, 'Légende et méthode des compositions')}</div>
           </div>`;
         layoutPitch(document.getElementById('pitch'), m, hasPlayers);
       }
@@ -5422,7 +5422,7 @@
             : "Chargement des actions du match : le graphique de pression apparaîtra dès qu'ESPN les publie.";
           return `<h4 class="st-sec">Momentum</h4><div class="empty-state">${msg}</div>`;
         }
-        if (m.flux === 'reduit') return `<h4 class="st-sec">Momentum</h4><div class="empty-state">ESPN ne publie pour ce match que les actions clés (buts, cartons, remplacements) : pas de graphique de pression, pas de stats par mi-temps, pas de note des joueurs ni de buts attendus (xG). Les statistiques ci-dessous sont celles du match entier.</div>`;
+        if (m.flux === 'reduit') return `<h4 class="st-sec">Momentum</h4><div class="empty-state">${m.notes_source ? 'Les actions minute par minute nécessaires au graphique de pression ne sont pas publiées pour ce match.' : 'ESPN ne publie pour ce match que les actions clés (buts, cartons, remplacements) : pas de graphique de pression, pas de stats par mi-temps, pas de note des joueurs ni de buts attendus (xG). Les statistiques ci-dessous sont celles du match entier.'}</div>`;
         return `<h4 class="st-sec">Momentum</h4><div class="empty-state">Actions du match indisponibles : pas de graphique de pression pour cette rencontre.</div>`;
       }
       const { W, X0, MID, AMP, BOTTOM } = MO;
@@ -5452,7 +5452,7 @@
                 <text x="${x.toFixed(1)}" y="${y}" font-size="9" text-anchor="middle" dominant-baseline="middle">⚽</text>`;
       }).join('');
       return `
-        <h4 class="st-sec">Momentum ${infoBtn(`<p>⚽ but · MT mi-temps · au-dessus de la ligne : pression de ${esc(m.home_team.short)}, en dessous : ${esc(m.away_team.short)}.</p>${m.direct ? '<p><b>Provisoire</b> : calculé en direct sur les actions ESPN (Opta), recalculé après le match. Les toutes dernières minutes, lissées sur moins d\'actions, peuvent encore bouger.</p>' : ''}<p>Indice de pression minute par minute (lissé sur environ 5 min), calculé à partir des actions ${m.source ? 'Opta (ESPN) : buts, tirs, passes et centres vers la surface adverse' : 'officielles UEFA : buts, tirs, attaques dangereuses'}, corners, arrêts adverses, hors-jeu et coups francs obtenus.</p>`, 'Comment lire le momentum')}</h4>
+        <h4 class="st-sec">Momentum ${infoBtn(`<p>⚽ but · MT mi-temps · au-dessus de la ligne : pression de ${esc(m.home_team.short)}, en dessous : ${esc(m.away_team.short)}.</p>${m.direct ? '<p><b>Provisoire</b> : calculé en direct sur les actions ESPN (Opta), recalculé après le match. Les toutes dernières minutes, lissées sur moins d\'actions, peuvent encore bouger.</p>' : ''}<p>Indice de pression minute par minute (lissé sur environ 5 min), calculé en interne à partir des actions ${m.momentum_source ? esc(m.momentum_source) + ' : buts, tirs' : m.source ? 'Opta (ESPN) : buts, tirs, passes et centres vers la surface adverse' : 'officielles UEFA : buts, tirs, attaques dangereuses'}, corners, arrêts adverses, hors-jeu et coups francs obtenus.</p>`, 'Comment lire le momentum')}</h4>
         <div class="momentum-box">
           <div class="momentum-legend">
             <span style="color:var(--home-ink)">▲ ${esc(m.home_team.short)}</span>
@@ -5559,7 +5559,10 @@
       const xg = period === 'all' ? items.find(s => s.key === 'xg' && Number.isFinite(Number(s.home)) && Number.isFinite(Number(s.away))) : null;
       const xgHtml = xg ? (() => {
         const t = Number(xg.home) + Number(xg.away), hp = t > 0 ? Number(xg.home) / t * 100 : 50;
-        const info = infoBtn(`<p><b>Buts attendus (xG)</b> : somme, tir par tir, de la probabilité estimée qu'il devienne un but. C'est une <b>estimation statistique</b> de la qualité des occasions, pas un fait du match.</p><p>Source : ${esc(m.xg_source || 'ESPN (Opta)')} — le modèle d'Opta, relayé par ESPN ; l'UEFA ne publie pas d'xG. Valeur du match complet seulement (pas de décompte par mi-temps). xGOT : xG des tirs cadrés ; xA : passes décisives attendues.</p>${m.xg_note ? `<p>${esc(m.xg_note)}</p>` : ''}`, 'Définition et source des buts attendus');
+        const xgSrcText = (!m.xg_source || m.xg_source === 'ESPN (Opta)')
+          ? `${esc(m.xg_source || 'ESPN (Opta)')} — le modèle d'Opta, relayé par ESPN ; l'UEFA ne publie pas d'xG.`
+          : `${esc(m.xg_source)} — estimation statistique des buts attendus ; ESPN ne publie pas d'xG pour cette rencontre.`;
+        const info = infoBtn(`<p><b>Buts attendus (xG)</b> : somme, tir par tir, de la probabilité estimée qu'il devienne un but. C'est une <b>estimation statistique</b> de la qualité des occasions, pas un fait du match.</p><p>Source : ${xgSrcText} Valeur du match complet seulement (pas de décompte par mi-temps). xGOT : xG des tirs cadrés ; xA : passes décisives attendues.</p>${m.xg_note ? `<p>${esc(m.xg_note)}</p>` : ''}`, 'Définition et source des buts attendus');
         return `<div class="poss xg"><div class="poss-lbl">Buts attendus <span style="text-transform:none">(xG)</span> ${info}</div>
           <div class="poss-vals"><span class="poss-v home">${esc(fmtStat(xg.home, false, true))}</span><span class="poss-v away">${esc(fmtStat(xg.away, false, true))}</span></div>
           <div class="poss-bar"><i class="h" style="width:${hp.toFixed(1)}%"></i><i class="a" style="width:${(100 - hp).toFixed(1)}%"></i></div></div>`;
@@ -5572,8 +5575,10 @@
       }).join('');
       const rest = items.filter(s => !used.has(s.key));
       const restHtml = rest.length ? `<h4 class="st-sec">Autres</h4>${rest.map(row).join('')}` : '';
-      const srcNom = m.source ? 'ESPN (données Opta)' : 'statistiques officielles UEFA';
-      const note = period !== 'all' ? `Par mi-temps : décompte des actions ${m.source ? 'Opta' : 'officielles UEFA'} de la période (pas de buts attendus : ESPN n'en donne que pour le match complet).` : 'Source : ' + srcNom + (m.xg_source && !m.source ? ' ; buts attendus (xG, xGOT, xA) : ' + m.xg_source + '.' : '.');
+      const srcNom = m.source === 'ESPN' ? 'ESPN (données Opta)' : (m.notes_source || m.source || 'statistiques officielles UEFA');
+      const note = period !== 'all'
+        ? `Par mi-temps : décompte des actions ${m.source ? (m.notes_source || 'Opta') : 'officielles UEFA'} de la période (pas de buts attendus : seule la valeur du match complet est fournie).`
+        : 'Source : ' + srcNom + (m.xg_source && m.xg_source !== srcNom ? ' ; buts attendus (xG, xGOT, xA) : ' + m.xg_source + '.' : '.');
       return `<h4 class="st-sec">Statistiques ${infoBtn(`<p>${esc(note)}</p>`, 'Source des statistiques')}</h4>${pills}
         <div class="st-wrap">
           <div class="st-head">
@@ -7656,7 +7661,7 @@
       const factors = (p.factors || []).map(f => `<div class="ps-factor"><span>${esc(f.label)}</span><span class="${f.value >= 0 ? 'pos' : 'neg'}">${f.value >= 0 ? '+' : '−'}${Math.abs(f.value).toFixed(2)}</span></div>`).join('');
       const tags = [p.starter ? 'Titulaire' : (p.subbed_in ? `Entré à la ${p.subbed_in}` : 'Remplaçant'), p.subbed_out ? `Remplacé à la ${p.subbed_out}` : '', `${p.minutes || 0} min jouées`,
         p.captain ? 'Capitaine' : '', p.potm ? '⭐ Homme du match UEFA' : ''].filter(Boolean).map(t => `<span class="ps-tag">${esc(t)}</span>`).join('');
-      const noteInfo = infoBtn(`<p>Note sur 10 (échelle de 3 à 10, moyenne autour de 6,9) calculée à partir des statistiques ${m.source ? 'Opta (ESPN), standardisées par championnat et par jour' : 'officielles UEFA'} : pondérations issues de l'étude de Ball, Huynh & Varley (2025) sur les notes FotMob, Sofascore et WhoScored, bonus pour les buts et passes décisives, composante « résultat pendant le temps de jeu » (Wolf et al., 2020).</p><p>Les valeurs + / − de « Ce qui fait la note » sont la contribution de chaque facteur à la note.</p>`, 'Méthode de la note');
+      const noteInfo = infoBtn(`<p>Note sur 10 (échelle de 3 à 10, moyenne autour de 6,9) calculée en interne à partir des statistiques ${esc(m.notes_source || (m.source ? 'Opta (ESPN)' : 'officielles UEFA'))}, standardisées par compétition et par jour : pondérations issues de l'étude de Ball, Huynh & Varley (2025) sur les notes FotMob, Sofascore et WhoScored, bonus pour les buts et passes décisives, composante « résultat pendant le temps de jeu » (Wolf et al., 2020).</p><p>Les valeurs + / − de « Ce qui fait la note » sont la contribution de chaque facteur à la note.</p>`, 'Méthode de la note');
       const titre = `${esc(m.home_team.name)} ${esc(m.home_team.score ?? '')}-${esc(m.away_team.score ?? '')} ${esc(m.away_team.name)}`;
       return `<div class="ps-section pj-cematch"><h4>Ce match · ${titre}</h4><div class="ps-tags">${tags}</div></div>
         ${factors ? `<div class="ps-section"><h4>Ce qui fait la note ${noteInfo}</h4>${factors}</div>` : `<div class="info-row">${noteInfo}</div>`}

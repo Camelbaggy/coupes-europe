@@ -277,10 +277,18 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
         if not matchs and not precedent:
             bilan[lg] = {"statut": "partiel" if incomplet else "aucun_match", "matchs": 0, "termines": 0}
             continue
+        try:   # Complément non bloquant (FotMob / LFP / 365Scores) : notes internes, momentum interne, mi-temps, xG
+            import enrichir_matchs
+            enrichir_matchs.enrichir_matchs_jour("championnat", lg, matchs, saison=libelle_saison(annee, lg), donnees=donnees)
+        except Exception as e:
+            print(f"[ENRICHIR] {lg} {jour} : ignoré ({type(e).__name__}: {e})")
         # Notes : recalculées sur TOUS les matchs notés du jour (standardisation par championnat et par jour, comme les
         # coupes par soirée) ; un match déjà noté peut donc voir ses notes bouger légèrement quand un autre s'ajoute
-        notes = ratings.rate_matches([m for m in matchs if m.get("players")]) \
-            if any(m.get("players") for m in matchs) and not ligues.flux_reduit(lg) else {}
+        lot_notes = [m for m in matchs if m.get("players") and (m.get("flux") != "reduit" or m.get("notes_source"))]
+        notes = ratings.rate_matches(lot_notes) if lot_notes else {}
+        for m in lot_notes:
+            if sum(1 for p in (m.get("players") or {}).values() if p.get("rating") is not None) >= 14 and m.get("momentum") and m.get("flux") == "reduit":
+                m.pop("flux", None)
         rows, poules, source, calc_at = [], [], "absent", None
         if not reconstituee and not forcer_calcul and classement_valable(jour, jr.get("calendrier") or {}, maintenant):
             rows, poules, st = ligues.classement_complet(lg)
