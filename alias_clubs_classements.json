@@ -1,0 +1,5 @@
+{
+  "_note": "Table MANUELLE : ligne d'un classement sans identifiant (« nom|code pays ») -> fiche de club, quand la règle des noms ne peut pas trancher (sigles). Chaque entrée porte sa preuve. Lue par classements_mondiaux.relier_clubs.",
+  "Atlético Mineiro|BRA": {"id": "espn-7632", "valide_le": "2026-12-13", "preuve": "ESPN équipe 7632 « Atlético-MG », abréviation CAM (Clube Atlético Mineiro) ; la liste FIFA de la Copa Sudamericana 2026 (saison cup6pcsd1c7669pbvoptcmlg4) nomme ce club « Atletico Mineiro ». Seul « Atlético » brésilien du classement à « Mineiro »."},
+  "Independiente Petrolero|BOL": {"id": "espn-20889", "valide_le": "2026-12-13", "preuve": "ESPN équipe 20889 : nom court « CI Petrolero », displayName « Independiente Petrolero » (API teams/20889 de conmebol.sudamericana)."}
+}
