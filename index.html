@@ -282,6 +282,10 @@
     .fil-sec { margin-top: 18px; }
     .fil-l { width: 100%; background: none; border: none; border-top: 1px solid var(--border); color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .fil-card .fil-l:first-of-type { border-top: none; }
+    .fil-row { display: flex; align-items: stretch; border-top: 1px solid var(--border); }
+    .fil-card .fil-row:first-of-type { border-top: none; }
+    .fil-row > .fil-l { flex: 1; min-width: 0; border-top: none; }
+    .fil-row > .star { align-self: center; flex: 0 0 44px; }
     .fil-l small b { color: var(--text-main); font-weight: 700; }
     .fil-l small { white-space: nowrap; }
     .fil-l small.fil-m { white-space: normal; display: block; line-height: 1.35; }
@@ -2724,9 +2728,10 @@
         + `<input type="search" id="j-rech" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" enterkeyhint="search" value="${esc(rechJ)}" oninput="filtrerJoueurs(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRechJ(); }">`
         + `<button type="button" id="j-rech-x" aria-label="Effacer la recherche" onclick="effacerRechJ()"${rechJ ? '' : ' hidden'}>✕</button></div>`
         + `<div id="j-res" aria-live="polite"></div><div id="j-fil">`
-        + `<section class="comp-sec eq-fav" data-sec="favoris"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="j-h-fav" aria-expanded="${ouvF}" aria-controls="j-c-fav" onclick="jFavSection()"><span class="chev" aria-hidden="true">›</span><svg class="eq-fav-ic" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#facc15"/><path d="M12 5.2l2.05 4.16 4.6.67-3.33 3.24.79 4.57L12 15.68l-4.11 2.16.79-4.57-3.33-3.24 4.6-.67z" fill="#422006"/></svg><span>Mes joueurs</span>${favJ.length ? `<span class="n">${favJ.length}</span>` : ''}</button>${reorg}</div>`
-        + `<div class="comp-sec-c" id="j-c-fav"${ouvF ? '' : ' hidden'}>${favJ.length ? favJ.map(e => jLigne(e, true)).join('')
-          : '<div class="empty-state j-vide">Touchez l\'étoile d\'un joueur (ici ou sur sa fiche) pour le suivre.</div>'}</div></section><div id="j-feed"></div></div></div>`;
+        + (favJ.length ? `<section class="comp-sec eq-fav" data-sec="favoris"><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="j-h-fav" aria-expanded="${ouvF}" aria-controls="j-c-fav" onclick="jFavSection()"><span class="chev" aria-hidden="true">›</span><svg class="eq-fav-ic" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#facc15"/><path d="M12 5.2l2.05 4.16 4.6.67-3.33 3.24.79 4.57L12 15.68l-4.11 2.16.79-4.57-3.33-3.24 4.6-.67z" fill="#422006"/></svg><span>Mes joueurs</span>${favJ.length ? `<span class="n">${favJ.length}</span>` : ''}</button>${reorg}</div>`
+          + `<div class="comp-sec-c" id="j-c-fav"${ouvF ? '' : ' hidden'}>${favJ.map(e => jLigne(e, true)).join('')}
+          </div></section>` : '')
+        + `<div id="j-feed"></div></div></div>`;
       if (rechJ) filtrerJoueurs(rechJ);
       filJAfficher();
     }
@@ -2810,7 +2815,11 @@
       const ouvrable = !/^x:/.test(k);
       const tag = ouvrable ? `button type="button" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)"` : 'div';
       const id = sous != null ? sous : [e.d ? flag({ flag: e.d, country_name: '' }) : '', esc(e.cn || '')].filter(Boolean).join(' ');
-      return `<${tag} class="ap-jr fil-l">${avatarJoueur({ nom: e.n, photo: e.ph })}<span class="cs-id"><b class="nm">${esc(e.n)}</b><small>${id}</small></span>${droite}</${ouvrable ? 'button' : 'div'}>`;
+      const ligne = `<${tag} class="ap-jr fil-l">${avatarJoueur({ nom: e.n, photo: e.ph })}<span class="cs-id"><b class="nm">${esc(e.n)}</b><small>${id}</small></span>${droite}</${ouvrable ? 'button' : 'div'}>`;
+      if (!ouvrable || !e.n || e.n === '?') return `<div class="fil-row">${ligne}</div>`;
+      if (!jVus.has(k)) jVus.set(k, e);
+      const on = favJ.some(x => cleJ(x) === k);
+      return `<div class="fil-row">${ligne}<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.n + (on ? ' des favoris' : ' aux favoris'))}" onclick="favJBascule(this.dataset.k)">${ETOILE}</button></div>`;
     }
     const noteBadge = (n) => n != null ? `<span class="rating-badge fil-n ${ratingClass(n)}">${nfx(n, 1)}</span>` : '';
     function filEquipeHtml(E) {
