@@ -414,6 +414,11 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             finales_wiki.mettre_a_jour(donnees)          # palmarès Wikipédia (7 jours de cache, un échec garde le fichier précédent)
         except Exception as e:
             print(f"[WARN] palmarès Wikipédia non relus ({e})")
+        try:
+            import distinctions                          # Ballon d'or, The Best, Kopa… (Wikipédia, 7 jours de cache) + Soulier d'or calculé
+            distinctions.construire(donnees, coupes=coupes or os.path.dirname(os.path.abspath(__file__)))
+        except Exception as e:
+            print(f"[WARN] distinctions non relues ({e}), fichiers précédents conservés")
     try:
         n = palmares_effectifs(donnees, base, annee)
         print(f"[PALMARES] {n['joueurs']} joueur(s) avec un palmarès, {n['titres']} titre(s), {n['fiches']} fiche(s) réécrite(s)")

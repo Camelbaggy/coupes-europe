@@ -1,0 +1,376 @@
+{{Voir homonymes|Soulier d'or}}
+{{Infobox Récompense sportive
+ | charte             = Football
+ | titre              = Soulier d'or européen
+ | nom original       = 
+ | image              = 2011 ESM European Golden Shoe Award CR7 Museum.jpg
+ | taille image       = 
+ | légende            =
+ | cérémonie actuelle = 
+ | prix remis         = Soulier d'or
+ | description        = Distinction individuelle
+ | organisateur       = [[France Football]] <small>(1967-1991)</small><br>{{Lien|langue=en|trad=European Sports Media|fr=Médias sportifs européens}} <small>(depuis 1996)</small>
+ | date de création   = [[1968 en football|1968]]
+ | détenu par         = {{ENG-d}} [[Harry Kane]]
+ | site officiel      = 
+}}
+
+Le '''Soulier d'or européen''' est une [[trophée|récompense]] attribuée depuis la saison 1967-1968 au meilleur buteur de tous les championnats de [[football]] de première division d'[[Europe]] confondus.
+
+Attribué par le magazine sportif français [[France Football]] jusqu'en 1991<ref>{{Lien web |titre=Golden Boot ("Soulier d'Or") Awards |url=https://www.rsssf.org/miscellaneous/gboot.html |site=www.rsssf.org |consulté le=2025-05-26}}</ref>, le trophée ne l'a pas été entre 1992 et 1996 à cause d'un différend en 1991 entre la fédération chypriote de football et l'Équipe<ref name="conflit">{{Lien web |langue=en |auteur1=Ryan Kelly |titre=Qu'est-ce que le Soulier d'or européen ? |url=https://www.goal.com/en-gb/news/what-european-golden-shoe-winners-scoring-top-scorer-award/ne9budb6sxoy19l3rrm2gd6js |site=goal.com |date=08-01-2026 |consulté le=2025-05-26}}.</ref>. Depuis 1997, il est décerné par les {{Lien|langue=en|trad=European Sports Media|fr=Médias sportifs européens}} (ESM).
+
+[[Lionel Messi]] est le joueur qui a remporté le plus de fois le Soulier d'or (6 trophées) et le seul à l’avoir remporté trois fois consécutivement.
+
+[[Cristiano Ronaldo]] et [[Luis Suárez (football, 1987)|Luis Suárez]] sont les seuls à l'avoir remporté dans deux championnats distincts.
+
+== Règlement ==
+Entre [[1968 en football|1968]] et [[1991 en football|1991]], le prix est décerné au meilleur buteur d’un championnat européen, et ce, indépendamment du niveau du championnat dans lequel évolue le buteur et du nombre de matchs qu'il a joué.
+
+En [[1997 en football|1997]], le prix revient avec un nouveau système de comptage des points :
+* Calcul des points<ref>De 1996-1997 à 2001-2002, les championnats des 8 premiers pays au [[Coefficient UEFA (masculin)|coefficient UEFA]] ont un facteur de multiplication de 2, les pays classés de la {{9e}} à la {{21e|place}} ont un facteur de 1,5 et les autres pays ont un facteur de 1.</ref> :
+** Les cinq premiers championnats du [[Coefficient UEFA (masculin)|coefficient UEFA]] ont un facteur de multiplication de 2.
+** Les championnats classés de la {{6e}} à la {{22e|place}} ont un facteur de 1,5.
+** Les autres championnats ont un facteur de 1.
+* Période de calcul : sont comptabilisés tous les buts inscrits dans la saison en cours, dans tous les championnats européens.
+* Les joueurs transférés en cours d'année dans un championnat différent conservent seulement les points acquis avec le premier club.
+
+Bien que le Soulier d'Or ait pu être partagé entre plusieurs joueurs par le passé, cette règle a été modifiée lors de la saison 2019-2020 pour attribuer le prix au joueur ayant joué le moins de minutes, en cas d'égalité de points<ref>{{Lien web |langue=en |titre=Qui remporte le Soulier d'or si deux joueurs ou plus font égalité ? |url=https://www.bestbettingsites.org.uk/faq/who-wins-the-golden-boot-if-two-or-more-players-tie/ |site=Best Betting Sites UK / Reviews Of The… |date=28-06-2021 |consulté le=}}.</ref>. Si l'égalité persiste, le plus de passes décisives en championnat, puis le moins de pénaltys marqués, seront comptabilisés. Si, aussi improbable que cela puisse paraître, il restait à égalité, le prix sera partagé.
+
+== Palmarès ==
+=== Palmarès par édition ===
+[[Fichier:Muller 1974.jpg|vignette|[[Gerd Müller]] est le premier joueur à gagner le Soulier d'or une seconde fois.]]
+
+Depuis 1968, trente-neuf joueurs différents ont été récompensés par le Soulier d'or européen<ref>{{Lien web |titre=Palmarès du Soulier d'or |url=https://www.rsssf.org/miscellaneous/beforegboot.html |site=rsssf.org |consulté le=}}.</ref>.
+
+Entre 1968 et 1991, le Soulier d'or récompense le joueur qui a inscrit le plus de buts en championnat.
+{| class="wikitable alternance"
+! Saison
+! Joueur
+! Club
+! Buts
+|-
+![[1967 en football|1967]]-[[1968 en football|1968]]
+|{{POR-d}} '''[[Eusébio (football)|Eusébio]]'''||{{POR-d}} [[Benfica Lisbonne]]||align="center"|'''42'''
+|-
+![[1968 en football|1968]]-[[1969 en football|1969]]
+|{{BUL-d}} '''[[Petar Jekov]]'''||{{BUL-d}} [[PFK CSKA Sofia|CSKA Sofia]]||align="center"|'''36'''
+|-
+![[1969 en football|1969]]-[[1970 en football|1970]]
+|{{GER-d}} '''[[Gerd Müller]]'''||{{GER-d}} [[Bayern Munich]]||align="center"|'''38'''
+|-
+![[1970 en football|1970]]-[[1971 en football|1971]]
+|{{YUG-d}} '''[[Josip Skoblar]]'''||{{FRA-d}} [[Olympique de Marseille]]||align="center"|'''44'''
+|-
+![[1971 en football|1971]]-[[1972 en football|1972]]
+|{{GER-d}} '''[[Gerd Müller]]'''||{{GER-d}} [[Bayern Munich]]||align="center"|'''40'''
+|-
+![[1972 en football|1972]]-[[1973 en football|1973]]
+|{{POR-d}} '''[[Eusébio (football)|Eusébio]]'''||{{POR-d}} [[Benfica Lisbonne]]||align="center"|'''40'''
+|-
+![[1973 en football|1973]]-[[1974 en football|1974]]
+|{{ARG-d}} '''[[Héctor Yazalde]]'''||{{POR-d}} [[Sporting Portugal]]||align="center"|'''46'''
+|-
+![[1974 en football|1974]]-[[1975 en football|1975]]
+|{{ROU-d}} '''[[Dudu Georgescu]]'''||{{ROU-d}} [[Fotbal Club Dinamo Bucarest|Dinamo Bucarest]]||align="center"|'''33'''
+|-
+![[1975 en football|1975]]-[[1976 en football|1976]]
+|{{CYP-d}} '''[[Sotíris Kaïáfas]]'''||{{CYP-d}} [[Omónia Nicosie]]||align="center"|'''39'''
+|-
+![[1976 en football|1976]]-[[1977 en football|1977]]
+|{{ROU-d}} '''[[Dudu Georgescu]]'''||{{ROU-d}} [[Fotbal Club Dinamo Bucarest|Dinamo Bucarest]]||align="center"|'''47'''
+|-
+![[1977 en football|1977]]-[[1978 en football|1978]]
+|{{AUT-d}} '''[[Hans Krankl]]'''||{{AUT-d}} [[Rapid Vienne]]||align="center"|'''41'''
+|-
+![[1978 en football|1978]]-[[1979 en football|1979]]
+|{{NED-d}} '''[[Kees Kist]]'''||{{NED-d}} [[AZ Alkmaar]]||align="center"|'''34'''
+|-
+![[1979 en football|1979]]-[[1980 en football|1980]]
+|{{BEL-d}} '''[[Erwin Vandenbergh]]'''||{{BEL-d}} [[K Lierse SK]]||align="center"|'''39'''
+|-
+![[1980 en football|1980]]-[[1981 en football|1981]]
+|{{BUL-d}} '''[[Georgi Slavkov]]'''||{{BUL-d}} [[PFK Botev Plovdiv|Botev Plovdiv]]||align="center"|'''31'''
+|-
+![[1981 en football|1981]]-[[1982 en football|1982]]
+|{{NED-d}} '''[[Wim Kieft]]'''||{{NED-d}} [[Ajax Amsterdam]]||align="center"|'''32'''
+|-
+![[1982 en football|1982]]-[[1983 en football|1983]]
+|{{POR-d}} '''[[Fernando Gomes]]'''||{{POR-d}} [[FC Porto]]||align="center"|'''36'''
+|-
+![[1983 en football|1983]]-[[1984 en football|1984]]
+|{{WAL-d}} '''[[Ian Rush]]'''||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|'''32'''
+|-
+![[1984 en football|1984]]-[[1985 en football|1985]]
+|{{POR-d}} '''[[Fernando Gomes]]'''||{{POR-d}} [[FC Porto]]||align="center"|'''39'''
+|-
+![[1985 en football|1985]]-[[1986 en football|1986]]
+|{{NED-d}} '''[[Marco van Basten]]'''||{{NED-d}} [[Ajax Amsterdam]]||align="center"|'''37'''
+|-
+![[1986 en football|1986]]-[[1987 en football|1987]]
+|{{AUT-d}} '''[[Toni Polster]]'''||{{AUT-d}} [[FK Austria Vienne]]||align="center"|'''39'''
+|-
+![[1987 en football|1987]]-[[1988 en football|1988]]
+|{{TUR-d}} '''[[Tanju Çolak]]'''||{{TUR-d}} [[Galatasaray SK (football)|Galatasaray SK]]||align="center"|'''39'''
+|-
+![[1988 en football|1988]]-[[1989 en football|1989]]
+|{{ROU-d}} '''[[Dorin Mateuț]]'''||{{ROU-d}} [[Fotbal Club Dinamo Bucarest|Dinamo Bucarest]]||align="center"|'''43'''
+|-
+![[1989 en football|1989]]-[[1990 en football|1990]]
+|{{MEX-d}} '''[[Hugo Sánchez]]'''<br>{{BUL-d}} '''[[Hristo Stoitchkov]]'''||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]<br> {{BUL-d}} [[PFK CSKA Sofia|CSKA Sofia]]||align="center"|'''38'''
+|-
+![[1990 en football|1990]]-[[1991 en football|1991]]
+|{{YUG-d}} '''[[Darko Pančev]]'''{{note|Darko Pančev n'a reçu le prix qu'en 2006, à la suite d'une longue enquête. En effet, en 1991 la fédération chypriote affirmait qu'un de leur joueur avait marqué 40 buts via un système de play-off alors que le buteur officiel du championnat n'avait que 19 réalisations.}}||{{YUG-d}} [[Étoile rouge de Belgrade (football)|Étoile rouge de Belgrade]]||align="center"|'''34'''
+|-
+|align="center" colspan="5"|Entre [[1992 en football|1992]] et [[1996 en football|1996]], le Soulier d'or n'a pas été attribué{{note|En raison d'un différend en 1991 entre la [[fédération chypriote de football]] et [[l'Équipe]]<ref name="conflit" />}}.
+|}
+
+Depuis [[1996 en football|1996]], le Soulier d'or est attribué selon un système de comptage de points et décerné par les Médias sportifs européens.
+{| class="wikitable alternance"
+! Saison
+! Joueur
+! Club
+! Buts
+! Points
+|-
+![[1996 en football|1996]]-[[1997 en football|1997]]
+|{{BRA-d}} '''[[Ronaldo]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''34'''||align="center"|68
+|-
+![[1997 en football|1997]]-[[1998 en football|1998]]
+|{{GRE-d}} '''[[Níkos Machlás]]'''||{{NED-d}} [[Vitesse Arnhem]]||align="center"|'''34'''||align="center"|68
+|-
+![[1998 en football|1998]]-[[1999 en football|1999]]
+|{{BRA-d}} '''[[Mário Jardel]]'''||{{POR-d}} [[FC Porto]]||align="center"|'''36'''||align="center"|72
+|-
+![[1999 en football|1999]]-[[2000 en football|2000]]
+|{{ENG-d}} '''[[Kevin Phillips (football)|Kevin Phillips]]'''||{{ENG-d}} [[Sunderland Association Football Club|Sunderland AFC]]||align="center"|'''30'''||align="center"|60
+|-
+![[2000 en football|2000]]-[[2001 en football|2001]]
+|{{SWE-d}} '''[[Henrik Larsson]]'''||{{SCO-d}} [[Celtic Football Club|Celtic FC]]||align="center"|'''35'''||align="center"|52,5
+|-
+![[2001 en football|2001]]-[[2002 en football|2002]]
+|{{BRA-d}} '''[[Mário Jardel]]'''||{{POR-d}} [[Sporting Portugal]]||align="center"|'''42'''||align="center"|63
+|-
+![[2002 en football|2002]]-[[2003 en football|2003]]
+|{{NED-d}} '''[[Roy Makaay]]'''||{{ESP-d}} [[Deportivo La Corogne]]||align="center"|'''29'''||align="center"|58
+|-
+![[2003 en football|2003]]-[[2004 en football|2004]]
+|{{FRA-d}} '''[[Thierry Henry]]'''||{{ENG-d}} [[Arsenal Football Club|Arsenal FC]]||align="center"|'''30'''||align="center"|60
+|-
+![[2004 en football|2004]]-[[2005 en football|2005]]
+|{{FRA-d}} '''[[Thierry Henry]]'''<br>{{URU-d}} '''[[Diego Forlán]]'''||{{ENG-d}} [[Arsenal Football Club|Arsenal FC]]<br>{{ESP-d}} [[Villarreal Club de Fútbol|Villarreal CF]]||align="center"|'''25'''||align="center"|50
+|-
+![[2005 en football|2005]]-[[2006 en football|2006]]
+|{{ITA-d}} '''[[Luca Toni]]'''||{{ITA-d}} [[ACF Fiorentina]]||align="center"|'''31'''||align="center"|62
+|-
+![[2006 en football|2006]]-[[2007 en football|2007]]
+|{{ITA-d}} '''[[Francesco Totti]]'''||{{ITA-d}} [[Associazione Sportiva Roma|AS Rome]]||align="center"|'''26'''||align="center"|52
+|-
+![[2007 en football|2007]]-[[2008 en football|2008]]
+|{{POR-d}} '''[[Cristiano Ronaldo]]'''||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|'''31'''||align="center"|62
+|-
+![[2008 en football|2008]]-[[2009 en football|2009]]
+|{{URU-d}} '''[[Diego Forlán]]'''||{{ESP-d}} [[Club Atlético de Madrid|Atlético de Madrid]]||align="center"|'''32'''||align="center"|64
+|-
+![[2009 en football|2009]]-[[2010 en football|2010]]
+|{{ARG-d}} '''[[Lionel Messi]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''34'''||align="center"|68
+|-
+![[2010 en football|2010]]-[[2011 en football|2011]]
+|{{POR-d}} '''[[Cristiano Ronaldo]]'''||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|'''40'''||align="center"|80
+|-
+![[2011 en football|2011]]-[[2012 en football|2012]]
+|{{ARG-d}} '''[[Lionel Messi]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''50'''||align="center"|100
+|-
+![[2012 en football|2012]]-[[2013 en football|2013]]
+|{{ARG-d}} '''[[Lionel Messi]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''46'''||align="center"|92
+|-
+![[2013 en football|2013]]-[[2014 en football|2014]]
+|{{POR-d}} '''[[Cristiano Ronaldo]]'''<br>{{URU-d}} '''[[Luis Suárez (football, 1987)|Luis Suárez]]'''||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]<br>{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|'''31'''||align="center"|62
+|-
+![[2014 en football|2014]]-[[2015 en football|2015]]
+|{{POR-d}} '''[[Cristiano Ronaldo]]'''||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|'''48'''||align="center"|96
+|-
+![[2015 en football|2015]]-[[2016 en football|2016]]
+|{{URU-d}} '''[[Luis Suárez (football, 1987)|Luis Suárez]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''40'''||align="center"|80
+|-
+![[2016 en football|2016]]-[[2017 en football|2017]]
+|{{ARG-d}} '''[[Lionel Messi]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''37'''||align="center"|74
+|-
+![[2017 en football|2017]]-[[2018 en football|2018]]
+|{{ARG-d}} '''[[Lionel Messi]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''34'''||align="center"|68
+|-
+![[2018 en football|2018]]-[[2019 en football|2019]]
+|{{ARG-d}} '''[[Lionel Messi]]'''||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|'''36'''||align="center"|72
+|-
+![[2019 en football|2019]]-[[2020 en football|2020]]
+|{{ITA-d}} '''[[Ciro Immobile]]'''||{{ITA-d}} [[Società Sportiva Lazio|SS Lazio]]||align="center"|'''36'''||align="center"|72
+|-
+![[2020 en football|2020]]-[[2021 en football|2021]]
+|{{POL-d}} '''[[Robert Lewandowski]]'''||{{GER-d}} [[Bayern Munich]]||align="center"|'''41'''||align="center"|82
+|-
+![[2021 en football|2021]]-[[2022 en football|2022]]
+|{{POL-d}} '''[[Robert Lewandowski]]'''||{{GER-d}} [[Bayern Munich]]||align="center"|'''35'''||align="center"|70
+|-
+![[2022 en football|2022]]-[[2023 en football|2023]]
+|{{NOR-d}} '''[[Erling Haaland]]'''||{{ENG-d}} [[Manchester City Football Club|Manchester City]]||align="center"|'''36'''||align="center"|72
+|-
+![[2023 en football|2023]]-[[2024 en football|2024]]
+|{{ENG-d}} '''[[Harry Kane]]'''||{{GER-d}} [[Bayern Munich]]||align="center"|'''36'''||align="center"|72
+|-
+![[2024 en football|2024]]-[[2025 en football|2025]]
+|{{FRA-d}} '''[[Kylian Mbappé]]'''||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|'''31'''||align="center"|62
+|-
+![[2025 en football|2025]]-[[2026 en football|2026]]
+|{{ENG-d}} '''[[Harry Kane]]'''||{{GER-d}} [[Bayern Munich]]||align="center"|'''36'''||align="center"|72
+|}
+
+=== Palmarès par joueur ===
+[[Fichier:Lionel Messi, Player of FC Barcelona team.JPG|vignette|[[Lionel Messi]] est le joueur qui a remporté le plus de fois le Soulier d'or.]]
+
+L'Argentin [[Lionel Messi]] est le joueur ayant remporté le plus de Souliers d'or européens : six, dont trois consécutifs.
+
+{| class="wikitable alternance"
+! Rang
+! Joueurs
+! Total
+! Saisons
+|-
+! 1
+|style="background:{{fc|or}}"|{{ARG-d}} [[Lionel Messi]]
+|align="center"|'''6'''
+|<small>2009-2010, 2011-2012, 2012-2013, 2016-2017, 2017-2018, 2018-2019</small>
+|-
+! 2
+|{{POR-d}} [[Cristiano Ronaldo]]
+|align="center"|4
+|<small>2007-2008, 2010-2011, 2013-2014*, 2014-2015</small>
+|-
+!rowspan="10"| 3
+|{{GER-d}} [[Gerd Müller]]
+|align="center"|2
+|<small>1969-1970, 1971-1972</small>
+|-
+|{{POR-d}} [[Eusébio (football)|Eusébio]]
+|align="center"|2
+|<small>1967-1968, 1972-1973</small>
+|-
+|{{ROM-d}} [[Dudu Georgescu]]
+|align="center"|2
+|<small>1974-1975, 1976-1977</small>
+|-
+|{{POR-d}} [[Fernando Gomes]]
+|align="center"|2
+|<small>1982-1983, 1984-1985</small>
+|-
+|{{BRA-d}} [[Mário Jardel]]
+|align="center"|2
+|<small>1998-1999, 2001-2002</small>
+|-
+|{{FRA-d}} [[Thierry Henry]]
+|align="center"|2
+|<small>2003-2004, 2004-2005*</small>
+|-
+|{{URU-d}} [[Diego Forlán]]
+|align="center"|2
+|<small>2004-2005*, 2008-2009</small>
+|-
+|{{URU-d}} [[Luis Suárez (football, 1987)|Luis Suárez]]
+|align="center"|2
+|<small>2013-2014*, 2015-2016</small>
+|-
+|{{POL-d}} [[Robert Lewandowski]]
+|align="center"|2
+|<small>2020-2021, 2021-2022</small>
+|-
+|{{ENG-d}} [[Harry Kane]]
+|align="center"|2
+|<small>2023-2024, 2025-2026</small>
+|}
+<small><nowiki>*</nowiki> titre partagé par deux joueurs ou plus.</small>
+
+=== Palmarès par clubs, par pays et par championnats ===
+Classement des clubs, des pays et des championnats en fonction du nombre de trophées.
+
+{| class="wikitable alternance" style="text-align:center; display:inline-table;"
+|+Clubs les plus représentés
+! Club
+! Trophées
+|-
+| align="left"|{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| 8
+|-
+| align="left"|{{GER-d}} [[Bayern Munich]]
+| 6
+|-
+| align="left"|{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| 5
+|-
+| align="left"|{{ROU-d}} [[Fotbal Club Dinamo Bucarest|Dinamo Bucarest]]<br>{{POR-d}} [[FC Porto]]
+| 3
+|-
+| align="left"|{{POR-d}} [[Benfica Lisbonne]]<br>{{NED-d}} [[Ajax Amsterdam]]<br>{{BUL-d}} [[PFK CSKA Sofia|CSKA Sofia]]<br>{{POR-d}} [[Sporting Portugal]]<br>{{ENG-d}} [[Arsenal Football Club|Arsenal FC]]<br>{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]
+| 2
+|}
+
+{| class="wikitable alternance" style="text-align:center; display:inline-table;"
+|+Pays les plus représentés
+! Pays
+! Trophées
+|-
+| align="left"|{{POR}}
+| 8
+|-
+| align="left"|{{ARG}}
+| 7
+|-
+| align="left"|{{NED}}<br>{{URU}}
+| 4
+|-
+| align="left"|{{BUL}}<br>{{BRA}}<br>{{ROM}}<br>{{ITA}}<br>{{FRA}}<br>{{ENG}}
+| 3
+|-
+| align="left"|{{GER}}<br>{{AUT}}<br>{{YUG}}<br>{{POL}}
+| 2
+|}
+
+{| class="wikitable alternance" style="text-align:center; display:inline-table;"
+|+{{nobr|Championnats les plus représentés}}
+! Championnat
+! Trophées
+|-
+| align="left"|{{ESP-d}} [[Championnat d'Espagne de football|LaLiga]]
+| 16
+|-
+| align="left"|{{POR-d}} [[Championnat du Portugal de football|Liga]]<br>{{ENG-d}} [[Championnat d'Angleterre de football|Premier League]]
+| 7
+|-
+| align="left"|{{GER-d}} [[Championnat d'Allemagne de football|Bundesliga]]
+| 6
+|-
+| align="left"|{{NED-d}} [[Championnat des Pays-Bas de football|Eredivisie]]
+| 4
+|-
+| align="left"|{{BUL-d}} [[Championnat de Bulgarie de football|Parva Liga]]<br>{{ROM-d}} [[Championnat de Roumanie de football|Liga I]]<br>{{ITA-d}} [[Championnat d'Italie de football|Serie A]]
+| 3
+|}
+
+== Statistiques ==
+* Vainqueur le plus jeune : [[Wim Kieft]] en [[1982 en football|1982]] à 20 ans.
+* Vainqueur le plus âgé : [[Robert Lewandowski]] en [[2022 en football|2022]] à 33 ans.
+* Longévité dans un championnat : 11 saisons dans le [[Championnat d'Espagne de football|championnat d'Espagne]], de [[2008 en football|2008]]-[[2009 en football|2009]] à [[2018 en football|2018]]-[[2019 en football|2019]].
+
+== Notes et références ==
+{{Références}}
+
+== Voir aussi ==
+=== Articles connexes ===
+* [[Trophée Gerd Müller]]
+
+=== Liens externes ===
+* {{Lien web |titre=Classement du Soulier d'or régulièrement remis à jour |url=http://www.eurotopteam.com/football/soulierdor.php |site=eurotopteam.com |consulté le=}}
+
+{{Palette|Soulier d'or européen|Prix européens en football|Football européen|Football masculin international}}
+{{Portail|football}}
+
+[[Catégorie:Soulier d'or européen| ]]
+[[Catégorie:Palmarès de football en Europe]]
+[[Catégorie:Liste des meilleurs buteurs d'une compétition de football|*]]

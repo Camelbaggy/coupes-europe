@@ -1,0 +1,84 @@
+{{Infobox Récompense sportive
+ | charte             = football
+ | titre              = Trophée Gerd Müller
+ | nom original       = Prix du meilleur attaquant
+ | image              =
+ | upright            =
+ | légende            = 
+ | cérémonie actuelle = 
+ | prix remis         = Trophée Gerd Müller
+ | description        = Distinction individuelle
+ | organisateur       = ''[[France Football]]''
+ | date de création   = [[2021 en football|2021]]
+ | détenu par         = {{ENG-d}} [[Harry Kane]]
+ | site officiel      = https://www.francefootball.fr/ballon-d-or
+}} 
+
+Le '''trophée Gerd Müller''' est une récompense de football décernée chaque année par ''[[France Football]]'' au meilleur buteur de la saison précédente, en club et en sélection. Il a été créé en [[2021 en football|2021]] et a été nommé en l'honneur de [[Gerd Müller]], l'attaquant allemand considéré comme l'un des meilleurs de l'histoire.
+
+== Historique ==
+
+Le trophée fut remis pour la première fois lors de la [[Ballon d'or 2021|{{65e|édition}} du ballon d'Or]] en 2021<ref>{{Lien web |langue=fr |titre=Un nouveau trophée pour le meilleur buteur de la saison |url=https://rmcsport.bfmtv.com/football/ballon-d-or-un-nouveau-trophee-pour-le-meilleur-buteur-de-la-saison_AV-202209090152.html|site=RMC Sport|consulté le=2023-11-26}}.</ref>, il est nommé depuis l'édition 2022 en l'honneur de [[Gerd Müller]] décédé en {{date|août 2021}}, l'attaquant allemand est considéré comme l'un des meilleurs de l'histoire<ref>{{Lien web|langue=fr |titre=nouveau nom pour le prix du meilleur buteur |url=https://www.lequipe.fr/France-Football/Actualites/Trophee-muller-nouveau-nom-pour-le-prix-du-meilleur-buteur-lors-de-la-ceremonie-du-ballon-d-or-2022/1353740 |site=L'équipe |consulté le=2023-11-26}}.</ref>. Müller a marqué 68 buts en 62 matches de [[Championnat d'Allemagne de football|Bundesliga]] durant la [[Championnat d'Allemagne de football 1971-1972|saison 1971-1972]], un record qui n'a jamais été battu. Il a également remporté un [[Ballon d'or]] et a été [[Coupe du monde de football 1974|champion du monde]] avec l'[[Équipe d'Allemagne de football|Allemagne]] en 1974<ref>{{Lien web |langue=fr |titre=fiche de Gerd Müller |url=https://m.lequipe.fr/Football/FootballFicheJoueur9446.html|site=L'équipe |consulté le=2023-11-26}}.</ref>.
+
+Lors de sa première édition, le trophée était initialement appelé Attaquant de l'année ou Prix du meilleur attaquant et fut remporté par [[Robert Lewandowski]].
+
+== Critères de sélection ==
+
+Le trophée est décerné sur la base du nombre de buts marqués par un joueur au cours de la saison précédente (de août à juillet), en prenant en compte les matches de club et de sélection. Les buts inscrits en  [[Ligue des champions de l'UEFA|Ligue des champions]], en [[Ligue Europa]],  [[Ligue Conférence de l'UEFA]], en [[Coupe du monde des clubs de la FIFA]], ainsi qu'en qualifications pour ces compétitions, sont pris en compte.
+
+== Palmarès ==
+
+Ci-dessous le palmarès par années depuis la création du trophée en 2021
+{| class="wikitable center alternance" style="font-size:100%; text-align:left;"
+!Année
+!Vainqueur
+!Club
+!Buts
+|-
+! [[Ballon d'or 2021|2021]]
+| {{POL-d}} [[Robert Lewandowski]]
+| {{ALL-d}} [[Bayern Munich]] 
+| align=center | 69
+|-
+! [[Ballon d'or 2022|2022]]
+| {{POL-d}} [[Robert Lewandowski]] (2)
+| {{ALL-d}} [[Bayern Munich]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| align=center | 57
+|-
+! [[Ballon d'or 2023|2023]]
+| {{NOR-d}} [[Erling Haaland]]
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+| align=center | 56
+|-
+! [[Ballon d'or 2024|2024]]
+| {{ENG-d}} [[Harry Kane]] <br> {{FRA-d}} [[Kylian Mbappé]]
+| {{ALL-d}} [[Bayern Munich]] <br> {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint Germain]]
+| align=center | 52
+|-
+! [[Ballon d'or 2025|2025]]
+| {{SUE-d}} [[Viktor Gyökeres]]
+| {{POR-d}} [[Sporting Portugal|Sporting CP]]
+| align="center" | 63
+|-
+! [[Ballon d'or 2026|2026]]
+| {{ENG-d}} [[Harry Kane]]
+| {{ALL-d}} [[Bayern Munich]]
+| align="center" | 73
+|}
+
+== Remarques ==
+* Le trophée était initialement appelé Attaquant de l'année ou Prix du meilleur attaquant lors de sa première édition.
+* Le trophée est une statuette en bronze représentant [[Gerd Müller]].
+* La cérémonie de remise du trophée a lieu lors de la cérémonie du Ballon d'or.
+* Le trophée est doté d'une valeur de {{unité|10000 euros}}.
+
+== Notes et références ==
+{{références}}
+
+{{Palette
+  |Trophée Gerd Müller
+ |Football masculin international
+}}
+{{Portail|récompenses et distinctions|football}}
+
+[[Catégorie:Ballon d'or]]

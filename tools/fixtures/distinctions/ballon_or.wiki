@@ -1,0 +1,590 @@
+== Palmarès ==
+=== Palmarès par édition ===
+Depuis [[1956 en football|1956]], 48 joueurs différents ont été récompensés par le Ballon d'or au cours de 70 éditions<ref name="palmarès">{{Lien web|titre=Palmarès Ballon d'Or : tous les vainqueurs année par année|url=https://www.francefootball.fr/ballon-d-or/palmares/|site=[[France Football]]|consulté le=2026-10-29}}.</ref> :
+{| class="wikitable"
+|+
+! Édition
+! Rang
+! Joueur
+! Poste
+! Club(s)
+! Pourcentage des points
+|-
+!colspan="6"|Ballon d'or <small>(meilleur joueur européen)</small>
+|-
+!rowspan="4"|[[Ballon d'or 1956|1956]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ENG-d}} '''[[Stanley Matthews]]'''||[[Milieu de terrain|milieu]]||{{ENG-d}} [[Blackpool Football Club|Blackpool FC]]||align="center"|19,58 %
+|-
+|{{2e}}||{{ESP (1945-1977)-d}} [[Alfredo Di Stéfano]]||[[Attaquant (football)|attaquant]]||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|18,33 %
+|-
+|{{3e}}||{{FRA-d}} [[Raymond Kopa]]||milieu||{{FRA-d}} [[Stade de Reims]] et {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|13,75 %
+|-
+!rowspan="5"|[[Ballon d'or 1957|1957]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ESP (1945-1977)-d}} '''[[Alfredo Di Stéfano]]'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|29,88 %
+|-
+|{{2e}}||{{ENG-d}} [[Billy Wright]]||[[Défenseur (football)|défenseur]]||{{ENG-d}} [[Wolverhampton Wanderers Football Club|Wolverhampton WFC]]||align="center"|07,88 %
+|-
+|rowspan="2"|{{3e}}||{{ENG-d}} [[Duncan Edwards]]||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||rowspan="2" align="center"|06,64 %
+|-
+|{{FRA-d}} [[Raymond Kopa]]||milieu||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+|-
+!rowspan="4"|[[Ballon d'or 1958|1958]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Raymond Kopa]]'''||milieu||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|29,58 %
+|-
+|{{2e}}||{{FRG-d}} [[Helmut Rahn]]||attaquant||{{GER-d}} [[Rot-Weiss Essen]]||align="center"|16,67 %
+|-
+|{{3e}}||{{FRA-d}} [[Just Fontaine]]||attaquant||{{FRA-d}} [[Stade de Reims]]||align="center"|09,58 %
+|-
+!rowspan="4"|[[Ballon d'or 1959|1959]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ESP (1945-1977)-d}} '''[[Alfredo Di Stéfano]] (2)'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|26,58 %
+|-
+|{{2e}}||{{FRA-d}} [[Raymond Kopa]]||milieu||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] et {{FRA-d}} [[Stade de Reims]]||align="center"|13,95 %
+|-
+|{{3e}}||{{WAL-d}} [[John Charles]]||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|07,97 %
+|-
+!rowspan="4"|[[Ballon d'or 1960|1960]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ESP (1945-1977)-d}} '''[[Luis Suárez (football, 1935)|Luis Suárez]]'''||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|18,75 %
+|-
+|{{2e}}||{{HUN (1957-1989)-d}} [[Ferenc Puskás]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|12,85 %
+|-
+|{{3e}}||{{FRG-d}} [[Uwe Seeler]]||attaquant||{{GER-d}} [[Hambourg SV]]||align="center"|11,46 %
+|-
+!rowspan="4"|[[Ballon d'or 1961|1961]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ITA-d}} '''[[Omar Sívori]]'''||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|16,25 %
+|-
+|{{2e}}||{{ESP (1945-1977)-d}} [[Luis Suárez (football, 1935)|Luis Suárez]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] et {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|14,13 %
+|-
+|{{3e}}||{{ENG-d}} [[Johnny Haynes]]||milieu||{{ENG-d}} [[Fulham Football Club|Fulham FC]]||align="center"|07,77 %
+|-
+!rowspan="4"|[[Ballon d'or 1962|1962]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{TCH-d}} '''[[Josef Masopust]]'''||milieu||{{TCH-d}} [[Dukla Prague]]||align="center"|22,72 %
+|-
+|{{2e}}||{{POR-d}} [[Eusébio (football)|Eusébio]]||attaquant||{{POR-d}} [[Benfica Lisbonne]]||align="center"|18,53 %
+|-
+|{{3e}}||{{FRG-d}} [[Karl-Heinz Schnellinger]]||défenseur||{{GER-d}} [[1. FC Cologne|FC Cologne]]||align="center"|11,54 %
+|-
+!rowspan="4"|[[Ballon d'or 1963|1963]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{URS-d}} '''[[Lev Yachine]]'''||[[Gardien de but (football)|gardien]]||{{URS-d}} [[FK Dynamo Moscou|Dynamo Moscou]]||align="center"|23,17 %
+|-
+|{{2e}}||{{ITA-d}} [[Gianni Rivera]]||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|17,46 %
+|-
+|{{3e}}||{{ENG-d}} [[Jimmy Greaves]]||attaquant||{{ENG-d}} [[Tottenham Hotspur Football Club|Tottenham Hotspur]]||align="center"|15,87 %
+|-
+!rowspan="4"|[[Ballon d'or 1964|1964]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{SCO-d}} '''[[Denis Law]]'''||attaquant||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|19,30 %
+|-
+|{{2e}}||{{ESP (1945-1977)-d}} [[Luis Suárez (football, 1935)|Luis Suárez]]||milieu||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|13,61 %
+|-
+|{{3e}}||{{ESP (1945-1977)-d}} [[Amancio (football)|Amancio Amaro]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|12,03 %
+|-
+!rowspan="4"|[[Ballon d'or 1965|1965]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Eusébio (football)|Eusébio]]'''||attaquant||{{POR-d}} [[Benfica Lisbonne]]||align="center"|21,27 %
+|-
+|{{2e}}||{{ITA-d}} [[Giacinto Facchetti]]||défenseur||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|18,73 %
+|-
+|{{3e}}||{{ESP (1945-1977)-d}} [[Luis Suárez (football, 1935)|Luis Suárez]]||milieu||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|14,29 %
+|-
+!rowspan="4"|[[Ballon d'or 1966|1966]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ENG-d}} '''[[Bobby Charlton]]'''||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|24,47 %
+|-
+|{{2e}}||{{POR-d}} [[Eusébio (football)|Eusébio]]||attaquant||{{POR-d}} [[Benfica Lisbonne]]||align="center"|24,17 %
+|-
+|{{3e}}||{{FRG-d}} [[Franz Beckenbauer]]||défenseur||{{GER-d}} [[Bayern Munich]]||align="center"|17,82 %
+|-
+!rowspan="4"|[[Ballon d'or 1967|1967]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{HUN (1957-1989)-d}} '''[[Flórián Albert]]'''||attaquant||{{HUN-d}} [[Ferencváros TC (football)|Ferencváros TC]]||align="center"|18,89 %
+|-
+|{{2e}}||{{ENG-d}} [[Bobby Charlton]]||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|11,11 %
+|-
+|{{3e}}||{{SCO-d}} [[Jimmy Johnstone]]||milieu||{{SCO-d}} [[Celtic Football Club|Celtic Glasgow]]||align="center"|10,83 %
+|-
+!rowspan="4"|[[Ballon d'or 1968|1968]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NIR-d}} '''[[George Best]]'''||attaquant||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|16,18 %
+|-
+|{{2e}}||{{ENG-d}} [[Bobby Charlton]]||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|14,06 %
+|-
+|{{3e}}||{{YUG-d}} [[Dragan Džajić]]||attaquant||{{YUG-d}} [[Étoile rouge de Belgrade (football)|Étoile rouge de Belgrade]]||align="center"|12,20 %
+|-
+!rowspan="4"|[[Ballon d'or 1969|1969]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ITA-d}} '''[[Gianni Rivera]]'''||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|21,34 %
+|-
+|{{2e}}||{{ITA-d}} [[Luigi Riva]]||attaquant||{{ITA-d}} [[Cagliari Calcio]]||align="center"|20,31 %
+|-
+|{{3e}}||{{FRG-d}} [[Gerd Müller]]||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|09,77 %
+|-
+!rowspan="4"|[[Ballon d'or 1970|1970]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRG-d}} '''[[Gerd Müller]]'''||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|19,69 %
+|-
+|{{2e}}||{{ENG-d}} [[Bobby Moore]]||défenseur||{{ENG-d}} [[West Ham United Football Club|West Ham United]]||align="center"|17,90 %
+|-
+|{{3e}}||{{ITA-d}} [[Luigi Riva]]||attaquant||{{ITA-d}} [[Cagliari Calcio]]||align="center"|16,62 %
+|-
+!rowspan="4"|[[Ballon d'or 1971|1971]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Johan Cruyff]]'''||attaquant||{{NED-d}} [[Ajax Amsterdam]]||align="center"|29,74 %
+|-
+|{{2e}}||{{ITA-d}} [[Sandro Mazzola]]||attaquant||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|14,62 %
+|-
+|{{3e}}||{{NIR-d}} [[George Best]]||attaquant||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|14,36 %
+|-
+!rowspan="4"|[[Ballon d'or 1972|1972]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRG-d}} '''[[Franz Beckenbauer]]'''||défenseur||{{GER-d}} [[Bayern Munich]]||align="center"|21,54 %
+|-
+|rowspan="2"|{{2e}}||{{FRG-d}} [[Gerd Müller]]||attaquant||{{GER-d}} [[Bayern Munich]]||rowspan="2" align="center"|21,01 %
+|-
+|{{FRG-d}} [[Günter Netzer]]||milieu||{{GER-d}} [[Borussia Mönchengladbach]]
+|-
+!rowspan="4"|[[Ballon d'or 1973|1973]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Johan Cruyff]] (2)'''||attaquant||{{NED-d}} [[Ajax Amsterdam]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|26,67 %
+|-
+|{{2e}}||{{ITA-d}} [[Dino Zoff]]||gardien||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|13,06 %
+|-
+|{{3e}}||{{FRG-d}} [[Gerd Müller]]||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|12,22 %
+|-
+!rowspan="4"|[[Ballon d'or 1974|1974]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Johan Cruyff]] (3)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|29,59 %
+|-
+|{{2e}}||{{FRG-d}} [[Franz Beckenbauer]]||défenseur||{{GER-d}} [[Bayern Munich]]||align="center"|26,79 %
+|-
+|{{3e}}||{{POL-d}} [[Kazimierz Deyna]]||milieu||{{POL-d}} [[Legia Varsovie (football)|Legia Varsovie]]||align="center"|08,93 %
+|-
+!rowspan="4"|[[Ballon d'or 1975|1975]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{URS-d}} '''[[Oleg Blokhine]]'''||attaquant||{{URS-d}} [[Dynamo Kiev]]||align="center"|31,36 %
+|-
+|{{2e}}||{{FRG-d}} [[Franz Beckenbauer]]||défenseur||{{GER-d}} [[Bayern Munich]]||align="center"|10,80 %
+|-
+|{{3e}}||{{NED-d}} [[Johan Cruyff]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|06,94 %
+|-
+!rowspan="4"|[[Ballon d'or 1976|1976]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRG-d}} '''[[Franz Beckenbauer]] (2)'''||défenseur||{{GER-d}} [[Bayern Munich]]||align="center"|23,33 %
+|-
+|{{2e}}||{{NED-d}} [[Rob Rensenbrink]]||attaquant||{{BEL-d}} [[Royal Sporting Club Anderlecht|RSC Anderlecht]]||align="center"|19,23 %
+|-
+|{{3e}}||{{TCH-d}} [[Ivo Viktor]]||gardien||{{TCH-d}} [[Dukla Prague]]||align="center"|13,33 %
+|-
+!rowspan="4"|[[Ballon d'or 1977|1977]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{DEN-d}} '''[[Allan Simonsen]]'''||attaquant||{{GER-d}} [[Borussia Mönchengladbach]]||align="center"|19,02 %
+|-
+|{{2e}}||{{ENG-d}} [[Kevin Keegan]]||attaquant||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]] et {{GER-d}} [[Hambourg SV]]||align="center"|18,25 %
+|-
+|{{3e}}||{{FRA-d}} [[Michel Platini]]||milieu||{{FRA-d}} [[Association sportive Nancy-Lorraine|AS Nancy-Lorraine]]||align="center"|17,99 %
+|-
+!rowspan="4"|[[Ballon d'or 1978|1978]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ENG-d}} '''[[Kevin Keegan]]'''||attaquant||{{GER-d}} [[Hambourg SV]]||align="center"|30,26 %
+|-
+|{{2e}}||{{AUT-d}} [[Hans Krankl]]||attaquant||{{AUT-d}} [[Rapid Vienne]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|20,77 %
+|-
+|{{3e}}||{{NED-d}} [[Rob Rensenbrink]]||attaquant||{{BEL-d}} [[Royal Sporting Club Anderlecht|RSC Anderlecht]]||align="center"|12,82 %
+|-
+!rowspan="4"|[[Ballon d'or 1979|1979]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ENG-d}} '''[[Kevin Keegan]] (2)'''||attaquant||{{GER-d}} [[Hambourg SV]]||align="center"|30,33 %
+|-
+|{{2e}}||{{FRG-d}} [[Karl-Heinz Rummenigge]]||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|13,37 %
+|-
+|{{3e}}||{{NED-d}} [[Ruud Krol]]||défenseur||{{NED-d}} [[Ajax Amsterdam]]||align="center"|10,54 %
+|-
+!rowspan="4"|[[Ballon d'or 1980|1980]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRG-d}} '''[[Karl-Heinz Rummenigge]]'''||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|32,53 %
+|-
+|{{2e}}||{{FRG-d}} [[Bernd Schuster]]||milieu|| {{GER-d}} [[1. FC Cologne]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|09,07 %
+|-
+|{{3e}}||{{FRA-d}} [[Michel Platini]]||milieu||{{FRA-d}} [[Association sportive de Saint-Étienne|AS Saint-Étienne]]||align="center"|08,80 %
+|-
+!rowspan="4"|[[Ballon d'or 1981|1981]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRG-d}} '''[[Karl-Heinz Rummenigge]] (2)'''||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|27,32 %
+|-
+|{{2e}}||{{FRG-d}} [[Paul Breitner]]||milieu||{{GER-d}} [[Bayern Munich]]||align="center"|16,49 %
+|-
+|{{3e}}||{{FRG-d}} [[Bernd Schuster]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|10,05 %
+|-
+!rowspan="4"|[[Ballon d'or 1982|1982]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ITA-d}} '''[[Paolo Rossi (football)|Paolo Rossi]]'''||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|29,49 %
+|-
+|{{2e}}||{{FRA-d}} [[Alain Giresse]]||milieu||{{FRA-d}} [[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]||align="center"|16,41 %
+|-
+|{{3e}}||{{POL-d}} [[Zbigniew Boniek]]||attaquant||{{POL-d}} [[Widzew Łódź]] et {{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|13,59 %
+|-
+!rowspan="4"|[[Ballon d'or 1983|1983]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Michel Platini]]'''||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|28,50 %
+|-
+|{{2e}}||{{SCO-d}} [[Kenny Dalglish]]||attaquant||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|06,74 %
+|-
+|{{3e}}||{{DEN-d}} [[Allan Simonsen]]||attaquant||{{ENG-d}} [[Charlton Athletic Football Club|Charlton Athletic]] et {{DEN-d}} [[Vejle BK]]||align="center"|06,47 %
+|-
+!rowspan="4"|[[Ballon d'or 1984|1984]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Michel Platini]] (2)'''||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|32,82 %
+|-
+|{{2e}}||{{FRA-d}} [[Jean Tigana]]||milieu||{{FRA-d}} [[Football Club des Girondins de Bordeaux|Girondins de Bordeaux]]||align="center"|14,62 %
+|-
+|{{3e}}||{{DEN-d}} [[Preben Elkjær Larsen]]||attaquant||{{BEL-d}} [[KSC Lokeren]] et {{ITA-d}} [[Hellas Verona Football Club|Hellas Vérone]]||align="center"|12,31 %
+|-
+!rowspan="4"|[[Ballon d'or 1985|1985]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Michel Platini]] (3)'''||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|32,73 %
+|-
+|{{2e}}||{{DEN-d}} [[Preben Elkjær Larsen]]||attaquant||{{ITA-d}} [[Hellas Verona Football Club|Hellas Vérone]]||align="center"|18,30 %
+|-
+|{{3e}}||{{FRG-d}} [[Bernd Schuster]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|11,86 %
+|-
+!rowspan="4"|[[Ballon d'or 1986|1986]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{URS-d}} '''[[Igor Belanov]]'''||attaquant||{{URS-d}} [[Dynamo Kiev]]||align="center"|21,59 %
+|-
+|{{2e}}||{{ENG-d}} [[Gary Lineker]]||attaquant||{{ENG-d}} [[Everton Football Club|Everton]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|15,94 %
+|-
+|{{3e}}||{{ESP-d}} [[Emilio Butragueño]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|15,17 %
+|-
+!rowspan="4"|[[Ballon d'or 1987|1987]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Ruud Gullit]]'''||milieu||{{NED-d}} [[PSV Eindhoven]] et {{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|26,30 %
+|-
+|{{2e}}||{{POR-d}} [[Paulo Futre]]||attaquant||{{POR-d}} [[FC Porto]] et {{ESP-d}} [[Club Atlético de Madrid|Atlético de Madrid]]||align="center"|22,58 %
+|-
+|{{3e}}||{{ESP-d}} [[Emilio Butragueño]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|15,14 %
+|-
+!rowspan="4"|[[Ballon d'or 1988|1988]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Marco van Basten]]'''||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|31,85 %
+|-
+|{{2e}}||{{NED-d}} [[Ruud Gullit]]||milieu||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|21,73 %
+|-
+|{{3e}}||{{NED-d}} [[Frank Rijkaard]]||milieu||{{ESP-d}} [[Real Saragosse]] et {{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|11,11 %
+|-
+!rowspan="4"|[[Ballon d'or 1989|1989]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Marco van Basten]] (2)'''||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|31,93 %
+|-
+|{{2e}}||{{ITA-d}} [[Franco Baresi]]||défenseur||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|19,80 %
+|-
+|{{3e}}||{{NED-d}} [[Frank Rijkaard]]||milieu||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|10,64 %
+|-
+!rowspan="4"|[[Ballon d'or 1990|1990]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{GER-d}} '''[[Lothar Matthäus]]'''||milieu||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|31,49 %
+|-
+|{{2e}}||{{ITA-d}} [[Salvatore Schillaci]]||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|19,31 %
+|-
+|{{3e}}||{{GER-d}} [[Andreas Brehme]]||défenseur||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|15,63 %
+|-
+!rowspan="5"|[[Ballon d'or 1991|1991]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Jean-Pierre Papin]]'''||attaquant||{{FRA-d}} [[Olympique de Marseille]]||align="center"|32,49 %
+|-
+|rowspan="3"|{{2e}}||{{YUG-d}} [[Dejan Savićević]]||attaquant||{{YUG-d}} [[Étoile rouge de Belgrade (football)|Étoile rouge de Belgrade]]||rowspan="3" align="center"|09,68 %
+|-
+|{{YUG-d}} [[Darko Pančev]]||attaquant||{{YUG-d}} [[Étoile rouge de Belgrade (football)|Étoile rouge de Belgrade]]
+|-
+|{{GER-d}} [[Lothar Matthäus]]||milieu||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]
+|-
+!rowspan="4"|[[Ballon d'or 1992|1992]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{NED-d}} '''[[Marco van Basten]] (3)'''||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|22,53 %
+|-
+|{{2e}}||{{BUL-d}} [[Hristo Stoitchkov]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|18,39 %
+|-
+|{{3e}}||{{NED-d}} [[Dennis Bergkamp]]||attaquant||{{NED-d}} [[Ajax Amsterdam]]||align="center"|12,18 %
+|-
+!rowspan="4"|[[Ballon d'or 1993|1993]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ITA-d}} '''[[Roberto Baggio]]'''||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|31,63 %
+|-
+|{{2e}}||{{NED-d}} [[Dennis Bergkamp]]||attaquant||{{NED-d}} [[Ajax Amsterdam]] et {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|18,49 %
+|-
+|{{3e}}||{{FRA-d}} [[Éric Cantona]]||attaquant||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|07,57 %
+|-
+!rowspan="4"|[[Ballon d'or 1994|1994]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{BUL-d}} '''[[Hristo Stoitchkov]]'''||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|28,61 %
+|-
+|{{2e}}||{{ITA-d}} [[Roberto Baggio]]||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|18,53 %
+|-
+|{{3e}}||{{ITA-d}} [[Paolo Maldini]]||défenseur||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|14,85 %
+|-
+!colspan="6"|Ballon d'or <small>(meilleur joueur évoluant dans un club européen)</small>
+|-
+!rowspan="4"|[[Ballon d'or 1995|1995]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{LBR-d}} '''[[George Weah]]'''||attaquant||{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] et {{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|19,59 %
+|-
+|{{2e}}||{{GER-d}} [[Jürgen Klinsmann]]||attaquant||{{ENG-d}} [[Tottenham Hotspur Football Club|Tottenham]] et {{GER-d}} [[Bayern Munich]]||align="center"|14,69 %
+|-
+|{{3e}}||{{FIN-d}} [[Jari Litmanen]]||milieu||{{NED-d}} [[Ajax Amsterdam]]||align="center"|09,12 %
+|-
+!rowspan="4"|[[Ballon d'or 1996|1996]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{GER-d}} '''[[Matthias Sammer]]'''||défenseur||{{GER-d}} [[Borussia Dortmund]]||align="center"|18,82 %
+|-
+|{{2e}}||{{BRA-d}} [[Ronaldo]]||attaquant||{{NED-d}} [[PSV Eindhoven]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|18,69 %
+|-
+|{{3e}}||{{ENG-d}} [[Alan Shearer]]||attaquant||{{ENG-d}} [[Blackburn Rovers Football Club|Blackburn Rovers]] et {{ENG-d}} [[Newcastle United Football Club|Newcastle United]]||align="center"|13,99 %
+|-
+!rowspan="4"|[[Ballon d'or 1997|1997]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{BRA-d}} '''[[Ronaldo]]'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] et {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|29,02 %
+|-
+|{{2e}}||{{YUG (1992-2003)-d}} [[Predrag Mijatović]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|08,89 %
+|-
+|{{3e}}||{{FRA-d}} [[Zinédine Zidane]]||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|08,24 %
+|-
+!rowspan="4"|[[Ballon d'or 1998|1998]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Zinédine Zidane]]'''||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|31,90 %
+|-
+|{{2e}}||{{CRO-d}} [[Davor Šuker]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|08,89 %
+|-
+|{{3e}}||{{BRA-d}} [[Ronaldo]]||attaquant||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]]||align="center"|08,63 %
+|-
+!rowspan="4"|[[Ballon d'or 1999|1999]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{BRA-d}} '''[[Rivaldo]]'''||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|28,63 %
+|-
+|{{2e}}||{{ENG-d}} [[David Beckham]]||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|20,13 %
+|-
+|{{3e}}||{{UKR-d}} [[Andriy Chevtchenko]]||attaquant||{{UKR-d}} [[Dynamo Kiev]] et {{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|08,37 %
+|-
+!rowspan="4"|[[Ballon d'or 2000|2000]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Luís Figo]]'''||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] et {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|25,75 %
+|-
+|{{2e}}||{{FRA-d}} [[Zinédine Zidane]]||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|23,66 %
+|-
+|{{3e}}||{{UKR-d}} [[Andriy Chevtchenko]]||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|11,11 %
+|-
+!rowspan="4"|[[Ballon d'or 2001|2001]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ENG-d}} '''[[Michael Owen (football)|Michael Owen]]'''||attaquant||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|23,00 %
+|-
+|{{2e}}||{{ESP-d}} [[Raúl (football)|Raúl]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|18,30 %
+|-
+|{{3e}}||{{GER-d}} [[Oliver Kahn]]||gardien||{{GER-d}} [[Bayern Munich]]||align="center"|14,90 %
+|-
+!rowspan="4"|[[Ballon d'or 2002|2002]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{BRA-d}} '''[[Ronaldo]] (2)'''||attaquant||{{ITA-d}} [[FC Internazionale Milano|Inter Milan]] et {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|21,67 %
+|-
+|{{2e}}||{{BRA-d}} [[Roberto Carlos (football)|Roberto Carlos]]||défenseur||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|18,59 %
+|-
+|{{3e}}||{{GER-d}} [[Oliver Kahn]]||gardien||{{GER-d}} [[Bayern Munich]]||align="center"|14,10 %
+|-
+!rowspan="4"|[[Ballon d'or 2003|2003]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{CZE-d}} '''[[Pavel Nedvěd]]'''||milieu||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|24,36 %
+|-
+|{{2e}}||{{FRA-d}} [[Thierry Henry]]||attaquant||{{ENG-d}} [[Arsenal Football Club|Arsenal FC]]||align="center"|16,41 %
+|-
+|{{3e}}||{{ITA-d}} [[Paolo Maldini]]||défenseur||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|15,77 %
+|-
+!rowspan="4"|[[Ballon d'or 2004|2004]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{UKR-d}} '''[[Andriy Chevtchenko]]'''||attaquant||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|22,44 %
+|-
+|{{2e}}||{{POR-d}} [[Deco]]||milieu||{{POR-d}} [[FC Porto]] et {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|17,82 %
+|-
+|{{3e}}||{{BRA-d}} [[Ronaldinho]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|17,05 %
+|-
+!rowspan="4"|[[Ballon d'or 2005|2005]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{BRA-d}} '''[[Ronaldinho]]'''||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|28,85 %
+|-
+|{{2e}}||{{ENG-d}} [[Frank Lampard]]||milieu||{{ENG-d}} [[Chelsea Football Club|Chelsea FC]]||align="center"|18,98 %
+|-
+|{{3e}}||{{ENG-d}} [[Steven Gerrard]]||milieu||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|18,21 %
+|-
+!rowspan="4"|[[Ballon d'or 2006|2006]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ITA-d}} '''[[Fabio Cannavaro]]'''||défenseur||{{ITA-d}} [[Juventus Football Club|Juventus]] et {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|22,18 %
+|-
+|{{2e}}||{{ITA-d}} [[Gianluigi Buffon]]||gardien||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|15,90 %
+|-
+|{{3e}}||{{FRA-d}} [[Thierry Henry]]||attaquant||{{ENG-d}} [[Arsenal Football Club|Arsenal FC]]||align="center"|15,51 %
+|-
+!colspan="6"|Ballon d'or <small>(meilleur joueur du monde)</small>
+|-
+!rowspan="4"|[[Ballon d'or 2007|2007]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{BRA-d}} '''[[Kaká]]'''||milieu||{{ITA-d}} [[Associazione Calcio Milan|AC Milan]]||align="center"|30,83 %
+|-
+|{{2e}}||{{POR-d}} [[Cristiano Ronaldo]]||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|19,24 %
+|-
+|{{3e}}||{{ARG-d}} [[Lionel Messi]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|17,71 %
+|-
+!rowspan="4"|[[Ballon d'or 2008|2008]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Cristiano Ronaldo]]'''||milieu||{{ENG-d}} [[Manchester United Football Club|Manchester United]]||align="center"|30,97 %
+|-
+|{{2e}}||{{ARG-d}} [[Lionel Messi]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|19,51 %
+|-
+|{{3e}}||{{ESP-d}} [[Fernando Torres]]||attaquant||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|12,43 %
+|-
+!rowspan="4"|[[Ballon d'or 2009|2009]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]]'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|32,85 %
+|-
+|{{2e}}||{{POR-d}} [[Cristiano Ronaldo]]||attaquant||{{ENG-d}} [[Manchester United Football Club|Manchester United]] et {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|16,18 %
+|-
+|{{3e}}||{{ESP-d}} [[Xavi]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|11,81 %
+|-
+!colspan="6"|FIFA Ballon d'or
+|-
+!rowspan="4"|[[FIFA Ballon d'or 2010|2010]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (2)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|22,65 %
+|-
+|{{2e}}||{{ESP-d}} [[Andrés Iniesta]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|17,36 %
+|-
+|{{3e}}||{{ESP-d}} [[Xavi]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|16,48 %
+|-
+!rowspan="4"|[[FIFA Ballon d'or 2011|2011]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (3)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|47,88 %
+|-
+|{{2e}}||{{POR-d}} [[Cristiano Ronaldo]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|21,60 %
+|-
+|{{3e}}||{{ESP-d}} [[Xavi]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|9,23 %
+|-
+!rowspan="4"|[[FIFA Ballon d'or 2012|2012]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (4)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|41,60 %
+|-
+|{{2e}}||{{POR-d}} [[Cristiano Ronaldo]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|23,68 %
+|-
+|{{3e}}||{{ESP-d}} [[Andrés Iniesta]]||milieu||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|10,91 %
+|-
+!rowspan="4"|[[FIFA Ballon d'or 2013|2013]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Cristiano Ronaldo]] (2)'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|27,99 %
+|-
+|{{2e}}||{{ARG-d}} [[Lionel Messi]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|24,72 %
+|-
+|{{3e}}||{{FRA-d}} [[Franck Ribéry]]||milieu||{{GER-d}} [[Bayern Munich]]||align="center"|23,36 %
+|-
+!rowspan="4"|[[FIFA Ballon d'or 2014|2014]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Cristiano Ronaldo]] (3)'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|37,66 %
+|-
+|{{2e}}||{{ARG-d}} [[Lionel Messi]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|15,76 %
+|-
+|{{3e}}||{{FRG-d}} [[Manuel Neuer]]||gardien||{{GER-d}} [[Bayern Munich]]||align="center"|15,72 %
+|-
+!rowspan="4"|[[FIFA Ballon d'or 2015|2015]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (5)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|41,33 %
+|-
+|{{2e}}||{{POR-d}} [[Cristiano Ronaldo]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|27,76 %
+|-
+|{{3e}}||{{BRA-d}} [[Neymar]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|7,86 %
+|-
+!colspan="6"|Ballon d'or
+|-
+!rowspan="4"|[[Ballon d'or 2016|2016]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Cristiano Ronaldo]] (4)'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|47,85 %
+|-
+|{{2e}}||{{ARG-d}} [[Lionel Messi]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|20,30 %
+|-
+|{{3e}}||{{FRA-d}} [[Antoine Griezmann]]||attaquant||{{ESP-d}} [[Club Atlético de Madrid|Atlético de Madrid]]||align="center"|12,72 %
+|-
+!rowspan="4"|[[Ballon d'or 2017|2017]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{POR-d}} '''[[Cristiano Ronaldo]] (5)'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|33,76 %
+|-
+|{{2e}}||{{ARG-d}} [[Lionel Messi]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|23,91 %
+|-
+|{{3e}}||{{BRA-d}} [[Neymar]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] et {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]||align="center"|12,88 %
+|-
+!rowspan="4"|[[Ballon d'or 2018|2018]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{CRO-d}} '''[[Luka Modrić]]'''||milieu||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|26,14 %
+|-
+|{{2e}}||{{POR-d}} [[Cristiano Ronaldo]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] et {{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|16,52 %
+|-
+|{{3e}}||{{FRA-d}} [[Antoine Griezmann]]||attaquant||{{ESP-d}} [[Club Atlético de Madrid|Atlético de Madrid]]||align="center"|14,37 %
+|-
+!rowspan="4"|[[Ballon d'or 2019|2019]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (6)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|24,36 %
+|-
+|{{2e}}||{{NED-d}} [[Virgil van Dijk]]||défenseur||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||align="center"|24,11 %
+|-
+|{{3e}}||{{POR-d}} [[Cristiano Ronaldo]]||attaquant||{{ITA-d}} [[Juventus Football Club|Juventus]]||align="center"|16,90 %
+|-
+!{{gris|2020}}
+|bgcolor=#DFDFDF align="center" colspan="5"|<small>''Non attribué'' (faute de conditions équitables suffisantes en raison de la [[pandémie de Covid-19]])</small><ref>{{Lien web|auteur=Pascal Ferré|titre=Il n'y aura pas de Ballon d'Or France Football en 2020|url=https://www.francefootball.fr/news/Il-n-y-aura-pas-de-ballon-d-or-france-football-en-2020/1153942|site=[[France Football]]|date=2020-07-20|consulté le=2020-07-20}}.</ref>{{,}}<ref>{{Lien web|titre=Le Ballon d'Or France Football ne sera pas décerné cette année|url=https://www.lequipe.fr/Football/Actualites/Le-ballon-d-or-france-football-ne-sera-pas-decerne-cette-annee/1154046|site=[[L'Équipe]]|date=2020-07-20|consulté le=2020-07-20}}.</ref>
+|-
+!rowspan="4"|[[Ballon d'or 2021|2021]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (7)'''||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] et {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]||align="center"|22,54 %
+|-
+|{{2e}}||{{POL-d}} [[Robert Lewandowski]]||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|21,32 %
+|-
+|{{3e}}||{{ITA-d}} [[Jorginho (football, 1991)|Jorginho]]||milieu||{{ENG-d}} [[Chelsea Football Club|Chelsea FC]]||align="center"|16,91 %
+|-
+!rowspan="4"|[[Ballon d'or 2022|2022]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Karim Benzema]]'''||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|36,90 %
+|-
+|{{2e}}||{{SEN-d}} [[Sadio Mané]]||attaquant||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]] et {{GER-d}} [[Bayern Munich]]||align="center"|12,97 %
+|-
+|{{3e}}||{{BEL-d}} [[Kevin De Bruyne]]||milieu||{{ENG-d}} [[Manchester City Football Club|Manchester City]]||align="center"|11,76 %
+|-
+!rowspan="4"|[[Ballon d'or 2023|2023]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ARG-d}} '''[[Lionel Messi]] (8)'''||attaquant||{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] et {{USA-d}} [[Club Internacional de Fútbol Miami|Inter Miami CF]]{{note|Bien que le règlement du Ballon d'or stipule que seule la saison 2022-2023 est prise en compte, la majorité des sources indiquent l'Inter Miami (en plus du PSG) comme club de Messi, lauréat 2023.}}||align="center"|31,39 %
+|-
+|{{2e}}||{{NOR-d}} [[Erling Haaland]]||attaquant||{{ENG-d}} [[Manchester City Football Club|Manchester City]]||align="center"|24,25 %
+|-
+|{{3e}}||{{FRA-d}} [[Kylian Mbappé]]||attaquant||{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]||align="center"|18,34 %
+|-
+!rowspan="4"|[[Ballon d'or 2024|2024]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ESP-d}} '''[[Rodri (football, 1996)|Rodri]]'''||milieu||{{ENG-d}} [[Manchester City Football Club|Manchester City]]||align="center"|17,64 %
+|-
+|{{2e}}||{{BRA-d}} [[Vinícius Júnior]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|17,02 %
+|-
+|{{3e}}||{{ENG-d}} [[Jude Bellingham]]||milieu||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|13,82 %
+|-
+!rowspan="4"|[[Ballon d'or 2025|2025]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{FRA-d}} '''[[Ousmane Dembélé]]'''||attaquant||{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]||align="center"|20,60 %
+|-
+|{{2e}}||{{ESP-d}} [[Lamine Yamal]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|15,81 %
+|-
+|{{3e}}||{{POR-d}} [[Vitinha (football, 13-02-2000)|Vitinha]]||milieu||{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]||align="center"|10,49 %
+|-
+!rowspan="4"|[[Ballon d'or 2026|2026]]
+|-style="background:{{fc|or}}"
+|{{1er}}||{{ENG-d}} '''[[Harry Kane]]'''||attaquant||{{GER-d}} [[Bayern Munich]]||align="center"|15,75 %
+|-
+|{{2e}}||{{FRA-d}} [[Kylian Mbappé]]||attaquant||{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]||align="center"|15,33 %
+|-
+|{{3e}}||{{ESP-d}} [[Lamine Yamal]]||attaquant||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||align="center"|13,15 %
+|}
+
