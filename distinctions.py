@@ -53,6 +53,10 @@ DISTINCTIONS = {
     "soulier-or": {"nom": "Soulier d'or européen", "titre": "Soulier d'or européen", "groupe": "Mondial", "joueur": 1, "club": 2, "valeur": 3,
                    "unite": "buts", "saison": True, "tables": [0, 1], "info": "meilleur buteur des championnats européens (barème de l'ESM)"},
     "uefa": {"nom": "Joueur de l'année UEFA", "titre": "Joueur de l'année de l'UEFA", "groupe": "Continents", "podium": [(1, 2), (3, 4), (5, 6)]},
+    "asie": {"nom": "Joueur asiatique de l'année (AFC)", "titre": "Asian Footballer of the Year", "langue": "en", "groupe": "Continents",
+             "classements_seuls": True},
+    "amsud": {"nom": "Joueur sud-américain de l'année", "titre": "South American Footballer of the Year", "langue": "en", "groupe": "Continents",
+              "classements_seuls": True, "info": "El Mundo (1971-1985) puis El País (depuis 1986)"},
     "caf": {"nom": "Joueur africain de l'année (CAF)", "titre": "Joueur africain de l'année", "groupe": "Continents", "joueur": 1, "club": 3, "selection": 2},
     "unfp-joueur": {"nom": "Meilleur joueur de Ligue 1 (UNFP)", "titre": "Trophées UNFP du football", "groupe": "France", "joueur": 1,
                     "apres": "Meilleurs joueur, espoir, gardien et entraîneur"},
@@ -499,8 +503,51 @@ def _ecrire(chemin: str, obj: Any) -> bool:
     return True
 
 
+def relier_classements(editions: List[Dict[str, Any]], cache_qids: Dict[str, Optional[str]], cles: Dict[str, str]) -> int:
+    """Lignes de classement (et lauréats ajoutés d'après une autre langue) -> élément Wikidata de l'article cité DANS LA LANGUE DE LA SOURCE
+    (`cache_qids` {« langue:titre »: QID | None}) -> fiche (`cles`)."""
+    n = 0
+    for ed in editions:
+        lang = (ed.get("classement_source") or {}).get("langue") or "fr"
+        for l in (ed.get("classement") or []) + [x for x in ed.get("laureats", []) if x.get("source_rang")]:
+            q = cache_qids.get((l.get("source_rang") or lang) + ":" + l.get("titre", "")) if l.get("titre") else None
+            if q:
+                l["qid"] = q
+                if q in cles:
+                    l["cle"] = cles[q]
+                    n += 1
+    return n
+
+
+def qids_manquants(editions: List[Dict[str, Any]], cache_qids: Dict[str, Optional[str]], fin: float, qids_lang=None) -> int:
+    """Complète `cache_qids` pour les titres cités par les classements (lots de 50, arrêt au premier lot illisible ou au budget)."""
+    import time as _t
+    import encyclo_ligues
+    qids_lang = qids_lang or encyclo_ligues.qids_articles
+    besoin: Dict[str, set] = {}
+    for ed in editions:
+        lang = (ed.get("classement_source") or {}).get("langue") or "fr"
+        for l in (ed.get("classement") or []) + [x for x in ed.get("laureats", []) if x.get("source_rang")]:
+            lg = l.get("source_rang") or lang
+            if l.get("titre") and (lg + ":" + l["titre"]) not in cache_qids:
+                besoin.setdefault(lg, set()).add(l["titre"])
+    n = 0
+    for lg, titres in besoin.items():
+        t = sorted(titres)
+        for k in range(0, len(t), 50):
+            if _t.time() >= fin:
+                return n
+            rep = qids_lang(lg, t[k:k + 50])
+            if rep is None:
+                return n
+            for x in t[k:k + 50]:
+                cache_qids[lg + ":" + x] = rep.get(x)
+                n += 1
+    return n
+
+
 def construire(donnees: str, coupes: Optional[str] = None, forcer: bool = False, maintenant: Optional[datetime] = None,
-               lire=None, qids_de=None) -> Dict[str, int]:
+               lire=None, qids_de=None, lire_page=None, qids_lang=None, budget_s: float = 360) -> Dict[str, int]:
     import encyclo_ligues
     import fil_joueurs
     import niveaux_coupes
@@ -511,18 +558,69 @@ def construire(donnees: str, coupes: Optional[str] = None, forcer: bool = False,
     base = os.path.join(donnees, DOSSIER)
     cles = qid_vers_cle(donnees)
     pages: Dict[str, Optional[str]] = {}
-    n = {"relues": 0, "ecrites": 0, "lauréats": 0, "relies": 0}
+    import time as _t
+    import classements_distinctions as CD
+    fin = _t.time() + budget_s
+    jour = maintenant.strftime("%Y-%m-%d")
+    f_pages, f_qids = os.path.join(base, "cache", "pages.json"), os.path.join(base, "cache", "qids.json")
+    cache_pages = _lire(f_pages) or {}
+    cache_qids = _lire(f_qids) or {}
+    textes: Dict[str, Optional[str]] = {}
+    lire_page = lire_page or CD.lire_page
+    n = {"relues": 0, "ecrites": 0, "lauréats": 0, "relies": 0, "classements": 0, "completes": 0, "pages": 0}
+
+    def classer(cle: str, eds: List[Dict[str, Any]]) -> None:
+        """Classements complets (toutes langues) + éléments Wikidata de leurs lignes ; jamais bloquant."""
+        try:
+            st = CD.completer(cle, eds, cache_pages, jour, fin, lire=lire_page, textes=textes)
+            qids_manquants(eds, cache_qids, fin, qids_lang)
+            n["relies"] += relier_classements(eds, cache_qids, cles)
+            for k in ("classements", "completes", "pages"):
+                n[k] += st.get(k, 0)
+        except Exception as e:   # pragma: no cover
+            print(f"[WARN] classements {cle} : {e}")
+
     for cle, cfg in DISTINCTIONS.items():
         chemin = os.path.join(base, cle + ".json")
         prec = _lire(chemin) or {}
+        if cfg.get("classements_seuls"):
+            try:
+                cands = CD.candidats(cle, [], cache_pages, jour, fin, lire=lire_page, textes=textes, stats=n)
+                eds = CD.editions_depuis(cands)
+            except Exception as e:   # pragma: no cover
+                print(f"[WARN] distinction {cle} : {e}")
+                eds = []
+            if not eds or (prec.get("editions") and len(eds) < 0.8 * len(prec["editions"])):
+                if not prec.get("editions"):
+                    print(f"[WARN] distinction {cle} : aucune édition lue")
+                continue
+            qids_manquants(eds, cache_qids, fin, qids_lang)
+            for ed in eds:
+                for l in ed["laureats"]:
+                    l["source_rang"] = ed["classement_source"]["langue"]
+            n["relies"] += relier_classements(eds, cache_qids, cles)
+            for ed in eds:
+                for l in ed["laureats"]:
+                    l.pop("source_rang", None)
+            src0 = eds[0]["classement_source"]
+            doc = {"id": cle, "nom": cfg["nom"], "groupe": cfg["groupe"], "regle": REGLE, "source": "Wikipédia (anglais)", "page": cfg["titre"],
+                   "url": "https://en.wikipedia.org/wiki/" + cfg["titre"].replace(" ", "_"), "licence": "CC BY-SA 4.0", "maj": horo, "editions": eds}
+            if cfg.get("info"):
+                doc["info"] = cfg["info"]
+            if _ecrire(chemin, doc):
+                n["ecrites"] += 1
+            n["relues"] += 1
+            continue
         try:
             age = (maintenant - datetime.fromisoformat(str(prec.get("maj", "")).replace("Z", "+00:00"))).days if prec.get("maj") else 999
         except ValueError:
             age = 999
         if not forcer and age < RELIRE_JOURS and prec.get("editions") and prec.get("regle") == REGLE:
             eds = prec["editions"]
-            n["relies"] += relier(eds, {l["titre"]: l["qid"] for e in eds for l in e.get("laureats", []) if l.get("qid")}, cles)
-            _ecrire(chemin, prec)
+            n["relies"] += relier(eds, {l["titre"]: l["qid"] for e in eds for l in e.get("laureats", []) if l.get("qid") and not l.get("source_rang")}, cles)
+            classer(cle, eds)
+            if _ecrire(chemin, prec):
+                n["ecrites"] += 1
             continue
         if cfg["titre"] not in pages:
             pages[cfg["titre"]] = lire(cfg["titre"])
@@ -540,6 +638,13 @@ def construire(donnees: str, coupes: Optional[str] = None, forcer: bool = False,
             print(f"[WARN] distinction {cle} : éléments Wikidata illisibles, fichier précédent gardé")
             continue
         n["relies"] += relier(eds, qids, cles)
+        # classements déjà lus (fichier précédent) gardés pour les éditions passées, puis complétés
+        anciens = {(e.get("saison") or e["annee"]): e for e in prec.get("editions") or []}
+        for e in eds:
+            a = anciens.get(e.get("saison") or e["annee"])
+            if a and a.get("classement") and not e.get("classement"):
+                e["classement"], e["classement_source"] = a["classement"], a["classement_source"]
+        classer(cle, eds)
         n["relues"] += 1
         n["lauréats"] += nb
         doc = {"id": cle, "nom": cfg["nom"], "groupe": cfg["groupe"], "regle": REGLE, "source": "Wikipédia", "page": cfg["titre"],
@@ -559,9 +664,13 @@ def construire(donnees: str, coupes: Optional[str] = None, forcer: bool = False,
         liste.append({"id": cle, "nom": d["nom"], "groupe": d.get("groupe"), "editions": len(d["editions"]),
                       "derniere": {"annee": der["annee"], "nom": der["laureats"][0]["nom"], "d": der["laureats"][0].get("d")} if der else None})
         for e in d["editions"]:
-            for l in e.get("laureats", []):
-                if l.get("qid"):
+            vus = set()
+            for l in e.get("laureats", []) + (e.get("classement") or []):
+                if l.get("qid") and l["qid"] not in vus:
+                    vus.add(l["qid"])
                     par_qid.setdefault(l["qid"], []).append([cle, e.get("saison") or e["annee"], l["rang"]])
+    _ecrire(f_pages, cache_pages)
+    _ecrire(f_qids, cache_qids)
     index = fil_joueurs.charger_index(donnees)
     sc = soulier_calcule(donnees, coupes, index, horo)
     if sc and sc["lignes"]:
@@ -571,6 +680,7 @@ def construire(donnees: str, coupes: Optional[str] = None, forcer: bool = False,
                                                   "par_cle": {c: par_qid[q] for q, c in cles.items() if q in par_qid},
                                                   "soulier": bool(sc and sc["lignes"])})
     print(f"[DISTINCTIONS] {len(liste)} distinction(s), {n['relues']} relue(s), {n['lauréats']} lauréat(s) lus, {n['relies']} relié(s) à une fiche ; "
+          f"{n['classements']} classement(s) complet(s), {n['completes']} place(s) d'honneur ajoutée(s), {n['pages']} page(s) lue(s) ; "
           f"Soulier d'or calculé : {len((sc or {}).get('lignes') or [])} ligne(s)")
     return n
 

@@ -1,0 +1,579 @@
+{{Infobox Compétition sportive
+ | charte             = football
+ | image              = Lionel-Messi-Argentina-2022-FIFA-World-Cup sharpness.jpg
+ | upright            = 
+ | légende            = Lionel Messi  le lauréat du Ballon d'or masculin 2023.
+ | upright2           = 140
+ | sport              = [[Football]]
+ | organisateur       = ''[[France Football]]''
+ | réalisation        = 
+ | nombre d'éditions  = {{homme}} {{67e}} <br> {{femme}} {{5e}}
+ | catégorie          = Trophée mondial
+ | lieu               = [[Théâtre du Châtelet]], [[Paris]]<br>{{France}}
+ | date               = {{date|30 octobre 2023|en football}}
+ | vainqueur          = {{homme}} {{ARG-d}} [[Lionel Messi ]] (8)<br/>{{femme}} {{ESP-d}} [[Aitana Bonmatí]] (1)
+ | deuxième           = {{homme}} {{NOR-d}} [[Erling Haaland]] {{-}}{{femme}} {{AUS-d}} [[Sam Kerr]]
+ | troisième          = {{homme}} {{FRA-d}} [[Kylian Mbappé]]{{-}}{{femme}} {{ESP-d}} [[Salma Paralluelo]]
+ | site web           = [https://francefootball.fr/ballon-d-or/ Francefootball.fr]
+ | précédent lien     = Ballon d'or 2022
+ | suivant lien       = Ballon d'or 2024
+ | article principal  = Ballon d'or
+ | nom                = 
+}}
+Le '''Ballon d'or 2023''' est une cérémonie décernant un ensemble de trophées récompensant les meilleurs [[footballeur]]s de la saison [[2022 en football|2022]]-[[2023 en football|2023]] pour le jury international réuni par ''[[France Football]]''.
+
+Il s'agit de la {{67e|édition}} du [[Ballon d'or]] pour les hommes, la {{5e|pour}} les femmes.
+
+Les nommés sont connus le {{date-|6 septembre 2023}}, et les lauréats le {{date-|30 octobre 2023}}.
+
+== Ballon d'or masculin ==
+===Classement===
+Les trente nommés pour le Ballon d'or 2023, sont connus le {{date|6 septembre 2023}}<ref>{{Lien web |langue=fr |titre=Ballon d'Or 2023 : la liste complète des nommés |url=https://www.lequipe.fr/France-Football/Actualites/Ballon-d-or-2023-la-liste-complete-des-nommes/1418228 |site=[[L'Équipe]] |consulté le=2023-09-07}}.</ref>.
+{| class="wikitable alternance sortable" 
+|+Classement du Ballon d'or masculin 2023<ref>{{Lien web|auteur1=Guillaume Maillard-Pacini|auteur2=Paul Citron|url=https://www.eurosport.fr/football/ballon-d-or/2023/le-ballon-d-or-2023-en-direct-le-classement-complet-les-laureats-les-reactions_sto9861735/story.shtml|titre=Le Ballon d'or 2023 en direct : le classement complet, les lauréats, les réactions|éditeur=[[Eurosport]]|date=30 octobre 2023}}</ref>
+!scope=col| Rang
+!scope=col| Joueur
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Poste
+!scope=col| Points
+!scope=col| {{abr|%|Pourcentage de points}}
+|- style="background-color: #FFF68F; font-weight: bold;"
+! scope=row | 1
+| {{TriNom|Lionel|Messi}} || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] <br>{{USA-d}} [[Club Internacional de Fútbol Miami|Inter Miami CF]]{{note|Bien que le règlement du Ballon d'or stipule que seule la saison 2022-2023 est prise en compte, la majorité des sources indiquent l'Inter Miami (en plus du PSG) comme club de Messi, lauréat 2023.}} || {{ARG football}} || [[Attaquant (football)|Attaquant]] || align=center | 462 || align=center | {{unité|31,39|%}} 
+|-
+! scope=row | 2
+| {{TriNom|Erling|Haaland}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{NOR football}} || [[Attaquant (football)|Attaquant]] || align=center | 357 || align=center | {{unité|24,25|%}} 
+|-
+! scope=row | 3
+| {{TriNom|Kylian|Mbappé}} || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || {{FRA football}} || [[Attaquant (football)|Attaquant]] || align=center | 270 || align=center | {{unité|18,34|%}} 
+|-
+! scope=row | 4
+| {{TriNom|Kevin|De Bruyne}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{BEL football}} || [[Milieu de terrain]] || align=center | 100 || align=center | {{unité|6,79|%}} 
+|-
+! scope=row | 5
+| {{TriNom||Rodri|Rodri (football, 1996)}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{ESP football}} || [[Milieu de terrain]] || align=center | 57 || align=center | {{unité|3,87|%}} 
+|-
+! scope=row | 6
+| {{TriNom||Vinícius Júnior}} || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{BRA football}} || [[Attaquant (football)|Attaquant]] || align=center | 49 || align=center | {{unité|3,33|%}} 
+|-
+! scope=row | 7
+| {{TriNom|Julián|Álvarez}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{ARG football}} || [[Attaquant (football)|Attaquant]] || align=center | 28 || align=center | {{unité|1,90|%}} 
+|-
+! scope=row | 8
+|{{TriNom|Victor|Osimhen}} || {{ITA-d}} [[Società Sportiva Calcio Napoli|SSC Naples]] || {{NGA football}} || [[Attaquant (football)|Attaquant]] || align=center | 24 || align=center | {{unité|1,63|%}} 
+|-
+! scope=row | 9
+|{{TriNom|Bernardo|Silva}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{POR football}} || [[Milieu de terrain]] || align=center | 20 || align=center | {{unité|1,36|%}} 
+|-
+! scope=row | 10
+|{{TriNom|Luka|Modrić}} || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{CRO football}} || [[Milieu de terrain]] || align=center | 19 || align=center | {{unité|1,29|%}} 
+|-
+! scope=row | 11
+|{{TriNom|Mohamed|Salah}}||{{ENG-d}} [[Liverpool Football Club|Liverpool FC]]||{{EGY football}}||[[Attaquant (football)|Attaquant]] || align=center | 13 || align=center | {{unité|0,88|%}} 
+|-
+! scope=row | 12
+|{{TriNom|Robert|Lewandowski}}||{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]||{{POL football}} ||[[Attaquant (football)|Attaquant]] || align=center | 12 || align=center | {{unité|0,82|%}} 
+|-
+! scope=row | 13
+| {{TriNom|Yassine|Bounou}} || {{ESP-d}} [[Sevilla Fútbol Club|Séville FC]] <br>{{SAU-d}} [[Al-Hilal Football Club|Al-Hilal FC]] || {{MAR football}} || [[Gardien de but (football)|Gardien de but]] || align=center | 10 || align=center | {{unité|0,68|%}} 
+|-
+! scope=row | 14
+| {{TriNom|İlkay|Gündoğan}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] <br>{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{GER football}} || [[Milieu de terrain]] || align=center | 8 || align=center | {{unité|0,54|%}} 
+|-
+! scope=row | 15
+| {{TriNom|Emiliano|Martínez}} || {{ENG-d}} [[Aston Villa Football Club|Aston Villa]] || {{ARG football}} || [[Gardien de but (football)|Gardien de but]] || align=center | 7 || align=center | {{unité|0,48|%}} 
+|-
+! scope=row | 16
+| {{TriNom|Karim|Benzema}} || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] <br>{{KSA-d}} [[Al-Ittihad Club|Ittihad Club]] || {{FRA football}} || [[Attaquant (football)|Attaquant]] || align=center | 6 || align=center | {{unité|0,41|%}} 
+|-
+! scope=row | 17
+| {{TriNom|Khvicha|Kvaratskhelia}} || {{ITA-d}} [[Società Sportiva Calcio Napoli|SSC Naples]] || {{GEO football}} || [[Attaquant (football)|Attaquant]] || align=center | 6 || align=center | {{unité|0,41|%}} 
+|-
+! scope=row | 18
+| {{TriNom|Jude|Bellingham}} || {{GER-d}} [[Borussia Dortmund]] <br>{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{ENG football}} || [[Milieu de terrain]] || align=center | 5 || align=center | {{unité|0,34|%}} 
+|-
+! scope=row | 19
+| {{TriNom|Harry|Kane}} || {{ENG-d}} [[Tottenham Hotspur Football Club|Tottenham Hotspur]] <br>{{GER-d}} [[Bayern Munich]] || {{ENG football}} || [[Attaquant (football)|Attaquant]] || align=center | 4 || align=center | {{unité|0,27|%}} 
+|-
+! scope=row | 20
+| {{TriNom|Lautaro|Martínez}} || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]] || {{ARG football}} || [[Attaquant (football)|Attaquant]] || align=center | 4 || align=center | {{unité|0,27|%}} 
+|-
+! scope=row | 21
+| {{TriNom|Antoine|Griezmann}} || {{ESP-d}} [[Club Atlético de Madrid|Atlético de Madrid]] || {{FRA football}} || [[Attaquant (football)|Attaquant]] || align=center | 4 || align=center | {{unité|0,27|%}} 
+|-
+! scope=row | 22
+| {{TriNom|Kim|Min-jae|Kim Min-jae (football)}} || {{ITA-d}} [[Società Sportiva Calcio Napoli|SSC Naples]] <br> {{GER-d}} [[Bayern Munich]] || {{KOR football}} || [[Défenseur (football)|Défenseur]] || align=center | 3 || align=center | {{unité|0,20|%}} 
+|-
+! scope=row | 23
+| {{TriNom|André|Onana}} || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]] <br> {{ENG-d}} [[Manchester United Football Club|Manchester United]] || {{CMR football}} || [[Gardien de but (football)|Gardien de but]] || align=center | 2 || align=center | {{unité|0,14|%}} 
+|-
+! scope=row | 24
+| {{TriNom|Bukayo|Saka}} || {{ENG-d}} [[Arsenal Football Club|Arsenal FC]] || {{ENG football}} || [[Attaquant (football)|Attaquant]] || align=center | 1 || align=center | {{unité|0,07|%}} 
+|-
+! scope=row | 25
+| {{TriNom|Joško|Gvardiol}} || {{GER-d}} [[RB Leipzig]] <br>{{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{CRO football}} || [[Défenseur (football)|Défenseur]] || align=center | 1 || align=center | {{unité|0,07|%}} 
+|-
+! scope=row | 26
+| {{TriNom|Jamal|Musiala}} || {{GER-d}} [[Bayern Munich]] || {{GER football}} || [[Milieu de terrain]] || align=center | 0 || align=center | {{unité|0|%}} 
+|-
+! scope=row | 27
+| {{TriNom|Nicolò|Barella}} || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]] || {{ITA football}} || [[Milieu de terrain]] || align=center | 0 || align=center | {{unité|0|%}} 
+|-
+! scope="row"  rowspan=2 | 28
+| {{TriNom|Randal|Kolo Muani}} || {{GER-d}} [[Eintracht Francfort]] <br>{{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || {{FRA football}} || [[Attaquant (football)|Attaquant]] || align=center | 0 || align=center | {{unité|0|%}} 
+|-
+| {{TriNom|Martin|Ødegaard}} || {{ENG-d}} [[Arsenal Football Club|Arsenal FC]] || {{NOR football}} || [[Milieu de terrain]] || align=center | 0 || align=center | {{unité|0|%}} 
+|-
+! scope=row | 30
+| {{TriNom|Rúben|Dias}} || {{ENG-d}} [[Manchester City Football Club |Manchester City]] || {{POR football}} || [[Défenseur (football)|Défenseur]] || align=center | 0 || align=center | {{unité|0|%}}   
+|}
+
+
+===Détail des votes===
+Pour établir le classement, à partir de la liste des 30 joueurs finalistes, chaque juré en désigne 5 qu'il considère comme les plus méritants et leur attribue des points : 6, 4, 3, 2 et 1.
+
+92 journalistes de 92 pays étaient appelés à voter. Tous se sont exprimés. 
+
+Les premières places de chaque votant se distribuent ainsi : 65 pour [[Lionel Messi]], 21 pour [[Erling Haaland]], 5 pour [[Kylian Mbappé]] et 1 pour [[Bernardo Silva]].
+
+Les journalistes de 7 pays ont le même Top 5 que celui du classement final : 2 dans l'ordre ([[Costa Rica]] et [[Viêt Nam]]) et 5 dans le désordre ([[Chine]], [[Irlande (pays)|Irlande]], [[Kirghizistan]], [[Roumanie]] et [[Slovaquie]]). Le journaliste argentin attribue des points à 4 de ses compatriotes : Messi, [[Julián Álvarez]], [[Emiliano Martínez]] et [[Lautaro Martínez]].
+
+'''''Nota''''' : bien que se trouvant dans la liste des 30 joueurs retenus par [[France Football]], ceux n'ayant reçu aucun point ne figurent pas dans le tableau récapitulatif ci-dessous.
+
+{| class="wikitable alternance sortable collapsible collapsed" style="text-align:center; font-size:80%"
+|+
+|-
+!scope=col colspan="26" width="1500" style="text-align: center;" | Détail des votes par pays<ref>{{Lien web |titre=Récapitulatif des votes pour le Ballon d'or 2023 |url=https://megasportsmedia.com/recapitulatif-des-votes-pour-le-ballon-dor-2023/ |site=megasportsmedia.com |date=4 novembre 2023 |consulté le=5 novembre 2023}}</ref>
+|-
+!scope=col| Pays votant
+!scope=col| [[Lionel Messi|Messi]]
+!scope=col| [[Erling Haaland|Haald]]
+!scope=col| [[Kylian Mbappé|Mbppé]]
+!scope=col| [[Kevin De Bruyne|DeBru]]
+!scope=col| [[Rodri (football, 1996)|Rodri]]
+!scope=col| [[Vinícius Júnior|Viní]]
+!scope=col| [[Julián Álvarez|Alvar]]
+!scope=col| [[Victor Osimhen|Osim]]
+!scope=col| [[Bernardo Silva|Silva]]
+!scope=col| [[Luka Modrić|Modrić]]
+!scope=col| [[Mohamed Salah|Salah]]
+!scope=col| [[Robert Lewandowski|Lewan]]
+!scope=col| [[Yassine Bounou|Boun]]
+!scope=col| [[İlkay Gündoğan|Gündo]]
+!scope=col| [[Emiliano Martínez|E. Mar]]
+!scope=col| [[Karim Benzema|KB9]]
+!scope=col| [[Khvicha Kvaratskhelia|Kvara]]
+!scope=col| [[Jude Bellingham|Belli]]
+!scope=col| [[Harry Kane|Kane]]
+!scope=col| [[Lautaro Martínez|L. Mar]]
+!scope=col| [[Antoine Griezmann|Griez]]
+!scope=col| [[Kim Min-jae (football)|Kim]]
+!scope=col| [[André Onana|Onana]]
+!scope=col| [[Bukayo Saka|Saka]]
+!scope=col| [[Joško Gvardiol|Gvard]]
+|-
+|style="text-align:left;"| {{Afrique du Sud}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Albanie}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 1 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Algérie}} || 4 ||style="background:#ffffcc;"| 6 ||  || 2 ||  ||  ||  ||  || 3 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Allemagne}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Angleterre}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Arabie saoudite}} ||style="background:#ffffcc;"| 6 || 4 || 1 ||  ||  || 3 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Argentine}} ||style="background:#ffffcc;"| 6 ||  || 3 ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Arménie}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Australie}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Autriche}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Bahreïn}} || 3 ||style="background:#ffffcc;"| 6 || 4 ||  ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Belgique}} ||style="background:#ffffcc;"| 6 || 4 || 2 || 3 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Bénin}} || 4 ||style="background:#ffffcc;"| 6 || 3 || 2 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Biélorussie}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Bolivie}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Bosnie-Herzégovine}} ||style="background:#ffffcc;"| 6 || 4 ||  || 3 || 1 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Brésil}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 1 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Bulgarie}} || 4 || 2 ||style="background:#ffffcc;"| 6 || 1 ||  ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Cameroun}} ||  ||  ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  || 
+|-
+|style="text-align:left;"| {{Canada}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Cap-Vert}} ||  ||style="background:#ffffcc;"| 6 || 3 ||  || 4 || 1 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Chili}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  || 1 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Chine}} ||style="background:#ffffcc;"| 6 || 4 || 1 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Colombie}} ||style="background:#ffffcc;"| 6 || 1 || 4 ||  ||  || 3 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Corée du Sud}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  || 
+|-
+|style="text-align:left;"| {{Costa Rica}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Côte d'Ivoire}} || 1 ||  ||style="background:#ffffcc;"| 6 ||  || 3 ||  || 2 || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Croatie}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  ||  || 2 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Danemark}} || 3 ||style="background:#ffffcc;"| 6 ||  || 4 ||  ||  ||  || 2 ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Écosse}} ||style="background:#ffffcc;"| 6 || 2 || 4 ||  ||  || 1 ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Égypte}} ||style="background:#ffffcc;"| 6 || 4 || 2 || 1 ||  ||  ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Émirats arabes unis}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  ||  ||  || 1 ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Équateur}} || 4 || 3 ||style="background:#ffffcc;"| 6 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Espagne}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{États-Unis}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Finlande}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  || 
+|-
+|style="text-align:left;"| {{France}} || 3 ||style="background:#ffffcc;"| 6 || 4 || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Gabon}} || 4 ||style="background:#ffffcc;"| 6 || 1 ||  || 3 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Géorgie}} ||style="background:#ffffcc;"| 6 ||  || 4 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Ghana}} || 4 ||style="background:#ffffcc;"| 6 || 3 || 2 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Grèce}} || 4 ||style="background:#ffffcc;"| 6 || 2 || 3 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Guinée}} ||  ||style="background:#ffffcc;"| 6 || 3 ||  ||  || 2 || 4 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Guinée équatoriale}} ||style="background:#ffffcc;"| 6 || 3 ||  || 4 ||  ||  ||  || 2 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Honduras}} ||style="background:#ffffcc;"| 6 || 1 || 2 ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 4 ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Hongrie}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  || 1 ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Inde}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1
+|-
+|style="text-align:left;"| {{Irak}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Iran}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Irlande}} ||style="background:#ffffcc;"| 6 || 4 || 1 || 2 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{NIR-d}} [[Irlande du Nord]] ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Islande}} || 4 ||style="background:#ffffcc;"| 6 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Israël}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Italie}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Jamaïque}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  || 2 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Japon}} || 3 ||style="background:#ffffcc;"| 6 || 4 ||  ||  ||  ||  ||  ||  || 1 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Jordanie}} ||  ||style="background:#ffffcc;"| 6 || 4 ||  ||  || 2 ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Kirghizistan}} || 3 ||style="background:#ffffcc;"| 6 || 4 || 2 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Liban}} ||style="background:#ffffcc;"| 6 || 3 ||  ||  || 4 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Luxembourg}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Macédoine du Nord}} || 4 ||style="background:#ffffcc;"| 6 || 3 || 2 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Maroc}} ||style="background:#ffffcc;"| 6 || 1 || 3 || 4 ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Mexique}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Monténégro}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Nigeria}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Norvège}} || 4 ||style="background:#ffffcc;"| 6 ||  || 2 || 1 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Oman}} ||style="background:#ffffcc;"| 6 || 3 || 4 || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Ouganda}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Palestine}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Panama}} ||style="background:#ffffcc;"| 6 || 4 ||  || 3 ||  ||  ||  ||  ||  || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Paraguay}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Pays de Galles}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Pays-Bas}} || 2 ||style="background:#ffffcc;"| 6 || 4 || 1 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Pérou}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 1 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Pologne}} ||style="background:#ffffcc;"| 6 || 2 || 4 ||  ||  || 3 ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Portugal}} || 3 || 2 || 1 ||  ||  || 4 ||  ||  ||style="background:#ffffcc;"| 6 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Qatar}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  || 1 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Roumanie}} ||style="background:#ffffcc;"| 6 || 4 || 1 || 2 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Russie}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Salvador}} ||  ||style="background:#ffffcc;"| 6 || 4 || 2 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 3 ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Sénégal}} || 3 ||style="background:#ffffcc;"| 6 || 4 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Slovaquie}} || 4 ||style="background:#ffffcc;"| 6 || 2 || 3 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Slovénie}} ||style="background:#ffffcc;"| 6 || 2 || 4 || 3 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Suède}} ||style="background:#ffffcc;"| 6 || 3 || 2 ||  || 4 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Suisse}} ||  ||style="background:#ffffcc;"| 6 ||  ||  ||  || 4 ||  ||  || 2 ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 || 
+|-
+|style="text-align:left;"| {{Tchéquie}} || 4 || 3 ||style="background:#ffffcc;"| 6 ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Tunisie}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  ||  ||  || 1 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Turquie}} ||style="background:#ffffcc;"| 6 || 3 || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Ukraine}} ||style="background:#ffffcc;"| 6 || 3 || 2 ||  || 4 ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Uruguay}} ||style="background:#ffffcc;"| 6 || 3 || 4 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Venezuela}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Viêt Nam}} ||style="background:#ffffcc;"| 6 || 4 || 3 || 2 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|style="text-align:left;"| {{Zambie}} ||style="background:#ffffcc;"| 6 || 4 || 3 ||  ||  ||  ||  || 2 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|-class="sortbottom" style="font-weight: bold;"
+|style="text-align:left;"| TOTAL || 462	|| 357 || 270 || 100 ||	57 || 49 ||	28 || 24 ||	20 || 19 || 13 || 12 || 10 || 8 || 7 || 6 || 6 || 5 || 4 || 4 || 4 || 3 || 2 || 1 || 1
+|}
+
+== Ballon d'or féminin ==
+Les trente nommées sont connues le {{date-|6 septembre 2023}}<ref>{{Lien web|auteur=Romain Rigaux|url=https://news.maxifoot.fr/ballon-d-or-f/les-30-joueuses-finalistes-foot-397262.htm|titre=Ballon d'Or (f) : les 30 joueuses finalistes !|éditeur=[[Maxifoot]]|date=6 septembre 2023}}</ref>.
+
+{| class="wikitable alternance sortable" 
+|+Classement du Ballon d'or féminin 2023<ref>{{Lien web|auteur=Syanie Dalmat|url=https://www.lequipe.fr/Football/Actualites/Bonmati-remporte-le-ballon-d-or-feminin-2023-retrouvez-le-classement-complet/1428914|titre=Bonmati remporte le Ballon d'or féminin 2023, retrouvez le classement complet|site=[[L'Équipe]]|date=30 octobre 2023}}</ref>{{,}}<ref>{{Lien web|auteur=|url=https://www.lequipe.fr/France-Football/Actualites/Le-detail-et-l-analyse-des-votes-des-jures-du-ballon-d-or-feminin-france-football-2023/1429710|titre=Le détail et l'analyse des votes des jurés du Ballon d'Or féminin "France Football" 2023|site=[[L'Équipe]]|date=4 novembre 2023}}</ref>
+!scope=col| Rang
+!scope=col| Joueuse
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Poste
+!scope=col| Points
+!scope=col| {{abr|%|Pourcentage de points}}
+|-
+! scope="row" | '''1'''
+| '''{{TriNom|Aitana|Bonmatí}}''' || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] || {{ESP football féminin}} || [[Milieu de terrain]] || align=center | '''266''' || align=center | '''{{unité|35.4|%}}'''
+|-
+! scope="row" | 2
+| {{TriNom|Sam|Kerr}} || {{ENG-d}} [[Chelsea Football Club Women|Chelsea WFC]] || {{AUS football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 87 || align=center | {{unité|11.6|%}}
+|-
+! scope="row" rowspan=2 | 3
+| {{TriNom|Salma|Paralluelo}} || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] || {{ESP football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 49 || align=center | {{unité|6.5|%}}
+|-
+| {{TriNom|Fridolina|Rolfö}} || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] || {{SWE football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 49 || align=center | {{unité|6.5|%}}
+|-
+! scope="row" | 5
+| {{TriNom|Mary|Earps}} || {{ENG-d}} [[Manchester United Women Football Club|Manchester United]] || {{ENG football féminin}} || [[Gardien de but (football)|Gardienne de but]] || align=center | 42 || align=center | {{unité|5.6|%}}
+|-
+! scope="row" | 6
+| {{TriNom|Olga|Carmona}} || {{ESP-d}} [[Real Madrid Club de Fútbol (féminines)|Real Madrid]] || {{ESP football féminin}} || [[Défenseur (football)|Défenseuse]] || align=center | 32 || align=center | {{unité|4.2|%}}
+|-
+! scope="row" | 7
+| {{TriNom|Alexandra|Popp}} || {{GER-d}} [[VfL Wolfsburg (féminines)|VfL Wolfsburg]] || {{GER football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 27 || align=center | {{unité|3.6|%}}
+|-
+! scope="row" | 8
+| {{TriNom|Patricia|Guijarro}} || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] || {{ESP football féminin}} || [[Milieu de terrain]] || align=center | 25 || align=center | {{unité|3.3|%}}
+|-
+! scope="row" | 9
+| {{TriNom|Linda|Caicedo}} || {{COL-d}} [[Asociación Deportivo Cali (féminines)|Deportivo de Cali]] <br>{{ESP-d}} [[Real Madrid Club de Fútbol (féminines)|Real Madrid]] || {{COL football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 19 || align=center | {{unité|2.5|%}}
+|-
+! scope="row" rowspan=2 | 10
+| {{TriNom|Rachel|Daly}} || {{ENG-d}} [[Aston Villa Women Football Club|Aston Villa]] || {{ENG football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 17 || align=center | {{unité|2.2|%}}
+|-
+| {{TriNom|Millie|Bright}} || {{ENG-d}} [[Chelsea Football Club Women|Chelsea WFC]] || {{ENG football féminin}} || [[Défenseur (football)|Défenseuse]] || align=center | 17 || align=center | {{unité|2.2|%}} 
+|-
+! scope="row" | 12
+| {{TriNom|Hinata|Miyazawa}} || {{JPN-d}} [[MyNavi Sendai]] <br>{{ENG-d}} [[Manchester United Women Football Club|Manchester United]] || {{JPN football féminin}} || [[Milieu de terrain]] || align=center | 15 || align=center | {{unité|2|%}}
+|-
+! scope="row" | 13
+| {{TriNom|Lena|Oberdorf}} || {{GER-d}} [[VfL Wolfsburg (féminines)|VfL Wolfsburg]] || {{GER football féminin}} || [[Milieu de terrain]] || align=center | 13  || align=center | {{unité|1.7|%}}
+|-
+! scope="row" rowspan=2 | 14
+| {{TriNom|Kadidiatou|Diani}} || {{FRA-d}} [[Paris Saint-Germain Football Club (féminines)|Paris Saint-Germain]] <br>{{FRA-d}} [[Olympique lyonnais (féminines)|Olympique lyonnais]] || {{FRA football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 12 || align=center | {{unité|1.6|%}}
+|-
+| {{TriNom|Amanda|Ilestedt}} || {{FRA-d}} [[Paris Saint-Germain Football Club (féminines)|Paris Saint-Germain]] <br>{{ENG-d}} [[Arsenal Women Football Club|Arsenal FC]] || {{SWE football féminin}} || [[Défenseur (football)|Défenseuse]] || align=center | 12 || align=center | {{unité|1.6|%}}
+|-
+! scope="row" | 16
+| {{TriNom|Mapi|León}} || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] || {{ESP football féminin}} || [[Défenseur (football)|Défenseure]] || align=center | 11 || align=center | {{unité|1.5|%}}
+|-
+! scope="row" rowspan=3  | 17
+| {{TriNom|Hayley|Raso}} || {{ENG-d}} [[Manchester City Women's Football Club|Manchester City]] <br>{{ESP-d}} [[Real Madrid Club de Fútbol (féminines)|Real Madrid]] || {{AUS football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 8 || align=center | {{unité|1|%}}
+|-
+| {{TriNom|Ewa|Pajor}} || {{ALL-d}} [[VfL Wolfsburg (féminines)|VfL Wolfsburg]] || {{POL football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 8 || align=center | {{unité|1|%}}
+|-
+| {{TriNom|Guro|Reiten}} || {{ENG-d}} [[Chelsea Football Club Women|Chelsea WFC]] || {{NOR football féminin}} || [[Milieu de terrain]] || align=center | 8 || align=center | {{unité|1|%}}
+|-
+! scope="row" rowspan=2 | 20
+| {{TriNom|Asisat|Oshoala}} || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] || {{NGA football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 7 || align=center | {{unité|0.9|%}}
+|-
+| {{TriNom|Alba|Redondo}} || {{ESP-d}} [[Levante Unión Deportiva (féminines)|Levante UD]] || {{ESP football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 7 || align=center | {{unité|0.9|%}}
+|-
+! scope="row" rowspan=2 | 22
+| {{TriNom|Katie|McCabe}} || {{ENG-d}} [[Arsenal Women Football Club|Arsenal FC]] || {{IRL football féminin}} || [[Milieu de terrain]] || align=center | 6 || align=center | {{unité|0.8|%}}
+|-
+| {{TriNom|Georgia|Stanway}} || {{GER-d}} [[Bayern Munich (féminines)|Bayern Munich]] || {{ENG football féminin}} || [[Milieu de terrain]] || align=center | 6 || align=center | {{unité|0.8|%}}
+|-
+! scope="row" | 24
+| {{TriNom|Khadija|Shaw}} || {{ENG-d}} [[Manchester City Women's Football Club|Manchester City]] || {{JAM football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 5 || align=center | {{unité|0.7|%}}
+|-
+! scope="row" | 25
+| {{TriNom|Sophia|Smith}} || {{USA-d}} [[Thorns de Portland|Portland Thorns]] || {{USA football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 2 || align=center | {{unité|0.3|%}} 
+|-
+! scope="row"  rowspan=2 | 26
+| {{TriNom|Wendie|Renard}} || {{FRA-d}} [[Olympique lyonnais (féminines)|Olympique lyonnais]] || {{FRA football féminin}} || [[Défenseur (football)|Défenseuse]] || align=center | 1 || align=center | {{unité|0.2|%}}
+|-
+| {{TriNom|Yui|Hasegawa}} || {{ENG-d}} [[Manchester City Women's Football Club|Manchester City]] || {{JPN football féminin}} || [[Milieu de terrain]] || align=center | 1 || align=center | {{unité|0.2|%}}
+|-
+! scope="row" rowspan=3 | 28
+| {{TriNom||Debinha}} || {{USA-d}} [[Courage de la Caroline du Nord|North Carolina Courage]] <br>{{USA-d}} [[Current de Kansas City|Kansas City Current]] || {{BRA football féminin}} || [[Attaquant (football)|Attaquante]] || align=center | 0 || align=center | {{unité|0|%}}
+|-
+| {{TriNom|Jill|Roord}} || {{GER-d}} [[VfL Wolfsburg (féminines)|VfL Wolfsburg]] <br>{{ENG-d}} [[Manchester City Women's Football Club|Manchester City]] || {{NED football féminin}} || [[Milieu de terrain]] || align=center | 0 || align=center | {{unité|0|%}}
+|-
+| {{TriNom|Daphne|van Domselaar}} || {{NED-d}} [[Football Club Twente (féminines)|FC Twente]] <br>{{ENG-d}} [[Aston Villa Women Football Club|Aston Villa]] || {{NED football féminin}} || [[Gardien de but (football)|Gardienne de but]] || align=center | 0 || align=center | {{unité|0|%}}
+|}
+
+== Autres trophées masculins ==
+=== Trophée Kopa ===
+{{article détaillé|Trophée Kopa 2023}}
+
+Les dix nommés pour le trophée Kopa (meilleur joueur de moins de 21 ans) sont connus le {{date-|6 septembre 2023}}<ref>{{Lien web|auteur=Romain Rigaux|url=https://news.maxifoot.fr/trophee-kopa/la-liste-des-10-nommes-foot-397260.htm|titre=Trophée Kopa : la liste des 10 nommés !|éditeur=[[Maxifoot]]|date=6 septembre 2023}}</ref>.
+{| class="wikitable alternance sortable"
+|+Classement du trophée Kopa 2023<ref>{{Lien web|auteur=Florian Sermaise|url=https://www.foot-national.com/coupe-du-monde/trophee-kopa-le-meilleur-jeune-2023-842361|titre=Trophée Kopa : Bellingham sacré, Camavinga et Wahi absents du podium|site=foot-national.com|date=30 octobre 2023}}</ref>{{,}}<ref>{{Lien web|auteur=|url=https://www.lequipe.fr/France-Football/Actualites/Ce-que-les-anciens-vainqueurs-du-ballon-d-or-france-football-ont-vote-pour-le-trophee-kopa/1429719|titre=Ce que les anciens vainqueurs du Ballon d'Or "France Football" ont voté pour le Trophée Kopa|site=[[L'Équipe]]|date=4 novembre 2023}}</ref>
+! scope="col" |Rang
+! scope="col" |Joueur
+! scope="col" |Âge
+! scope="col" |Club
+! scope="col" |Sélection nationale
+! scope="col" |Poste
+! scope="col" |Points
+! scope="col" | %
+|-
+! scope="row" | 1 
+| {{TriNom|Jude|Bellingham}} || 20 ans || {{GER-d}} [[Borussia Dortmund]] <br> {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{ENG football}} || [[Milieu de terrain]] || align=center | 90 || align=center | {{unité|40|%}} 
+|-
+! scope="row" | 2
+| {{TriNom|Jamal|Musiala}} || 20 ans || {{GER-d}} [[Bayern Munich]] || {{GER football}} || [[Milieu de terrain]] || align=center | 42 || align=center | {{unité|18.7|%}} 
+|-
+! scope="row" | 3
+| {{TriNom||Pedri}} || 20 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP football}} || [[Milieu de terrain]] || align=center | 33 || align=center | {{unité|14.7|%}} 
+|-
+! scope="row" | 4
+| {{TriNom|Eduardo|Camavinga}} || 20 ans || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{FRA football}} || [[Milieu de terrain]] || align=center | 29 || align=center | {{unité|12.9|%}} 
+|-
+! scope="row" | 5 
+| {{TriNom||Gavi|Gavi (football)}} || 19 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP football}} || [[Milieu de terrain]] || align=center | 20 || align=center | {{unité|8.9|%}} 
+|-
+! scope="row" | 6
+| {{TriNom|Xavi|Simons}} || 20 ans || {{NED-d}} [[PSV Eindhoven]] <br> {{GER-d}} [[RB Leipzig]] || {{NED football}} || [[Milieu de terrain]] || align=center | 4 || align=center | {{unité|1.8|%}} 
+|-
+! scope="row" | 7
+| {{TriNom|Alejandro|Balde}} || 19 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{ESP football}} || [[Défenseur (football)|Défenseur]] || align=center | 4 || align=center | {{unité|1.8|%}} 
+|-
+! scope="row" | 8 
+| {{TriNom|António|Silva}} || 19 ans || {{POR-d}} [[Benfica Lisbonne|SL Benfica]] || {{POR football}} || [[Défenseur (football)|Défenseur]] || align=center | 3 || align=center | {{unité|1.4|%}} 
+|-
+! scope="row" rowspan=2 | 9 
+| {{TriNom|Rasmus|Højlund}} || 20 ans || {{ITA-d}} [[Atalanta Bergame Calcio|Atalanta Bergame]] <br> {{ENG-d}} [[Manchester United Football Club|Manchester United]] || {{DEN football}} || [[Attaquant (football)|Attaquant]] || align=center | 0 || align=center | {{unité|0|%}} 
+|-
+| {{TriNom|Elye|Wahi}} || 20 ans || {{FRA-d}} [[Montpellier Hérault Sport Club|Montpellier HSC]] <br> {{FRA-d}} [[Racing Club de Lens|RC Lens]] || {{FRA-d}} [[Équipe de France espoirs de football|France espoirs]] || [[Attaquant (football)|Attaquant]] || align=center | 0 || align=center | {{unité|0|%}} 
+|}
+
+=== Trophée Yachine ===
+{{article détaillé|Trophée Yachine}}
+
+Les dix nommés pour le trophée Yachine (meilleur [[Gardien de but (football)|gardien de but]]) sont connus le {{date-|6 septembre 2023}}<ref>{{Lien web|auteur=Max Franco Sanchez |url=https://www.footmercato.net/a4987257279340990458-les-10-nommes-au-trophee-yachine|titre=Les 10 nommés au Trophée Yachine|site=[[Foot Mercato]]|date=6 septembre 2023}}</ref>.
+
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Yachine 2023<ref>{{Lien web|auteur=Antoine Ripoche|url=https://www.ouest-france.fr/sport/football/ballon-d-or/ballon-dor-2023-emiliano-martinez-remporte-le-trophee-yachine-du-meilleur-gardien-8390f84c-775d-11ee-bd59-77e74b2221d0|titre=Ballon d'or 2023. L’Argentin Emiliano Martinez remporte le trophée Yachine du meilleur gardien|site=[[Ouest-France]]|date=30 octobre 2023}}</ref>{{,}}<ref>{{Lien web|auteur=|url=https://www.lequipe.fr/France-Football/Actualites/Pourquoi-martinez-a-remporte-le-trophee-yachine-alors-qu-il-est-derriere-bounou-pour-le-ballon-d-or/1429714|titre=Pourquoi Martinez a remporté le Trophée Yachine alors qu'il est derrière Bounou pour le Ballon d'Or|site=[[L'Équipe]]|date=4 novembre 2023}}</ref>
+!scope=col| Rang
+!scope=col| Joueur
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Points
+!scope=col| {{abr|%|Pourcentage de points}}
+|-
+! scope="row" | 1
+| {{TriNom|Emiliano|Martínez}} || {{ENG-d}} [[Aston Villa Football Club|Aston Villa]] || {{ARG football}} || align=center | 290 || align=center | {{unité|35.1|%}}
+|-
+! scope="row" | 2
+| {{TriNom||Ederson|Ederson (football, 1993)}} || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || {{BRA football}} || align=center | 197 || align=center | {{unité|23.7|%}}
+|-
+! scope="row" | 3
+| {{TriNom|Yassine|Bounou}} || {{ESP-d}} [[Sevilla Fútbol Club|Séville FC]] <br>{{SAU-d}} [[Al-Hilal Football Club|Al-Hilal FC]] || {{MAR football}} || align=center | 154 || align=center | {{unité|18.6|%}}
+|-
+! scope="row" | 4
+| {{TriNom|Thibaut|Courtois}} || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{BEL football}} || align=center | 81 || align=center | {{unité|9.8|%}}
+|-
+! scope="row" | 5
+| {{TriNom|Marc-André|ter Stegen}} || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || {{GER football}} || align=center | 47 ||  align=center | {{unité|5.7|%}}
+|-
+! scope="row" | 6
+| {{TriNom|André|Onana}} || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]] <br> {{ENG-d}} [[Manchester United Football Club|Manchester United]] || {{CMR football}} || align=center | 44 || align=center | {{unité|5.3|%}}
+|-
+! scope="row" | 7
+| {{TriNom|Dominik|Livaković}} || {{CRO-d}} [[Dinamo Zagreb]] <br>{{TUR-d}} [[Fenerbahçe SK (football)|Fenerbahçe SK]] || {{CRO football}} || align=center | 9 || align=center | {{unité|1.1|%}}
+|-
+! scope="row" | 8
+| {{TriNom|Aaron|Ramsdale}} || {{ENG-d}} [[Arsenal Football Club|Arsenal FC]] || {{ENG football}} || align=center | 5 || align=center | {{unité|0.6|%}}
+|-
+! scope="row" | 9
+| {{TriNom|Mike|Maignan}} || {{ITA-d}} [[Associazione Calcio Milan|AC Milan]] || {{FRA football}} || align=center | 1 || align=center | {{unité|0.1|%}}
+|-
+! scope="row" | 10
+| {{TriNom|Brice|Samba|Brice Samba (football, 1994)}} || {{FRA-d}} [[Racing Club de Lens|RC Lens]] || {{FRA football}} || align=center | 0 || align=center | {{unité|0|%}}
+|}
+
+=== Prix Sócrates ===
+{{article détaillé|Prix Sócrates}}
+{| class="wikitable" align="center"
+! scope="col" |Joueur
+! scope="col" |Sélection
+! scope="col" |Club
+! scope="col" |Poste
+! scope="col" |Motif
+|-
+| style="width:130px;" | {{TriNom||Vinícius Júnior}}
+| style="width:100px;" |{{BRA football féminin}}
+| style="width:100px;" |{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| style="width:100px;" |[[Attaquant (football)|Attaquant]]
+|Création de la fondation caritative, l'Instituto Vini Jr., qui favorise l'épanouissement et l'éducation d'enfants défavorisés. Pour le premier anniversaire de cette association, Vinícius Júnior a récolté 120 000 € pour le développement de son projet, qui utilise la technologie comme outil et le foot en tant que langage pour enseigner le contenu<ref>{{Lien web |langue=fr |titre=Ballon d'Or 2023 : Vinicius Junior remporte le Prix Socrates |url=https://www.lequipe.fr/Football/Actualites/Ballon-d-or-2023-vinicius-junior-remporte-le-prix-socrates/1428904 |site=L'Équipe |date=30 octobre 2023}}</ref>.
+|}
+
+== Cérémonie ==
+La cérémonie est présentée par [[Sandy Heribert]] et [[Didier Drogba]] au [[théâtre du Châtelet]]. Diffusée à partir de {{heure|20|45}} sur [[L'Équipe (chaîne de télévision)|la chaîne L'Équipe]], elle réunit {{unité|1,47|million de téléspectateurs}}, soit une part d'audiences de {{unité|6,9|%}}<ref>{{Lien web|auteur=Benoît Daragon|url=https://www.leparisien.fr/culture-loisirs/tv/audiences-tv-lamour-est-dans-le-pre-loin-devant-france-2-a-la-peine-c-a-vous-devance-tpmp-31-10-2023-Z6UNPH2BX5HBNMYGP3ZSIVEFRY.php|titre=Audiences TV : "L'amour est dans le pré" loin devant, France 2 à la peine, "C à vous" devance "TPMP"|site=[[Le Parisien]]|date=31 octobre 2023}}</ref>.
+
+== Notes et références ==
+{{Références}}
+
+{{Palette
+ |Ballon d'or
+}}
+{{Portail|football|récompenses et distinctions|années 2020}}
+
+[[Catégorie:Ballon d'or]]
+[[Catégorie:Football en 2023]]
+[[Catégorie:Sport en octobre 2023]]
+[[Catégorie:Lionel Messi]]

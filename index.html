@@ -1285,6 +1285,17 @@
     .d-calc { font-size: 0.7rem; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(250, 204, 21, 0.15); color: #facc15; vertical-align: middle; }
     .d-rg { flex: 0 0 22px; text-align: center; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
     .d-credit { font-size: 0.72rem; color: var(--text-muted); margin: 6px 2px 0; }
+    .d-credit a { color: inherit; }
+    .d-cl { margin-top: 6px; font-size: 0.8rem; }
+    .d-cl > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; min-height: 32px; display: flex; align-items: center; gap: 6px; list-style: none; }
+    .d-cl > summary::-webkit-details-marker { display: none; }
+    .d-cl > summary::after { content: '▾'; font-size: 0.75rem; } .d-cl[open] > summary::after { content: '▴'; }
+    .d-cl-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .d-cl-t th { text-align: left; font-weight: 600; color: var(--text-muted); font-size: 0.72rem; padding: 4px 4px; border-bottom: 1px solid var(--border); }
+    .d-cl-t td { padding: 5px 4px; border-top: 1px solid var(--border); vertical-align: top; }
+    .d-cl-t .d-rg { width: 26px; } .d-cl-v { text-align: right; white-space: nowrap; }
+    .d-cl-n small { display: block; color: var(--text-muted); font-size: 0.72rem; }
+    .d-cl-n .club-link { text-align: left; }
     .cl-types button { min-height: 36px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted);
       font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .cl-types button[aria-selected="true"] { background: var(--accent-ucl); border-color: var(--accent-ucl); color: #0b0f17; }
@@ -2969,15 +2980,38 @@
       const nom = esc(l.nom), dr = l.d ? flag({ flag: l.d, country_name: '' }) + ' ' : '';
       const e = dEntree(l.cle, l.nom, l.d, l.club);
       const n = e ? `<button type="button" class="club-link" data-k="${esc(l.cle)}" onclick="joueurOuvrir(this.dataset.k)">${nom}</button>` : nom;
-      const v = l.valeur != null ? ` <span class="d-v">${esc(String(l.valeur).replace('.', ','))}</span>` : '';
+      const v = l.valeur != null ? ` <span class="d-v">${esc(String(l.valeur).replace('.', ','))}</span>`
+        : l.points != null ? ` <span class="d-v">${esc(String(l.points))} pts</span>` : l.pct != null ? ` <span class="d-v">${esc(String(l.pct).replace('.', ','))} %</span>` : '';
       return `<span class="d-l${grand ? ' d-1' : ''}">${dr}${n}${v}${l.club ? `<small>${esc(l.club)}</small>` : ''}</span>`;
     }
-    function dEdition(e, unite) {
+    let dEds = [];
+    const LANGUE_NOM = { fr: 'français', en: 'anglais', it: 'italien', de: 'allemand', es: 'espagnol' };
+    function dEdition(e, unite, i) {
       const an = esc(e.saison || String(e.annee));
       if (e.non_attribue) return `<div class="d-ed"><b class="d-an">${an}</b><span class="d-na">Non attribué</span></div>`;
       const L = e.laureats || [], p = L.filter(l => (l.rang || 1) === 1), aut = L.filter(l => (l.rang || 1) > 1);
       const rangs = aut.length ? `<div class="d-pod">${aut.map(l => `<span><b>${l.rang}${l.rang === 1 ? 'er' : 'e'}</b> ${dLaureat(l, false)}</span>`).join('')}</div>` : '';
-      return `<div class="d-ed"><b class="d-an">${an}</b><div class="d-c">${p.map(l => dLaureat(l, true)).join('')}${rangs}</div></div>`;
+      const cl = (e.classement || []).length ? `<details class="d-cl" ontoggle="dClOuvrir(this, ${i})"><summary>Classement complet <span class="n-sec">${e.classement.length}</span></summary><div class="d-cl-c"></div></details>` : '';
+      return `<div class="d-ed"><b class="d-an">${an}</b><div class="d-c">${p.map(l => dLaureat(l, true)).join('')}${rangs}${cl}</div></div>`;
+    }
+    // Classement complet d'une édition : rendu à l'ouverture (jusqu'à ~40 lignes par édition)
+    function dClOuvrir(el, i) {
+      const e = dEds[i], box = el.querySelector('.d-cl-c');
+      if (!el.open || !e || !box || box.dataset.ok) return;
+      box.dataset.ok = '1';
+      const C = e.classement || [], pts = C.some(l => l.points != null), pct = !pts && C.some(l => l.pct != null);
+      let prec = null;
+      const lignes = C.map(l => {
+        const rg = l.rang === prec ? '=' : String(l.rang); prec = l.rang;
+        const dr = l.d ? flag({ flag: l.d, country_name: '' }) + ' ' : '';
+        const ent = dEntree(l.cle, l.nom, l.d, l.club);
+        const nom = ent ? `<button type="button" class="club-link" data-k="${esc(l.cle)}" onclick="joueurOuvrir(this.dataset.k)">${esc(l.nom)}</button>` : esc(l.nom);
+        const v = pts ? (l.points != null ? esc(String(l.points)) : '') : pct ? (l.pct != null ? esc(String(l.pct).replace('.', ',')) + ' %' : '') : '';
+        return `<tr><td class="d-rg">${rg}</td><td class="d-cl-n">${dr}${nom}${l.club ? `<small>${esc(l.club)}${!l.d && l.pays ? ' · ' + esc(l.pays) : ''}</small>` : (!l.d && l.pays ? `<small>${esc(l.pays)}</small>` : '')}</td>${pts || pct ? `<td class="d-cl-v">${v}</td>` : ''}</tr>`;
+      }).join('');
+      const s = e.classement_source || {};
+      box.innerHTML = `<table class="d-cl-t"><thead><tr><th>Rg</th><th>Joueur</th>${pts ? '<th>Pts</th>' : pct ? '<th>%</th>' : ''}</tr></thead><tbody>${lignes}</tbody></table>`
+        + (s.url ? `<p class="d-credit">Source : <a href="${esc(s.url)}" target="_blank" rel="noopener">Wikipédia${s.langue && s.langue !== 'fr' ? ' en ' + esc(LANGUE_NOM[s.langue] || s.langue) : ''}, « ${esc(s.page)} »</a>, CC BY-SA 4.0</p>` : '');
     }
     async function dSoulierHtml() {
       const S = await dJson('soulier.json');
@@ -3016,13 +3050,15 @@
       if (!D || !(D.editions || []).length) { box.innerHTML = '<div class="empty-state">Palmarès indisponible pour le moment.</div>'; return; }
       const titres = new Map();
       D.editions.forEach(e => (e.laureats || []).filter(l => (l.rang || 1) === 1).forEach(l => { const k = l.qid || l.nom; const t = titres.get(k) || { l, n: 0 }; t.n++; titres.set(k, t); }));
+      dEds = D.editions;
+      const nCl = D.editions.filter(e => (e.classement || []).length).length, autreL = D.editions.some(e => e.classement_source && e.classement_source.langue !== 'fr');
       const top = [...titres.values()].filter(t => t.n > 1).sort((a, b) => b.n - a.n || a.l.nom.localeCompare(b.l.nom)).slice(0, 5);
-      const info = `<p>${esc(D.nom)}${D.info ? ' : ' + esc(D.info) : ''}. Palmarès tel que publié par la page Wikipédia « ${esc(D.page)} » (<a href="${esc(D.url)}" target="_blank" rel="noopener">source</a>, licence ${esc(D.licence)}), relu chaque semaine.${D.unite ? ` Nombre : ${esc(D.unite)}.` : ''}</p><p>Un nom est cliquable quand l'élément Wikidata de l'article est celui d'un joueur suivi par le dashboard.</p>`;
+      const info = `<p>${esc(D.nom)}${D.info ? ' : ' + esc(D.info) : ''}. Palmarès tel que publié par la page Wikipédia « ${esc(D.page)} » (<a href="${esc(D.url)}" target="_blank" rel="noopener">source</a>, licence ${esc(D.licence)}), relu chaque semaine.${D.unite ? ` Nombre : ${esc(D.unite)}.` : ''}</p><p>Un nom est cliquable quand l'élément Wikidata de l'article est celui d'un joueur suivi par le dashboard.</p>${nCl ? `<p>Classement complet disponible pour ${nCl} édition${nCl > 1 ? 's' : ''} : page de l'édition sur Wikipédia en français, sinon dans une autre langue quand elle est plus complète${autreL ? ' (indiquée sous le classement)' : ''}. Un classement n'est retenu que si son vainqueur et son 2e sont ceux du palmarès ; les places ex æquo sont notées « = ».</p>` : ''}`;
       const lim = dTout ? D.editions.length : Math.min(D.editions.length, 25);
       box.innerHTML = soulier
         + (top.length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Les plus titrés</h2></div><div class="cs-card d-top">${top.map(t => `<div class="d-ed"><b class="d-an">${t.n}×</b><div class="d-c">${dLaureat(Object.assign({}, t.l, { valeur: null, club: null }), true)}</div></div>`).join('')}</div></section>` : '')
         + `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">${esc(D.nom)} <span class="n-sec">${D.editions.length}</span> ${infoBtn(info, 'Source du palmarès')}</h2></div>
-          <div class="cs-card d-liste">${D.editions.slice(0, lim).map(e => dEdition(e, D.unite)).join('')}</div>
+          <div class="cs-card d-liste">${D.editions.slice(0, lim).map((e, i) => dEdition(e, D.unite, i)).join('')}</div>
           ${D.editions.length > lim ? `<button type="button" class="pm-plus" onclick="dTout=true;renderJoueurs()">Toutes les éditions (${D.editions.length})</button>` : ''}
           <p class="d-credit">Source : Wikipédia, CC BY-SA 4.0</p></section>`;
     }
@@ -3047,7 +3083,7 @@
       const rg = (r) => r === 1 ? '🏆' : r === 2 ? '2e' : r === 3 ? '3e' : r + 'e';
       const lignes = [...g.values()].sort((a, b) => a.rang - b.rang || a.ordre - b.ordre).map(x =>
         `<div class="pj-pal"><b class="n">${x.rang === 1 ? x.a.length + '×' : rg(x.rang)}</b><span><b>${esc(x.nom)}</b>${x.rang > 1 ? ` · ${rg(x.rang)} place` : ''}<small>${x.a.map(a => esc(String(a))).join(' · ')}</small></span></div>`).join('');
-      return `<div class="ps-section"><h4>Distinctions individuelles ${infoBtn('<p>Trophées individuels d\'après les palmarès Wikipédia (CC BY-SA 4.0) : Ballon d\'or, The Best, trophées Kopa, Yachine et Gerd Müller, Golden Boy, Soulier d\'or, joueur de l\'année UEFA et CAF, trophées UNFP. Rattachés au joueur par son élément Wikidata.</p>', 'Source des distinctions')}</h4>${lignes}</div>`;
+      return `<div class="ps-section"><h4>Distinctions individuelles ${infoBtn('<p>Trophées individuels et places dans leurs classements complets, d\'après les palmarès et les pages d\'édition de Wikipédia (CC BY-SA 4.0 ; en français, sinon dans une autre langue) : Ballon d\'or, The Best, trophées Kopa, Yachine et Gerd Müller, Golden Boy, Soulier d\'or, joueur de l\'année UEFA, CAF, AFC et sud-américain, trophées UNFP. Rattachés au joueur par son élément Wikidata.</p>', 'Source des distinctions')}</h4>${lignes}</div>`;
     }
     // ===== DISTINCTIONS : fin =====
 

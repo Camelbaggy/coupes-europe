@@ -1,0 +1,1190 @@
+{{Infobox Compétition sportive
+ | charte             = football
+ | image              = RODRI - SWE vs ESP - UEFA EURO 2020 QUALIFIERS - 2019.10.15 (cropped).jpg
+ | upright            = 
+ | légende            = [[Rodri (football, 1996)|Rodri]], le lauréat du Ballon d'or masculin 2024.
+ | upright2           = 140
+ | sport              = [[Football]]
+ | organisateur       = ''[[France Football]]''
+ | réalisation        = 
+ | nombre d'éditions  = {{homme}} {{68e}} <br> {{femme}} {{6e}}
+ | catégorie          = Trophée mondial
+ | lieu               = [[Théâtre du Châtelet]], [[Paris]]<br>{{FRA}}
+ | date               = {{date|28 octobre 2024|en football}}
+ | tenant             = {{homme}} {{ARG-d}} [[Lionel Messi]] (8) {{-}}{{femme}} {{ESP-d}} [[Aitana Bonmatí]] (1)
+ | plus titré         = {{homme}} {{ARG-d}} [[Lionel Messi]] (8)
+ | vainqueur          = {{homme}} {{ESP-d}} [[Rodri (football, 1996)|Rodri]] (1){{-}}{{femme}} {{ESP-d}} [[Aitana Bonmatí]] (2)
+ | deuxième           = {{homme}} {{BRA-d}} [[Vinícius Júnior|Vinicius Jr.]]{{-}}{{femme}} {{NOR-d}} [[Caroline Graham Hansen]]
+ | troisième          = {{homme}} {{ENG-d}} [[Jude Bellingham]]{{-}}{{femme}} {{ESP-d}} [[Salma Paralluelo]]
+ | site web           = ''[https://francefootball.fr/ballon-d-or/ francefootball.fr]''
+ | précédent lien     = Ballon d'or 2023
+ | suivant lien       = Ballon d'or 2025
+ | article principal  = Ballon d'or
+ | nom                = 
+}}
+
+Le '''Ballon d'or 2024''' est la {{68e|cérémonie}} du [[Ballon d'or]], récompensant chaque année les meilleurs footballeurs du monde lors de la période du {{Date|1er août 2023}} au {{Date|31 juillet 2024}}{{Note|texte=Depuis 2022, le Ballon d'or est jugé sur la saison au lieu de l'année civile}}.  elle est coorganisée par l'[[Union des associations européennes de football|UEFA]] et ''[[France Football]]'' (qui conserve le système de vote et la propriété de la marque ''Ballon d'or''<ref name=":0" />). Elle se tient le {{Date|28 octobre 2024}} au [[théâtre du Châtelet]] à [[Paris]].
+	
+Deux nouvelles distinctions sont décernées en 2024 aux meilleurs entraîneurs d'une équipe masculine et féminine (trophée [[Johan Cruyff|Cruyff]]), en reconnaissance de leur contribution inestimable au succès sur le terrain<ref name=":0">{{lien web|titre=UEFA partners with Groupe Amaury to co-organise the Ballon d'Or |url=https://www.uefa.com/insideuefa/news/0287-195e5f088d00-a51381b1da08-1000--uefa-to-co-organise-ballon-d-or/ |éditeur=[[UEFA]] |date=3 November 2023 |consulté le=10 novembre 2023 |archive-url=https://web.archive.org/web/20231110152319/https://www.uefa.com/insideuefa/news/0287-195e5f088d00-a51381b1da08-1000--uefa-to-co-organise-ballon-d-or/ |archive-date=10 November 2023 }}</ref>.
+
+Les trente nommés pour le Ballon d'or masculin sont dévoilés le {{date|4 septembre 2024}}<ref>{{Lien web |langue=fr |titre=Ballon d'Or 2024 : la liste complète des nommés (Foot) |url=https://www.lequipe.fr/Football/Actualites/Ballon-d-or-2024-la-liste-complete-des-nommes/1505785 |site=L'Équipe |consulté le=2024-09-05}}</ref>. Pour la première fois depuis 21 ans, soit depuis le [[Ballon d'or 2003]], ni [[Lionel Messi]], ni [[Cristiano Ronaldo]] n'en font partie.
+
+Les lauréats sont [[Rodri (football, 1996)|Rodrigo Hernández Cascante]], dit Rodri, joueur de [[Manchester City Football Club|Manchester City]], et [[Aitana Bonmatí|Aitana Bonmatí Conca]], du [[FC Barcelone (féminines)|FC Barcelone]], tous deux espagnols.
+
+Les autres distinctions sont attribuées à [[Lamine Yamal|Lamine Yamal Nasraoui Ebana]] ([[Trophée Kopa|meilleur espoir]]), [[Emiliano Martínez|Emiliano Martínez Romero]] ([[Trophée Yachine|meilleur gardien]]), [[Kylian Mbappé]] et [[Harry Kane]] ([[Trophée Gerd Müller|meilleurs buteurs]]) et [[Jennifer Hermoso|Jennifer Hermoso Fuentes]] ([[Prix Sócrates|engagement social et caritatif]]), ainsi qu'aux entraîneurs [[Emma Hayes]] et [[Carlo Ancelotti]] et aux clubs [[FC Barcelone (féminines)|FC Barcelone féminin]] et [[Real Madrid Club de Fútbol|Real Madrid CF]] (qui a boycotté en bloc la cérémonie<ref>{{Lien web |langue=fr-FR |prénom=Par Le Parisien Le 28 octobre 2024 |nom=à 21h14 |titre=Ballon d’or 2024 : le Real Madrid sacré club de l’année au cœur d’une cérémonie qu’il a boycottée |url=https://www.leparisien.fr/sports/football/ballon-dor-2024-le-real-madrid-sacre-club-de-lannee-au-coeur-dune-ceremonie-quil-a-boycottee-28-10-2024-J7TUNVLCAJDQVN6WXA7RB4QJEA.php |site=leparisien.fr |date=2024-10-28 |consulté le=2024-10-29}}</ref>).
+
+== Règlement des votes ==
+100 journalistes des 100 premiers pays au [[Classement mondial de la FIFA|classement FIFA]] sont appelés à voter (50 chez les féminines<ref name="Ballon d'or 2024 : nommés dans toutes les catégories, nouvelle règle et date de l'élection">{{Lien web |langue=fr |prénom=Florian |nom=Gregoire |titre=Ballon d'or 2024 : nommés dans toutes les catégories, nouvelle règle et date de l'élection |url=https://www.linternaute.com/sport/foot/6113121-ballon-d-or-2024-tous-les-nommes-et-la-date-de-l-election/ |site=www.linternaute.com |date=2024-09-05 |consulté le=2024-09-05}}</ref>).
+
+Pour la première fois, ils établissent une liste de 10 joueurs/joueuses (contre 5 pour les éditions précédentes) et leur attribuent dans l'ordre 15, 12, 10, 8, 7, 5, 4, 3, 2 et 1 points, pour qu'il n'y ait pas de joueur/joueuse ayant 0 vote et donc 0 point et aboutir à un véritable classement des 30<ref name="Ballon d'or 2024 : nommés dans toutes les catégories, nouvelle règle et date de l'élection" />.
+
+== Ballon d'or masculin ==
+=== Classement ===
+{{Sticky header}}
+{| class="wikitable sortable sticky-header-multi" style="font-size:95%";
+|+Classement des joueurs nommés au Ballon d'or masculin 2024<ref group="FF" name="Ballon d'or 2024 - 23">{{Harvsp|Ballon d'or 2024|id=FF|p=23}}.</ref>.
+! rowspan=2|Rang
+! rowspan=2|Joueur
+! rowspan=2|Âge
+! rowspan=2|Club
+! rowspan=2|Sélection<br>nationale
+! rowspan=2|Poste
+! rowspan=2|Points
+! roswpan=2|Pourcentage<br>de points
+|-
+
+|- style="background-color: #FFF68F; font-weight: gold;"
+| align="center" | '''1'''|| [[Rodri (football, 1996)|Rodri]]
+| align="center" |28 
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+| {{ESP football}}
+| [[Milieu de terrain]]
+| align="center" |{{formatnum:1170}}
+| align="center" |17,64%
+|-
+| align="center" | '''2'''|| [[Vinícius Júnior|Vinicius Jr.]]
+| align="center" |24 
+| {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{BRA football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |{{formatnum:1129}}
+| align="center" |17,02%
+|-
+| align="center" | '''3'''|| [[Jude Bellingham]]
+| align="center" |21 
+| {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ENG football}}
+| [[Milieu de terrain]]
+| align="center" |917
+| align="center" |13,82%
+|-
+| align="center" | '''4'''|| [[Dani Carvajal]]
+| align="center" |32 
+| {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{ESP football}}
+| [[Défenseur (football)|Défenseur]]
+| align="center" |550
+| align="center" |8,29%
+|-
+| align="center" | '''5'''|| [[Erling Haaland]]
+| align="center" |24 
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+| {{NOR football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |432
+| align="center" |6,51%
+|-
+| align="center" | '''6'''|| [[Kylian Mbappé]]
+| align="center" |25 
+| {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]<br>{{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{FRA football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |420
+| align="center" |6,33%
+|-
+| align="center" | '''7'''|| [[Lautaro Martínez]]
+| align="center" |27 
+| {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]
+| {{ARG football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |402
+| align="center" |6,06%
+|-
+| align="center" | '''8'''|| [[Lamine Yamal]]
+| align="center" |17 
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |383
+| align="center" |5,77%
+|-
+| align="center" | '''9'''|| [[Toni Kroos]]
+| align="center" |34 
+| {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{GER football}}
+| [[Milieu de terrain]]
+| align="center" |291
+| align="center" |4,39%
+|-
+| align="center" | '''10'''|| [[Harry Kane]]
+| align="center" |31 
+| {{GER-d}} [[Bayern Munich]]
+| {{ENG football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |201
+| align="center" |3,03%
+|-
+| align="center" | '''11'''|| [[Phil Foden]]
+| align="center" |24 
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+| {{ENG football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |157
+| align="center" |2,37%
+|-
+| align="center" | '''12'''|| [[Florian Wirtz]]
+| align="center" |21 
+| {{GER-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]]
+| {{GER football}}
+| [[Milieu de terrain]]
+| align="center" |101
+| align="center" |1,52%
+|-
+| align="center" | '''13'''|| [[Dani Olmo]]
+| align="center" |26 
+| {{GER-d}} [[RB Leipzig]]<br>{{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP football}}
+| [[Milieu de terrain]]
+| align="center" |86
+| align="center" |1,30%
+|-
+| align="center" | '''14'''|| [[Ademola Lookman]]
+| align="center" |26 
+| {{ITA-d}} [[Atalanta Bergame Calcio|Atalante Bergame]]
+| {{NGR football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |82
+| align="center" |1,24%
+|-
+| align="center" | '''15'''|| [[Nico Williams]]
+| align="center" |22 
+| {{ESP-d}} [[Athletic Club|Athletic Bilbao]]
+| {{ESP football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |73
+| align="center" |1,10%
+|-
+| align="center" | '''16'''|| [[Granit Xhaka]]
+| align="center" |31 
+| {{GER-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]]
+| {{SUI football}}
+| [[Milieu de terrain]]
+| align="center" |60
+| align="center" |0,90%
+|-
+| align="center" | '''17'''|| [[Federico Valverde]]
+| align="center" |26 
+| {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{URU football}}
+| [[Milieu de terrain]]
+| align="center" |58
+| align="center" |0,87%
+|-
+| align="center" | '''18'''|| [[Emiliano Martínez]]
+| align="center" |32 
+| {{ENG-d}} [[Aston Villa Football Club|Aston Villa]]
+| {{ARG football}}
+| [[Gardien de but (football)|Gardien de but]]
+| align="center" |28
+| align="center" |0,42%
+|-
+| align="center" | '''19'''|| [[Martin Ødegaard]]
+| align="center" |25 
+| {{ENG-d}} [[Arsenal Football Club|Arsenal FC]]
+| {{NOR football}}
+| [[Milieu de terrain]]
+| align="center" |16
+| align="center" |0,24%
+|-
+| align="center" | '''20'''|| [[Hakan Çalhanoğlu]]
+| align="center" |30 
+| {{ITA-d}} [[FC Internazionale Milano|Inter Milan]]
+| {{TUR football}}
+| [[Milieu de terrain]]
+| align="center" |15
+| align="center" |0,23%
+|-
+| align="center" | '''21'''|| [[Bukayo Saka]]
+| align="center" |22 
+| {{ENG-d}} [[Arsenal Football Club|Arsenal FC]]
+| {{ENG football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |14
+| align="center" |0,21%
+|-
+| align="center" | '''22'''|| [[Antonio Rüdiger]]
+| align="center" |31 
+| {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]]
+| {{GER football}}
+| [[Défenseur (football)|Défenseur]]
+| align="center" |13
+| align="center" |0,20%
+|-
+| align="center" | '''23'''|| [[Rúben Dias]]
+| align="center" |27 
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]
+| {{POR football}}
+| [[Défenseur (football)|Défenseur]]
+| align="center" |8
+| align="center" |0,12%
+|-
+| align="center" | '''24'''|| [[William Saliba]]
+| align="center" |23 
+| {{ENG-d}} [[Arsenal Football Club|Arsenal FC]]
+| {{FRA football}}
+| [[Défenseur (football)|Défenseur]]
+| align="center" |8
+| align="center" |0,12%
+|-
+| align="center" | '''25'''|| [[Cole Palmer]]
+| align="center" |22 
+| {{ENG-d}} [[Manchester City Football Club|Manchester City]]<br>{{ENG-d}} [[Chelsea Football Club|Chelsea FC]]
+| {{ENG football}}
+| [[Attaquant (football)|Attaquant]]
+| align="center" |7
+| align="center" |0,11%
+|-
+| align="center" | '''26'''|| [[Declan Rice]]
+| align="center" |25 
+| {{ENG-d}} [[Arsenal Football Club|Arsenal FC]]
+| {{ENG football}}
+| [[Milieu de terrain]]
+| align="center" |5
+| align="center" |0,08%
+|-
+| align="center" | '''27'''|| [[Vitinha (football, 13-02-2000)|Vitinha]]
+| align="center" |24 
+| {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]]
+| {{POR football}}
+| [[Milieu de terrain]]
+| align="center" |5
+| align="center" |0,08%
+|-
+| align="center" | '''28'''|| [[Álex Grimaldo]]
+| align="center" |28 
+| {{GER-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]]
+| {{ESP football}}
+| [[Défenseur (football)|Défenseur]]
+| align="center" |2
+| align="center" |0,03%
+|-
+| rowspan="2" align="center" | '''29'''|| [[Mats Hummels]]
+| align="center" |35 
+| {{GER-d}} [[Borussia Dortmund]]<br>{{ITA-d}} [[Associazione Sportiva Roma|AS Rome]]
+| {{GER football}}
+| [[Défenseur (football)|Défenseur]]
+| align="center" |0
+| align="center" |0,00%
+|-
+| [[Artem Dovbyk]]
+| align=center|27 
+| {{UKR-d}} [[SK Dnipro-1]]<br>{{ESP-d}} [[Girona Futbol Club|Gérone FC]]<br>{{ITA-d}} [[Associazione Sportiva Rome|AS Rome]]
+| {{UKR football}}
+| [[Attaquant (football)|Attaquant]]
+| align=center|0
+| align="center" |0,00%
+|}
+
+=== Détail des votes ===
+Il y a eu 99 votants. Aucun n'a donné le même classement que celui ci-dessus. Cela s'explique par le changement de méthode de calcul où il faut désigner 10 joueurs au lieu de 5 précédemment. Malgré cela, les journalistes de 3 pays ont trouvé le même classement mais dans le désordre : le [[Bénin|Béninois]], le [[Honduras|Hondurien]] et le [[Nouvelle-Zélande|Néo-Zélandais]]. Ce dernier est le plus juste, car il a également les 3 premiers dans l'ordre.
+
+Le quadruplé dans l’ordre a été "trouvé" 7 fois (Angleterre, Australie, États-Unis, Irlande du Nord, Islande, Norvège et Slovaquie). Le tiercé l'a été 18 fois (les pays précédents ainsi que l’Autriche, le Canada, Curaçao, l’Iran, l’Italie, la Nouvelle-Zélande, la Palestine, les Pays-Bas, la Pologne, le Venezuela et la Zambie).
+
+Les premières places (15 points), ont été attribuées ainsi : 
+* 49 fois pour [[Rodri (football, 1996)|Rodri]] ;
+* 35 fois pour [[Vinícius Júnior|Vinicius]] ;
+* 5 fois pour [[Jude Bellingham|Bellingham]] ; 
+* 4 fois pour [[Dani Carvajal|Carvajal]] ;
+* 2 fois pour [[Toni Kroos|Kroos]] ;
+* 1 fois pour [[Erling Haaland|Haaland]], [[Kylian Mbappé|Mbappé]], [[Lautaro Martínez]] et [[Ademola Lookman|Lookman]].
+
+[[Mats Hummels]] et [[Artem Dovbyk]] n’ayant pas reçu de points, ils ne figurent pas dans le tableau ci-après.
+
+En bas de tableau figurent :
+* le nombre de fois ou la 1ère place a été attribuée (15 points) ;
+* le nombre de fois où le joueur a été cité (exemple : Rodri 94 fois sur 99 votants) ;
+* la moyenne de points reçus.
+
+{| class="wikitable alternance sortable collapsible collapsed" style="text-align:center; font-size:80%"
+|+
+|-
+!scope=col colspan="32" width="1500" style="text-align: center;" | Détail des votes par pays
+|-
+!scope=col rowspan=2 | Votant
+!scope=col colspan=28| Joueur
+|-
+!scope=col| [[Rodri (football, 1996)|Rodri]]
+!scope=col| [[Vinícius Júnior|Vini]]
+!scope=col| [[Jude Bellingham|Belli]]
+!scope=col| [[Dani Carvajal|Carva]]
+!scope=col| [[Erling Haaland|Haal]]
+!scope=col| [[Kylian Mbappé|Mbap]]
+!scope=col| [[Lautaro Martínez|L. Mart]]
+!scope=col| [[Lamine Yamal|Yamal]]
+!scope=col| [[Toni Kroos|Kroos]]
+!scope=col| [[Harry Kane|Kane]]
+!scope=col| [[Phil Foden|Foden]]
+!scope=col| [[Florian Wirtz|Wirtz]]
+!scope=col| [[Dani Olmo|Olmo]]
+!scope=col| [[Ademola Lookman|Look]]
+!scope=col| [[Nico Williams|Willi]]
+!scope=col| [[Granit Xhaka|Xhaka]]
+!scope=col| [[Federico Valverde|Valve]]
+!scope=col| [[Emiliano Martínez|E. Mart]]
+!scope=col| [[Martin Ødegaard|Ødeg]]
+!scope=col| [[Hakan Çalhanoğlu|Çalha]]
+!scope=col| [[Bukayo Saka|Saka]]
+!scope=col| [[Antonio Rüdiger|Rüdig]]
+!scope=col| [[Rúben Dias|Dias]]
+!scope=col| [[William Saliba|Salib]]
+!scope=col| [[Cole Palmer|Palmer]]
+!scope=col| [[Declan Rice|Rice]]
+!scope=col| [[Vitinha (football, 13-02-2000)|Vitin]]
+!scope=col| [[Álex Grimaldo|Grima]]
+|-
+| style="text-align: left;" | {{Afrique du Sud}} || 15 || 12 || 4 || 5 || 10 ||  || 7 || 8 ||  ||  || 1 ||  ||  || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Albanie}} || 15 || 3 || 8 || 10 || 5 || 2 || 4 || 12 ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  || 7 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Algérie}} || 5 || 15 || 8 || 2 || 12 || 7 ||  || 10 || 4 ||  || 3 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Allemagne}} || 15 || 12 || 7 ||  ||  || 2 ||  || 1 || 4 || 3 ||  || 8 || 5 ||  ||  || 10 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Angleterre}} || 15 || 12 || 10 || 8 || 2 ||  || 5 || 7 ||  ||  || 4 || 1 ||  ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Angola}} || 8 || 10 || 12 || 15 || 1 || 3 || 5 ||  || 4 || 2 || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Arabie saoudite}} || 12 || 15 || 8 || 10 || 1 || 5 || 7 || 2 || 4 ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Argentine}} || 12 || 10 || 7 || 1 || 4 ||  || 5 || 2 || 15 ||  || 8 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Arménie}} || 12 || 15 || 10 || 8 || 4 || 5 || 2 || 1 ||  || 7 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Australie}} || 15 || 12 || 10 || 8 ||  || 5 || 7 || 1 ||  ||  || 3 || 4 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Autriche}} || 15 || 12 || 10 ||  || 3 || 7 || 2 || 8 || 5 || 4 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Bahreïn}} ||  || 15 || 8 || 1 || 10 || 12 || 4 || 7 ||  || 2 || 5 ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Belgique}} || 12 || 15 || 1 || 2 || 7 ||  ||  || 10 || 4 || 5 ||  ||  || 8 ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Bénin}} || 10 || 15 || 12 || 8 || 2 || 7 || 4 || 1 || 5 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Biélorussie}} || 15 || 8 || 12 ||  || 5 || 10 || 1 || 7 || 2 || 3 || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Bolivie}} ||  || 15 || 10 || 1 || 3 || 12 || 4 || 8 || 7 ||  ||  ||  ||  ||  ||  ||  || 5 ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Bosnie-Herzégovine}} || 15 || 10 || 12 || 8 || 7 || 3 || 4 || 2 ||  || 5 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Brésil}} || 12 || 15 || 10 || 3 || 2 || 8 ||  ||  || 5 || 7 || 1 || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Bulgarie}} || 15 || 7 || 12 || 10 || 4 || 3 || 5 || 8 || 2 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Burkina Faso}} || 12 || 15 || 10 || 8 ||  || 3 || 7 || 5 || 2 || 4 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Cameroun}} || 10 || 15 || 12 || 8 ||  || 7 ||  || 1 ||  || 3 ||  ||  ||  || 4 ||  ||  || 5 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Canada}} || 15 || 12 || 10 || 4 || 7 || 8 || 2 || 5 ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Cap-Vert}} || 7 || 15 || 12 ||  || 8 || 10 ||  ||  || 5 ||  || 4 ||  || 1 ||  ||  ||  || 2 ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Chili}} || 15 || 7 || 1 || 10 || 5 || 2 || 12 ||  ||  ||  ||  || 8 ||  ||  ||  || 3 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Chine}} || 15 || 10 || 12 || 8 ||  ||  || 5 || 7 || 4 ||  || 2 ||  ||  ||  || 1 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Colombie}} ||  || 15 || 3 || 12 || 7 || 8 ||  || 10 || 4 || 5 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Corée du Sud}} || 4 || 3 || 7 ||  || 15 || 12 || 8 ||  ||  || 10 ||  ||  || 1 ||  ||  ||  ||  || 5 ||  ||  || 2 ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Costa Rica}} || 15 || 7 || 12 || 1 || 5 || 3 || 10 || 8 ||  || 4 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Côte d’Ivoire}} || 10 || 12 || 8 ||  || 2 || 15 || 1 || 4 ||  ||  ||  ||  || 5 || 7 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Croatie}} || 15 || 8 || 2 || 12 || 5 || 7 || 10 || 4 || 1 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Curaçao}} || 15 || 12 || 10 || 7 || 4 || 5 || 8 ||  ||  || 2 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Danemark}} || 15 || 12 || 7 ||  || 10 || 3 || 2 ||  || 8 ||  || 5 ||  ||  ||  ||  || 4 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Écosse}} || 7 || 12 || 15 || 2 || 8 || 10 ||  || 5 ||  || 4 ||  || 3 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Égypte}} || 12 || 15 || 10 || 8 || 5 || 7 || 4 || 1 ||  || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Émirats arabes unis}} ||  || 15 || 12 || 2 || 10 || 8 || 5 || 3 || 1 || 7 ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Équateur}} || 2 || 12 || 5 || 4 ||  || 8 || 7 ||  || 15 ||  ||  ||  ||  ||  || 10 ||  ||  ||  || 3 ||  ||  ||  ||  ||  || 1 ||  ||  || 
+|-
+| style="text-align: left;" | {{Espagne}} || 12 || 15 || 10 || 7 ||  || 4 ||  || 5 || 8 ||  || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1
+|-
+| style="text-align: left;" | {{États-Unis}} || 15 || 12 || 10 || 8 ||  || 4 || 7 || 5 ||  || 3 ||  ||  || 1 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Finlande}} || 15 ||  || 10 || 1 || 12 ||  ||  || 4 || 8 ||  ||  || 7 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 3 ||  || 5 ||  || 
+|-
+| style="text-align: left;" | {{France}} || 12 || 15 || 10 ||  || 3 || 8 || 4 || 7 ||  || 5 || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Gabon}} || 15 || 8 || 7 || 12 || 3 || 2 || 10 ||  || 5 ||  ||  || 1 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pays de Galles}} || 12 || 15 || 10 || 7 || 1 || 8 || 5 || 4 ||  ||  || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Géorgie}} || 12 || 7 || 15 || 1 || 4 ||  || 10 || 2 || 5 ||  ||  ||  || 8 ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Ghana}} || 15 || 12 || 8 || 5 || 10 || 2 ||  || 7 || 4 ||  || 1 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Grèce}} || 10 || 15 || 2 || 7 ||  ||  || 5 || 8 || 3 ||  ||  ||  ||  || 12 ||  ||  || 4 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Guinée}} || 5 || 15 || 12 || 2 || 10 || 8 ||  ||  || 4 ||  ||  || 1 ||  ||  ||  ||  || 7 ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Guinée équatoriale}} || 10 || 15 || 8 || 7 || 5 ||  ||  || 3 ||  ||  ||  ||  || 2 || 4 || 12 ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Haïti}} || 8 || 15 || 12 || 7 || 2 || 3 || 10 ||  || 1 || 4 || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Honduras}} || 15 || 4 || 5 || 10 || 3 || 2 || 12 || 8 || 1 || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Hongrie}} || 12 || 10 || 3 || 15 || 4 ||  ||  || 8 || 5 || 7 ||  || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Irak}} || 15 || 5 || 12 ||  || 3 ||  || 8 || 7 || 10 ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  || 4 ||  || 1 ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Iran}} || 15 || 12 || 10 || 5 || 3 || 4 || 7 ||  || 1 || 8 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Irlande}} || 15 || 8 || 10 || 12 ||  ||  || 7 ||  || 4 || 1 || 2 ||  ||  || 3 ||  || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{NIR-d}} [[Irlande du Nord]] || 15 || 12 || 10 || 8 || 1 || 4 || 3 || 5 ||  || 2 ||  ||  ||  ||  || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Islande}} || 15 || 12 || 10 || 8 || 5 || 2 || 7 || 1 || 3 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Israël}} || 15 || 12 || 8 || 10 || 3 ||  || 4 || 5 || 7 || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Italie}} || 15 || 12 || 10 ||  || 3 || 2 || 8 || 5 ||  ||  ||  ||  || 4 ||  ||  || 7 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Jamaïque}} || 12 || 15 || 10 || 8 || 2 || 4 || 7 || 5 || 3 ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Japon}} || 12 || 15 || 7 ||  || 3 || 5 ||  || 2 ||  || 8 || 4 ||  ||  ||  ||  || 10 ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  || 
+|-
+| style="text-align: left;" | {{Jordanie}} || 7 || 15 || 12 || 10 ||  || 2 ||  || 8 ||  || 3 ||  || 5 || 1 || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Luxembourg}} || 15 || 10 || 12 || 3 || 5 || 7 ||  || 1 || 8 ||  ||  || 4 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Macédoine du Nord}} || 15 || 10 || 12 ||  || 7 || 5 || 8 || 1 ||  ||  ||  || 4 ||  || 3 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Mali}} || 12 || 15 || 5 ||  || 10 || 8 ||  || 3 ||  ||  || 4 ||  ||  || 2 ||  ||  || 1 || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Maroc}} || 10 || 15 || 7 || 12 || 4 || 8 || 1 ||  ||  ||  ||  ||  || 5 || 2 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Mexique}} || 10 || 15 || 8 || 12 || 7 || 1 ||  || 2 || 3 ||  || 5 ||  ||  ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Monténégro}} || 15 || 12 || 4 ||  || 7 || 3 || 8 || 10 || 1 ||  ||  || 5 ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Namibie}} || 12 ||  || 15 || 4 || 1 || 5 || 8 || 10 || 3 || 2 ||  ||  ||  ||  ||  || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Nigeria}} || 8 || 12 || 10 ||  || 5 ||  ||  ||  ||  || 2 || 7 ||  || 3 || 15 || 4 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Norvège}} || 15 || 12 || 10 || 8 || 5 || 4 || 7 || 2 ||  ||  ||  || 3 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Nouvelle-Zélande}} || 15 || 12 || 10 || 5 || 4 || 8 || 2 || 7 || 1 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Oman}} || 10 || 12 || 4 || 15 || 3 || 7 ||  || 1 ||  ||  || 5 || 8 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Ouganda}} || 15 || 3 || 12 || 10 || 4 || 5 || 8 ||  ||  || 7 || 2 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Ouzbékistan}} || 15 || 10 || 12 || 8 || 4 || 7 ||  || 3 ||  || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 1 || 2 ||  ||  || 
+|-
+| style="text-align: left;" | {{Palestine}} || 15 || 12 || 10 ||  || 8 || 7 ||  ||  ||  || 1 ||  ||  ||  ||  || 2 ||  ||  ||  || 4 ||  || 5 ||  ||  || 3 ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Panama}} ||  || 15 || 10 || 8 || 4 || 1 || 3 || 12 ||  || 5 ||  ||  || 7 ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Paraguay}} || 8 || 15 || 10 || 2 || 3 || 12 ||  || 7 || 5 ||  || 4 ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pays-Bas}} || 15 || 12 || 10 ||  || 3 ||  || 7 || 8 || 1 ||  || 2 || 4 ||  ||  || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pérou}} || 12 || 10 || 8 || 15 || 5 || 7 || 2 || 3 ||  ||  ||  ||  ||  ||  || 1 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pologne}} || 15 || 12 || 10 || 5 || 1 || 3 ||  ||  || 8 || 2 ||  ||  || 7 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Portugal}} || 15 || 7 || 10 ||  || 8 || 2 ||  || 5 || 12 ||  ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 3 || 1
+|-
+| style="text-align: left;" | {{Qatar}} || 12 || 15 || 10 || 5 || 3 || 8 || 1 ||  || 7 ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 || 
+|-
+| style="text-align: left;" | {{RD Congo}} || 5 || 15 || 12 || 10 ||  || 1 || 3 ||  || 8 || 7 ||  ||  ||  ||  || 2 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Roumanie}} || 15 || 12 || 4 || 10 || 7 || 3 ||  || 8 || 2 ||  || 5 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Russie}} || 12 || 15 || 8 || 10 || 3 || 4 ||  || 2 || 7 || 1 ||  ||  || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Salvador}} || 4 ||  || 15 ||  || 12 ||  || 8 ||  || 10 ||  || 2 || 3 || 7 ||  ||  ||  ||  ||  ||  || 5 ||  ||  || 1 ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Sénégal}} || 10 || 15 || 12 || 8 || 3 ||  || 5 || 4 ||  ||  || 7 || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Serbie}} || 15 || 12 || 7 || 3 || 10 || 5 ||  || 8 || 2 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 4 ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Slovaquie}} || 15 || 12 || 10 || 8 || 2 || 4 || 1 ||  || 7 || 5 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Slovénie}} || 3 || 7 || 15 ||  || 12 || 10 || 8 ||  ||  || 4 || 5 || 1 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Suède}} || 15 || 10 || 12 || 8 || 7 || 1 || 5 || 3 || 4 ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Suisse}} || 12 || 15 || 10 || 8 || 4 || 2 || 7 || 3 ||  || 1 || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Tchéquie}} || 15 || 2 || 7 || 1 || 5 ||  || 8 || 10 || 12 || 4 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Trinité-et-Tobago}} || 12 || 10 || 8 || 4 ||  ||  || 15 ||  ||  ||  || 5 ||  ||  || 1 || 2 ||  ||  || 7 ||  ||  ||  ||  ||  ||  || 3 ||  ||  || 
+|-
+| style="text-align: left;" | {{Tunisie}} || 15 || 10 || 12 ||  || 5 ||  ||  || 7 ||  || 4 || 2 || 1 ||  ||  ||  || 3 || 8 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Turquie}} || 12 || 15 || 8 || 4 ||  || 1 || 7 || 3 ||  || 2 || 5 ||  ||  ||  ||  ||  ||  ||  ||  || 10 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Ukraine}} || 15 || 8 || 10 || 12 ||  || 2 || 4 || 7 ||  ||  || 3 || 5 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Uruguay}} || 15 || 10 || 8 || 5 || 7 ||  || 4 || 2 || 12 ||  ||  ||  ||  ||  ||  ||  || 3 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Venezuela}} || 15 || 12 || 10 || 7 || 1 ||  || 8 || 4 || 5 || 3 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Zambie}} || 15 || 12 || 10 || 4 ||  || 8 || 3 ||  ||  || 7 ||  ||  || 2 || 1 || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|- class="sortbottom" style="font-weight:bold;"
+| style="text-align: left;" | Nombre de 1ères places || 49 || 35 || 5 || 4 || 1 || 1 || 1 ||  || 2 ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|- class="sortbottom" style="font-weight:bold;"
+| style="text-align: left;" | Fréquence de points reçus || 94 || 96 || 99 || 78 || 83 || 77 || 69 || 74 || 56 || 49 || 44 || 31 || 24 || 22 || 20 || 14 || 17 || 7 || 8 || 2 || 5 || 4 || 4 || 4 || 4 || 1 || 2 || 2
+|-
+|- class="sortbottom" style="font-weight:bold;"
+| style="text-align: left;" | Moyenne de points reçus || 12,4 || 11,8 || 9,3 || 7,1 || 5,2 || 5,5 || 5,8 || 5,2 || 5,2 || 4,1 || 3,6 || 3,3 || 3,6 || 3,7 || 3,7 || 4,3 || 3,4 || 4 || 2 || 7,5 || 2,8 || 3,3 || 2 || 2 || 1,8 || 5 || 2,5 || 1
+|}
+
+== Ballon d'or féminin ==
+{{article détaillé|Ballon d'or féminin}}
+
+=== Classement ===
+{{Sticky header}}
+{| class="wikitable sortable sticky-header-multi" style="font-size:95%";
+|+Classement des joueuses nommées au Ballon d'or féminin 2024<ref>{{Lien web |langue=fr |titre=Ballon d'Or 2024 : La liste complète des nommées pour le Ballon d'Or femmes 2024 |url=https://www.lequipe.fr/Football/Actualites/La-liste-complete-des-nommees-pour-le-ballon-d-or-femmes-2024/1505770 |site=L'Équipe |consulté le=2024-09-05}}</ref>{{,}}<ref group="FF" name="Ballon d'or 2024 - 39">{{Harvsp|Ballon d'or 2024|id=FF|p=39}}.</ref>
+!scope=col rowspan=2|Rang
+!scope=col rowspan=2|Joueuse
+!scope=col rowspan=2|Âge
+!scope=col colspan=3|Statistiques <small>(Saison 2023-2024)</small>
+!scope=col rowspan=2|Club
+!scope=col rowspan=2|Sélection<br>nationale
+!scope=col rowspan=2|Poste
+!scope=col rowspan=2|Points
+!scope=col rowspan=2|%
+|-
+!scope=col| Buts
+!scope=col| Passes {{abbr|D.|Décisives}}
+!scope=col| Matchs
+|-
+| align=center| '''1'''|| [[Aitana Bonmatí]]
+| align=center|26 || align=center|26 || align=center|21 || align=center|57
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Équipe d'Espagne féminine de football|Espagne]]
+| [[Milieu de terrain]]
+| align=center| 675
+| align=center| 20,56%
+|-
+| align=center| '''2'''|| [[Caroline Graham Hansen]]
+| align=center|29 || align=center|34 || align=center|29 || align=center|47
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{NOR-d}} [[Équipe de Norvège féminine de football|Norvège]]
+| [[Milieu de terrain]]
+| align=center| 392
+| align=center| 11,94%
+|-
+| align=center| '''3'''|| [[Salma Paralluelo]]
+| align=center|20 || align=center|39 || align=center|13 || align=center|53
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Équipe d'Espagne féminine de football|Espagne]]
+| [[Attaquant (football)|Attaquante]]
+| align=center| 246
+| align=center| 7,49%
+|-
+| align=center| '''4'''|| [[Sophia Smith]]
+| align=center|24 || align=center|19 || align=center|10 || align=center|39
+| {{USA-d}} [[Thorns de Portland]]
+| {{USA-d}} [[Équipe des États-Unis féminine de soccer|États-Unis]]
+| [[Attaquant (football)|Attaquante]]
+| align=center| 228
+| align=center| 6,94%
+|-
+| align="center" | '''5'''|| [[Lindsey Horan]]
+| align="center" |30 || align="center" |13 || align="center" | 8 || align="center" |50
+| {{FRA-d}} [[Olympique lyonnais (féminines)|Olympique lyonnais]]
+| {{USA-d}} [[Équipe des États-Unis féminine de soccer|États-Unis]]
+| [[Milieu de terrain]]
+| align="center" | 169
+| align=center| 5,15%
+|-
+| align="center" | '''6'''|| [[Mallory Swanson]]
+| align="center" |26 || align="center" |13 || align="center" | 7 || align="center" |27
+| {{USA-d}} [[Red Stars de Chicago]]
+| {{USA-d}} [[Équipe des États-Unis féminine de soccer|États-Unis]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 164
+| align=center| 5,00%
+|-
+| align="center" | '''7'''|| [[Marie-Antoinette Katoto]]
+| align="center" |25 || align="center" |29 || align="center" |11 || align="center" |48
+| {{FRA-d}} [[Paris Saint-Germain Football Club (féminines)|Paris Saint-Germain]]
+| {{FRA-d}} [[Équipe de France féminine de football|France]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 142 
+| align=center| 4,33%
+|-
+| align="center" | '''8'''|| [[Mariona Caldentey]]
+| align="center" |28 || align="center" |27 || align="center" |23 || align="center" |64
+| {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]]<br>{{ENG-d}} [[Arsenal Women Football Club|Arsenal FC]]
+| {{ESP-d}} [[Équipe d'Espagne féminine de football|Espagne]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 142
+| align=center| 4,33%
+|-
+| align="center" | '''9'''|| [[Trinity Rodman]]
+| align="center" |22 || align="center" |10 || align="center" | 8 || align="center" |43
+| {{USA-d}} [[Spirit de Washington]]
+| {{USA-d}} [[Équipe des États-Unis féminine de soccer|États-Unis]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 137
+| align=center| 4,17%
+|-
+| align="center" | '''10'''|| [[Alexia Putellas]]
+| align="center" |30 || align="center" |15 || align="center" |10 || align="center" |43
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Équipe d'Espagne féminine de football|Espagne]]
+| [[Milieu de terrain]]
+| align="center" | 130
+| align=center| 3,96%
+|-
+| align="center" | '''11'''|| [[Patricia Guijarro]]
+| align="center" |26 || align="center" |10 || align="center" | 9 || align="center" |48
+| {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]]
+| {{ESP-d}} [[Équipe d'Espagne féminine de football|Espagne]]
+| [[Milieu de terrain]]
+| align="center" | 117
+| align=center| 3,56%
+|-
+| align="center" | '''12'''|| [[Barbra Banda]]
+| align="center" |24 || align="center" |31 || align="center" | 6 || align="center" |28
+| {{CHN-d}} [[Shanghai Port Football Club|Shanghai Port FC]]
+| {{ZAM-d}} [[Équipe de Zambie féminine de football|Zambie]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 92 
+| align=center| 2,80%
+|-
+| align="center" | '''13'''|| [[Lauren James]]
+| align="center" |22 || align="center" |19 || align="center" | 7 || align="center" |37
+| {{ENG-d}} [[Chelsea Football Club Women|Chelsea FC]]
+| {{ENG-d}} [[Équipe d'Angleterre féminine de football|Angleterre]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 83
+| align=center| 2,53%
+|-
+| align="center" | '''14'''|| [[Ada Hegerberg]]
+| align="center" |29 || align="center" |25 || align="center" | 3 || align="center" |30
+| {{FRA-d}} [[Olympique lyonnais (féminines)|Olympique lyonnais]]
+| {{NOR-d}} [[Équipe de Norvège féminine de football|Norvège]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 83
+| align=center| 2,53%
+|-
+| align="center" | '''15'''|| [[Khadija Shaw]]
+| align="center" |27 || align="center" |22 || align="center" | 5 || align="center" |26
+| {{ENG-d}} [[Manchester City Women's Football Club|Manchester City]]
+| {{JAM-d}} [[Équipe de Jamaïque féminine de football|Jamaïque]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 78 
+| align=center| 2,38%
+|-
+| align="center" | '''16'''|| [[Tabitha Chawinga]]
+| align="center" |28 || align="center" |29 || align="center" |14 || align="center" |38
+| {{FRA-d}} [[Paris Saint-Germain Football Club (féminines)|Paris Saint-Germain]]<br>{{FRA-d}} [[Olympique lyonnais (féminines)|Olympique lyonnais]]
+| {{MAW-d}} [[Équipe du Malawi féminine de football|Malawi]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 70
+| align=center| 2,13%
+|-
+| align="center" | '''17'''|| [[Alyssa Naeher]]
+| align="center" |36 || colspan="2" align="center" |15 ''clean sheets'' || align="center" |56
+| {{USA-d}} [[Red Stars de Chicago]]
+| {{USA-d}} [[Équipe des États-Unis féminine de soccer|États-Unis]]
+| [[Gardien de but (football)|Gardienne de but]]
+| align="center" | 52
+| align=center| 1,58%
+|-
+| align="center" | '''18'''|| [[Gabi Portilho]]
+| align="center" |29 || align="center" | 5 || align="center" | 4 || align="center" |37
+| {{BRA-d}} [[Sport Club Corinthians Paulista (féminines)|SC Corinthians]]
+| {{BRA-d}} [[Équipe du Brésil féminine de football|Brésil]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 47
+| align=center| 1,43%
+|-
+| align="center" | '''19'''|| [[Giulia Gwinn]]
+| align="center" |25 || align="center" |13 || align="center" | 5 || align="center" |48
+| {{GER-d}} [[Bayern Munich (féminines)|Bayern Munich]]
+| {{GER-d}} [[Équipe d'Allemagne féminine de football|Allemagne]]
+| [[Milieu de terrain]]
+| align="center" | 42
+| align=center| 1,28%
+|-
+| align="center" | '''20'''|| [[Lucy Bronze]]
+| align="center" |32 || align="center" | 5 || align="center" | 8 || align="center" |50
+| {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]]<br>{{ENG-d}} [[Chelsea Football Club Women|Chelsea FC]]
+| {{ENG-d}} [[Équipe d'Angleterre féminine de football|Angleterre]]
+| [[Défenseur (football)|Défenseuse]]
+| align="center" | 40
+| align=center| 1,22%
+|-
+| align="center" | '''21'''|| [[Mayra Ramírez]]
+| align="center" |25 || align="center" |13 || align="center" | 4 || align="center" |33
+| {{ESP-d}} [[Levante Unión Deportiva (féminines)|UD Levante]]<br>{{ENG-d}} [[Chelsea Football Club Women|Chelsea FC]]
+| {{COL-d}} [[Équipe de Colombie féminine de football|Colombie]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 36 
+| align=center| 1,10%
+|-
+| align=center| '''22'''|| [[Glódís Perla Viggósdóttir]]
+| align=center|29 || align=center| 3 || align=center| 3 || align=center|45
+| {{GER-d}} [[Bayern Munich (féminines)|Bayern Munich]]
+| {{ISL-d}} [[Équipe d'Islande féminine de football|Islande]]
+| [[Défenseur (football)|Défenseuse]]
+| align=center| 26
+| align=center| 0,79%
+|-
+| align="center" | '''23'''|| [[Tarciane]]
+| align="center" |21 || align="center" | 4 || align="center" | 0 || align="center" |32
+| {{BRA-d}} [[Sport Club Corinthians Paulista (féminines)|SC Corinthians]]<br>{{USA-d}} [[Dash de Houston|Houston Dash]]
+| {{BRA-d}} [[Équipe du Brésil féminine de football|Brésil]]
+| [[Défenseur (football)|Défenseuse]]
+| align="center" | 24 
+| align=center| 0,73%
+|-
+| align="center" | '''24'''|| [[Lea Schüller]]
+| align="center" |27 || align="center" |27 || align="center" | 7 || align="center" |46
+| {{GER-d}} [[Bayern Munich (féminines)|Bayern Munich]]
+| {{GER-d}} [[Équipe d'Allemagne féminine de football|Allemagne]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 24
+| align=center| 0,73%
+|-
+| align="center" | '''25'''|| [[Sjoeke Nüsken]]
+| align="center" |23 || align="center" |13 || align="center" | 7 || align="center" |56
+| {{ENG-d}} [[Chelsea Football Club Women|Chelsea FC]]
+| {{GER-d}} [[Équipe d'Allemagne féminine de football|Allemagne]]
+| [[Milieu de terrain]]
+| align="center" | 15
+| align=center| 0,46%
+|-
+| align="center" | '''26'''|| [[Yui Hasegawa]]
+| align="center" |27 || align="center" | 3 || align="center" | 4 || align="center" |42
+| {{ENG-d}} [[Manchester City Women's Football Club|Manchester City]]
+| {{JPN-d}} [[Équipe du Japon féminine de football|Japon]]
+| [[Milieu de terrain]]
+| align="center" | 11
+| align=center| 0,34%
+|-
+| align="center" | '''27'''|| [[Manuela Giugliano]]
+| align="center" |27 || align="center" |19 || align="center" |15 || align="center" |50
+| {{ITA-d}} [[Associazione Sportiva Roma (féminines)|AS Rome]]
+| {{ITA-d}} [[Équipe d'Italie féminine de football|Italie]]
+| [[Milieu de terrain]]
+| align="center" | 10
+| align=center| 0,30%
+|-
+| align="center" | '''28'''|| [[Lauren Hemp]]
+| align="center" |24 || align="center" |17 || align="center" |14 || align="center" |43
+| {{ENG-d}} [[Manchester City Women's Football Club|Manchester City]]
+| {{ENG-d}} [[Équipe d'Angleterre féminine de football|Angleterre]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 5
+| align=center| 0,15%
+|-
+| align="center" | '''29'''|| [[Ewa Pajor]]
+| align="center" |27 || align="center" |25 || align="center" | 8 || align="center" |38
+| {{GER-d}} [[VfL Wolfsburg (féminines)|VfL Wolfsburg]]
+| {{POL-d}} [[Équipe de Pologne féminine de football|Pologne]]
+| [[Attaquant (football)|Attaquante]]
+| align="center" | 2
+| align=center| 0,06%
+|-
+| align="center" | '''30'''|| [[Grace Geyoro]]
+| align="center" |27 || align="center" |17 || align="center" | 6 || align="center" |53
+| {{FRA-d}} [[Paris Saint-Germain Football Club (féminines)|Paris Saint-Germain]]
+| {{FRA-d}} [[Équipe de France féminine de football|France]]
+| [[Milieu de terrain]]
+| align="center" | 1
+| align=center| 0,03%
+|}
+
+=== Détail des votes ===
+Il y a eu 49 votants. Aucun n'a donné le même classement que celui ci-dessus. Comme pour le classement masculin, cela s'explique par le changement de méthode de calcul où il faut désigner 10 joueuses au lieu de 5 précédemment. 
+
+Le tiercé dans l’ordre a été "trouvé" 5 fois par les journalistes [[Australie]]n, [[Islande|Islandais]], [[Jamaïque|Jamaïcain]], [[Paraguay]]en et [[Thaïlande|Thaïlandais]].
+
+Les premières places (15 points), ont été attribuées ainsi : 
+* 36 fois pour [[Aitana Bonmatí]], qui a par ailleurs reçu des points de tous les votants ;
+* 5 fois pour [[Caroline Graham Hansen]] ;
+* 2 fois pour [[Trinity Rodman]] ;
+* 1 fois pour [[Salma Paralluelo]], [[Sophia Smith]], [[Lindsey Horan]], [[Mallory Swanson]], [[Marie-Antoinette Katoto]] et [[Lauren James]].
+
+En bas de tableau figurent :
+* le nombre de fois ou la 1ère place a été attribuée (15 points) ;
+* le nombre de fois où la joueuse a été citée (exemple : Katoto, 20 fois sur 49 votants) ;
+* la moyenne de points reçus.
+
+{| class="wikitable alternance sortable collapsible collapsed" style="text-align:center; font-size:80%"
+|+
+|-
+!scope=col colspan="32" width="1500" style="text-align: center;" | Détail des votes par pays<ref>{{Lien web |titre=Le détail des votes pour le Ballon d'Or femmes 2024 remporté par Aitana Bonmati |url=https://www.lequipe.fr/France-Football/Actualites/Le-detail-des-votes-pour-le-ballon-d-or-femmes-2024-remporte-par-aitana-bonmati/1519266 |site=[[L'Équipe]] |date=9 novembre 2024 |consulté le=22 février 2025}}</ref>
+|-
+!scope=col rowspan=2 | Votant
+!scope=col colspan=30| Joueuse
+|-
+!scope=col| [[Aitana Bonmatí|Bonm]]
+!scope=col| [[Caroline Graham Hansen|Hans]]
+!scope=col| [[Salma Paralluelo|Para]]
+!scope=col| [[Sophia Smith|Smith]]
+!scope=col| [[Lindsey Horan|Horan]]
+!scope=col| [[Mallory Swanson|Swan]]
+!scope=col| [[Marie-Antoinette Katoto|Kato]]
+!scope=col| [[Mariona Caldentey|Cald]]
+!scope=col| [[Trinity Rodman|Rodm]]
+!scope=col| [[Alexia Putellas|Putel]]
+!scope=col| [[Patricia Guijarro|Guij]]
+!scope=col| [[Barbra Banda|Banda]]
+!scope=col| [[Lauren James|James]]
+!scope=col| [[Ada Hegerberg|Heger]]
+!scope=col| [[Khadija Shaw|Shaw]]
+!scope=col| [[Tabitha Chawinga|Chaw]]
+!scope=col| [[Alyssa Naeher|Naeh]]
+!scope=col| [[Gabi Portilho|Port]]
+!scope=col| [[Giulia Gwinn|Gwin]]
+!scope=col| [[Lucy Bronze|Bronz]]
+!scope=col| [[Mayra Ramírez|Ramí]]
+!scope=col| [[Glódís Perla Viggósdóttir|Vigó]]
+!scope=col| [[Tarciane|Tarc]]
+!scope=col| [[Lea Schüller|Schü]]
+!scope=col| [[Sjoeke Nüsken|Nüsk]]
+!scope=col| [[Yui Hasegawa|Hase]]
+!scope=col| [[Manuela Giugliano|Giul]]
+!scope=col| [[Lauren Hemp|Hemp]]
+!scope=col| [[Ewa Pajor|Pajo]]
+!scope=col| [[Grace Geyoro|Geyo]]
+|-
+| style="text-align: left;" | {{Afrique du Sud}} || 15 || 8 || 10 || 12 || 3 || 7 ||  || 5 || 4 ||  ||  ||  ||  ||  || 2 || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Allemagne}} || 15 || 12 ||  ||  ||  ||  ||  || 8 || 1 ||  || 3 ||  ||  || 10 ||  ||  || 4 ||  || 5 ||  ||  || 2 ||  ||  || 7 ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Angleterre}} || 15 || 12 || 8 || 10 ||  || 5 || 3 || 7 ||  ||  ||  ||  ||  || 4 ||  || 1 ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Argentine}} || 15 ||  || 4 ||  || 7 ||  ||  ||  ||  || 12 ||  ||  || 5 ||  ||  ||  ||  || 8 ||  ||  || 10 ||  || 2 || 1 ||  || 3 ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Australie}} || 15 || 12 || 10 ||  ||  || 7 ||  ||  || 4 || 5 ||  || 8 || 3 || 1 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Autriche}} || 12 ||  || 4 || 15 || 1 ||  ||  ||  || 5 ||  ||  ||  ||  ||  || 3 ||  ||  || 7 || 10 ||  ||  || 8 ||  || 2 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Belgique}} || 15 ||  || 12 ||  || 7 || 1 || 5 ||  || 10 || 2 ||  ||  ||  ||  || 4 || 3 ||  || 8 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Brésil}} || 7 || 15 ||  ||  ||  ||  ||  ||  || 4 ||  ||  || 8 ||  ||  || 12 ||  ||  || 3 ||  ||  || 5 ||  || 10 || 2 ||  || 1 ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Canada}} || 12 || 15 || 8 || 5 ||  ||  || 2 || 1 ||  ||  ||  || 10 ||  ||  || 7 || 4 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Chili}} || 15 || 12 || 5 || 2 ||  || 10 ||  || 8 || 4 || 7 ||  ||  ||  ||  ||  ||  ||  ||  || 3 ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Chine}} || 12 ||  ||  || 10 || 2 || 8 ||  ||  || 5 ||  ||  || 1 || 15 ||  || 3 ||  ||  || 7 ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Colombie}} || 12 || 10 || 8 || 5 || 15 ||  ||  ||  || 3 ||  ||  ||  || 2 ||  ||  ||  ||  || 4 ||  ||  || 7 ||  || 1 ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Corée du Sud}} || 15 || 10 ||  ||  || 12 || 7 ||  ||  ||  || 4 ||  ||  || 2 || 5 ||  ||  ||  ||  ||  || 1 || 3 ||  ||  || 8 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Danemark}} || 15 || 12 || 7 || 10 || 3 || 5 ||  || 8 ||  ||  || 4 ||  || 2 ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Écosse}} || 15 || 12 || 4 || 10 || 5 || 3 ||  || 2 ||  || 8 || 1 ||  ||  || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Espagne}} || 12 || 15 || 3 || 10 || 2 ||  ||  || 8 || 5 ||  || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 4 ||  ||  || 1 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{États-Unis}} || 2 || 8 ||  || 10 ||  ||  ||  ||  || 15 ||  || 5 || 12 ||  ||  ||  || 4 || 7 ||  ||  ||  ||  ||  ||  ||  ||  || 3 ||  || 1 ||  || 
+|-
+| style="text-align: left;" | {{Finlande}} || 15 || 10 ||  || 1 || 8 || 12 || 3 ||  ||  ||  ||  || 4 ||  ||  ||  ||  || 5 ||  ||  || 7 ||  ||  ||  ||  ||  ||  ||  || 2 ||  || 
+|-
+| style="text-align: left;" | {{France}} || 15 || 7 ||  || 8 || 10 ||  ||  ||  || 4 ||  || 12 || 1 || 5 ||  || 2 || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Hongrie}} || 15 ||  ||  || 2 || 8 ||  || 12 ||  ||  || 3 ||  ||  || 7 || 5 || 1 ||  || 10 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 4 ||  ||  || 
+|-
+| style="text-align: left;" | {{Irlande}} || 15 || 12 || 8 || 10 || 1 || 7 ||  || 4 ||  || 3 || 5 ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{NIR-d}} [[Irlande du Nord]] || 10 || 3 ||  ||  ||  || 5 || 15 ||  || 12 || 7 ||  || 8 ||  || 1 ||  ||  ||  ||  ||  || 4 ||  ||  ||  ||  ||  ||  ||  || 2 ||  || 
+|-
+| style="text-align: left;" | {{Islande}} || 15 || 12 || 10 || 5 || 8 || 3 ||  || 7 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  || 1 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Italie}} || 15 || 10 ||  ||  ||  ||  || 8 ||  || 5 || 7 || 1 ||  ||  ||  || 3 || 12 ||  ||  ||  ||  || 4 ||  ||  ||  ||  ||  || 2 ||  ||  || 
+|-
+| style="text-align: left;" | {{Jamaïque}} || 15 || 12 || 10 || 7 || 3 || 4 ||  || 8 ||  || 1 || 5 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Japon}} || 12 || 15 || 8 ||  || 5 ||  ||  ||  ||  ||  ||  || 1 ||  || 3 || 7 || 4 || 10 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  || 
+|-
+| style="text-align: left;" | {{Mexique}} || 15 || 12 || 5 || 4 || 7 ||  || 10 ||  ||  ||  ||  || 2 || 8 ||  || 1 ||  ||  || 3 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Nigeria}} || 15 ||  ||  || 3 ||  ||  ||  || 7 || 1 ||  || 12 || 4 || 10 ||  || 5 || 8 || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Norvège}} || 12 || 15 || 10 || 4 || 7 || 3 ||  || 5 ||  || 1 || 8 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Nouvelle-Zélande}} || 15 || 12 || 7 || 10 || 1 || 4 ||  || 8 ||  || 2 || 3 || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Ouzbékistan}} || 15 ||  ||  ||  || 7 ||  || 4 || 3 ||  || 12 || 8 ||  || 5 || 10 ||  || 2 ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Paraguay}} || 15 || 12 || 10 || 2 || 4 ||  ||  || 8 ||  || 7 || 3 ||  ||  ||  ||  ||  ||  || 1 ||  || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pays de Galles}} || 15 ||  ||  || 5 ||  ||  || 8 || 12 || 3 ||  || 10 || 1 ||  ||  || 2 ||  ||  ||  ||  || 7 ||  ||  ||  ||  ||  || 4 ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pays-Bas}} || 10 || 4 || 15 ||  ||  || 3 || 12 || 5 ||  ||  ||  || 7 || 8 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  || 1 ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Philippines}} || 15 || 12 || 3 || 8 || 1 || 10 ||  || 4 || 2 ||  || 5 ||  || 7 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Pologne}} || 15 || 10 ||  || 12 ||  || 8 ||  || 7 ||  || 5 ||  ||  || 1 ||  ||  || 2 || 3 ||  || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Portugal}} || 15 || 12 ||  || 7 || 3 ||  ||  || 4 || 5 || 10 || 8 ||  || 1 ||  ||  ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Roumanie}} || 15 ||  || 8 ||  || 12 || 10 || 4 ||  ||  || 5 ||  ||  ||  || 7 ||  || 1 ||  ||  ||  || 3 ||  || 2 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Russie}} || 10 || 12 ||  || 8 ||  ||  || 4 ||  || 15 || 5 || 3 ||  ||  || 1 || 7 ||  ||  || 2 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Serbie}} || 15 ||  || 5 ||  || 4 || 8 || 12 ||  ||  || 7 ||  ||  ||  || 10 ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  || 2 ||  ||  ||  ||  || 1
+|-
+| style="text-align: left;" | {{Slovaquie}} || 15 ||  || 10 || 12 || 2 || 7 || 8 ||  ||  || 4 ||  ||  ||  ||  ||  ||  || 1 ||  ||  || 3 ||  || 5 ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Slovénie}} || 15 || 12 || 8 ||  ||  ||  || 7 ||  ||  ||  ||  || 2 ||  ||  || 3 || 10 || 5 ||  || 1 ||  ||  ||  ||  || 4 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Suède}} || 15 || 12 || 5 || 7 || 8 ||  ||  ||  ||  || 1 || 10 ||  || 2 ||  || 3 || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Suisse}} || 15 ||  || 12 || 1 ||  ||  || 8 ||  || 10 ||  ||  ||  ||  ||  ||  ||  || 4 ||  || 7 ||  ||  || 3 ||  ||  || 5 ||  || 2 ||  ||  || 
+|-
+| style="text-align: left;" | {{Taïwan}} || 12 ||  ||  ||  || 2 || 15 || 8 ||  || 7 || 1 ||  || 10 ||  ||  ||  ||  ||  || 4 || 5 ||  ||  ||  ||  || 3 ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Tchéquie}} || 15 || 8 || 12 ||  ||  ||  ||  ||  || 4 ||  ||  || 5 ||  || 7 || 10 || 3 ||  ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  || 2 || 
+|-
+| style="text-align: left;" | {{Thaïlande}} || 15 || 12 || 10 ||  || 3 ||  || 7 || 5 ||  || 2 || 4 ||  ||  || 8 ||  ||  || 1 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Ukraine}} || 15 || 12 || 7 || 10 ||  ||  || 2 || 8 || 5 ||  ||  || 3 ||  ||  || 1 || 4 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+| style="text-align: left;" | {{Viêt Nam}} || 15 || 1 ||  || 3 || 8 || 12 ||  ||  || 4 || 5 ||  ||  ||  ||  ||  ||  ||  ||  ||  || 7 ||  ||  || 10 || 2 ||  ||  ||  ||  ||  || 
+|-
+|- class="sortbottom" style="font-weight:bold;"
+| style="text-align: left;" | Nombre de 1ères places || 19 || 2 || 1 || 0 || 0 || 1 || 0 ||  || 1 ||  ||  ||  || 0 ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  ||  || 
+|-
+|- class="sortbottom" style="font-weight:bold;"
+| style="text-align: left;" | Fréquence de points reçus || 25 || 17 || 17 || 16 || 16 || 11 || 14 || 12 || 11 || 14 || 11 || 10 || 9 || 8 || 9 || 10 || 7 || 4 || 5 || 6 || 1 || 3 || 2 || 3 || 3 || 1 || 2 || 0 || 1 || 1
+|-
+|- class="sortbottom" style="font-weight:bold;"
+| style="text-align: left;" | Moyenne de points reçus || 13,8 || 10,9 || 7,9 || 7,1 || 5,4 || 6,8 || 7,1 || 6,2 || 5,7 || 5 || 5,9 || 5,1 || 5,2 || 5,2 || 4,1 || 3,9 || 4,7 || 4,7 || 4,2 || 4 || 4,5 || 3,7 || 4,8 || 2,7 || 3,8 || 2,8 || 2,5 || 1,7 || 2 || 1
+|}
+
+== Autres trophées ==
+=== Trophée Kopa (moins de 21 ans) ===
+{{article détaillé|Trophée Kopa}}
+{| class="wikitable alternance sortable"
+|+Classement du trophée Kopa 2024<ref group="FF" name="Ballon d'or 2024 - 77">{{Harvsp|Ballon d'or 2024|id=FF|p=77}}.</ref>
+! scope="col" |Rang
+! scope="col" |Joueur
+! scope="col" |Âge
+! scope="col" |Club
+! scope="col" |Poste
+! scope="col" |Points
+! scope="col" | %
+|-
+! scope="row" | 1 
+| {{TriNom|Lamine|Yamal}} || align=center | 17 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || [[Attaquant (football)|Ailier droit]] || align=center | 113 || align=center | 
+|-
+! scope="row" | 2
+| {{TriNom|Arda|Güler}} || align=center | 19 ans || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || [[Milieu de terrain|Milieu offensif]] || align=center | 26 ||  align=center | 
+|-
+! scope="row" | 3
+| {{TriNom|Kobbie|Mainoo}} || align=center | 19 ans || {{ENG-d}} [[Manchester United Football Club|Manchester United]] || [[Milieu de terrain]] || align=center | 20 ||  align=center | 
+|-
+! scope="row" | 4
+| {{TriNom||Savinho}} || align=center | 20 ans || {{ENG-d}} [[Manchester City Football Club|Manchester City]]  || [[Milieu de terrain]] || align=center | 19 ||  align=center | 
+|-
+! scope="row" | 5 
+| {{TriNom|Pau|Cubarsí}} || align=center | 17 ans || {{ESP-d}} [[FC Barcelone (football)|FC Barcelone]] || [[Défenseur (football)|Défenseur]] || align=center | 8 || align=center | 
+|-
+! scope="row" rowspan=2 | 6
+| {{TriNom|João|Neves}} || align=center | 20 ans || {{POR-d}} [[Benfica Lisbonne|SL Benfica]]|| [[Milieu de terrain]]|| align="center" | 6 || align=center | 
+|-
+| {{TriNom|Alejandro|Garnacho}} || align=center | 20 ans || {{ENG-d}} [[Manchester United Football Club|Manchester United]]  || [[Attaquant (football)|Attaquant]] || align=center | 6 || align=center | 
+|-
+! scope="row" rowspan=3 | 8 
+| {{TriNom|Mathys|Tel}} || align=center | 19 ans || {{GER-d}} [[Bayern Munich]] || [[Attaquant (football)|Attaquant]] || align=center | 3 ||  align=center | 
+|-
+| {{TriNom|Warren|Zaïre-Emery}} || align=center | 18 ans || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || [[Milieu de terrain]] || align=center | 3 || align=center | 
+|-
+| {{TriNom|Karim|Konaté}} || align=center | 20 ans || {{AUT-d}} [[Red Bull Salzbourg]]  || [[Attaquant (football)|Attaquant]] || align=center | 3 || align=center | 
+|}
+
+=== Trophée Yachine (meilleur gardien) ===
+{{article détaillé|Trophée Yachine}}
+{| class="wikitable alternance sortable" 
+|+Classement du trophée Yachine 2024<ref group="FF" name="Ballon d'or 2024 - 85">{{Harvsp|Ballon d'or 2024|id=FF|p=85}}.</ref>
+!scope=col| Rang
+!scope=col| Joueur
+!scope=col| Âge
+!scope=col| Club
+!scope=col| Sélection nationale
+!scope=col| Points
+!scope=col| {{abr|%|Pourcentage de points}}
+|-style="background:{{fc|or}}"
+! scope="row" | ''' 1''' 
+| '''{{TriNom|Emiliano|Martínez}}''' || align=center | 32 ans || {{ENG-d}} '''[[Aston Villa Football Club|Aston Villa]]''' || '''{{ARG football}}''' || align=center | '''276''' || align=center | ''' {{unité||%}}''' 
+|-
+! scope="row" | 2
+| {{TriNom|Unai|Simón}} || align=center | 27 ans || {{ESP-d}} [[Athletic Club]] || {{ESP football}} || align=center | 213 || align=center | {{unité||%}}
+|-
+! scope="row" | 3
+| {{TriNom|Andriy|Lunin|Andriy Lounine}} || align=center | 25 ans || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || {{UKR football}} || align=center | 112 || align=center | {{unité||%}}
+|-
+! scope="row" | 4
+| {{TriNom|Gianluigi|Donnarumma}} || align=center | 25 ans || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint-Germain]] || {{ITA football}} || align=center | 58 || align=center | {{unité||%}}
+|-
+! scope="row" | 5
+| {{TriNom|Mike|Maignan}} || align=center | 29 ans || {{ITA-d}} [[Associazione Calcio Milan|AC Milan]] || {{FRA football}} || align=center | 56 || align=center | {{unité||%}}
+|-
+! scope="row" | 6
+| {{TriNom|Yann|Sommer}} || align=center | 35 ans || {{ITA-d}} [[FC Internazionale Milano|Inter Milan]] || {{SUI football}} || align=center | 51 || align=center | {{unité||%}}
+|-
+! scope="row" | 7
+| {{TriNom|Giorgi|Mamardashvili}} || align=center | 24 ans || {{ESP-d}} [[Valencia Club de Fútbol|Valence CF]] || {{GEO football}} || align=center | 50 || align=center | {{unité||%}}
+|-
+! scope="row" | 8
+| {{TriNom|Diogo|Costa}} || align=center | 25 ans || {{POR-d}} [[Futebol Clube do Porto|FC Porto]] || {{POR football}} || align=center | 28 || align=center | {{unité||%}}
+|-
+! scope="row" | 9
+| {{TriNom|Ronwen|Williams}} || align=center | 32 ans || {{ADS-d}} [[Mamelodi Sundowns Football Club| Mamelodi Sundowns]] || {{RSA football}} || align=center | 27 || align=center | {{unité||%}}
+|-
+! scope="row" | 10
+| {{TriNom|Gregor|Kobel}} || align=center | 26 ans || {{GER-d}}[[Borussia Dortmund]] || {{SUI football}} || align=center | 20 || align=center | {{unité||%}}
+|}
+
+=== Trophée Gerd Müller (meilleur buteur) ===
+{{article détaillé|Trophée Gerd Müller}}
+{| class="wikitable" 
+!scope=col| Vainqueur
+!scope=col| Âge
+!scope=col| Sélection
+!scope=col| Club
+!scope=col| Buts
+|-
+| {{TriNom|Harry|Kane}} || align=center | 31 ans || {{ENG-d}} [[Équipe d'Angleterre de football|Angleterre]] || {{ALL-d}} [[Bayern Munich]] || rowspan=2 style="text-align:center;" | 52
+|-
+| {{TriNom|Kylian|Mbappé}} || align=center | 25 ans || {{FRA-d}} [[Équipe de France de football|France]] || {{FRA-d}} [[Paris Saint-Germain Football Club|Paris Saint Germain]]
+|}
+
+=== Prix Sócrates (projets sociétaux et caritatifs) ===
+{{article détaillé|Prix Sócrates}}
+
+{| class="wikitable sortable" 
+|-
+! scope="col" | Gagnant
+! scope="col" | Âge
+! scope="col" | Sélection
+! scope="col" | Club
+! scope="col" | Motif
+|-
+| {{TriNom|Jennifer|Hermoso}}
+| align=center | 34 ans
+|{{ESP football féminin}}
+|{{MEX-d}} [[Tigres de la UANL (féminines)|Tigres de la UANL]]
+|Pour son combat pour l'égalité entre les sexes<br />et l'amélioration de la place des femmes dans le football actuel.
+|}
+
+=== Trophées Cruyff (meilleurs entraîneurs) ===
+
+==== Équipe masculine ====
+{| class="wikitable sortable sticky-header-multi" style="font-size:95%";
+|+Classement des entraîneurs d'équipes masculines aux trophées Johan Cruyff 2024<ref group="FF" name="Ballon d'or 2024 - 61">{{Harvsp|Ballon d'or 2024|id=FF|p=61}}.</ref>
+! Rang
+! Entraîneur
+! Âge
+! Équipe
+! Points
+! %
+|-
+| align="center" | '''1'''
+| {{ITA-d}} {{TriNom|Carlo|Ancelotti}} || align="center" | 65 || {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid]] || align="center" | 118 || align="center" | 
+|-
+| align="center" | '''2'''
+| {{ESP-d}} {{TriNom|Xabi|Alonso}} || align="center" | 42 || {{GER-d}} [[Bayer 04 Leverkusen|Bayer Leverkusen]] || align="center" | 89 || align="center" | 
+|-
+| align="center" | '''3'''
+| {{ESP-d}} {{TriNom|Luis|de la Fuente|Luis de la Fuente (football, 1961)}} || align="center" | 63 || {{ESP-d}} [[Équipe d'Espagne de football|Espagne]] || align="center" | 63 || align="center" | 
+|-
+| align="center" | '''4'''
+| {{ESP-d}} {{TriNom|Pep|Guardiola}} || align="center" | 53 || {{ENG-d}} [[Manchester City Football Club|Manchester City]] || align="center" | 13 || align="center" | 
+|-
+| align="center" | '''5'''
+| {{ARG-d}} {{TriNom|Lionel|Scaloni}} || align="center" | 46 || {{ARG-d}} [[Équipe d'Argentine de football|Argentine]] || align="center" | 8 || align="center" | 
+|-
+| align="center" | '''6'''
+| {{ITA-d}} {{TriNom|Gian Piero|Gasperini}} || align="center" | 66 || {{ITA-d}} [[Atalanta Bergame]] || align="center" | 6 || align="center" | 
+|}
+
+==== Équipe féminine ====
+{| class="wikitable sortable sticky-header-multi" style="font-size:95%";
+|+Classement des entraîneurs d'équipes féminines aux trophées Johan Cruyff 2024<ref group="FF" name="Ballon d'or 2024 - 55">{{Harvsp|Ballon d'or 2024|id=FF|p=55}}.</ref>
+! Rang
+! Entraîneur
+! Âge
+! Équipe
+! Points
+! %
+|-
+| align="center" | '''1'''
+| {{ENG-d}} {{TriNom|Emma|Hayes}} || align="center" | 48 || {{ENG-d}} [[Chelsea Football Club Women|Chelsea FC Women]] <br> {{USA-d}} [[Équipe des États-Unis féminine de soccer|États-Unis féminine]] || align="center" | 72 || align="center" | 
+|-
+| align="center" | '''2'''
+| {{ESP-d}} {{TriNom|Jonatan|Giráldez}} || align="center" | 32 || {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone F]] || align="center" | 49 || align="center" | 
+|-
+| align="center" | '''3'''
+| {{BRA-d}} {{TriNom|Arthur|Elias|trad=Arthur Elias|langue=en}} || align="center" | 43 || {{BRA-d}} [[Sport Club Corinthians Paulista (féminines)|SC Corinthians Paulista F]] <br> {{BRA-d}} [[Équipe du Brésil féminine de football|Brésil féminine]] || align="center" | 14 || align="center" | 
+|-
+| align="center" | '''4'''
+| {{FRA-d}} {{TriNom|Sonia|Bompastor}} || align="center" | 44 || {{FRA-d}} [[Olympique lyonnais (féminines)|Olympique lyonnais F]] || align="center" | 5 || align="center" | 
+|-
+| align="center" | '''5'''
+| {{NED-d}} {{TriNom|Sarina|Wiegman}} || align="center" | 55 || {{ENG-d}} [[Équipe d'Angleterre féminine de football|Angleterre féminine]] || align="center" | 4 || align="center" | 
+|-
+| align="center" | '''6'''
+| {{POR-d}} {{TriNom|Filipa|Patão|trad=Filipa Patão|langue=en}} || align="center" | 35 || {{POR-d}} [[Benfica Lisbonne (féminines)|Benfica Lisbonne F]] || align="center" | 3  || align="center" | 
+|}
+
+=== Meilleurs clubs ===
+
+==== Équipe masculine ====
+* {{ESP-d}} [[Real Madrid Club de Fútbol|Real Madrid CF]]<ref>{{Lien web |langue=fr |titre=Ballon d'Or 2024 : le Real Madrid sacré club masculin de l'année (Foot) |url=https://www.lequipe.fr/Football/Actualites/Ballon-d-or-2024-le-real-madrid-sacre-club-masculin-de-l-annee/1516901 |site=L'Équipe |consulté le=2024-11-05}}</ref>
+
+=== Meilleur club ===
+
+==== Équipe féminine ====
+* {{ESP-d}} [[FC Barcelone (féminines)|FC Barcelone]] <ref>{{Lien web |langue=fr |titre=Ballon d'Or 2024 : le FC Barcelone sacré club féminin de l'année (Foot) |url=https://www.lequipe.fr/Football/Actualites/Le-fc-barcelone-sacre-club-feminin-de-l-annee-au-ballon-d-or-2024/1516900 |site=L'Équipe |consulté le=2024-11-05}}</ref>
+
+== Bibliographie ==
+* {{Ouvrage|langue=|auteur=|titre=Ballon d'or 2024|sous-titre=|éditeur=[[France Football]]|collection=|lieu=|date=9 novembre 2024|numéro dans collection=3948|pages totales=108|passage=|issn=0245-3312|lire en ligne=|id=FF}}
+
+== Notes et références ==
+;Bibliographie
+{{Références|groupe=FF}}
+;Web
+{{Références}}
+
+{{Palette
+ |Ballon d'or
+}}
+{{Portail|football|récompenses et distinctions|années 2020}}
+
+[[Catégorie:Ballon d'or]]
+[[Catégorie:Football en 2024]]
+[[Catégorie:Sport en octobre 2024]]

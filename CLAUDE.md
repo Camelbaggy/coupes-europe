@@ -67,6 +67,7 @@ python veille_ligues.py --test                           # veille des championna
 python recherche_joueurs.py --test                    # index de recherche de l'onglet Joueurs (fusions prouvées, sans réseau)
 python fil_joueurs.py --test && python fil_joueurs.py --donnees DIR --coupes . [--date AAAA-MM-JJ]   # fil de l'onglet Joueurs (sans réseau)
 python distinctions.py --test && python distinctions.py --donnees DIR --coupes . [--forcer]   # distinctions individuelles (Wikipédia, cache 7 jours) + Soulier d'or calculé
+python classements_distinctions.py --test              # classements complets des distinctions (toutes langues, contrôle par le palmarès ; sans réseau)
 python fiches_internationales.py --test                 # fiches de nations / clubs du monde / joueurs internationaux (sans réseau ; fixtures réelles : tools/fixtures/fiches_internationales/)
 python fiches_internationales.py --donnees DIR [--coupes DIR] [--budget-joueurs 6] [--sans-wiki]   # internationales/fiches/ d'après les fichiers de jour de DIR (reprenable)
 node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : Éditions passées (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international réduit, PSG -> fiche fusionnée
@@ -821,6 +822,19 @@ réduite de plus de 20 % ou éléments Wikidata illisibles = fichier précédent
 suivi, hors Ligue 2 et Norvège) × coefficient du barème ESM d'après le rang du pays au coefficient UEFA (`clubs/coefficients_pays.json` : 1-5 ×2, 6-21 ×1,5, sinon ×1), top 20. Page : barre « Joueurs | Distinctions » (`jSegHtml`,
 `jVue`, `?p=joueurs&vue=distinctions&d=<id>`, glissement `attachTabSwipe`), groupes + pastilles par trophée, « Les plus titrés », éditions (25 puis « Toutes »), carte « Soulier d'or · saison en cours » marquée « calculé » ;
 fiche joueur, onglet Palmarès : « Distinctions individuelles » (`pjDistinctions` : `par_qid` puis `par_cle`). Mesuré le 13/12/2026 : 12 distinctions, 637 lauréats (Ballon d'or 1956-2026, 71 éditions), 261 reliés à une fiche.
+**Classements complets** (`classements_distinctions.py`, demande du 13/12/2026 : « classements complets pour tous les trophées et toutes les éditions ; vérifier les autres langues ») : `SOURCES[id]` = pages lues
+dans PLUSIEURS langues (FR d'abord : « Ballon d'or AAAA » ; EN : « AAAA Ballon d'Or », « AAAA FIFA Ballon d'Or », « AAAA FIFA World Player of the Year », « The Best FIFA Football Awards AAAA », sous-sections
+« 2022–23 » de « UEFA Men's Player of the Year Award » = édition 2023, sections « CAF award » / « AFC award » / « El Mundo » / « El País »). Tableau reconnu par ses EN-TÊTES (rang + joueur ; nationalité,
+club, points, pourcentage), plusieurs tableaux qui se suivent par le rang = un seul classement (podium puis autres candidats), en-tête à `rowspan` sans seconde ligne réparé (`reparer`), nationalité lue dans
+un modèle de drapeau (`nation`, `PAYS` FR + EN -> code d'époque ; « Allemagne » avant 1990 = RFA), rien de deviné. **Contrôle** : un classement n'est retenu que si son 1er (et son 2e si le palmarès en a un)
+est celui du palmarès (même QID, sinon mêmes mots du nom) ; entre sources concordantes, la plus longue, le FR à égalité ; publié (`classement`, `classement_source` {langue, page, url}) seulement s'il a
+plus de lignes que le podium ; 2e / 3e absents du palmarès FR repris (`source_rang`) ; points / pourcentage du podium recopiés. Nouvelles distinctions SANS palmarès FR (`classements_seuls`) : `asie` (AFC award,
+EN ; rang 1 seul depuis 2019 : les autres finalistes ne sont pas classés) et `amsud` (El Mundo 1971-1985 + El País depuis 1986). Golden Boy, Soulier d'or, UNFP : aucune langue ne publie de classement complet.
+Cache `championnats/distinctions/cache/pages.json` (analyse par page ET par distinction : une page sert au Ballon d'or, au Kopa, au Yachine, au Gerd Müller ; édition passée jamais relue, année en cours et
+précédente 7 jours, page introuvable 30 jours) + `cache/qids.json` (élément Wikidata des articles cités, PAR LANGUE) ; budget 6 min par passage, reprise au suivant. `par_qid` inclut les places des classements
+(fiche joueur : « 28e place »). Page : « Classement complet (N) » repliable par édition (`dClOuvrir`, rendu à l'ouverture, « = » pour un ex æquo, source et langue sous le tableau). Mesuré le 13/12/2026 (pages
+réelles) : Ballon d'or 70 / 71 classements (52 FR, 18 EN : 1977-1982, 1991, 2010-2015…), 2 034 lignes ; The Best 30 ; UEFA 13 ; Kopa 8 ; Yachine 7 ; 96 places d'honneur ajoutées (CAF, sud-américain…).
+Tests : `python classements_distinctions.py --test` (fixtures réelles `tools/fixtures/distinctions/classements/`).
 
 **Logos et recherche** (demande du 11/12/2026) : les compétitions internationales ont leur LOGO (`LOGO_COMP`, `marqueComp`) dans la page Compétitions, l'en-tête de
 la feuille et les blocs de l'accueil ; les compétitions nationales gardent le drapeau du pays. Logos = liens publiés par l'API ESPN (`leagues[0].logos`, variante
