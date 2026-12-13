@@ -4464,6 +4464,7 @@
     const histSaisons = (d) => Object.keys(d.saisons).filter(x => (d.saisons[x].rows || []).length).sort().reverse();
     // ----- Transfermarkt partagé (joueurs, records historiques, clubs, matchs) -----
     const TM = 'championnats/transfermarkt/';
+    const PH = 'championnats/photos/';
     function tmInfoHtml(meta) {
       const m = meta || {};
       const src = m.source || 'Transfermarkt';
@@ -7439,11 +7440,16 @@
     function pjTete(M) {
       const j = M.j || {}, p = M.p, enc = pjEnc(M);
       const primPhoto = (p && p.photo) || j.photo || (M.intl && M.intl.photo);
-      const tmPhoto = (M.tm && lienSur(M.tm.photo)) ? M.tm.photo : '';
-      const src = primPhoto || enc.photo || tmPhoto;
+      const ph = (M.ph && lienSur(M.ph.url)) ? M.ph : null;
+      const liguePhoto = (ph && (ph.src === 'lfp' || ph.src === 'pl' || ph.src === 'laliga' || ph.src === 'seriea')) ? ph : null;
+      const tmPhoto = (M.tm && lienSur(M.tm.photo)) ? M.tm.photo : (ph && ph.src === 'tm' ? ph.url : '');
+      const fotmobPhoto = (ph && ph.src === 'fotmob') ? ph : null;
+      const src = primPhoto || enc.photo || (liguePhoto && liguePhoto.url) || tmPhoto || (fotmobPhoto && fotmobPhoto.url) || '';
       const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
       const photoCredit = (!primPhoto && enc.photo && enc.credit) ? enc.credit
-        : (!primPhoto && !enc.photo && tmPhoto) ? 'Photo : Transfermarkt' : '';
+        : (!primPhoto && !enc.photo && liguePhoto) ? `Photo : ${esc(liguePhoto.label)}`
+        : (!primPhoto && !enc.photo && !liguePhoto && tmPhoto) ? 'Photo : Transfermarkt'
+        : (!primPhoto && !enc.photo && !liguePhoto && !tmPhoto && fotmobPhoto) ? `Photo : ${esc(fotmobPhoto.label || 'FotMob')}` : '';
       const nom = (p && p.name) || j.nom || (M.intl && M.intl.nom) || '';
       const num = (p && p.number) || j.numero || '';
       const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : (M.intl && M.intl.nationalite)) || '';
@@ -7516,13 +7522,17 @@
             let sh = await fcJson(shardJoueur(id)), x = sh && sh.joueurs && sh.joueurs[id];
             if (!x && frCache.has(IF + 'joueurs/index.json')) {
               const ix = await frCache.get(IF + 'joueurs/index.json'), fid = ix && ix.alias && ix.alias[id];
-              if (fid) { sh = await fcJson(shardJoueur(fid)); x = sh && sh.joueurs && sh.joueurs[fid]; }
+              if (fid) {
+                if (!M.ids.includes(String(fid))) M.ids.push(String(fid));
+                sh = await fcJson(shardJoueur(fid)); x = sh && sh.joueurs && sh.joueurs[fid];
+              }
             }
             if (x) { M.intl = x; break; }
           }
         }
         if (M.intl) M.palmIntl = await pjPalmIntl(M.intl);
         if (!M.tm) M.tm = await tmJoueur(M);
+        if (!M.ph) M.ph = await photoComplement(M);
         if (!M.dist) M.dist = await pjDistinctions(M);
       } catch (e) { console.warn('[joueur]', e); }
       if (jeton === pjJeton && pjM === M && document.getElementById('player-modal').classList.contains('open')) pjRendre(false);
@@ -7752,6 +7762,21 @@
       const sh = await fcJson(TM + 'joueurs/' + String(Number(t) % 64).padStart(2, '0') + '.json');
       const x = sh && sh[t];
       return x ? { id: t, _meta: { source: L.source, version: L.version, fige: L.fige }, ...x } : null;
+    }
+    async function photoComplement(M) {
+      const D = await fcJson(PH + 'photos.json');
+      if (!D || !D.p) return null;
+      const ids = [...(M.ids || [])];
+      if (M.j && M.j.id && !ids.includes(String(M.j.id))) ids.push(String(M.j.id));
+      for (const id of ids) {
+        const e = D.p[id];
+        if (Array.isArray(e) && e.length >= 2 && lienSur(e[0])) {
+          const src = String(e[1] || '');
+          const label = (D.sources && D.sources[src]) || src;
+          return { url: e[0], src, label };
+        }
+      }
+      return null;
     }
     function euros(v) {
       if (v == null) return '';

@@ -21,6 +21,7 @@ import gzip
 import io
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -30,12 +31,13 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 BASE_DEFAUT = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
 BASE = BASE_DEFAUT
+SALIMT_DEFAUT = "https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv"
 UA = "coupes-europe/1.0 (accord Transfermarkt ; https://github.com/Camelbaggy/coupes-europe)"
 SOURCE_DEFAUT = "Transfermarkt (jeu de données transfermarkt-datasets, CC0)"
 SOURCE = SOURCE_DEFAUT
 DOSSIER = os.path.join("championnats", "transfermarkt")   # publié avec championnats/ (publier.sh de donnees-football)
 PARTS = 64
-REGLE = 2
+REGLE = 3
 LOT_SPARQL = 200
 RELIRE_LIENS_H = 20
 
@@ -105,11 +107,12 @@ def source_libelle(meta: Optional[Dict[str, Any]] = None) -> str:
 # ------------------------------------------------------------------------------
 # Lecture du jeu de données
 # ------------------------------------------------------------------------------
-def _ouvrir(url: str, tete: bool = False, essais: int = 3, silencieux_404: bool = False) -> Tuple[Optional[bytes], Dict[str, str]]:
+def _ouvrir(url: str, tete: bool = False, essais: int = 3, silencieux_404: bool = False,
+            timeout: int = 180) -> Tuple[Optional[bytes], Dict[str, str]]:
     for k in range(essais):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD" if tete else "GET")
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return (b"" if tete else r.read()), {k2.lower(): v for k2, v in r.headers.items()}
         except urllib.error.HTTPError as e:
             if e.code == 404 and silencieux_404:
@@ -122,6 +125,14 @@ def _ouvrir(url: str, tete: bool = False, essais: int = 3, silencieux_404: bool 
             print(f"[WARN] Transfermarkt : {url} : {e}")
             time.sleep(3 * (k + 1))
     return None, {}
+
+
+def salimt_url() -> Optional[str]:
+    env = os.environ.get("TRANSFERMARKT_SALIMT_URL")
+    if env is not None:
+        v = env.strip()
+        return None if v.lower() in ("", "0", "off", "non", "false") else v
+    return SALIMT_DEFAUT
 
 
 def version_distante(lire: Optional[Callable[[str], Optional[bytes]]] = None) -> Tuple[Optional[str], Dict[str, Any]]:
@@ -158,6 +169,75 @@ def table(nom: str, lire: Optional[Callable[[str], Optional[bytes]]] = None, opt
     else:
         stream = io.BytesIO(brut)
     return csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8"))
+
+
+def charger_salimt(raw: Optional[bytes]) -> Dict[str, Dict[str, str]]:
+    """Normalise le CSV `salimt/football-datasets` (`player_profiles.csv`) au schéma `players.csv.gz`."""
+    if not raw:
+        return {}
+    stream: Any = gzip.GzipFile(fileobj=io.BytesIO(raw)) if raw[:2] == b"\x1f\x8b" else io.BytesIO(raw)
+    rdr = csv.DictReader(io.TextIOWrapper(stream, encoding="utf-8", errors="replace"))
+    out: Dict[str, Dict[str, str]] = {}
+    for row in rdr:
+        pid = (row.get("player_id") or "").strip()
+        if not pid or not pid.isdigit():
+            continue
+        nom = re.sub(r"\s*\(\d+\)\s*$", "", (row.get("player_name") or "").strip())
+        alt = (row.get("name_in_home_country") or "").strip()
+        dob = (row.get("date_of_birth") or "").strip()[:10]
+        pos_raw = (row.get("position") or "").strip()
+        sub_pos = pos_raw.split(" - ", 1)[1].strip() if " - " in pos_raw else pos_raw
+        foot = (row.get("foot") or "").strip()
+        if foot.upper() == "N/A":
+            foot = ""
+        h_raw = (row.get("height") or "").strip()
+        height = ""
+        if h_raw:
+            try:
+                hv = int(round(float(h_raw)))
+                if hv > 0:
+                    height = str(hv)
+            except ValueError:
+                pass
+        slug = (row.get("player_slug") or "").strip()
+        cid = (row.get("current_club_id") or "").strip()
+        out[pid] = {
+            "player_id": pid,
+            "name": nom,
+            "alt_name": alt if alt and alt != nom else "",
+            "date_of_birth": dob,
+            "url": f"https://www.transfermarkt.com/{slug}/profil/spieler/{pid}" if slug else "",
+            "image_url": (row.get("player_image_url") or "").strip(),
+            "position": (row.get("main_position") or "").strip(),
+            "sub_position": sub_pos,
+            "foot": foot,
+            "height_in_cm": height,
+            "contract_expiration_date": (row.get("contract_expires") or row.get("contract_expiration_date") or "").strip()[:10],
+            "city_of_birth": (row.get("place_of_birth") or "").strip(),
+            "country_of_birth": (row.get("country_of_birth") or "").strip(),
+            "current_club_id": cid if cid.isdigit() else "",
+            "current_club_name": (row.get("current_club_name") or "").strip(),
+        }
+    return out
+
+
+def fusionner_salimt(tm_joueurs: Dict[str, Dict[str, str]],
+                     salimt: Dict[str, Dict[str, str]]) -> Tuple[int, int]:
+    """Ajoute les profils `salimt` absents de `dcaribou` et complète les portraits / noms locaux manquants."""
+    ajoutes = 0
+    photos_remplacees = 0
+    for tid, s in salimt.items():
+        cur = tm_joueurs.get(tid)
+        if cur is None:
+            tm_joueurs[tid] = s
+            ajoutes += 1
+            continue
+        if not photo_tm_valide(cur.get("image_url")) and photo_tm_valide(s.get("image_url")):
+            cur["image_url"] = s["image_url"]
+            photos_remplacees += 1
+        if not cur.get("alt_name") and s.get("alt_name"):
+            cur["alt_name"] = s["alt_name"]
+    return ajoutes, photos_remplacees
 
 
 # ------------------------------------------------------------------------------
@@ -275,7 +355,9 @@ def relier(nos: List[Dict[str, Any]], tm_joueurs: Dict[str, Dict[str, str]], p24
             if not nais:
                 n["absent"] += 1
             else:
-                cand = [t for t in par_date.get(nais, []) if nom_concorde(x.get("nom") or "", tm_joueurs[t].get("name") or "")]
+                cand = [t for t in par_date.get(nais, [])
+                        if nom_concorde(x.get("nom") or "", tm_joueurs[t].get("name") or "")
+                        or (bool(tm_joueurs[t].get("alt_name")) and nom_concorde(x.get("nom") or "", tm_joueurs[t]["alt_name"]))]
                 if len(cand) == 1:
                     j[x["id"]] = cand[0]
                     n["naissance_nom"] += 1
@@ -516,6 +598,21 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
     if tp is None:
         return {"ecrit": False}
     tm_joueurs = {p["player_id"]: p for p in tp}
+    sal_ajoutes = 0
+    s_raw = None
+    if lire is not None:
+        s_raw = lire("salimt")
+    else:
+        su = salimt_url()
+        if su:
+            s_raw, _ = _ouvrir(su, essais=1, timeout=45, silencieux_404=True)
+    if s_raw:
+        try:
+            sal = charger_salimt(s_raw)
+            sal_ajoutes, sal_photos = fusionner_salimt(tm_joueurs, sal)
+            print(f"[TM] salimt : +{sal_ajoutes} profils, +{sal_photos} photos remplacées")
+        except Exception as e:
+            print(f"[WARN] Transfermarkt salimt ignoré ({e})")
     cache = _lire_json(os.path.join(base, "cache_wikidata.json"))
     p2446 = p2446_wikidata(sorted({x["qid"] for x in nos if x["qid"]}), cache, maintenant, sparql)
     _ecrire(os.path.join(base, "cache_wikidata.json"), cache)
@@ -553,7 +650,7 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
             ecrit |= _ecrire(os.path.join(base, "joueurs", f"{k:02d}.json"), dict(sorted(parts.get(k, {}).items())))
         deja = ids
     etat_obj: Dict[str, Any] = {"version": version, "regle": REGLE, "liens_le": horo, "ids": sorted(deja, key=int),
-                                "joueurs": len(nos), "relies": len(ids), "detail": n}
+                                "joueurs": len(nos), "relies": len(ids), "salimt_ajoutes": sal_ajoutes, "detail": n}
     if photos is not None:
         etat_obj["photos"] = photos
     _ecrire(os.path.join(base, "etat.json"), etat_obj)
@@ -622,6 +719,24 @@ def _test() -> None:
     ph = statistiques_photos(nos, q, j, {"342229": d})
     assert ph["total"] == 5 and ph["avec_photo_avant"] == 1 and ph["ajoutees_tm"] == 1 and ph["sans_photo_apres"] == 3, ph
     assert ph["pct_sans_photo_avant"] == 80.0 and ph["pct_sans_photo_apres"] == 60.0, ph
+    # salimt : normalisation, fusion sans écraser dcaribou (sauf portrait/alt_name) et lien par alt_name
+    sal_csv = (
+        "player_id,player_slug,player_name,player_image_url,name_in_home_country,date_of_birth,"
+        "place_of_birth,country_of_birth,height,position,main_position,foot,current_club_id,current_club_name,contract_expires\n"
+        "1,jean-dupont,Jean Dupont (1),https://img.a.transfermarkt.technology/portrait/header/1-1.jpg?lm=1,,1990-01-01,"
+        "Lyon,France,0.0,Defender - Centre-Back,Defender,N/A,10,Club X,\n"
+        "999,everton-silva,Everton (999),https://img.a.transfermarkt.technology/portrait/header/999.jpg,Éverton José Modesto da Silva,1988-08-04,"
+        "São João,Brazil,171.0,Defender - Right-Back,Defender,right,515,Without Club,2027-06-30\n"
+    ).encode("utf-8")
+    sal = charger_salimt(sal_csv)
+    assert sal["1"]["name"] == "Jean Dupont" and sal["1"]["sub_position"] == "Centre-Back" and sal["1"]["height_in_cm"] == ""
+    assert sal["999"]["alt_name"] == "Éverton José Modesto da Silva" and sal["999"]["height_in_cm"] == "171"
+    assert sal["999"]["url"] == "https://www.transfermarkt.com/everton-silva/profil/spieler/999"
+    tm_mix = {"1": dict(tm["1"]), "342229": dict(tm["342229"])}
+    aj, ph_rep = fusionner_salimt(tm_mix, sal)
+    assert aj == 1 and ph_rep == 1 and tm_mix["1"]["image_url"].endswith("1-1.jpg?lm=1"), (aj, ph_rep, tm_mix["1"])
+    _, j_alt, n_alt = relier([{"id": "espn-999", "nom": "Éverton Modesto", "naissance": "1988-08-04", "qid": ""}], tm_mix, {}, nom_concorde)
+    assert j_alt == {"espn-999": "999"} and n_alt["naissance_nom"] == 1, (j_alt, n_alt)
     # multi-sources nos_joueurs + version.json
     with tempfile.TemporaryDirectory() as tmp:
         _ecrire(os.path.join(tmp, "championnats", "clubs", "espn-1.json"),
