@@ -34,7 +34,7 @@ from typing import Any, Callable, Dict, List, Optional
 COUPES_BASE = "https://raw.githubusercontent.com/Camelbaggy/coupes-europe/main/clubs/"
 DOSSIER = os.path.join("championnats", "recherche_joueurs")
 INTERVALLE_H = 6
-REGLE = 2          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
+REGLE = 3          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
 POSTES = {"GOALKEEPER": "G", "DEFENDER": "D", "MIDFIELDER": "M", "FORWARD": "A", "Gardien": "G", "Défenseur": "D", "Milieu": "M", "Attaquant": "A"}
 
 
@@ -189,7 +189,7 @@ def construire_entrees(ligues: Dict[str, Dict[str, Any]], coupes: Dict[str, Dict
             if ph:
                 x["ph"] = ph
             ajouter(x, cands, [])
-    entrees = fusion_nationalite(fusion_equipe(fusion_naissance(fusion_meme_club(entrees))))
+    entrees = fusion_nom_rare(fusion_nationalite(fusion_equipe(fusion_naissance(fusion_meme_club(entrees)))))
     for e in entrees:
         for k in ("_nais", "_eq", "_eqid"):
             e.pop(k, None)
@@ -314,6 +314,23 @@ def fusion_equipe(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         ia = set(a.get("_eqid") or []) | ({a["c"]} if "c" in a else set())
         ib = set(b.get("_eqid") or []) | ({b["c"]} if "c" in b else set())
         return bool(ia & ib) or any(clubs_concordent(x, y) for x in _clubs(a) for y in _clubs(b))
+    return _fusion_paires(entrees, lien)
+
+
+def fusion_nom_rare(entrees: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Nom identique (au moins deux mots) porté par exactement DEUX entrées de tout l'index, dont un mot (4 lettres ou plus) n'apparaît dans
+    AUCUN autre joueur (« Benlahlou » : prêté par Lyon à Montpellier, ESPN sans naissance ni nationalité), rien de contradictoire (naissances,
+    nationalités) : le même joueur vu par deux sources ou deux clubs. Un nom courant (« Mamadou Diallo ») ne suffit jamais."""
+    freq: Dict[str, int] = {}
+    for e in entrees:
+        for w in set(_cle_nom(e["n"]).split()):
+            freq[w] = freq.get(w, 0) + 1
+    groupes: Dict[str, int] = {}
+    for e in entrees:
+        groupes[_cle_nom(e["n"])] = groupes.get(_cle_nom(e["n"]), 0) + 1
+    def lien(a, b):
+        k = _cle_nom(a["n"])
+        return groupes.get(k) == 2 and any(len(w) >= 4 and freq.get(w) == 2 for w in k.split())
     return _fusion_paires(entrees, lien)
 
 
@@ -522,6 +539,14 @@ def _test() -> None:
             {"id": "espn-9", "nom": "Mamadou Diallo", "drapeau": "sn", "equipes": []}]})      # trois homonymes de même pays : rien
     N4 = collections.Counter(e["n"] for e in E4)
     assert N4["Pau Navarro"] == 1 and N4["Alphonso Davies"] == 1 and N4["Hugo González"] == 1 and N4["David Martínez"] == 1, N4
+    E5 = construire_entrees({"espn-274": {"nom": "Montpellier", "effectif": [{"id": "espn-31", "nom": "Daryll Benlahlou"},
+                                                                       {"id": "espn-32", "nom": "Mamadou Diallo"}, {"id": "espn-33", "nom": "Ali Diallo"},
+                                                                       {"id": "espn-34", "nom": "Mamadou Koné"}]}},
+                            {"5312": {"nom": "Lyon", "effectif": [{"id": 31, "nom": "Daryll Benlahlou", "naissance": "2006-05-23", "drapeau": "fr", "pays": "FRA"}]},
+                             "4608": {"nom": "Gent", "effectif": [{"id": 32, "nom": "Mamadou Diallo", "naissance": "2004-01-01", "drapeau": "sn"}]}}, None)
+    N5 = collections.Counter(e["n"] for e in E5)
+    assert N5["Daryll Benlahlou"] == 1 and N5["Mamadou Diallo"] == 2, N5
+    assert next(e for e in E5 if e["n"] == "Daryll Benlahlou")["c"] == "espn-274"   # club du championnat gardé (club actuel : le prêt)
     assert N4["Amin Ibrahim"] == 2 and N4["Dany Jean"] == 1 and N4["Kim Tae-Hwan"] == 2 and N4["Mamadou Diallo"] == 3, N4
     assert next(e for e in E4 if e["n"] == "Alphonso Davies")["ids"] == ["2", "concacaf-1"]
     assert next(e for e in E4 if e["n"] == "Hugo González")["i"] == "espn-3"     # fiche avec naissance gardée
