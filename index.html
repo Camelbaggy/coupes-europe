@@ -2722,7 +2722,7 @@
       const k = cleJ(e), i = favJ.findIndex(x => cleJ(x) === k), on = i >= 0, edit = fav && favJEdit;
       const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${esc(k)}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + e.n + ' d\'un rang')}"${off ? ' disabled' : ''} onclick="favJDeplacer(this.dataset.k, ${sens})">${signe}</button>`;
       const sous = [e.d ? flag({ flag: e.d, country_name: '' }) : '', esc(e.cn || ''), e.po ? esc(POSTE_J[e.po]) : ''].filter(Boolean).join(' · ').replace(/^(<img[^>]*>) · /, '$1 ');
-      return `<div class="comp-row"><button type="button" class="menu-ligne j-l" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)">${avatarJoueur({ nom: e.n, photo: e.ph }, 'j-av')}`
+      return `<div class="comp-row"><button type="button" class="menu-ligne j-l" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)">${avatarJoueur({ nom: e.n, photo: e.ph, ids: idsJ(e) }, 'j-av')}`
         + `<span class="j-t"><b>${esc(e.n)}</b><span class="ms">${sous}</span></span></button>`
         + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favJ.length - 1) : '')
         + `<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.n + (on ? ' des favoris' : ' aux favoris'))}" onclick="favJBascule(this.dataset.k)">${ETOILE}</button></div>`;
@@ -2743,6 +2743,7 @@
           + `<div class="comp-sec-c" id="j-c-fav"${ouvF ? '' : ' hidden'}>${favJ.map(e => jLigne(e, true)).join('')}
           </div></section>` : '')
         + `<div id="j-feed"></div></div></div>`;
+      phHydrater(document.getElementById('page-aux'));
       if (rechJ) filtrerJoueurs(rechJ);
       filJAfficher();
     }
@@ -2767,6 +2768,7 @@
       l.slice(0, 50).forEach(e => jVus.set(cleJ(e), e));
       res.innerHTML = l.length ? `<section class="comp-sec"><div class="comp-sec-head"><span class="comp-sec-h" role="heading" aria-level="2"><span>Résultats</span><span class="n">${l.length > 50 ? '50 / ' : ''}${l.length}</span>${infoBtn('<p>Tous les joueurs qui ont une fiche : effectifs des clubs des championnats et des coupes d\'Europe suivis, joueurs des compétitions internationales et continentales. Les joueurs français sont listés en premier.</p>', 'Joueurs recherchés')}</span></div>`
         + `<div class="comp-sec-c">${l.slice(0, 50).map(e => jLigne(e)).join('')}</div></section>` : '<div class="empty-state">Aucun joueur ne correspond.</div>';
+      phHydrater(res);
     }
     function effacerRechJ() { const i = document.getElementById('j-rech'); i.value = ''; filtrerJoueurs(''); i.focus(); }
     function jFavSection() {
@@ -2826,7 +2828,7 @@
       const ouvrable = !/^x:/.test(k);
       const tag = ouvrable ? `button type="button" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)"` : 'div';
       const id = sous != null ? sous : [e.d ? flag({ flag: e.d, country_name: '' }) : '', esc(e.cn || '')].filter(Boolean).join(' ');
-      const ligne = `<${tag} class="ap-jr fil-l">${avatarJoueur({ nom: e.n, photo: e.ph })}<span class="cs-id"><b class="nm">${esc(e.n)}</b><small>${id}</small></span>${droite}</${ouvrable ? 'button' : 'div'}>`;
+      const ligne = `<${tag} class="ap-jr fil-l">${avatarJoueur({ nom: e.n, photo: e.ph, ids: idsJ(e) })}<span class="cs-id"><b class="nm">${esc(e.n)}</b><small>${id}</small></span>${droite}</${ouvrable ? 'button' : 'div'}>`;
       if (!ouvrable || !e.n || e.n === '?') return `<div class="fil-row">${ligne}</div>`;
       if (!jVus.has(k)) jVus.set(k, e);
       const on = favJ.some(x => cleJ(x) === k);
@@ -2837,9 +2839,11 @@
       if (!E || !(E.lignes || []).length) return '';
       const joueur = (p) => {
         const e = (filJ.joueurs[p.id]) || {};
+        const pids = idsJ(e).filter(Boolean).join(',') || (!/^[ci]:/.test(String(p.id || '')) ? String(p.id) : '');
+        const u = phUrl(pids, p.photo || e.ph);
         return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-k="${esc(p.id)}" onclick="joueurOuvrir(this.dataset.k)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${p.club ? ', ' + p.club : ''}`)}">
-          <span class="et-av"><span class="et-ini"${PHOTO_OK(p.photo) ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${PHOTO_OK(p.photo) ? `<img src="${esc(p.photo)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
+          <span class="et-av"${!u && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${e.d ? flag({ flag: e.d, country_name: '' }) : ''}<span>${esc(p.court || String(p.nom).split(' ').slice(-1)[0])}</span></span></button>`;
       };
       const info = '<p>Les joueurs <b>notés</b> des 7 derniers jours (au moins 10 minutes jouées), toutes compétitions suivies avec des notes : chaque joueur compte pour sa <b>meilleure note</b> de la période. Un gardien et dix joueurs de champ ; la formation est celle, parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1 et 4-2-4, qui maximise la note moyenne. Toucher un joueur ouvre sa fiche.</p>';
@@ -2887,6 +2891,7 @@
         + filEquipeHtml(F.equipe)
         + (forme || jeunes ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">En forme</h2></div>${forme ? filCarte('Meilleures notes · 30 jours', formeInfo, forme) : ''}${jeunes ? filCarte('Jeunes talents', jeunesInfo, jeunes) : ''}</section>` : '')
         + ((F.buteurs || []).length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Saison ${infoBtn(saisonInfo, 'Classements de la saison')}</h2></div>${filCarte('Meilleurs buteurs', '', top(F.buteurs))}${(F.passeurs || []).length ? filCarte('Passes décisives', '', top(F.passeurs)) : ''}</section>` : '');
+      phHydrater(box);
     }
     async function joueurOuvrir(k) {
       const e = jVus.get(k); if (!e) return;
@@ -4465,6 +4470,110 @@
     // ----- Transfermarkt partagé (joueurs, records historiques, clubs, matchs) -----
     const TM = 'championnats/transfermarkt/';
     const PH = 'championnats/photos/';
+    let phMap = null, phBases = [], phSuffixes = [], phSources = {}, phProm = null;
+    function phDecomp(u) {
+      if (typeof u !== 'string') return '';
+      let s = u, tail = '';
+      const sm = /^(.*)\|(\d+)$/.exec(s);
+      if (sm && phSuffixes[+sm[2]]) { s = sm[1]; tail = phSuffixes[+sm[2]]; }
+      const tm = /^(\d+:[0-9a-f]\/[0-9a-f]{2}\/)([^/]+)\/(\d+px-)\*$/.exec(s);
+      if (tm) s = tm[1] + tm[2] + '/' + tm[3] + tm[2];
+      const bm = /^(\d+):(.*)$/.exec(s);
+      if (bm && phBases[+bm[1]]) s = phBases[+bm[1]] + bm[2];
+      return s + tail;
+    }
+    function phCharger() {
+      if (phMap) return Promise.resolve(phMap);
+      if (!phProm) {
+        phProm = fcJson(PH + 'photos.json').then(D => {
+          if (D && D.p) {
+            phBases = Array.isArray(D.b) ? D.b : [];
+            phSuffixes = Array.isArray(D.s) ? D.s : [];
+            phSources = (D.sources && typeof D.sources === 'object') ? D.sources : {};
+            phMap = D.p;
+            return phMap;
+          }
+          phProm = null;
+          return null;
+        }).catch(() => { phProm = null; return null; });
+      }
+      return phProm;
+    }
+    function phEntry(ids) {
+      if (!phMap) return null;
+      const list = Array.isArray(ids) ? ids : String(ids || '').split(',');
+      for (const raw of list) {
+        const id = String(raw || '').trim();
+        if (!id) continue;
+        const e = phMap[id];
+        if (Array.isArray(e) && e.length >= 2) {
+          const url = phDecomp(e[0]);
+          if (PHOTO_OK(url) && lienSur(url)) {
+            const src = String(e[1] || '');
+            return { url, src, label: phSources[src] || src };
+          }
+        }
+      }
+      return null;
+    }
+    function phUrl(ids, prim) {
+      if (PHOTO_OK(prim)) return prim;
+      const hit = phEntry(ids);
+      return hit ? hit.url : '';
+    }
+    function phIdsStr(r) {
+      if (!r) return '';
+      const out = [];
+      for (const x of [r.id, ...(Array.isArray(r.ids) ? r.ids : []), r.p, r.i]) {
+        const s = x != null ? String(x).trim() : '';
+        if (s && !out.includes(s)) out.push(s);
+      }
+      return out.join(',');
+    }
+    function phHydrater(root) {
+      const z = root || document;
+      if (!z || !z.querySelector('[data-ph-id]')) return;
+      phCharger().then(M => {
+        if (!M) return;
+        z.querySelectorAll('[data-ph-id]').forEach(el => {
+          const hit = phEntry(el.dataset.phId), kind = el.dataset.phKind;
+          if (!hit) { el.removeAttribute('data-ph-id'); return; }
+          if (kind === 'ap') {
+            el.removeAttribute('data-ph-id');
+            if (el.querySelector('img')) return;
+            const im = document.createElement('img');
+            im.alt = '';
+            im.loading = 'lazy';
+            im.onerror = () => im.remove();
+            im.src = hit.url;
+            el.appendChild(im);
+          } else if (kind === 'et') {
+            el.removeAttribute('data-ph-id');
+            if (el.querySelector('img') || el.dataset.phSrc === hit.url) return;
+            el.dataset.phSrc = hit.url;
+            const im = new Image();
+            im.alt = '';
+            im.onerror = () => im.remove();
+            im.onload = () => {
+              if (!el.querySelector('img')) {
+                el.appendChild(im);
+                const ini = el.querySelector('.et-ini');
+                if (ini) ini.hidden = true;
+              }
+            };
+            im.src = hit.url;
+          } else if (kind === 'eff') {
+            const im = document.createElement('img');
+            im.className = 'ph';
+            im.alt = '';
+            im.loading = 'lazy';
+            im.onerror = () => { im.style.visibility = 'hidden'; };
+            im.src = hit.url;
+            el.replaceWith(im);
+          }
+        });
+      });
+    }
     function tmInfoHtml(meta) {
       const m = meta || {};
       const src = m.source || 'Transfermarkt';
@@ -5836,6 +5945,7 @@
       const S = ficheEtat.S;
       idv('cp-apercu').innerHTML = etHtml(k) + resumeStatsHtml(k, S) + prochainsApercuHtml(k);
       etPhotos(k);
+      phHydrater(idv('cp-apercu'));
     }
     const ET_INFO = '<p><b>Équipe type de la journée</b> : les joueurs <b>notés</b> de la journée (au moins 10 minutes jouées ; la note est calculée sur les statistiques du match, voir la fiche d\'un joueur). Un gardien et dix joueurs de champ ; la formation est celle, parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1 et 4-2-4, qui <b>maximise la note moyenne</b> ; les postes sont ceux de la composition officielle.</p><p>Seules les journées terminées ont une équipe type. Toucher un joueur ouvre la fiche de son match.</p>';
     const CHEV_ET = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -5844,10 +5954,13 @@
       if (!L.length) return '';
       if (ficheEtat.et == null || ficheEtat.et >= L.length) ficheEtat.et = L.length - 1;
       const i = ficheEtat.et, E = L[i];
-      const joueur = (p) => `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
+      const joueur = (p) => {
+        const pids = phIdsStr(p), u = phUrl(pids, p.photo);
+        return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${clubNom(k, S, p.club) ? ', ' + clubNom(k, S, p.club) : ''}`)}">
-          <span class="et-av"><span class="et-ini"${PHOTO_OK(p.photo) ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${PHOTO_OK(p.photo) ? `<img src="${esc(p.photo)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
+          <span class="et-av"${!u && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${ecusson(k, S, p.club)}<span>${esc(p.court || p.nom)}</span></span></button>`;
+      };
       const lignes = (E.lignes || []).map(l => `<div class="et-row">${l.map(joueur).join('')}</div>`).join('');
       return `<section class="ap-sec" id="et-sec">
         <div class="section-header"><h2 class="section-title">Équipe type de la journée ${infoBtn(ET_INFO, 'Méthode de l\'équipe type')}</h2></div>
@@ -5867,6 +5980,7 @@
       sec.outerHTML = etHtml(ficheEtat.k);
       slideIn(idv('et-sec'), slide);
       etPhotos(ficheEtat.k);
+      phHydrater(idv('et-sec'));
     }
     function etAller(d) {
       closeInfo();
@@ -5884,21 +5998,34 @@
       const E = ficheEtat.S.equipes_type[ficheEtat.et];
       ouvrirMatchTour(ficheEtat.k, E.id, btn.dataset.mid, btn.dataset.id);
     }
-    // Photos des joueurs : lues dans les fichiers de jour du tour (players[id].photo) ; sans photo, les initiales restent
+    // Photos des joueurs : lues dans les fichiers de jour du tour (players[id].photo) ou via photos.json ; sans photo, les initiales restent
     async function etPhotos(k) {
       const L = (ficheEtat.S && ficheEtat.S.equipes_type) || [], E = L[ficheEtat.et], t = E && (toursByComp[k] || []).find(x => x.id === E.id);
       if (!t || t.futur) return;
       const i0 = ficheEtat.et;
-      let hit = null;
-      try { hit = await loadTour(t); } catch (e) { return; }
-      if (!hit || ficheEtat.k !== k || ficheEtat.et !== i0) return;
+      const [hit] = await Promise.all([loadTour(t).catch(() => null), phCharger()]);
+      if (ficheEtat.k !== k || ficheEtat.et !== i0) return;
       document.querySelectorAll('#et-sec .et-j').forEach(b => {
-        const m = (hit.comp.matches || []).find(x => x.match_id === b.dataset.mid), pl = m && m.players && m.players[b.dataset.id];
-        if (pl && typeof pl.photo === 'string' && /^https:\/\//.test(pl.photo) && !b.querySelector('.et-av img')) {
-          const av = b.querySelector('.et-av'), im = new Image();
-          im.alt = ''; im.onerror = () => im.remove();
-          im.onload = () => { av.appendChild(im); b.querySelector('.et-ini').hidden = true; };
-          im.src = pl.photo;
+        const av = b.querySelector('.et-av');
+        if (!av || av.querySelector('img')) return;
+        const m = hit && hit.comp && (hit.comp.matches || []).find(x => x.match_id === b.dataset.mid);
+        const pl = m && m.players && m.players[b.dataset.id];
+        const ids = pl && pl.ids ? [b.dataset.id, ...pl.ids] : [b.dataset.id];
+        const u = (pl && PHOTO_OK(pl.photo)) ? pl.photo : phUrl(ids, '');
+        if (u && av.dataset.phSrc !== u) {
+          av.dataset.phSrc = u;
+          av.removeAttribute('data-ph-id');
+          const im = new Image();
+          im.alt = '';
+          im.onerror = () => im.remove();
+          im.onload = () => {
+            if (!av.querySelector('img')) {
+              av.appendChild(im);
+              const ini = av.querySelector('.et-ini');
+              if (ini) ini.hidden = true;
+            }
+          };
+          im.src = u;
         }
       });
     }
@@ -6082,7 +6209,10 @@
     }
     // Pastille d'un joueur : photo publiée par la source (lien https du fichier), sinon initiales ; photo en échec = retirée
     const PHOTO_OK = (u) => typeof u === 'string' && /^https:\/\//.test(u);
-    const avatarJoueur = (r, cls) => `<span class="et-ini ap-av ${cls || ''}">${esc(initiales(r.nom))}${PHOTO_OK(r.photo) ? `<img src="${esc(r.photo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    const avatarJoueur = (r, cls) => {
+      const ids = phIdsStr(r), u = phUrl(ids, r && r.photo);
+      return `<span class="et-ini ap-av ${cls || ''}"${!u && ids ? ` data-ph-id="${esc(ids)}" data-ph-kind="ap"` : ''}>${esc(initiales(r && r.nom))}${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+    };
     // Liens des classements de statistiques : équipe -> fiche de club (ou de nation pour une sélection), joueur -> sa fiche
     function equipeStatLien(k, S, id, html) {
       if (!id) return html;
@@ -6141,6 +6271,7 @@
       const info = infoBtn(`<p>Source : <b>${esc(S.source || 'n.d.')}</b>${maj ? `, relevé le ${esc(maj)}` : ''}. Toutes les valeurs sont des <b>sommes ou moyennes des matchs terminés</b> de la compétition (${S.matchs != null ? esc(S.matchs) + ' matchs' : 'matchs terminés'}${S.derniere_date ? ', jusqu\'au ' + esc(jourCourt(S.derniere_date)) : ''}) ; une statistique que la source ne donne pas pour un match n'est jamais complétée.</p><p>Les ex æquo portent le même rang, suivi de =. Joueurs : seuls les joueurs qui ont des minutes jouées ; la note moyenne est celle des matchs notés.</p>`, 'Source et méthode des statistiques');
       const groupe = (cible, titre) => { const cs = cl.filter(c => c.cible === cible).map(c => csCarte(k, S, c)).join(''); return cs ? `<h3 class="cs-grp">${titre}</h3>${cs}` : ''; };
       idv('cp-stats').innerHTML = `<div class="section-header"><h2 class="section-title">Statistiques ${info}</h2><span class="section-sub">${esc(S.edition || '')}</span></div>${groupe('joueurs', 'Joueurs')}${groupe('equipes', 'Équipes')}`;
+      phHydrater(idv('cp-stats'));
     }
     // ===== FICHE DE COMPÉTITION : fin =====
 
@@ -6501,6 +6632,7 @@
         : !f ? vide('Pas de fiche détaillée pour cette équipe (résultats historiques seulement : voir l\'onglet Histoire).')
         : view === 'matchs' ? matchsIntlHtml(derniereEdition(f.matchs || []), f, true) : view === 'stats' ? statsIntlHtml(f, true) : view === 'effectif' ? effectifIntlHtml(f) : nationApercuHtml(n);
       slideIn(body, slide);
+      if (view === 'effectif') phHydrater(body);
     }
     attachTabSwipe({ zone: () => document.getElementById('nation-body'), stop: () => document.getElementById('nation-sheet'),
       tabs: () => NATION_VIEWS, current: () => currentNationView, go: switchNationView });
@@ -6616,11 +6748,13 @@
       eff.forEach(j => { const p = j.poste_fr || 'Autres'; if (!par.has(p)) par.set(p, []); par.get(p).push(j); });
       const info = infoBtn('<p>Effectif <b>calculé</b> : joueurs qui ont figuré sur une feuille de match des compétitions suivies (matchs, minutes, buts d\'après ces matchs ; note moyenne = moyenne des notes des matchs d\'au moins 10 minutes). Ce n\'est pas la liste officielle des convoqués.</p>', 'Méthode de l\'effectif');
       return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">Effectif ${info}</div>` + [...par.keys()].sort((a, b) => (ORDRE.indexOf(a) + 1 || 9) - (ORDRE.indexOf(b) + 1 || 9)).map(p =>
-        `<div class="cl-round">${esc(p)}s</div>` + par.get(p).slice().sort((a, b) => (b.minutes || 0) - (a.minutes || 0)).map(j =>
-          `<button type="button" class="cl-eff-row" onclick="openJoueurIntl('${esc(j.id)}')"><span class="num">${esc(j.numero || '')}</span>
-            ${j.photo ? `<img class="ph" src="${esc(j.photo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="ph"></span>'}
+        `<div class="cl-round">${esc(p)}s</div>` + par.get(p).slice().sort((a, b) => (b.minutes || 0) - (a.minutes || 0)).map(j => {
+          const ids = [j.id, ...(j.ids || [])].filter(Boolean), idsS = ids.join(','), phU = phUrl(ids, j.photo || (j.wd && j.wd.photo && j.wd.photo.url));
+          return `<button type="button" class="cl-eff-row" onclick="openJoueurIntl('${esc(j.id)}')"><span class="num">${esc(j.numero || '')}</span>
+            ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
             <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: j.nationalite }) : ''}${esc(j.nationalite || '')}</small></span>
-            <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(Number(j.note_moyenne).toFixed(1))}</span>` : ''}</span></button>`).join('')).join('');
+            <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(Number(j.note_moyenne).toFixed(1))}</span>` : ''}</span></button>`;
+        }).join('')).join('');
     }
     // Histoire d'une sélection : bilans, palmarès, finales (historique/equipes/<code>.json) + lignée
     // Éliminatoires d'une sélection par compétition / édition : Euro = historique/euro.json (phase « q », toutes les éditions) ;
@@ -6891,6 +7025,7 @@
               body.innerHTML = currentClubView === 'effectif' ? (f._intl ? effectifIntlHtml(f) : clubEffectifHtml(f))
                 : (f._intl ? prochainIntlHtml(f.prochain, advLien(f.prochain && f.prochain.adversaire, f.prochain && f.prochain.comp)) + clubApercuHtml(f) : clubApercuHtml(f));
               body.scrollTop = y;
+              if (currentClubView === 'effectif') phHydrater(body);
             }
           }
         }).catch(() => {});
@@ -6931,6 +7066,7 @@
         : view === 'histoire' ? '<div class="empty-state">Chargement de l\'historique…</div>'
         : fi ? prochainIntlHtml(activeClub.prochain, advLien(activeClub.prochain && activeClub.prochain.adversaire, activeClub.prochain && activeClub.prochain.comp)) + clubApercuHtml(activeClub) : clubApercuHtml(activeClub);
       slideIn(body, slide);
+      if (view === 'effectif') phHydrater(body);
       if (view === 'histoire') { if (fi) histoireClubIntl(activeClub); else renderHistoire(activeClub); }
     }
     attachTabSwipe({   // fiche de club : Aperçu / Matchs / Stats / Effectif / Histoire
@@ -7348,9 +7484,10 @@
         const t = sommeStats(j);
         const st = j.joue ? [`${nf(t.matches_appearance || 0)} m.`, `${nf(t.minutes_played_official || 0)}′`,
           ...(j.poste === 'GOALKEEPER' ? [`${nf(t.clean_sheet || 0)} CS`] : [`${nf(t.goals || 0)} b.`, `${nf(t.assists || 0)} pd`])].join(' · ') : '';
+        const ids = [j.id, ...(j.ids || [])].filter(Boolean), idsS = ids.join(','), phU = phUrl(ids, j.photo || (j.wd && j.wd.photo && j.wd.photo.url));
         return `<button type="button" class="cl-eff-row ${j.joue ? '' : 'sans-minute'}" onclick="openPlayerFromClub('${esc(j.id)}')">
           <span class="num">${esc(j.numero || '')}</span>
-          ${j.photo ? `<img class="ph" src="${esc(j.photo)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<span class="ph"></span>'}
+          ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
           <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: nationaliteFr(j) }) : ''}${esc(nationaliteFr(j))}${j.age ? ' · ' + esc(j.age) + ' ans' : ''}${j.parti ? ' · parti' : ''}</small></span>
           <span class="st">${esc(st)}</span></button>`;
       }).join('') : '';
@@ -7446,15 +7583,17 @@
       const j = M.j || {}, p = M.p, enc = pjEnc(M);
       const primPhoto = (p && p.photo) || j.photo || (M.intl && M.intl.photo);
       const ph = (M.ph && lienSur(M.ph.url)) ? M.ph : null;
+      const commonsPhoto = enc.photo ? null : (ph && ph.src === 'commons' ? ph : null);
       const liguePhoto = (ph && (ph.src === 'lfp' || ph.src === 'pl' || ph.src === 'laliga' || ph.src === 'seriea')) ? ph : null;
       const tmPhoto = (M.tm && lienSur(M.tm.photo)) ? M.tm.photo : (ph && ph.src === 'tm' ? ph.url : '');
       const fotmobPhoto = (ph && ph.src === 'fotmob') ? ph : null;
-      const src = primPhoto || enc.photo || (liguePhoto && liguePhoto.url) || tmPhoto || (fotmobPhoto && fotmobPhoto.url) || '';
+      const src = primPhoto || enc.photo || (commonsPhoto && commonsPhoto.url) || (liguePhoto && liguePhoto.url) || tmPhoto || (fotmobPhoto && fotmobPhoto.url) || '';
       const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
       const photoCredit = (!primPhoto && enc.photo && enc.credit) ? enc.credit
-        : (!primPhoto && !enc.photo && liguePhoto) ? `Photo : ${esc(liguePhoto.label)}`
-        : (!primPhoto && !enc.photo && !liguePhoto && tmPhoto) ? 'Photo : Transfermarkt'
-        : (!primPhoto && !enc.photo && !liguePhoto && !tmPhoto && fotmobPhoto) ? `Photo : ${esc(fotmobPhoto.label || 'FotMob')}` : '';
+        : (!primPhoto && !enc.photo && commonsPhoto) ? `Photo : ${esc(commonsPhoto.label || 'Wikimedia Commons')}`
+        : (!primPhoto && !enc.photo && !commonsPhoto && liguePhoto) ? `Photo : ${esc(liguePhoto.label)}`
+        : (!primPhoto && !enc.photo && !commonsPhoto && !liguePhoto && tmPhoto) ? 'Photo : Transfermarkt'
+        : (!primPhoto && !enc.photo && !commonsPhoto && !liguePhoto && !tmPhoto && fotmobPhoto) ? `Photo : ${esc(fotmobPhoto.label || 'FotMob')}` : '';
       const nom = (p && p.name) || j.nom || (M.intl && M.intl.nom) || '';
       const num = (p && p.number) || j.numero || '';
       const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : (M.intl && M.intl.nationalite)) || '';
@@ -7769,19 +7908,10 @@
       return x ? { id: t, _meta: { source: L.source, version: L.version, fige: L.fige }, ...x } : null;
     }
     async function photoComplement(M) {
-      const D = await fcJson(PH + 'photos.json');
-      if (!D || !D.p) return null;
+      await phCharger();
       const ids = [...(M.ids || [])];
       if (M.j && M.j.id && !ids.includes(String(M.j.id))) ids.push(String(M.j.id));
-      for (const id of ids) {
-        const e = D.p[id];
-        if (Array.isArray(e) && e.length >= 2 && lienSur(e[0])) {
-          const src = String(e[1] || '');
-          const label = (D.sources && D.sources[src]) || src;
-          return { url: e[0], src, label };
-        }
-      }
-      return null;
+      return phEntry(ids);
     }
     function euros(v) {
       if (v == null) return '';

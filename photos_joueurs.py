@@ -53,6 +53,7 @@ SOURCES_CREDITS: Dict[str, str] = {
     "pl": "Premier League",
     "laliga": "LaLiga",
     "seriea": "Lega Serie A",
+    "commons": "Wikimedia Commons",
     "tm": "Transfermarkt",
     "fotmob": "FotMob",
 }
@@ -215,11 +216,13 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
 
     vus: Dict[str, Dict[str, Any]] = {}
 
-    def enregistrer(pid: str, nom: str, naissance: str, qid: str, a_photo: bool, source: str,
-                    ids_alt: Optional[List[Any]] = None, ligue: str = "",
+    def enregistrer(pid: str, nom: str, naissance: str, qid: str, a_photo_prim: bool, wd_photo: str,
+                    source: str, ids_alt: Optional[List[Any]] = None, ligue: str = "",
                     club_id: str = "", numero: str = "") -> None:
         if not pid:
             return
+        wd_u = wd_photo if isinstance(wd_photo, str) and wd_photo.startswith("https://") else ""
+        a_photo = bool(a_photo_prim or wd_u)
         cur = vus.get(pid)
         if cur is None:
             cur = {
@@ -228,6 +231,8 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
                 "nom": nom,
                 "naissance": (naissance or "")[:10],
                 "qid": qid,
+                "a_photo_prim": bool(a_photo_prim),
+                "wd_photo": wd_u,
                 "a_photo": a_photo,
                 "sources": [source],
                 "ligues": [],
@@ -242,7 +247,10 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
                 cur["naissance"] = (naissance or "")[:10]
             if not cur["qid"] and qid:
                 cur["qid"] = qid
-            cur["a_photo"] = cur["a_photo"] or a_photo
+            cur["a_photo_prim"] = cur["a_photo_prim"] or bool(a_photo_prim)
+            if not cur["wd_photo"] and wd_u:
+                cur["wd_photo"] = wd_u
+            cur["a_photo"] = bool(cur["a_photo_prim"] or cur["wd_photo"])
             if source not in cur["sources"]:
                 cur["sources"].append(source)
         for aid in ids_alt or []:
@@ -268,9 +276,10 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
         lg = str(doc.get("ligue") or "")
         for e in doc.get("effectif") or []:
             pid = str(e.get("id") or "")
-            ph = bool(e.get("photo") or ((e.get("wd") or {}).get("photo") or {}).get("url"))
+            prim_ph = bool(e.get("photo"))
+            wd_u = ((e.get("wd") or {}).get("photo") or {}).get("url") or ""
             enregistrer(pid, e.get("nom") or "", e.get("naissance") or "",
-                        ((e.get("wd") or {}).get("qid") or ""), ph, "championnats",
+                        ((e.get("wd") or {}).get("qid") or ""), prim_ph, wd_u, "championnats",
                         ids_alt=e.get("ids"), ligue=lg, club_id=cid, numero=str(e.get("numero") or ""))
 
     if coupes:
@@ -280,8 +289,10 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
                 continue
             doc = _lire_json(os.path.join(du, fn))
             for e in doc.get("effectif") or []:
+                prim_ph = bool(e.get("photo"))
+                wd_u = ((e.get("wd") or {}).get("photo") or {}).get("url") or ""
                 enregistrer(str(e.get("id") or ""), e.get("nom") or "", e.get("naissance") or "",
-                            ((e.get("wd") or {}).get("qid") or ""), bool(e.get("photo")), "uefa",
+                            ((e.get("wd") or {}).get("qid") or ""), prim_ph, wd_u, "uefa",
                             ids_alt=e.get("ids"))
 
     di = os.path.join(donnees, "internationales", "fiches", "joueurs")
@@ -290,9 +301,10 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
             continue
         doc = _lire_json(os.path.join(di, fn))
         for pid, e in (doc.get("joueurs") or {}).items():
-            ph = bool(e.get("photo") or ((e.get("wd") or {}).get("photo") or {}).get("url"))
+            prim_ph = bool(e.get("photo"))
+            wd_u = ((e.get("wd") or {}).get("photo") or {}).get("url") or ""
             enregistrer(str(pid), e.get("nom") or "", e.get("naissance") or "",
-                        ((e.get("wd") or {}).get("qid") or ""), ph, "internationales",
+                        ((e.get("wd") or {}).get("qid") or ""), prim_ph, wd_u, "internationales",
                         ids_alt=e.get("ids"))
 
     out: List[Dict[str, Any]] = []
@@ -661,6 +673,54 @@ def relier_par_dob(nos: List[Dict[str, Any]], records: List[Dict[str, Any]],
     return photos, optas
 
 
+def relier_lfp_sans_dob(nos: List[Dict[str, Any]], lfp_recs: List[Dict[str, Any]],
+                        deja_relies: Set[str],
+                        exclus_urls: Optional[Set[str]] = None,
+                        exclus_optas: Optional[Set[str]] = None) -> Tuple[Dict[str, Dict[str, str]], Dict[str, str]]:
+    """Repli L1/L2 sans date de naissance : nom complet (>= 2 mots) unique côté LFP et côté L1/L2."""
+    propres = dedupliquer_ligue(lfp_recs)
+    lfp_par_nom: Dict[Tuple[str, ...], List[Dict[str, Any]]] = defaultdict(list)
+    for r in propres:
+        cles = {tuple(encyclo_joueurs.mots(nm)) for nm in (r.get("noms") or [])}
+        for cle in cles:
+            if len(cle) >= 2:
+                lfp_par_nom[cle].append(r)
+
+    l12_par_nom: Dict[Tuple[str, ...], List[Dict[str, Any]]] = defaultdict(list)
+    for x in nos:
+        ligues = x.get("ligues") or []
+        if "fl1" not in ligues and "fl2" not in ligues:
+            continue
+        if x["id"] in deja_relies:
+            continue
+        cle = tuple(encyclo_joueurs.mots(x.get("nom") or ""))
+        if len(cle) >= 2:
+            l12_par_nom[cle].append(x)
+
+    photos: Dict[str, Dict[str, str]] = {}
+    optas: Dict[str, str] = {}
+    for cle, joueurs in l12_par_nom.items():
+        if len(joueurs) != 1:
+            continue
+        x = joueurs[0]
+        if (x.get("naissance") or "").strip():
+            continue
+        cands = lfp_par_nom.get(cle, [])
+        if len(cands) != 1:
+            continue
+        r = cands[0]
+        if exclus_optas and r.get("opta") and r["opta"] in exclus_optas:
+            continue
+        if exclus_urls and r.get("photo") and r["photo"] in exclus_urls:
+            continue
+        pid = x["id"]
+        if r.get("opta"):
+            optas[pid] = r["opta"]
+        if r.get("photo"):
+            photos[pid] = {"url": r["photo"], "src": r["src"], **({"code": r["code"]} if r.get("code") else {})}
+    return photos, optas
+
+
 def _canon(rid: str, redir: Dict[str, str]) -> str:
     vus = set()
     while rid in redir and rid not in vus:
@@ -1002,9 +1062,77 @@ def calculer_etat(nos: List[Dict[str, Any]], choix: Dict[str, Tuple[str, str]]) 
     return {**g, "par_pool": par_pool, "par_ligue": par_ligue}
 
 
+def compresser_prefixes(p_map: Dict[str, List[str]], min_occ: int = 5,
+                        min_gain: int = 64) -> Tuple[List[str], List[str], Dict[str, List[str]]]:
+    """Factorise les préfixes (`b`), suffixes de requête (`s`) et doublons de nom miniature Wikimedia sans perte."""
+    urls_https = [v[0] for v in p_map.values() if isinstance(v, list) and v and isinstance(v[0], str) and v[0].startswith("https://")]
+    restant = list(urls_https)
+    choisis: List[Tuple[str, int]] = []
+    while restant:
+        comptes: Counter[str] = Counter()
+        for u in restant:
+            base = u.split("?", 1)[0]
+            pos = 8
+            while True:
+                i = base.find("/", pos)
+                if i < 0:
+                    break
+                comptes[base[: i + 1]] += 1
+                pos = i + 1
+        meilleur_pref, meilleur_gain, meilleur_cnt = "", 0, 0
+        for pref, cnt in comptes.items():
+            if cnt < min_occ:
+                continue
+            gain = cnt * (len(pref) - 4) - (len(pref) + 4)
+            if gain > meilleur_gain or (gain == meilleur_gain and len(pref) > len(meilleur_pref)):
+                meilleur_pref, meilleur_gain, meilleur_cnt = pref, gain, cnt
+        if not meilleur_pref or meilleur_gain < min_gain:
+            break
+        choisis.append((meilleur_pref, meilleur_cnt))
+        restant = [u for u in restant if not u.startswith(meilleur_pref)]
+
+    choisis.sort(key=lambda t: (-t[1], -len(t[0]), t[0]))
+    table_b = [p for p, _ in choisis]
+    par_long = sorted(enumerate(table_b), key=lambda t: (-len(t[1]), t[0]))
+
+    comptes_s: Counter[str] = Counter()
+    for u in urls_https:
+        if "?" in u and "|" not in u:
+            comptes_s[u[u.index("?"):]] += 1
+    choisis_s = [
+        (q, cnt) for q, cnt in comptes_s.items()
+        if cnt >= min_occ and (cnt * (len(q) - 3) - (len(q) + 4)) >= min_gain
+    ]
+    choisis_s.sort(key=lambda t: (-t[1], -len(t[0]), t[0]))
+    table_s = [q for q, _ in choisis_s]
+
+    out: Dict[str, List[str]] = {}
+    for pid, ent in p_map.items():
+        u, src = ent[0], ent[1]
+        remp = u
+        sfx = ""
+        if isinstance(u, str) and u.startswith("https://"):
+            for idx, pref in par_long:
+                if u.startswith(pref):
+                    remp = f"{idx}:{u[len(pref):]}"
+                    break
+            if "|" not in remp:
+                for si, q in enumerate(table_s):
+                    if remp.endswith(q):
+                        remp = remp[:-len(q)]
+                        sfx = f"|{si}"
+                        break
+            if "*" not in remp:
+                m = re.match(r"^(\d+:[0-9a-f]/[0-9a-f]{2}/)([^/]+)/(\d+px-)\2$", remp)
+                if m:
+                    remp = f"{m.group(1)}{m.group(2)}/{m.group(3)}*"
+        out[pid] = [remp + sfx, src]
+    return table_b, table_s, out
+
+
 def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: bool = False,
                   coupes: Optional[str] = None, budget_s: float = BUDGET_DEFAUT_S,
-                  avec_reep: bool = True, avec_lfp: bool = True) -> Dict[str, Any]:
+                  avec_reep: bool = True, avec_lfp: bool = True, avec_ligues: bool = True) -> Dict[str, Any]:
     """Construit `championnats/photos/{photos,etat,cache}.json`. Jamais bloquant pour l'appelant."""
     maintenant = maintenant or datetime.now(timezone.utc)
     auj = maintenant.date()
@@ -1039,28 +1167,39 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
             print(f"[WARN] Photos LFP ignorées ({e})")
 
     pl_recs: List[Dict[str, Any]] = []
-    try:
-        pl_recs, versions["pl"] = collecter_pl()
-        print(f"[PHOTOS] Premier League (FPL) : {len(pl_recs)} joueur(s)")
-    except Exception as e:
-        print(f"[WARN] Photos Premier League ignorées ({e})")
+    if avec_ligues:
+        try:
+            pl_recs, versions["pl"] = collecter_pl()
+            print(f"[PHOTOS] Premier League (FPL) : {len(pl_recs)} joueur(s)")
+        except Exception as e:
+            print(f"[WARN] Photos Premier League ignorées ({e})")
 
     laliga_recs: List[Dict[str, Any]] = []
-    try:
-        laliga_recs, versions["laliga"] = collecter_laliga()
-        print(f"[PHOTOS] LaLiga : {len(laliga_recs)} joueur(s)")
-    except Exception as e:
-        print(f"[WARN] Photos LaLiga ignorées ({e})")
+    if avec_ligues:
+        try:
+            laliga_recs, versions["laliga"] = collecter_laliga()
+            print(f"[PHOTOS] LaLiga : {len(laliga_recs)} joueur(s)")
+        except Exception as e:
+            print(f"[WARN] Photos LaLiga ignorées ({e})")
 
     sa_recs: List[Dict[str, Any]] = []
-    try:
-        sa_recs, versions["seriea"] = collecter_seriea()
-        print(f"[PHOTOS] Lega Serie A : {len(sa_recs)} joueur(s)")
-    except Exception as e:
-        print(f"[WARN] Photos Lega Serie A ignorées ({e})")
+    if avec_ligues:
+        try:
+            sa_recs, versions["seriea"] = collecter_seriea()
+            print(f"[PHOTOS] Lega Serie A : {len(sa_recs)} joueur(s)")
+        except Exception as e:
+            print(f"[WARN] Photos Lega Serie A ignorées ({e})")
 
     # 1. Rapprochements directs par date de naissance + nom concordant (LFP, PL, LaLiga)
     lfp_ph, lfp_op = relier_par_dob(nos, lfp_recs) if lfp_recs else ({}, {})
+    if lfp_recs:
+        lfp_ph2, lfp_op2 = relier_lfp_sans_dob(
+            nos, lfp_recs, set(lfp_ph) | set(lfp_op),
+            exclus_urls={v["url"] for v in lfp_ph.values() if v.get("url")},
+            exclus_optas=set(lfp_op.values()),
+        )
+        lfp_ph.update(lfp_ph2)
+        lfp_op.update(lfp_op2)
     pl_ph, pl_op = relier_par_dob(nos, pl_recs) if pl_recs else ({}, {})
     laliga_ph, laliga_op = relier_par_dob(nos, laliga_recs) if laliga_recs else ({}, {})
 
@@ -1158,34 +1297,51 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
                     fotmob_choisie[pid] = (u, "fotmob")
 
     # 7. Fusion finale pour `photos.json` et calcul exact d'`etat.json`
-    p_map: Dict[str, List[str]] = {}
+    par_pid: Dict[str, List[str]] = {}
     choix_etat: Dict[str, Tuple[str, str]] = {}
     for x in nos:
         pid = x["id"]
-        if x["a_photo"]:
+        if x.get("a_photo_prim"):
             continue
-        if pid in ligue_choisie:
+        if x.get("wd_photo"):
+            par_pid[pid] = [x["wd_photo"], "commons"]
+        elif pid in ligue_choisie:
             u, src = ligue_choisie[pid]
-            p_map[pid] = [u, src]
+            par_pid[pid] = [u, src]
             choix_etat[pid] = (u, src)
         elif x.get("tm_photo"):
+            par_pid[pid] = [x["tm_photo"], "tm"]
             choix_etat[pid] = (x["tm_photo"], "tm")
         elif pid in tm_sauves:
             u, src = tm_sauves[pid]
-            p_map[pid] = [u, src]
+            par_pid[pid] = [u, src]
             choix_etat[pid] = (u, src)
         elif pid in fotmob_choisie:
             u, src = fotmob_choisie[pid]
-            p_map[pid] = [u, src]
+            par_pid[pid] = [u, src]
             choix_etat[pid] = (u, src)
 
+    pids_prim = {x["id"] for x in nos}
+    p_map: Dict[str, List[str]] = dict(par_pid)
+    for x in nos:
+        ent = par_pid.get(x["id"])
+        if not ent:
+            continue
+        for aid in x.get("ids") or []:
+            sa = str(aid or "")
+            if sa and sa not in p_map and sa not in pids_prim:
+                p_map[sa] = ent
+
+    table_b, table_s, p_comp = compresser_prefixes(p_map)
     horo = maintenant.strftime("%Y-%m-%dT%H:%M:%SZ")
     stats = calculer_etat(nos, choix_etat)
     photos_doc = {
         "regle": REGLE,
         "maj": horo,
         "sources": SOURCES_CREDITS,
-        "p": dict(sorted(p_map.items())),
+        "b": table_b,
+        "s": table_s,
+        "p": dict(sorted(p_comp.items())),
     }
     etat_doc = {
         "regle": REGLE,
@@ -1312,14 +1468,73 @@ def _test() -> None:
     assert st["par_source_repli"] == {"lfp": 1, "pl": 0, "laliga": 0, "seriea": 0, "tm": 1, "fotmob": 1}, st
     assert st["pct_sans_photo_avant"] == 80.0 and st["pct_sans_photo_apres"] == 20.0, st
 
-    # 5. Inventaire collecter_joueurs sur dossier temporaire
+    # 5. Inventaire collecter_joueurs sur dossier temporaire + unification photos.json + compresser_prefixes + relier_lfp_sans_dob
     with tempfile.TemporaryDirectory() as tmp:
         _ecrire(os.path.join(tmp, "championnats", "clubs", "espn-10.json"),
-                {"id": "espn-10", "ligue": "fl2", "effectif": [{"id": "espn-1", "nom": "A", "naissance": "2000-01-01", "numero": "9", "wd": {"qid": "Q1"}}]})
+                {"id": "espn-10", "ligue": "fl2", "effectif": [
+                    {"id": "espn-1", "ids": ["espn-1", "250001"], "nom": "A", "naissance": "2000-01-01", "numero": "9", "wd": {"qid": "Q1"}},
+                    {"id": "espn-2", "nom": "B", "naissance": "2001-01-01", "wd": {"qid": "Q2", "photo": {"url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/B.jpg/400px-B.jpg"}}},
+                    {"id": "espn-3", "nom": "C", "naissance": "2002-01-01", "photo": "https://a.espncdn.com/i/c.png"},
+                ]})
         _ecrire(os.path.join(tmp, "championnats", "transfermarkt", "liens.json"), {"q": {"Q1": "77"}, "j": {}})
         _ecrire(os.path.join(tmp, "championnats", "transfermarkt", "joueurs", f"{77 % 64:02d}.json"), {"77": {"photo": "https://img.a.transfermarkt.technology/portrait/header/77.jpg"}})
         lus = collecter_joueurs(tmp)
-        assert len(lus) == 1 and lus[0]["tm_id"] == "77" and lus[0]["tm_id_lien"] and lus[0]["tm_photo"].endswith("/77.jpg"), lus
+        by_id = {x["id"]: x for x in lus}
+        assert len(lus) == 3 and by_id["espn-1"]["tm_id"] == "77" and by_id["espn-1"]["tm_photo"].endswith("/77.jpg"), lus
+        assert not by_id["espn-1"]["a_photo"] and by_id["espn-2"]["a_photo"] and not by_id["espn-2"]["a_photo_prim"] and by_id["espn-3"]["a_photo_prim"]
+        res_maj = mettre_a_jour(tmp, forcer=True, avec_reep=False, avec_lfp=False, avec_ligues=False)
+        assert res_maj["ecrit"] and res_maj["dans_photos_json"] == 3, res_maj  # espn-1, 250001, espn-2
+        ph_doc = _lire_json(os.path.join(tmp, DOSSIER, "photos.json"))
+        et_doc = _lire_json(os.path.join(tmp, DOSSIER, "etat.json"))
+        assert ph_doc["p"]["espn-1"][1] == "tm" and ph_doc["p"]["250001"][1] == "tm"
+        assert ph_doc["p"]["espn-2"][1] == "commons" and "espn-3" not in ph_doc["p"]
+        assert et_doc["avec_photo_avant"] == 2 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
+
+    # 6. Compression table de préfixes `b` + suffixes `s` + déduplication Wikimedia + repli LFP sans DOB
+    utm_q = "?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    brut = {f"p{i}": [f"https://thumb.wikimedia.org/wikipedia/commons/thumb/{i % 10}/{i:02x}/Nom_{i}.jpg/250px-Nom_{i}.jpg{utm_q}", "commons"] for i in range(50)}
+    for i in range(5):
+        brut[f"p_plain_{i}"] = [f"https://upload.wikimedia.org/wikipedia/commons/z{i}/plain.jpg", "commons"]
+    for i in range(6):
+        brut[f"t{i}"] = [f"https://img.a.transfermarkt.technology/portrait/header/t{i}.jpg?lm=1", "tm"]
+    tb, ts, comp = compresser_prefixes(brut)
+    assert len(tb) == 3 and len(ts) >= 1 and utm_q in ts, (tb, ts)
+    idx_thumb = tb.index("https://thumb.wikimedia.org/wikipedia/commons/thumb/")
+    idx_plain = tb.index("https://upload.wikimedia.org/wikipedia/commons/")
+    assert comp["p0"][0].startswith(f"{idx_thumb}:") and "/250px-*|" in comp["p0"][0], (tb, comp["p0"])
+    assert comp["p_plain_0"][0].startswith(f"{idx_plain}:"), (tb, comp["p_plain_0"])
+    for k, v in brut.items():
+        val, tail = comp[k][0], ""
+        if "|" in val and val.rsplit("|", 1)[1].isdigit():
+            val, si = val.rsplit("|", 1)
+            tail = ts[int(si)]
+        mt = re.match(r"^(\d+:[0-9a-f]/[0-9a-f]{2}/)([^/]+)/(\d+px-)\*$", val)
+        if mt:
+            val = mt.group(1) + mt.group(2) + "/" + mt.group(3) + mt.group(2)
+        if ":" in val and val.split(":", 1)[0].isdigit():
+            val = tb[int(val.split(":", 1)[0])] + val.split(":", 1)[1]
+        assert val + tail == v[0], (k, val + tail, v[0])
+
+    nos_l2 = [
+        {"id": "e1", "nom": "Hichem Abderrebi", "naissance": "", "ligues": ["fl2"]},
+        {"id": "e2", "nom": "Gauthier", "naissance": "", "ligues": ["fl2"]},
+        {"id": "e3", "nom": "Jean Dupont", "naissance": "2000-01-01", "ligues": ["fl2"]},
+        {"id": "e4", "nom": "Ibrahima Baldé", "naissance": "", "ligues": ["fl1"]},
+        {"id": "e5", "nom": "Ibrahima Baldé", "naissance": "2003-01-01", "ligues": ["fl2"]},
+        {"id": "e6", "nom": "Pedro Silva", "naissance": "", "ligues": ["por"]},
+        {"id": "e7", "nom": "Lucas Perrin", "naissance": "", "ligues": ["fl2"]},
+        {"id": "e8", "nom": "Lucas Perrin", "naissance": "1998-11-19", "ligues": ["fl1"]},
+    ]
+    lfp_test = [
+        {"noms": ["Hichem Abderrebi"], "dob": "2004-05-01", "opta": "111", "photo": "https://lfp/hichem.png", "src": "lfp"},
+        {"noms": ["Gauthier"], "dob": "", "opta": "222", "photo": "https://lfp/gauthier.png", "src": "lfp"},
+        {"noms": ["Jean Dupont"], "dob": "1999-01-01", "opta": "333", "photo": "https://lfp/dupont.png", "src": "lfp"},
+        {"noms": ["Ibrahima Baldé"], "dob": "2001-02-02", "opta": "444", "photo": "https://lfp/balde.png", "src": "lfp"},
+        {"noms": ["Pedro Silva"], "dob": "2000-03-03", "opta": "555", "photo": "https://lfp/pedro.png", "src": "lfp"},
+        {"noms": ["Lucas Perrin"], "dob": "1998-11-19", "opta": "666", "photo": "https://lfp/perrin.png", "src": "lfp"},
+    ]
+    lph2, lop2 = relier_lfp_sans_dob(nos_l2, lfp_test, {"e8"}, exclus_urls={"https://lfp/perrin.png"}, exclus_optas={"666"})
+    assert list(lph2.keys()) == ["e1"] and lop2 == {"e1": "111"}, (lph2, lop2)
     print("[OK] photos_joueurs : tests passés")
 
 
