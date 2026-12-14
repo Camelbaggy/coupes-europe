@@ -18,8 +18,10 @@ horodatage `maj` / `last_updated`).
 import argparse
 import json
 import os
+import re
+import sys
 from datetime import date, datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import classement_ligue
 import journees_ordre
@@ -28,7 +30,9 @@ import ligues
 import ratings
 
 _SAISONS: Dict[str, Any] = {}      # ligue -> matchs de la saison (ligues.saison), lus une fois par processus
+_SAISONS_ANNEE: Dict[str, int] = {}
 _CLUBS: Dict[str, Any] = {}        # ligue -> {id brut (ESPN/FotMob): ligne du classement actuel} (noms, logos)
+_JOURNEES_FAITES: Dict[Tuple[str, str, int], Dict[str, Any]] = {}
 
 
 def _mid(m: Dict[str, Any]) -> str:
@@ -40,7 +44,7 @@ def _mid(m: Dict[str, Any]) -> str:
 
 
 def matchs_saison(lg: str, annee: int) -> Optional[List[Dict[str, Any]]]:
-    if lg not in _SAISONS:
+    if lg not in _SAISONS or _SAISONS_ANNEE.get(lg) != annee:
         rows, poules, _ = ligues.classement_complet(lg)
         clubs: Dict[str, Dict[str, Any]] = {}
         for r in list(rows or []) + [x for p in (poules or []) for x in (p.get("rows") or [])]:
@@ -49,6 +53,7 @@ def matchs_saison(lg: str, annee: int) -> Optional[List[Dict[str, Any]]]:
                 clubs[cid] = r
         _CLUBS[lg] = clubs
         _SAISONS[lg] = ligues.saison(lg, annee, {c: [] for c in _CLUBS[lg]}) if _CLUBS[lg] else None
+        _SAISONS_ANNEE[lg] = annee
     return _SAISONS[lg]
 
 
@@ -182,19 +187,71 @@ JOURNEES_DEDUITES = {
 }
 
 
+def appliquer_journees_existantes(dossier: str, lg: str, journees: Dict[str, int]) -> int:
+    """Complète hors ligne `journee`/`matchday`/`matchday_short`/`round` dans les fichiers de jour déjà écrits et met à jour `index.json`."""
+    if not journees or not os.path.isdir(dossier):
+        return 0
+    maj_idx: Dict[str, List[Dict[str, Any]]] = {}
+    for nom in sorted(os.listdir(dossier)):
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", nom):
+            continue
+        chemin = os.path.join(dossier, nom)
+        doc = _lire(chemin)
+        ms_j = (((doc or {}).get("competitions") or {}).get(lg) or {}).get("matches")
+        if not isinstance(ms_j, list):
+            continue
+        modif = False
+        for m in ms_j:
+            if not m.get("journee"):
+                n = journees.get(_mid(m))
+                if n:
+                    m.update({"journee": n, "matchday": f"Journée {n}", "matchday_short": f"J{n}",
+                              "round": {"name": f"Journée {n}", "type": "LEAGUE"}})
+                    modif = True
+        if modif:
+            ecrire_si_change(chemin, doc)
+            maj_idx[nom[:-5]] = ms_j
+    if maj_idx:
+        chemin_idx = os.path.join(dossier, "index.json")
+        idx = _lire(chemin_idx)
+        if isinstance(idx, list):
+            for e in idx:
+                ms_j = maj_idx.get(e.get("date"))
+                if ms_j is not None:
+                    js = sorted({m["journee"] for m in ms_j if m.get("journee")})
+                    e["journees"] = js
+                    e["par_journee"] = {str(n): sum(1 for m in ms_j if m.get("journee") == n) for n in js}
+                    e["sans_journee"] = sum(1 for m in ms_j if not m.get("journee"))
+            ecrire_si_change(chemin_idx, idx)
+        print(f"[JOURNÉES] {lg} : {len(maj_idx)} fichier(s) de jour complété(s) hors ligne")
+    return len(maj_idx)
+
+
 def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[str, Any]:
     """Journées de la saison (cache relu ; Wikipédia ou FotMob relu une fois par jour au plus) et programme des matchs à venir
     (`programme.json`, une fois par jour au plus, indépendamment des journées). Jamais bloquant."""
+    cle_proc = (os.path.abspath(dossier), lg, annee)
+    if avec_wiki and cle_proc in _JOURNEES_FAITES:
+        return _JOURNEES_FAITES[cle_proc]
     chemin = os.path.join(dossier, "journees.json")
     cache = _lire(chemin) or {}
     auj = datetime.now(timezone.utc).date().isoformat()
     besoin_jr = (cache.get("maj") or "")[:10] != auj or (lg in JOURNEES_DEDUITES and "deduites" not in cache)
     besoin_prog = ((_lire(os.path.join(dossier, "programme.json")) or {}).get("maj") or "")[:10] != auj
     if not avec_wiki or not (besoin_jr or besoin_prog):
+        if avec_wiki:
+            _JOURNEES_FAITES[cle_proc] = cache
         return cache
     try:
-        clubs = ligues.equipes(lg)
-        ms = ligues.saison(lg, annee, clubs)
+        clubs = ligues.equipes(lg) if (not ligues.est_fotmob(lg) and besoin_jr and lg in journees_wiki.PAGES) else None
+        if lg in _SAISONS and _SAISONS_ANNEE.get(lg) == annee and _SAISONS[lg] is not None:
+            ms = _SAISONS[lg]
+        else:
+            clubs_ms = clubs if clubs is not None else ligues.equipes(lg)
+            ms = ligues.saison(lg, annee, clubs_ms)
+            if ms:
+                _SAISONS[lg] = ms
+                _SAISONS_ANNEE[lg] = annee
         if not ms:
             src_nom = "FotMob" if ligues.est_fotmob(lg) else "ESPN"
             print(f"[WARN] {lg} : calendrier {src_nom} de la saison illisible ; journées et programme inchangés")
@@ -218,10 +275,18 @@ def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[
                 "maj": maj,
                 "calendrier": {_mid(m): m["date_utc"] for m in ms},
             }
-            ecrire_si_change(chemin, res)
+            ecrit_jr = ecrire_si_change(chemin, res)
             print(f"[JOURNÉES] {lg} : {len(res['journees'])}/{len(ms)} match(s) avec journée (FotMob)")
+            if ecrit_jr and res.get("journees"):
+                appliquer_journees_existantes(dossier, lg, res["journees"])
+            _JOURNEES_FAITES[cle_proc] = res
             return res
-        res = journees_wiki.calculer(lg, annee, ms, clubs, cache) if besoin_jr else {"erreur": True, "deja_lues": True}
+        if not besoin_jr:
+            res = {"erreur": True, "deja_lues": True}
+        elif lg in journees_wiki.PAGES:
+            res = journees_wiki.calculer(lg, annee, ms, clubs, cache)
+        else:
+            res = {"erreur": True, "anomalies": []}
         if lg in JOURNEES_DEDUITES and res.get("erreur") and not res.get("deja_lues"):
             # page Wikipédia illisible ou incohérente (Pays-Bas) : la déduction ne dépend pas d'elle. Journées Wikipédia du cache gardées
             # seulement si le cache n'est pas déjà une déduction (sinon une ancienne déduction primerait sur la nouvelle)
@@ -236,7 +301,8 @@ def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[
             res["journees"] = {**ded, **(res.get("journees") or {})}
             res["deduites"] = len(res["journees"]) - wiki_n
             suffixe = " ; journées déduites du calendrier ESPN (journees_ordre.py)"
-            res["source"] = (res.get("source") or "").replace(suffixe, "") + suffixe
+            base_src = (res.get("source") or "").replace(suffixe, "").strip(" ;")
+            res["source"] = f"{base_src}{suffixe}" if base_src else "Journées déduites du calendrier ESPN (journees_ordre.py)"
             res["anomalies"] = list(res.get("anomalies") or []) + [f"déduction : {a}" for a in an_d]
             print(f"[JOURNÉES] {lg} : {res['deduites']} journée(s) déduite(s) du calendrier")
         jr = cache.get("journees") or {} if res.get("erreur") else res.get("journees") or {}
@@ -246,14 +312,19 @@ def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[
         print(f"[PROGRAMME] {lg} : {len(prog['matchs'])} match(s) à venir, "
               f"{sum(1 for x in prog['matchs'] if x.get('journee'))} avec journée")
         if res.get("deja_lues"):
+            _JOURNEES_FAITES[cle_proc] = cache
             return cache
         if res.get("erreur"):
             print(f"[WARN] {lg} : journées Wikipédia non mises à jour : {res.get('anomalies', [])[:3]}")
+            _JOURNEES_FAITES[cle_proc] = cache
             return cache
         res["calendrier"] = {_mid(m): m["date_utc"] for m in ms}
-        ecrire_si_change(chemin, res)
+        ecrit_jr = ecrire_si_change(chemin, res)
         print(f"[JOURNÉES] {lg} : {len(res['journees'])}/{len(ms)} match(s) avec journée ; "
               f"{len(res['anomalies'])} anomalie(s) : {res['anomalies'][:2]}")
+        if ecrit_jr and res.get("journees"):
+            appliquer_journees_existantes(dossier, lg, res["journees"])
+        _JOURNEES_FAITES[cle_proc] = res
         return res
     except Exception as e:   # la journée est un complément : rien ne doit arrêter la collecte
         print(f"[WARN] {lg} : journées en erreur : {e}")
@@ -451,7 +522,9 @@ def reconstituer(donnees: str, ligues_demandees: List[str], budget_min: float) -
     if faits:   # une seule passe de statistiques par championnat (pas une par jour reconstitué)
         for lg in ligues_demandees:
             annee = saison_de(debut.astimezone(ligues._PARIS).date().isoformat(), lg)
-            stats_saison(lg, os.path.join(donnees, "championnats", lg, libelle_saison(annee, lg)))
+            dossier = os.path.join(donnees, "championnats", lg, libelle_saison(annee, lg))
+            journees_saison(lg, annee, dossier, True)
+            stats_saison(lg, dossier)
     restants = len(todo) - faits
     ecrire_saisons(donnees, ligues_demandees, debut.astimezone(ligues._PARIS).date().isoformat())
     print(f"[RECONSTITUTION] {faits} fait(s), {restants} restant(s)")
@@ -460,6 +533,80 @@ def reconstituer(donnees: str, ligues_demandees: List[str], budget_min: float) -
         with open(sortie, "a", encoding="utf-8") as f:
             f.write(f"traites={faits}\nrestants={restants}\n")
     return {"traites": faits, "restants": restants}
+
+
+def _test() -> None:
+    import tempfile
+    anc_saisons = dict(_SAISONS)
+    anc_annees = dict(_SAISONS_ANNEE)
+    anc_jf = dict(_JOURNEES_FAITES)
+    anc_eq, anc_sai = ligues.equipes, ligues.saison
+    try:
+        def _interdit(*_a, **_kw):
+            raise AssertionError("appel réseau interdit pendant le test hors ligne")
+        ligues.equipes = _interdit
+        ligues.saison = _interdit
+        ms = [
+            {"espn_id": "m1", "home": "1", "away": "2", "date_utc": "2026-08-08T14:00:00Z", "score": (1, 0),
+             "statut": "STATUS_FULL_TIME", "equipes": [{"id": "espn-1", "name": "C1"}, {"id": "espn-2", "name": "C2"}], "stade": "S1"},
+            {"espn_id": "m2", "home": "3", "away": "4", "date_utc": "2026-08-08T16:00:00Z", "score": (2, 1),
+             "statut": "STATUS_FULL_TIME", "equipes": [{"id": "espn-3", "name": "C3"}, {"id": "espn-4", "name": "C4"}], "stade": "S2"},
+            {"espn_id": "m3", "home": "1", "away": "3", "date_utc": "2099-08-15T14:00:00Z", "score": None,
+             "statut": "STATUS_SCHEDULED", "equipes": [{"id": "espn-1", "name": "C1"}, {"id": "espn-3", "name": "C3"}], "stade": "S1"},
+            {"espn_id": "m4", "home": "2", "away": "4", "date_utc": "2099-08-15T16:00:00Z", "score": None,
+             "statut": "STATUS_SCHEDULED", "equipes": [{"id": "espn-2", "name": "C2"}, {"id": "espn-4", "name": "C4"}], "stade": "S3"},
+        ]
+        _SAISONS.clear()
+        _SAISONS["eng2"] = ms
+        _SAISONS_ANNEE.clear()
+        _SAISONS_ANNEE["eng2"] = 2026
+        _JOURNEES_FAITES.clear()
+        with tempfile.TemporaryDirectory() as tmp:
+            dossier = os.path.join(tmp, "championnats", "eng2", "2026-27")
+            os.makedirs(dossier, exist_ok=True)
+            jour_doc = {
+                "last_updated": "2026-08-08T20:00:00Z", "target_dates": ["2026-08-08"],
+                "source": "ESPN (Opta)", "saison": "2026-27",
+                "competitions": {"eng2": {
+                    "id": "eng2", "name": "Championship", "short_name": "CH",
+                    "matches": [
+                        {"id": "espn-m1", "date": "2026-08-08", "journee": None, "matchday": "", "matchday_short": "",
+                         "round": {"name": "", "type": "LEAGUE"}},
+                        {"id": "espn-m2", "date": "2026-08-08", "journee": None, "matchday": "", "matchday_short": "",
+                         "round": {"name": "", "type": "LEAGUE"}},
+                    ],
+                }},
+            }
+            ecrire_si_change(os.path.join(dossier, "2026-08-08.json"), jour_doc)
+            ecrire_si_change(os.path.join(dossier, "index.json"), [{
+                "date": "2026-08-08", "journees": [], "matchs": 2, "termines": 2, "incomplet": False,
+                "par_journee": {}, "sans_journee": 2, "maj": "2026-08-08T20:00:00Z", "fichier": "2026-08-08.json",
+            }])
+            res = journees_saison("eng2", 2026, dossier, True)
+            assert res["deduites"] == 4 and res["journees"] == {"m1": 1, "m2": 1, "m3": 2, "m4": 2}, res
+            assert res["source"] == "Journées déduites du calendrier ESPN (journees_ordre.py)", res["source"]
+            prog = _lire(os.path.join(dossier, "programme.json"))
+            assert prog and len(prog["matchs"]) == 2 and all(x.get("journee") == 2 for x in prog["matchs"]), prog
+            jr_disque = _lire(os.path.join(dossier, "journees.json"))
+            assert jr_disque and jr_disque["journees"] == res["journees"], jr_disque
+            maj_jour = _lire(os.path.join(dossier, "2026-08-08.json"))
+            ms_maj = maj_jour["competitions"]["eng2"]["matches"]
+            assert all(m["journee"] == 1 and m["matchday"] == "Journée 1" and m["matchday_short"] == "J1"
+                       and m["round"] == {"name": "Journée 1", "type": "LEAGUE"} for m in ms_maj), ms_maj
+            idx_maj = _lire(os.path.join(dossier, "index.json"))
+            assert idx_maj[0]["journees"] == [1] and idx_maj[0]["par_journee"] == {"1": 2} and idx_maj[0]["sans_journee"] == 0, idx_maj
+            # Vieillissement du maj disque : le second appel dans le même processus utilise _JOURNEES_FAITES
+            jr_disque["maj"] = "2026-08-08T00:00:00Z"
+            ecrire_si_change(os.path.join(dossier, "journees.json"), jr_disque)
+            res2 = journees_saison("eng2", 2026, dossier, True)
+            assert res2 is res, "le second appel doit renvoyer le cache mémoire _JOURNEES_FAITES"
+        print("[OK] run_ligues : tests passés")
+    finally:
+        _SAISONS.clear(); _SAISONS.update(anc_saisons)
+        _SAISONS_ANNEE.clear(); _SAISONS_ANNEE.update(anc_annees)
+        _JOURNEES_FAITES.clear(); _JOURNEES_FAITES.update(anc_jf)
+        ligues.equipes = anc_eq
+        ligues.saison = anc_sai
 
 
 if __name__ == "__main__":
@@ -475,7 +622,11 @@ if __name__ == "__main__":
     ap.add_argument("--cause", default="workflow")
     ap.add_argument("--reconstituer", action="store_true", help="rejouer les jours passés de la saison sans fichier")
     ap.add_argument("--budget-min", type=float, default=40)
+    ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
+    if a.test:
+        _test()
+        sys.exit(0)
     if a.reconstituer:
         reconstituer(a.donnees, a.ligues.split(","), a.budget_min)
         raise SystemExit(0)

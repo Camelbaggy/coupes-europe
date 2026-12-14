@@ -365,7 +365,10 @@ def calendrier_es(w: str) -> List[Tuple[int, str, str, str]]:
 def lire_revision(ligue: str, saison: int, avant: Optional[str] = None, secours: bool = False
                   ) -> Optional[Tuple[List[Tuple[str, str, Optional[int], Optional[Tuple[int, int]]]], int, str]]:
     """[(domicile wiki, extérieur wiki, journée ou None, score ou None)], révision, horodatage."""
-    lang, modele = (SECOURS if secours else PAGES)[ligue]
+    src = SECOURS if secours else PAGES
+    if ligue not in src:
+        return None
+    lang, modele = src[ligue]
     titre = modele.format(a=saison, b=saison + 1, b2=str(saison + 1)[2:])
     r = wikitexte(lang, titre, avant)
     if not r:
@@ -455,6 +458,8 @@ def calculer(ligue: str, saison: int, matchs_espn: List[Dict[str, Any]], equipes
     `erreur: True` (et le cache inchangé) si la page est illisible ou contredit un score ESPN."""
     aujourdhui = aujourdhui or datetime.now(timezone.utc).date()
     cache = cache or {}
+    if ligue not in PAGES:
+        return {**cache, "anomalies": [], "erreur": True}
     anomalies: List[str] = []
     lu = lire_revision(ligue, saison)
     if not lu:
@@ -613,6 +618,9 @@ def _test() -> None:
           "|sonuç = [[#x|v]]\n|takım2 = [[Trabzonspor (futbol takımı)|Trabzonspor]]\n}}\n}}")
     assert calendrier_boites(tr) == [(1, "Galatasaray (futbol takımı)", "Çorum FK", "2-2"),
                                      (12, "Kasımpaşa SK", "Trabzonspor (futbol takımı)", "")], calendrier_boites(tr)
+    assert lire_revision("eng2", 2026) is None
+    assert lire_revision("eng2", 2026, secours=True) is None
+    assert calculer("eng2", 2026, [], {}) == {"anomalies": [], "erreur": True}
     print("[OK] journees_wiki : tests passés")
 
 
