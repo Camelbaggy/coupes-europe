@@ -184,6 +184,12 @@ Accords écrits obtenus par le propriétaire (**`salimt/football-datasets`**, **
 
 ## Suivi automatique
 
+- **14/12/2026 (06 h 55 UTC ; relevé retardé de 40 min : authentification GitHub de l'environnement en HTTP 503 de 06 h 15 à ~06 h 50)** : aucun échec dans les
+  quatre dépôts ; battements en cours partout. Pas de soirée de coupes d'Europe depuis le 10/12 (aucun passage d'`update_dashboard`, normal). Notifications
+  communes envoyées les 11, 12 et 13/12 (championnats ; Coupe intercontinentale le 12/12). Championnats du 12 et du 13/12 `complet` ; internationales du 12/12
+  `complet` (ci, cafcc). 9 collectes de championnats « annulées » le 13/12 entre 18 h 19 et 01 h 29 : jamais démarrées (0 job), remplacées en attente derrière la
+  reconstitution (même groupe `championnats`) ; la dernière a abouti à 02 h 23. 25 passages de `classements.yml` réussis. Vélo : 16 mises à jour réussies, 6 sources
+  terminées, 17 saisons complètes, Wikidata relancé le 13/12 (réussi).
 - **13/12/2026 (06 h 30 UTC, 24 h écoulées)** : aucun échec dans les quatre dépôts ; battements en cours partout (courses-cyclistes, archives,
   coupes-europe, donnees-football). Soirées de coupes du 8, 9 et 10/12 : `complet` et notifiées (9, 9, 36 matchs). donnees-football : 24 collectes
   de championnats, 14 de secondaires, 11 reconstitutions internationales réussies. Vélo : 16 mises à jour réussies ; les 6 sources d'archives
