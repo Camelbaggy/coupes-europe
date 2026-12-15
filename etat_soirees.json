@@ -61,5 +61,12 @@
     "maj": "2026-12-10T22:28:18Z",
     "matchs": 36,
     "termines": 36
+  },
+  "2026-12-15": {
+    "statut": "aucun_match",
+    "notifie": false,
+    "maj": "2026-12-15T22:18:11Z",
+    "matchs": 0,
+    "termines": 0
   }
 }
