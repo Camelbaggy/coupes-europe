@@ -1,6 +1,8 @@
 package fr.camelbaggy.football
 
 import android.content.Context
+import fr.camelbaggy.football.widgets.Favoris
+import fr.camelbaggy.football.widgets.MajWidgetsWorker
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -29,6 +31,14 @@ class ReglagesPlugin : Plugin() {
         // valeur absente ou null = clé supprimée côté page (removeItem)
         if (valeur == null) editeur.remove(cle) else editeur.putString(cle, valeur)
         editeur.apply()
+        // Favoris modifiés : les widgets se mettent à jour tout de suite (sans effet s'il n'y en a pas : la tâche s'arrête d'elle-même)
+        if (cle in Favoris.CLES) {
+            try {
+                MajWidgetsWorker.maintenant(context)
+            } catch (e: Exception) {
+                // WorkManager indisponible : le passage périodique prendra le relais
+            }
+        }
         call.resolve()
     }
 

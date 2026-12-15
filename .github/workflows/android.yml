@@ -83,7 +83,7 @@ jobs:
           ANDROID_CLE_MDP: ${{ secrets.ANDROID_CLE_MDP }}
         run: |
           if [ "${{ steps.signature.outputs.signe }}" = "oui" ]; then TACHE=assembleRelease; else TACHE=assembleDebug; fi
-          ./gradlew --no-daemon "$TACHE" -PversionCodeApp="$VERSION_CODE" -PversionNameApp="$VERSION_NAME"
+          ./gradlew --no-daemon testDebugUnitTest "$TACHE" -PversionCodeApp="$VERSION_CODE" -PversionNameApp="$VERSION_NAME"
 
       - name: Nom et contrôle de l'APK
         id: apk
