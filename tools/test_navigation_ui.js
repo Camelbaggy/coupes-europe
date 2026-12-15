@@ -49,10 +49,10 @@ const { chromium, devices } = require('playwright');
   // ----- 1. Barre du bas
   await aller('', '#mj-liste .mj-comp');
   const items = await page.$$eval('#bnav a', a => a.map(x => `${x.dataset.nav}:${x.textContent.trim()}`));
-  ok(items.join('|') === 'matchs:Matchs|competitions:Compétitions|equipes:Équipes|joueurs:Joueurs', 'barre : 4 entrées (' + items.join(' ') + ')');
+  ok(items.join('|') === 'matchs:Matchs|competitions:Compétitions|equipes:Équipes|joueurs:Joueurs|transferts:Transferts', 'barre : 5 entrées (' + items.join(' ') + ')');
   ok((await etat()).actif === 'matchs', 'accueil : Matchs actif');
   const geo = await page.$eval('#bnav', e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { h: r.height, bottom: r.bottom, pos: c.position, vh: innerHeight, cols: c.gridTemplateColumns.split(' ').length }; });
-  ok(geo.pos === 'fixed' && Math.abs(geo.bottom - geo.vh) < 1 && geo.h >= 58 && geo.cols === 4, `barre fixe en bas, hauteur ${geo.h}, 4 colonnes`);
+  ok(geo.pos === 'fixed' && Math.abs(geo.bottom - geo.vh) < 1 && geo.h >= 58 && geo.cols === 5, `barre fixe en bas, hauteur ${geo.h}, 5 colonnes`);
   ok(!(await page.$('#menu-btn, #menu-modal, #tabs-bar, .acc-rac')), 'menu latéral, onglets et raccourcis supprimés');
   // contenu jamais masqué : le dernier élément de l'accueil est au-dessus de la barre après défilement
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await attente(300);
@@ -259,12 +259,21 @@ const { chromium, devices } = require('playwright');
   await page.click('#bnav a[data-nav="joueurs"]'); await attente(700);
   ok((await etat()).actif === 'joueurs' && /Joueurs/.test(await page.textContent('#page-aux')), 'Joueurs affiché');
   await page.screenshot({ path: `${out}/07-joueurs.png` });
+  await page.click('#bnav a[data-nav="transferts"]'); await page.waitForSelector('.tr-page'); await attente(900);
+  e = await etat();
+  ok(e.vue === 'transferts' && e.actif === 'transferts' && e.url === '?p=transferts' && /Transferts/.test(await page.textContent('#page-aux')), 'Transferts affiché (' + JSON.stringify(e) + ')');
+  ok(await debord() <= 0, 'Transferts : pas de débordement horizontal');
+  await page.screenshot({ path: `${out}/07b-transferts.png` });
+  await page.goBack(); await attente(500);
+  ok((await etat()).vue === 'joueurs', 'retour arrière : Joueurs');
   await page.goBack(); await attente(400);
   ok((await etat()).vue === 'equipes', 'retour arrière : Équipes');
   await page.goBack(); await attente(500);
   ok((await etat()).vue === 'accueil' && (await etat()).actif === 'matchs', 'retour arrière : Matchs');
   await aller('p=equipes', '#page-aux h1');
   ok((await etat()).actif === 'equipes', 'URL directe ?p=equipes');
+  await aller('p=transferts', '.tr-page');
+  ok((await etat()).actif === 'transferts', 'URL directe ?p=transferts');
   ok(await debord() <= 0, 'pas de débordement horizontal');
 
   // ----- 11. Comparaison visuelle avec la barre du cyclisme

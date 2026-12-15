@@ -58,6 +58,8 @@ python coupes_nationales.py --niveaux --donnees DIR [--coupes cdf]   # niveau (N
 python coupes_nationales.py --test                       # coupes nationales (+ niveaux_coupes.py --test) (sans réseau ; fixtures réelles allégées : tools/fixtures/coupes_nationales/, tools/fixtures/espn_direct/summary_cdf_*, summary_tdc_*, 6e tour FotMob : fotmob_cdf_6e_tour.json)
 python fotmob_effectifs.py --test                       # effectifs FotMob des championnats ESPN : rapprochement club / joueur strict (sans réseau ; fixtures tools/fixtures/fotmob_effectifs/)
 python transferts_fotmob.py --test                      # transferts et valeurs FotMob (sans réseau ; fixtures réelles allégées tools/fixtures/transferts_fotmob/) ; passage réel : --donnees DIR --budget-min 40
+python transferts_flux.py --test                           # fichiers de la page Transferts (sans réseau) ; réel : --donnees DIR [--sortie DIR] (lit les fichiers publiés de championnats/transferts/ et transfermarkt/)
+node tools/test_transferts_ui.js http://localhost:8811 /tmp/caps_tr donnees/   # Playwright 390 x 844 : page Transferts (serveur : python tools/serveur_essai.py 8811 <cache avec championnats/transferts/flux/>)
 python fotmob_effectifs.py --test                       # effectifs FotMob des championnats ESPN : rapprochement club / joueur strict (sans réseau ; fixtures tools/fixtures/fotmob_effectifs/)
 python logos_sombres.py --test                          # logos peu visibles sur fond sombre (décodeur PNG stdlib, sans réseau) ; passage réel : --donnees DIR [--coupes .] [--budget-min 5]
 python lfp_matchs.py                                     # Ligue 3 : rapprochement strict FotMob <-> LFP, stats sans xG ni note, compos (sans réseau ; fixtures réelles : tools/fixtures/lfp_l3/)
@@ -756,6 +758,20 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
 - **Vainqueur mis en avant** (`vainqueurMatch` : score, puis tirs au but `tab` / `penalties`, puis `tab_vainqueur` ; nul sans départage = aucun) : dans `mjLigneHtml` (onglet Matchs,
   matchs de la feuille de compétition) et les tuiles des éditions passées, nom et score du vainqueur en gras clair, perdant atténué ; « (t.a.b.) » devant le score du qualifié
   quand le score des tirs au but n'est pas publié (FotMob).
+## Page Transferts (`transferts_flux.py`, bloc `PAGE TRANSFERTS` d'`index.html`, 15/12/2026)
+
+5e entrée de la barre du bas (`?p=transferts&vue=valeurs|records&club=<id de fiche>`), onglets Transferts | Top valeurs | Records (`.eq-seg.n3`, `attachTabSwipe`, `trChoisirVue`). Lecture seule de fichiers LÉGERS produits par
+`transferts_flux.py` (appelé en fin de `transferts_fotmob.executer`, jamais bloquant ; aucun changement de workflow : `publier.sh` ajoute déjà `championnats/`) dans donnees-football `championnats/transferts/flux/`.
+- **Fichiers** : `flux.json` (les 2 saisons de transferts les plus récentes, tables `clubs` / `joueurs` + `rows[{d, j, de, a, s, t, m, v, vs, vd}]` triées par date décroissante, ~2,7 Mo bruts / 0,53 Mo gz pour 21 084 mouvements), `saison-<AAAA-AA>.json` (saisons plus anciennes, chargées à
+  la demande par la liste déroulante des périodes ; 0,2 Mo gz au plus), `valeurs_top.json` (300 premières valeurs actuelles, 6 Ko gz), `records.json` (30 Ko gz). Mesuré le 15/12/2026 sur les fichiers publiés : 112 548 mouvements au total (102 686 lignes Transfermarkt, 10 213 FotMob).
+- **Règles** : doublon Transfermarkt / FotMob = port fidèle de `ftDoublon` (même joueur, date à 3 jours, clubs concordants) ; montant = celui d'une source (jamais `amountEuroEstimated`), absent = absent (type `transfert` sans `m` = « Montant non communiqué » ;
+  `libre_ou_pret` = 0 € Transfermarkt sans type) ; valeur du joueur = valeur du transfert Transfermarkt, sinon le point de la série mixte le plus proche à 200 jours près, avec sa source (`vs` t / h = Hugging Face / f = FotMob) ; mouvements annoncés à plus de 31 jours ignorés, plus proches marqués « annoncé ».
+  Mercato d'été = 1er juin - 30 sept., d'hiver = 1er oct. - 31 mars (`periode` Python = `trPeriode` JS). Championnat d'un club = fiche -> `clubs/index.json`, sinon nom EXACT et unique d'un club FotMob (filtre et agrégats seulement, jamais un lien de fiche).
+- **Top valeurs** : dernier point de la série mixte de moins de 12 mois ; fiche / photo d'un joueur relié à Transfermarkt par son seul élément Wikidata retrouvée par l'identifiant (fiche de même nom portant le même `wd.qid`) ; sinon sans photo ni club (limite : 143 des 300 de l'essai, fiches UEFA sans `wd`).
+- **Records** (`records.json`, `definition` incluse) : transferts les plus chers (tous temps, joueurs de nos fiches + FotMob), dépensiers / vendeurs / soldes par mercato et par saison SEULEMENT pour les périodes entièrement couvertes par FotMob (Transfermarkt ne couvre que les joueurs de nos fiches),
+  plus-values (achat puis revente consécutive par le même club, deux montants connus, prêts exclus), records par championnat ; les transferts sans montant sont comptés à côté, jamais comme 0.
+- **Interface** : filtres (chips Mes équipes `favoris-equipes` / Joueurs français / Départs de Ligue 1, panneau repliable : montant et valeur minimum 1-100 M€, type, championnat, période), mémorisés dans `localStorage` (`transferts-filtres`, try/catch, valeurs validées) ; 50 lignes puis « Afficher plus » ; info-bulles = méthode + crédits Transfermarkt / FotMob / Hugging Face (CC BY 4.0).
+  Fiche de club : bilan du mercato (dépenses / recettes / solde, montants connus) + bouton « Tous les transferts du club » (`trVoirClub` -> `?p=transferts&club=<id>`). Essais : `node tools/test_transferts_ui.js`, `tools/test_navigation_ui.js` (5 entrées, 5 colonnes).
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 

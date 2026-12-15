@@ -145,7 +145,7 @@
     .sport-lien:hover { background: var(--bg-card-hover); }
     /* Barre de navigation du bas : MÊME design que le dashboard cyclisme (courses-cyclistes, .bnav) ; jetons adaptés aux couleurs de cette page */
     .bnav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
       background: var(--nav-bg); border-top: 1px solid var(--nav-line); padding-bottom: env(safe-area-inset-bottom, 0px);
     }
     .bnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--bnav-h); padding: 6px 2px;
@@ -1310,6 +1310,39 @@
       border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--text-muted); font: inherit; font-weight: 600; font-size: 0.86rem; cursor: pointer; }
     .eq-seg button svg { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .eq-seg button[aria-selected="true"] { color: var(--accent-ucl); border-bottom-color: var(--accent-ucl); }
+    .eq-seg.n3 { grid-template-columns: repeat(3, 1fr); } .eq-seg.n3 button { font-size: 0.82rem; gap: 5px; padding-left: 2px; padding-right: 2px; }
+    .tr-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 12px; scrollbar-width: none; }
+    .tr-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 13px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-muted); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tr-chip[aria-pressed="true"], .tr-chip[aria-expanded="true"] { color: var(--text-main); border-color: var(--accent-ucl); background: color-mix(in srgb, var(--accent-ucl) 16%, var(--bg-card)); }
+    .tr-chip .n { background: var(--accent-ucl); color: var(--bg-main); border-radius: 99px; min-width: 18px; padding: 0 5px; font-size: 0.7rem; text-align: center; }
+    .tr-chip:focus-visible, .tr-plus:focus-visible, .tr-raz:focus-visible, .tr-panel select:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 1px; }
+    .tr-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 14px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+    .tr-panel[hidden] { display: none; }
+    .tr-panel label { display: flex; flex-direction: column; gap: 4px; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; min-width: 0; }
+    .tr-panel label.tr-large, .tr-panel .tr-raz { grid-column: 1 / -1; }
+    .tr-panel select { width: 100%; min-height: 44px; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); font: inherit; font-size: 16px; }
+    .tr-panel.tr-ouvert { grid-template-columns: 1fr; }
+    .tr-raz, .tr-plus { min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-main); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .tr-plus { display: block; width: 100%; margin: 14px 0; background: var(--bg-card); }
+    .tr-resume { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 6px; color: var(--text-muted); font-size: 0.8rem; font-weight: 600; }
+    .tr-mois { margin: 14px 0 2px; font-size: 0.74rem; font-weight: 700; text-transform: capitalize; color: var(--text-muted); }
+    .tr-l { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+    .tr-l.tr-rang { grid-template-columns: 22px 38px minmax(0, 1fr) auto; }
+    .tr-l.tr-club-l { grid-template-columns: 22px minmax(0, 1fr) auto; }
+    .tr-l .tr-av { width: 38px; height: 38px; flex: none; font-size: 0.8rem; }
+    .tr-r { color: var(--text-muted); font-size: 0.78rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+    .tr-c { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .tr-n { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tr-n .club-link { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .tr-cl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.76rem; color: var(--text-muted); }
+    .tr-club { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+    .tr-logo { width: 16px; height: 16px; object-fit: contain; flex: none; }
+    .tr-d { color: var(--text-muted); font-size: 0.7rem; }
+    .tr-i { text-align: right; font-size: 0.85rem; max-width: 110px; } .tr-i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
+    .tr-note { color: var(--text-muted); font-size: 0.74rem; margin: 8px 0; }
+    .tr-pos, .tr-neg { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .tr-page .club-link { text-align: left; }
     .eq-seg button:focus-visible, .cl-types button:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
     /* Sélections / Pays / Clubs : pastilles, comme Match complet / 1re / 2e mi-temps */
     .cl-types { display: flex; gap: 6px; margin: 0 0 12px; }
@@ -1568,7 +1601,7 @@
     <div id="page-aux" hidden></div>
   </main>
 
-  <nav class="bnav" id="bnav" aria-label="Navigation principale"><a href="./" data-nav="matchs" onclick="return navBas(event, 'matchs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.5 2.5-1.3 4.1H9.8l-1.3-4.1z"/><path d="M12 3v4.6M15.5 10.1l4.4-1.4M14.2 14.2l2.7 3.7M9.8 14.2l-2.7 3.7M8.5 10.1L4.1 8.7"/></svg><span>Matchs</span></a><a href="?p=competitions" data-nav="competitions" onclick="return navBas(event, 'competitions')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.8H4.6c0 3 1.2 4.7 3.6 5.2M16 5.8h3.4c0 3-1.2 4.7-3.6 5.2"/><path d="M12 13v4M9.5 17h5v3.5h-5zM8 20.5h8"/></svg><span>Compétitions</span></a><a href="?p=equipes" data-nav="equipes" onclick="return navBas(event, 'equipes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.1"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.2" cy="9.2" r="2.4"/><path d="M17.2 14.2c2.4.3 4.3 2.4 4.3 5.3"/></svg><span>Équipes</span></a><a href="?p=joueurs" data-nav="joueurs" onclick="return navBas(event, 'joueurs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.8" r="3.9"/><path d="M4.2 21c0-4.3 3.5-7.6 7.8-7.6s7.8 3.3 7.8 7.6"/></svg><span>Joueurs</span></a></nav>
+  <nav class="bnav" id="bnav" aria-label="Navigation principale"><a href="./" data-nav="matchs" onclick="return navBas(event, 'matchs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.6l3.5 2.5-1.3 4.1H9.8l-1.3-4.1z"/><path d="M12 3v4.6M15.5 10.1l4.4-1.4M14.2 14.2l2.7 3.7M9.8 14.2l-2.7 3.7M8.5 10.1L4.1 8.7"/></svg><span>Matchs</span></a><a href="?p=competitions" data-nav="competitions" onclick="return navBas(event, 'competitions')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.8H4.6c0 3 1.2 4.7 3.6 5.2M16 5.8h3.4c0 3-1.2 4.7-3.6 5.2"/><path d="M12 13v4M9.5 17h5v3.5h-5zM8 20.5h8"/></svg><span>Compétitions</span></a><a href="?p=equipes" data-nav="equipes" onclick="return navBas(event, 'equipes')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.1"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.2" cy="9.2" r="2.4"/><path d="M17.2 14.2c2.4.3 4.3 2.4 4.3 5.3"/></svg><span>Équipes</span></a><a href="?p=joueurs" data-nav="joueurs" onclick="return navBas(event, 'joueurs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.8" r="3.9"/><path d="M4.2 21c0-4.3 3.5-7.6 7.8-7.6s7.8 3.3 7.8 7.6"/></svg><span>Joueurs</span></a><a href="?p=transferts" data-nav="transferts" onclick="return navBas(event, 'transferts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/></svg><span>Transferts</span></a></nav>
 
   <!-- 3. TIROIR MODAL : FICHE DE MATCH -->
   <div class="modal-backdrop" id="match-modal" onclick="closeModalOnBackdrop(event)">
@@ -3456,7 +3489,7 @@
     // URL partageable : ?c=ucl&tour=j5 ; ?soiree=AAAA-MM-JJ (ancien format, aussi #soiree= ou #AAAA-MM-JJ) reste compris en lecture
     function urlParams() {
       const p = new URLSearchParams(location.search), h = location.hash.replace(/^#(soiree=)?/, '');
-      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), cl: p.get('cl'), d: p.get('d'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'),
+      return { c: p.get('c'), p: p.get('p'), j: p.get('j'), cl: p.get('cl'), d: p.get('d'), tour: p.get('tour'), vue: p.get('vue'), onglet: p.get('onglet'), saison: p.get('saison'), edition: p.get('edition'), club: p.get('club'),
         soiree: [p.get('soiree'), h].find(v => v && /^\d{4}-\d{2}-\d{2}$/.test(v)) || null };
     }
     function syncUrl() {
@@ -3543,10 +3576,10 @@
     // Aiguillage : sans paramètre = accueil ; ?c=<coupe|championnat>[&tour=] ; ?soiree= (ancien lien) = la coupe de cette soirée
     async function route() {
       const u = urlParams();
-      const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs') ? u.p : 'accueil';
+      const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs' || u.p === 'transferts') ? u.p : 'accueil';
       if (!u.c && !u.soiree) {   // une page de la barre du bas (la feuille d'une compétition éventuellement ouverte se ferme)
         if (vue === base) { fermerFeuilleComp(); return; }   // retour arrière depuis une feuille : la page dessous est conservée (défilement compris)
-        if (base === 'competitions') await afficherCompetitions(); else if (base === 'equipes') await afficherEquipes(); else if (base === 'accueil') await afficherAccueil(); else if (base === 'joueurs') await afficherJoueurs(); else afficherBientot(base);
+        if (base === 'competitions') await afficherCompetitions(); else if (base === 'equipes') await afficherEquipes(); else if (base === 'accueil') await afficherAccueil(); else if (base === 'joueurs') await afficherJoueurs(); else if (base === 'transferts') await afficherTransferts(); else afficherBientot(base);
         return;
       }
       // une compétition : feuille par-dessus la page d'origine ; ouverture directe par URL = page Compétitions dessous
@@ -3608,7 +3641,7 @@
     // Vue de FOND (la page de la barre du bas) : accueil (Matchs), competitions, equipes, joueurs. La page d'une compétition n'est PAS une vue de fond :
     // c'est une feuille (#comp-modal) ouverte par-dessus, `afficherVue('comp')` l'ouvre sans toucher à la vue de fond.
     let vue = null;
-    const VUES_AUX = { competitions: 'Compétitions', equipes: 'Équipes', joueurs: 'Joueurs' };
+    const VUES_AUX = { competitions: 'Compétitions', equipes: 'Équipes', joueurs: 'Joueurs', transferts: 'Transferts' };
     const feuilleOuverte = () => document.getElementById('comp-modal').classList.contains('open');
     function afficherVue(v) {
       if (v === 'comp') {
@@ -3651,7 +3684,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' }); return;
       }
       const u = new URL(location.href);
-      ['c', 'p', 'j', 'cl', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      ['c', 'p', 'j', 'cl', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition', 'club'].forEach(x => u.searchParams.delete(x)); u.hash = '';
       if (p !== 'matchs') u.searchParams.set('p', p);
       try { history.pushState({ nav: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
       route();
@@ -6080,6 +6113,11 @@
       stop: () => document.getElementById('page-aux'),
       tabs: () => ['joueurs', 'distinctions'], current: () => jVue, go: (v, slide) => jChoisirVue(v, slide),
     });
+    attachTabSwipe({   // page Transferts : glisser entre Transferts, Top valeurs et Records
+      zone: () => vue === 'transferts' ? document.getElementById('page-aux') : null,
+      stop: () => document.getElementById('page-aux'),
+      tabs: () => TR_VUES, current: () => trVue, go: (v, slide) => trChoisirVue(v, slide),
+    });
     attachTabSwipe({   // page Équipes : glisser pour passer d'Équipes à Classements et inversement
       zone: () => vue === 'equipes' ? document.getElementById('page-aux') : null,
       stop: () => document.getElementById('page-aux'),
@@ -7403,7 +7441,13 @@
           + (l.length > 6 ? `<details class="tm-tab"><summary>Voir les ${l.length - 6} autres</summary>${l.slice(6).map(m => ligne(m, arrivee)).join('')}</details>` : '');
       };
       const info = infoBtn(`<p>Source : <b>FotMob</b> (page Transferts de l'équipe, fenêtre d'environ douze mois, relevée le ${esc(pjDate(String(T.lu || '').slice(0, 10)))} ; les mouvements déjà relevés sont conservés). Type (prêt, libre, fin de prêt) et montant seulement quand FotMob les donne : « non communiqué » sinon. Les montants de prêt ne sont pas additionnés. Un club est cliquable quand sa fiche est prouvée.</p>`, 'Source des transferts');
-      return `<div class="cl-sec"><h4>Transferts ${info}</h4>${liste('Arrivées', arr, true)}${liste('Départs', dep, false)}</div>`;
+      // bilan du mercato : montants connus seulement (prêts exclus) ; les mouvements sans montant sont comptés à côté, jamais comme 0
+      const pay = (l) => l.filter(m => m.type !== 'pret' && m.type !== 'libre' && m.type !== 'fin_pret');
+      const somme = (l) => pay(l).reduce((t, m) => t + (m.montant || 0), 0), sans = (l) => pay(l).filter(m => !m.montant).length;
+      const solde = somme(dep) - somme(arr);
+      const bilan = somme(arr) || somme(dep) ? `<p class="tr-note">Bilan (montants communiqués) : dépenses ${esc(euros(somme(arr)))}, recettes ${esc(euros(somme(dep)))}, solde ${solde < 0 ? '−' : '+'}${esc(euros(Math.abs(solde)))}${sans(arr) + sans(dep) ? ` · ${sans(arr) + sans(dep)} transfert${sans(arr) + sans(dep) > 1 ? 's' : ''} sans montant non compté${sans(arr) + sans(dep) > 1 ? 's' : ''}` : ''}.</p>` : '';
+      const voir = f.id ? `<button type="button" class="tr-chip" onclick="trVoirClub('${esc(String(f.id))}')">Tous les transferts du club</button>` : '';
+      return `<div class="cl-sec"><h4>Transferts ${info}</h4>${bilan}${liste('Arrivées', arr, true)}${liste('Départs', dep, false)}${voir}</div>`;
     }
     function clubApercuHtml(f) {
       const wd = f.wikidata || {}, wp = f.wikipedia || null, st = f.stade || null;
@@ -8398,6 +8442,369 @@
       return `<div class="ps-section"><h4>Saisons passées ${info}</h4>${menuClm('Saison par saison (Transfermarkt)', `${ss.length} saison${ss.length > 1 ? 's' : ''}`, corps, false)}</div>`;
     }
     // ===== FICHE JOUEUR : fin =====
+
+    // ===== PAGE TRANSFERTS (15/12/2026) : mouvements, top des valeurs, records =====
+    // Lecture seule des fichiers de transferts_flux.py (donnees-football championnats/transferts/flux/) : flux.json (saisons récentes, tables `clubs` / `joueurs`),
+    // saison-<AAAA-AA>.json (saisons plus anciennes, chargées à la demande), valeurs_top.json (300 premières valeurs), records.json (agrégats calculés côté Python).
+    // Rien n'est calculé ici hors filtres et tris ; un montant ou une valeur absents restent absents. Sources : Transfermarkt et FotMob (crédits dans les info-bulles).
+    const TR_PREF = 'transferts-filtres', TR_PANEL = 'transferts-filtres-ouverts', TR_SEC = 'transferts-sections-ouvertes';
+    const TR_PALIERS = [0, 1e6, 5e6, 10e6, 20e6, 50e6, 100e6];
+    const TR_TYPES = [['tous', 'Tous les types'], ['transfert', 'Transferts'], ['pret', 'Prêts'], ['libre', 'Libres']];
+    const TR_DEF = { fav: false, fr: false, l1: false, mmin: 0, vmin: 0, type: 'tous', lg: '', per: 'tout' };
+    const TR_VUES = ['transferts', 'valeurs', 'records'];
+    const TR_FR_LIGUES = ['fl1', 'fl2', 'fl3'];
+    let trVue = 'transferts', trF = { ...TR_DEF, q: '', club: '' }, trN = 50;
+    let trTopF = { po: '', lg: '', fr: false, u21: false }, trRecF = { per: '', lg: '' };
+    let trFluxP = null, trTopP = null, trRecP = null, trJeton = 0;
+    const trParts = new Map();
+    const trBase = () => FT + 'flux/';
+    const trLogoFm = (id) => `https://images.fotmob.com/image_resources/logo/teamlogo/${encodeURIComponent(id)}_small.png`;
+    const trIso = (d) => d.toISOString().slice(0, 10);
+    const trDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+    const trMoisLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    // Même découpage que transferts_flux.periode : saison de transferts du 1er juin au 31 mai ; mercato d'été 1er juin - 30 septembre, d'hiver 1er octobre - 31 mars
+    function trPeriode(d) {
+      const y = +d.slice(0, 4), m = +d.slice(5, 7), s = m >= 6 ? y : y - 1, p2 = (n) => String(n % 100).padStart(2, '0');
+      const saison = s + '-' + p2(s + 1);
+      const mer = m >= 6 && m <= 9 ? 'ete-' + y : m >= 10 ? 'hiver-' + y + '-' + p2(y + 1) : m <= 3 ? 'hiver-' + (y - 1) + '-' + p2(y) : '';
+      return { saison, mer };
+    }
+    function trLireFiltres() {
+      const s = lsLire(TR_PREF, {}), f = { ...TR_DEF };
+      if (s && typeof s === 'object') {
+        ['fav', 'fr', 'l1'].forEach(k => { if (typeof s[k] === 'boolean') f[k] = s[k]; });
+        ['mmin', 'vmin'].forEach(k => { if (TR_PALIERS.includes(s[k])) f[k] = s[k]; });
+        if (TR_TYPES.some(t => t[0] === s.type)) f.type = s.type;
+        if (typeof s.lg === 'string' && /^[a-z0-9]{1,8}$/.test(s.lg)) f.lg = s.lg;
+        if (typeof s.per === 'string' && /^(tout|30j|m:[a-z0-9-]+|s:\d{4}-\d{2})$/.test(s.per)) f.per = s.per;
+      }
+      return f;
+    }
+    const trSauver = () => lsEcrire(TR_PREF, Object.fromEntries(Object.keys(TR_DEF).map(k => [k, trF[k]])));
+    function trDecoder(doc) {
+      const C = doc.clubs || [], J = doc.joueurs || [];
+      return (doc.rows || []).map(r => {
+        const j = J[r.j] || {}, de = C[r.de] || {}, a = C[r.a] || {}, p = trPeriode(r.d);
+        return { d: r.d, j, de, a, t: r.t || '', m: r.m || 0, v: r.v || 0, vs: r.vs || '', vd: r.vd || '', s: r.s || '', sa: p.saison, me: p.mer,
+          h: normRech([j.n, de.n, a.n].join(' ')).split(' ') };
+      });
+    }
+    function trCharger() {
+      if (!trFluxP) trFluxP = fcJson(trBase() + 'flux.json').then(d => { if (d && Array.isArray(d.rows)) return { meta: d, rows: trDecoder(d) }; trFluxP = null; return null; });
+      return trFluxP;
+    }
+    function trPart(s) {
+      if (!trParts.has(s)) trParts.set(s, fcJson(trBase() + 'saison-' + s + '.json').then(d => { if (d && Array.isArray(d.rows)) return trDecoder(d); trParts.delete(s); return null; }));
+      return trParts.get(s);
+    }
+    const trTopCharger = () => trTopP || (trTopP = fcJson(trBase() + 'valeurs_top.json').then(d => { if (d && Array.isArray(d.joueurs)) return d; trTopP = null; return null; }));
+    const trRecCharger = () => trRecP || (trRecP = fcJson(trBase() + 'records.json').then(d => { if (d && d.plus_chers) return d; trRecP = null; return null; }));
+    // Équipes favorites (page Équipes : clés `c:<id>`) -> identifiants de fiche possibles (fiche du championnat, fiche UEFA)
+    function trFavIds() {
+      const ids = new Set(), l = lsLire(FAV_EQ, []);
+      (Array.isArray(l) ? l : []).forEach(k => {
+        if (typeof k !== 'string' || !k.startsWith('c:')) return;
+        const id = k.slice(2), c = clubIndex && clubIndex.get(id);
+        ids.add(id);
+        if (c) { if (c.espn) ids.add('espn-' + c.espn); if (c.espn) ids.add(String(c.espn)); if (c.uefa_id) ids.add(String(c.uefa_id)); }
+      });
+      return ids;
+    }
+    function trClubIds(id) {
+      const ids = new Set([String(id)]), c = clubIndex && clubIndex.get(String(id));
+      if (c) { if (c.espn) { ids.add(String(c.espn)); ids.add('espn-' + c.espn); } if (c.uefa_id) ids.add(String(c.uefa_id)); }
+      return ids;
+    }
+    async function trRowsPour(per) {
+      const F = await trCharger();
+      if (!F) return null;
+      if (per === '30j') { const lim = trIso(new Date(Date.now() - 30 * 864e5)); return F.rows.filter(r => r.d >= lim); }
+      if (per.startsWith('m:')) return F.rows.filter(r => r.me === per.slice(2));
+      if (per.startsWith('s:')) {
+        const s = per.slice(2);
+        if ((F.meta.saisons || []).includes(s)) return F.rows.filter(r => r.sa === s);
+        return await trPart(s);
+      }
+      return F.rows;
+    }
+    function trFiltrer(rows) {
+      const f = trF, favs = f.fav ? trFavIds() : null, club = f.club ? trClubIds(f.club) : null;
+      const mots = normRech(f.q).split(' ').filter(Boolean);
+      return rows.filter(r => {
+        if (f.mmin && !(r.m >= f.mmin)) return false;
+        if (f.vmin && !(r.v >= f.vmin)) return false;
+        if (f.type === 'transfert' && r.t !== 'transfert') return false;
+        if (f.type === 'pret' && r.t !== 'pret' && r.t !== 'libre_ou_pret') return false;
+        if (f.type === 'libre' && r.t !== 'libre' && r.t !== 'libre_ou_pret') return false;
+        if (f.lg && r.de.g !== f.lg && r.a.g !== f.lg) return false;
+        if (f.fr && !r.j.fr) return false;
+        if (f.l1 && !(r.de.g === 'fl1' && r.a.g && !TR_FR_LIGUES.includes(r.a.g))) return false;
+        if (favs && !(favs.has(String(r.de.f)) || favs.has(String(r.a.f)))) return false;
+        if (club && !(club.has(String(r.de.f)) || club.has(String(r.a.f)))) return false;
+        if (mots.length && !mots.every(m => r.h.some(w => w.startsWith(m)))) return false;
+        return true;
+      });
+    }
+    function trClubHtml(c) {
+      c = c || {};
+      const f = c.f && hasClub(String(c.f)) ? String(c.f) : '', e = f && clubIndex.get(f);
+      const logo = (e && e.logos && (e.logos['70'] || e.logos['240'])) || (c.i ? trLogoFm(c.i) : '');
+      const img = logo ? `<img class="tr-logo" src="${esc(logo)}" alt="" width="16" height="16" loading="lazy" onerror="this.remove()">` : '';
+      const nom = esc(c.n || '?');
+      return `<span class="tr-club">${img}${f ? clubBtn(f, nom) : nom}</span>`;
+    }
+    function trJoueurHtml(j) {
+      j = j || {};
+      const nom = esc(j.n || '?');
+      if (!j.f) return nom;
+      const e = j.f.c ? { n: j.n, c: String(j.f.c), p: String(j.f.p) } : { n: j.n, i: String(j.f.i) }, k = cleJ(e);
+      if (!jVus.has(k)) jVus.set(k, e);
+      return `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`;
+    }
+    function trMontantHtml(r) {
+      const m = r.m ? esc(euros(r.m)) : '';
+      if (r.t === 'pret') return m ? `<b>${m}</b><small>Prêt</small>` : '<span class="tm-nc">Prêt</span>';
+      if (r.t === 'fin_pret') return '<span class="tm-nc">Fin de prêt</span>';
+      if (r.t === 'libre') return '<span class="tm-nc">Libre</span>';
+      if (r.t === 'libre_ou_pret') return '<span class="tm-nc">Libre ou prêt</span>';
+      if (r.t === 'transfert') return m ? `<b>${m}</b>` : '<span class="tm-nc">Montant non communiqué</span>';
+      return m ? `<b>${m}</b>` : '<span class="tm-nc">Type non précisé</span>';
+    }
+    const TR_SRC_VAL = { t: 'Transfermarkt', h: 'Transfermarkt (relevé Hugging Face)', f: 'FotMob (estimation SciSports)' };
+    function trLigneHtml(r, rang) {
+      const j = r.j || {}, auj = trIso(new Date());
+      const val = r.v ? `valeur ${esc(euros(r.v))}${r.vd ? ' (' + esc(tmMois(r.vd)) + ')' : ''}${r.vs === 'f' ? ' <small class="tm-src" title="' + esc(TR_SRC_VAL.f) + '">FotMob</small>' : r.vs === 'h' ? ' <small class="tm-src" title="' + esc(TR_SRC_VAL.h) + '">relevé</small>' : ''}` : '';
+      const dateTxt = esc(trDate(r.d)) + (r.d > auj ? ' <small class="tm-src">annoncé</small>' : '');
+      return `<div class="tr-l${rang ? ' tr-rang' : ''}">${rang ? `<span class="tr-r">${rang}</span>` : ''}${avatarJoueur({ nom: j.n, ids: j.ph ? [j.ph] : [] }, 'tr-av')}`
+        + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(j)}</b><span class="tr-cl">${trClubHtml(r.de)}<span class="tm-fl">→</span>${trClubHtml(r.a)}${r.s === 'f' ? '<small class="tm-src">FotMob</small>' : ''}</span>`
+        + `<small class="tr-d">${dateTxt}${val ? ' · ' + val : ''}</small></div><div class="tr-i">${trMontantHtml(r)}</div></div>`;
+    }
+    function trSegHtml() {
+      const ic = {
+        transferts: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/></svg>',
+        valeurs: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></svg>',
+        records: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.8H4.6c0 3 1.2 4.7 3.6 5.200M16 5.8h3.4c0 3-1.2 4.700-3.6 5.200M12 13v4M9 20.500h6"/></svg>' };
+      const noms = { transferts: 'Transferts', valeurs: 'Top valeurs', records: 'Records' };
+      return `<div class="eq-seg n3" role="tablist" aria-label="Affichage">${TR_VUES.map(v =>
+        `<button type="button" role="tab" aria-selected="${trVue === v}" onclick="trChoisirVue('${v}')">${ic[v]}${noms[v]}</button>`).join('')}</div>`;
+    }
+    function trSyncUrl() {
+      const u = new URL(location.href);
+      if (trVue !== 'transferts') u.searchParams.set('vue', trVue); else u.searchParams.delete('vue');
+      if (trVue === 'transferts' && trF.club) u.searchParams.set('club', trF.club); else u.searchParams.delete('club');
+      try { history.replaceState(history.state, '', u); } catch (e) { /* aperçu hors page */ }
+    }
+    async function trChoisirVue(v, slide) {
+      if (trVue === v) return;
+      trVue = v; trSyncUrl(); closeInfo();
+      const rendu = trRendu(); window.scrollTo(0, 0);
+      if (slide) { await rendu; const el = document.querySelector('#page-aux > .comp-page'); if (el && vue === 'transferts') slideIn(el, slide); return; }
+      const b = document.querySelector('.eq-seg [aria-selected="true"]'); if (b) b.focus({ preventScroll: true });
+    }
+    async function afficherTransferts() {
+      ++tourToken; ++directEtat.jeton; clearTimeout(directEtat.minuterie);
+      afficherVue('transferts');
+      const u = urlParams();
+      trVue = TR_VUES.includes(u.vue) ? u.vue : 'transferts';
+      trF = { ...trLireFiltres(), q: '', club: /^[A-Za-z0-9_-]{1,40}$/.test(u.club || '') ? u.club : '' };
+      trN = 50;
+      document.getElementById('page-aux').innerHTML = `<div class="comp-page tr-page"><h1>Transferts</h1>${trSegHtml()}<div class="empty-state" aria-busy="true">Chargement des transferts…</div></div>`;
+      window.scrollTo(0, 0);
+      await Promise.all([clubIndex ? null : loadClubIndex().catch(() => {}), phCharger().catch(() => {}), trCharger().catch(() => {})]);
+      if (vue !== 'transferts') return;
+      await trRendu();
+      majGlobale();
+    }
+    function trRendu() {
+      return trVue === 'valeurs' ? trRenduTop() : trVue === 'records' ? trRenduRecords() : trRenduListe();
+    }
+    const trCadre = (corps) => { document.getElementById('page-aux').innerHTML = `<div class="comp-page tr-page"><h1>Transferts</h1>${trSegHtml()}${corps}</div>`; };
+    // ---------- Onglet Transferts ----------
+    const TR_INFO = '<p>Mouvements de joueurs, du plus récent au plus ancien. Sources : <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (page Transferts de chaque équipe, fenêtre glissante conservée depuis le 15/12/2025).</p>'
+      + '<p>Un mouvement présent dans les deux sources (même joueur, date à 3 jours près, clubs concordants) n\'est affiché qu\'une fois : montant et valeur de Transfermarkt, clubs (logos, fiches) et type de FotMob.</p>'
+      + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Montant non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. La valeur du joueur est celle du mouvement (Transfermarkt) ou le point le plus proche de sa série (à 200 jours près), la source est indiquée ; « FotMob » = estimation mensuelle SciSports, pas un montant de transfert.</p>'
+      + '<p>Un club est cliquable seulement si sa fiche est prouvée ; le championnat d\'un club vu seulement par Transfermarkt n\'est connu que si son nom est identique à celui d\'un club FotMob. Les mouvements annoncés pour dans plus d\'un mois sont ignorés.</p>';
+    function trOptionsPeriode(meta) {
+      const og = (t, l) => l.length ? `<optgroup label="${esc(t)}">${l.map(([v, n]) => `<option value="${esc(v)}"${trF.per === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>` : '';
+      const sa = meta.saisons || [];
+      const rec = [['tout', 'Récents (' + sa.slice().reverse().join(' et ') + ')'], ['30j', '30 derniers jours']];
+      const mer = (meta.mercatos || []).filter(m => sa.includes(m.saison)).map(m => ['m:' + m.id, m.libelle]);
+      const sai = sa.concat((meta.anciens || []).map(a => a.saison)).map(s => ['s:' + s, 'Saison ' + s]);
+      return og('Période', rec) + og('Mercato', mer) + og('Saison de transferts', sai);
+    }
+    const trSelect = (id, titre, opts, val, fn) => `<label>${esc(titre)}<select id="${id}" onchange="${fn}(this.value)">${opts.map(([v, n]) => `<option value="${esc(String(v))}"${String(v) === String(val) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+    const trPalier = (v) => v ? '≥ ' + euros(v) : 'Aucun minimum';
+    function trNbFiltres() {
+      const f = trF;
+      return (f.mmin ? 1 : 0) + (f.vmin ? 1 : 0) + (f.type !== 'tous' ? 1 : 0) + (f.lg ? 1 : 0) + (f.per !== 'tout' ? 1 : 0);
+    }
+    async function trRenduListe() {
+      const F = await trCharger();
+      if (vue !== 'transferts' || trVue !== 'transferts') return;
+      if (!F) { trCadre('<div class="empty-state">Les transferts ne sont pas disponibles pour le moment.</div>'); return; }
+      const meta = F.meta, ouv = lsLire(TR_PANEL, false) === true, nb = trNbFiltres();
+      const ligues = (meta.ligues || []).filter(l => LIGUE_KEYS.includes(l.k)).sort((a, b) => LIGUE_KEYS.indexOf(a.k) - LIGUE_KEYS.indexOf(b.k));
+      const chip = (k, t) => `<button type="button" class="tr-chip" aria-pressed="${!!trF[k]}" onclick="trBasc('${k}')">${t}</button>`;
+      const clubNom = trF.club && clubIndex && clubIndex.get(trF.club) ? clubIndex.get(trF.club).nom : trF.club;
+      trCadre(`<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
+        + `<input type="search" id="tr-rech" placeholder="Rechercher un joueur ou un club" aria-label="Rechercher un joueur ou un club" autocomplete="off" enterkeyhint="search" value="${esc(trF.q)}" oninput="trRecherche(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); trRecherche(''); this.value = ''; }">`
+        + `<button type="button" id="tr-rech-x" aria-label="Effacer la recherche" onclick="const i = document.getElementById('tr-rech'); i.value = ''; trRecherche(''); i.focus()"${trF.q ? '' : ' hidden'}>✕</button></div>`
+        + `<div class="tr-chips" data-noswipe>${chip('fav', '★ Mes équipes')}${chip('fr', 'Joueurs français')}${chip('l1', 'Départs de Ligue 1')}`
+        + `<button type="button" class="tr-chip" id="tr-btn-filtres" aria-expanded="${ouv}" aria-controls="tr-panel" onclick="trPanneau()">Filtres${nb ? ` <span class="n">${nb}</span>` : ''}</button>`
+        + (trF.club ? `<button type="button" class="tr-chip" aria-pressed="true" onclick="trRetirerClub()" aria-label="Retirer le filtre du club">${esc(clubNom)} ✕</button>` : '') + `</div>`
+        + `<div class="tr-panel" id="tr-panel"${ouv ? '' : ' hidden'}>`
+        + trSelect('tr-f-m', 'Montant minimum', TR_PALIERS.map(v => [v, trPalier(v)]), trF.mmin, 'trSet.bind(null, \'mmin\', true)')
+        + trSelect('tr-f-v', 'Valeur du joueur minimum', TR_PALIERS.map(v => [v, trPalier(v)]), trF.vmin, 'trSet.bind(null, \'vmin\', true)')
+        + trSelect('tr-f-t', 'Type', TR_TYPES, trF.type, 'trSet.bind(null, \'type\', false)')
+        + trSelect('tr-f-l', 'Championnat (départ ou arrivée)', [['', 'Tous']].concat(ligues.map(l => [l.k, (nomLigue(l.k) || l.k)])), trF.lg, 'trSet.bind(null, \'lg\', false)')
+        + `<label class="tr-large">Période<select id="tr-f-p" onchange="trSet('per', false, this.value)">${trOptionsPeriode(meta)}</select></label>`
+        + `<button type="button" class="tr-raz" onclick="trRaz()">Réinitialiser les filtres</button></div>`
+        + `<div id="tr-res" aria-live="polite"></div>`);
+      trMajListe();
+    }
+    // Les <select> appellent trSet(champ, nombre, valeur) ; `bind` sert à fixer les deux premiers arguments
+    function trSet(k, num, v) { trF[k] = num ? Number(v) : v; trN = 50; trSauver(); const y = window.scrollY; trRenduListe().then(() => window.scrollTo(0, y)); }
+    function trBasc(k) { trF[k] = !trF[k]; trN = 50; trSauver(); const y = window.scrollY; trRenduListe().then(() => { window.scrollTo(0, y); const b = [...document.querySelectorAll('.tr-chips .tr-chip')].find(x => x.getAttribute('onclick') === `trBasc('${k}')`); if (b) b.focus({ preventScroll: true }); }); }
+    function trRaz() { Object.assign(trF, { ...TR_DEF, q: trF.q, club: trF.club }); trN = 50; trSauver(); trRenduListe(); }
+    function trRetirerClub() { trF.club = ''; trN = 50; trSyncUrl(); trRenduListe(); }
+    function trPanneau() {
+      const p = document.getElementById('tr-panel'), b = document.getElementById('tr-btn-filtres'), o = p.hidden;
+      p.hidden = !o; b.setAttribute('aria-expanded', String(o)); lsEcrire(TR_PANEL, o);
+    }
+    let trRechT = 0;
+    function trRecherche(q) {
+      trF.q = q; trN = 50; document.getElementById('tr-rech-x').hidden = !q;
+      clearTimeout(trRechT); trRechT = setTimeout(trMajListe, 120);
+    }
+    async function trMajListe() {
+      const box = document.getElementById('tr-res');
+      if (!box) return;
+      const jeton = ++trJeton;
+      const rows = await trRowsPour(trF.per);
+      if (jeton !== trJeton || !document.getElementById('tr-res')) return;
+      if (!rows) { box.innerHTML = '<div class="empty-state">Cette période n\'est pas disponible pour le moment.</div>'; return; }
+      const l = trFiltrer(rows), n = Math.min(trN, l.length);
+      let mois = '';
+      const lignes = l.slice(0, n).map(r => { const m = r.d.slice(0, 7), sep = m !== mois ? `<div class="tr-mois">${esc(trMoisLong(r.d))}</div>` : ''; mois = m; return sep + trLigneHtml(r); }).join('');
+      const vide = trF.fav && !trFavIds().size ? 'Aucune équipe favorite : ajoute des étoiles dans la page Équipes pour suivre leurs mouvements.' : 'Aucun mouvement ne correspond à ces filtres.';
+      box.innerHTML = `<div class="tr-resume"><span>${l.length.toLocaleString('fr-FR')} mouvement${l.length > 1 ? 's' : ''}</span>${infoBtn(TR_INFO, 'Sources et méthode des transferts')}</div>`
+        + (l.length ? `<div class="tr-liste">${lignes}</div>` : `<div class="empty-state">${esc(vide)}</div>`)
+        + (l.length > n ? `<button type="button" class="tr-plus" onclick="trPlus()">Afficher plus (${(l.length - n).toLocaleString('fr-FR')})</button>` : '');
+      phHydrater(box);
+    }
+    function trPlus() { trN += 50; const y = window.scrollY; trMajListe().then(() => window.scrollTo(0, y)); }
+    // ---------- Onglet Top valeurs ----------
+    const TR_POSTES = [['', 'Tous les postes'], ['G', 'Gardiens'], ['D', 'Défenseurs'], ['M', 'Milieux'], ['A', 'Attaquants']];
+    const TR_TOP_INFO = '<p>Les 100 joueurs de nos fiches à la plus forte valeur marchande <b>actuelle</b>, parmi les 300 premiers publiés. Valeur = dernier point de la série du joueur : <b>Transfermarkt</b> (y compris le relevé Hugging Face du 19/11/2026 pour les 5 grands championnats, CC BY 4.0), ou, quand il est plus récent, l\'estimation mensuelle de <b>FotMob</b> (modèle SciSports). Seuls les joueurs dont le dernier point a moins de 12 mois sont classés.</p>'
+      + '<p>Ces valeurs viennent de sources différentes : la source et la date de chaque valeur sont indiquées, ne comparez pas deux valeurs de sources ou de dates éloignées sans en tenir compte. Une valeur marchande est une estimation, pas un montant de transfert.</p>'
+      + '<p>Filtres : le classement affiché est celui des 100 premiers joueurs qui remplissent les conditions, parmi les 300 publiés ; « 21 ans ou moins » d\'après la date de naissance de la fiche.</p>';
+    function trAge(nais) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(nais || '')) return null;
+      const n = new Date(nais + 'T12:00:00Z'), t = new Date();
+      let a = t.getUTCFullYear() - n.getUTCFullYear();
+      if (t.getUTCMonth() < n.getUTCMonth() || (t.getUTCMonth() === n.getUTCMonth() && t.getUTCDate() < n.getUTCDate())) a--;
+      return a;
+    }
+    async function trRenduTop() {
+      const T = await trTopCharger();
+      if (vue !== 'transferts' || trVue !== 'valeurs') return;
+      if (!T) { trCadre('<div class="empty-state">Le top des valeurs n\'est pas disponible pour le moment.</div>'); return; }
+      const ligues = [...new Set(T.joueurs.map(x => x.g).filter(Boolean))].filter(k => LIGUE_KEYS.includes(k)).sort((a, b) => LIGUE_KEYS.indexOf(a) - LIGUE_KEYS.indexOf(b));
+      const chip = (k, t) => `<button type="button" class="tr-chip" aria-pressed="${!!trTopF[k]}" onclick="trTopBasc('${k}')">${t}</button>`;
+      trCadre(`<div class="tr-chips" data-noswipe>${chip('fr', 'Français')}${chip('u21', '21 ans ou moins')}</div>`
+        + `<div class="tr-panel tr-ouvert">${trSelect('tr-t-po', 'Poste', TR_POSTES, trTopF.po, 'trTopSet.bind(null, \'po\')')}${trSelect('tr-t-lg', 'Championnat du club', [['', 'Tous']].concat(ligues.map(k => [k, nomLigue(k) || k])), trTopF.lg, 'trTopSet.bind(null, \'lg\')')}</div>`
+        + `<div id="tr-res"></div>`);
+      trMajTop(T);
+    }
+    function trTopBasc(k) { trTopF[k] = !trTopF[k]; trRenduTop(); }
+    function trTopSet(k, v) { trTopF[k] = v; trRenduTop(); }
+    function trMajTop(T) {
+      const f = trTopF;
+      const l = T.joueurs.filter(x => (!f.po || x.po === f.po) && (!f.lg || x.g === f.lg) && (!f.fr || x.fr || x.d === 'fr')
+        && (!f.u21 || (trAge(x.nais) != null && trAge(x.nais) <= 21))).slice(0, 100);
+      const lignes = l.map((x, i) => {
+        const e = x.f ? (x.f.c ? { n: x.n, c: String(x.f.c), p: String(x.f.p) } : { n: x.n, i: String(x.f.i) }) : null;
+        let nom = esc(x.n);
+        if (e) { const k = cleJ(e); if (!jVus.has(k)) jVus.set(k, e); nom = `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`; }
+        const age = trAge(x.nais);
+        const club = x.club ? (hasClub(String(x.club.f)) ? clubBtn(String(x.club.f), esc(x.club.n)) : esc(x.club.n)) : '';
+        const sous = [x.d ? flag({ flag: x.d, country_name: '' }) : '', club, x.po ? esc(POSTE_J[x.po]) : '', age != null ? age + ' ans' : ''].filter(Boolean).join(' · ').replace(/^(<img[^>]*>) · /, '$1 ');
+        const src = (T.sources || TR_SRC_VAL)[x.vs] || '';
+        return `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: x.n, ids: x.ph ? [x.ph] : [] }, 'tr-av')}`
+          + `<div class="tr-c"><b class="tr-n">${nom}</b><span class="tr-cl">${sous}</span><small class="tr-d">${esc(src)} · ${esc(tmMois(x.vd))}${x.vs === 'f' ? ' <small class="tm-src">estimation</small>' : ''}</small></div>`
+          + `<div class="tr-i"><b>${esc(euros(x.v))}</b></div></div>`;
+      }).join('');
+      document.getElementById('tr-res').innerHTML = `<div class="tr-resume"><span>${l.length} joueur${l.length > 1 ? 's' : ''}</span>${infoBtn(TR_TOP_INFO, 'Méthode du top des valeurs')}</div>`
+        + (l.length ? `<div class="tr-liste">${lignes}</div>` : '<div class="empty-state">Aucun joueur ne correspond à ces filtres.</div>')
+        + `<p class="tr-note">Valeurs : Transfermarkt et FotMob (estimation SciSports) ; relevé Hugging Face d'après Transfermarkt.</p>`;
+      phHydrater(document.getElementById('tr-res'));
+    }
+    // ---------- Onglet Records ----------
+    const TR_REC_INFO = '<p>Agrégats <b>calculés</b> à partir des montants publiés par <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (depuis le 15/12/2025). Seuls les montants connus sont additionnés : un transfert sans montant publié est compté à part, jamais comme 0. Les prêts, les libres et les fins de prêt ne sont pas additionnés.</p>'
+      + '<p>Les classements de clubs et de mercatos ne portent que sur les périodes entièrement couvertes par FotMob. Les « tous temps » (transferts les plus chers, plus-values, championnats) se limitent aux joueurs de nos fiches : un joueur absent de nos données n\'y figure pas.</p>';
+    async function trRenduRecords() {
+      const R = await trRecCharger();
+      if (vue !== 'transferts' || trVue !== 'records') return;
+      if (!R) { trCadre('<div class="empty-state">Les records ne sont pas disponibles pour le moment.</div>'); return; }
+      const ordre = R.periodes_ordre || [];
+      if (!trRecF.per || !ordre.some(p => p.id === trRecF.per)) trRecF.per = (ordre.find(p => p.id.startsWith('saison-')) || ordre[0] || {}).id || '';
+      const ligues = Object.keys(R.par_championnat || {}).filter(k => LIGUE_KEYS.includes(k)).sort((a, b) => LIGUE_KEYS.indexOf(a) - LIGUE_KEYS.indexOf(b));
+      if (!ligues.includes(trRecF.lg)) trRecF.lg = ligues.includes('fl1') ? 'fl1' : (ligues[0] || '');
+      const ouv = lsLire(TR_SEC, {});
+      const sec = (id, titre, n, corps, info, def) => {
+        const o = ouv[id] === undefined ? !!def : ouv[id] !== false;
+        return `<section class="comp-sec"><div class="comp-sec-head"><button type="button" class="comp-sec-h" aria-expanded="${o}" aria-controls="trs-${id}" onclick="trSection('${id}')"><span class="chev" aria-hidden="true">›</span><span>${esc(titre)}</span>${n ? `<span class="n">${n}</span>` : ''}</button>${info ? infoBtn(info, titre) : ''}</div><div class="comp-sec-c" id="trs-${id}"${o ? '' : ' hidden'}>${corps}</div></section>`;
+      };
+      const per = (R.periodes || {})[trRecF.per] || {};
+      const selPer = trSelect('tr-r-p', 'Période', ordre.map(p => [p.id, p.libelle]), trRecF.per, 'trRecSet.bind(null, \'per\')');
+      const clubL = (x, valeur, aide) => `<div class="tr-l tr-club-l"><span class="tr-r">${aide.rang}</span><div class="tr-c"><b class="tr-n">${trClubHtml(x)}</b><small class="tr-d">${esc(aide.sous)}</small></div><div class="tr-i">${valeur}</div></div>`;
+      const sansM = (x, sens) => x[sens + '_nm'] ? ` · ${x[sens + '_nm']} sans montant` : '';
+      const liste = (l, fn) => l && l.length ? l.map(fn).join('') : '<div class="empty-state">Aucune donnée pour cette période.</div>';
+      const dep = liste((per.depensiers || []).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.in_m))}</b>`, { rang: i + 1, sous: `${x.in_n || 0} transfert${(x.in_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'in')}` }));
+      const ven = liste((per.vendeurs || []).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.out_m))}</b>`, { rang: i + 1, sous: `${x.out_n || 0} vente${(x.out_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'out')}` }));
+      const soldeTxt = (x) => `<b class="${x.solde < 0 ? 'tr-neg' : 'tr-pos'}">${x.solde > 0 ? '+' : '−'}${esc(euros(Math.abs(x.solde)))}</b>`;
+      const sd = per.soldes || {};
+      const defi = liste((sd.deficit || []).filter(x => x.solde < 0).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
+      const exce = liste((sd.excedent || []).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
+      const totalTxt = per.total_m ? `<p class="tr-note">${esc(euros(per.total_m))} de montants connus sur ${per.n_payants || 0} transferts payants ; ${per.n_sans_montant || 0} transfert${(per.n_sans_montant || 0) > 1 ? 's' : ''} sans montant publié (non additionnés).</p>` : '';
+      const chers = (R.plus_chers || []).slice(0, 20).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('');
+      const pv = (R.plus_values || []).slice(0, 15).map((x, i) => `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
+        + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(x.j)}</b><span class="tr-cl">${trClubHtml(x.club)}</span><small class="tr-d">acheté ${esc(euros(x.achat.m))} (${esc(x.achat.d.slice(0, 4))}) → vendu ${esc(euros(x.vente.m))} (${esc(x.vente.d.slice(0, 4))})</small></div>`
+        + `<div class="tr-i"><b class="tr-pos">+${esc(euros(x.plus_value))}</b></div></div>`).join('');
+      const pc = (R.par_championnat || {})[trRecF.lg] || {};
+      const tot = (pc.periodes || {})[trRecF.per] || {};
+      const ligueL = (l, titre) => (l || []).length ? `<h5 class="cl-h5">${esc(titre)}</h5>${l.slice(0, 5).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('')}` : '';
+      const ligueCorps = `<div class="tr-panel tr-ouvert">${trSelect('tr-r-l', 'Championnat', ligues.map(k => [k, nomLigue(k) || k]), trRecF.lg, 'trRecSet.bind(null, \'lg\')')}</div>`
+        + (tot.in_m || tot.out_m ? `<p class="tr-note">${esc((ordre.find(p => p.id === trRecF.per) || {}).libelle || '')} : ${esc(euros(tot.in_m || 0))} dépensés (${tot.in_n || 0} arrivées avec montant${tot.in_nm ? `, ${tot.in_nm} sans montant` : ''}), ${esc(euros(tot.out_m || 0))} encaissés (${tot.out_n || 0} départs avec montant${tot.out_nm ? `, ${tot.out_nm} sans montant` : ''}).</p>` : '')
+        + ligueL(pc.achats, 'Plus gros achats (tous temps)') + ligueL(pc.ventes, 'Plus grosses ventes (tous temps)');
+      trCadre(`<div class="tr-resume"><span>Records calculés</span>${infoBtn(TR_REC_INFO, 'Méthode des records')}</div>`
+        + sec('chers', 'Transferts les plus chers', 20, `<div class="tr-liste">${chers}</div>`, '<p>Transferts payants (hors prêts, libres et fins de prêt) dont une source donne le montant, tous temps parmi les joueurs de nos fiches (Transfermarkt depuis 2000, FotMob depuis 2025).</p>', true)
+        + sec('mercato', 'Clubs : dépenses, ventes, solde', 0, `<div class="tr-panel tr-ouvert">${selPer}</div>${totalTxt}<h5 class="cl-h5">Plus gros dépensiers</h5>${dep}<h5 class="cl-h5">Plus gros vendeurs</h5>${ven}<h5 class="cl-h5">Solde net : plus gros déficits</h5>${defi}<h5 class="cl-h5">Solde net : plus gros excédents</h5>${exce}`, '<p>Somme des montants connus des transferts payants, par club, sur le mercato ou la saison choisi (solde = recettes − dépenses). Un club vu seulement par Transfermarkt est regroupé par son nom exact ; les transferts sans montant sont comptés à côté. Périodes entièrement couvertes par FotMob seulement.</p>', true)
+        + sec('pv', 'Plus grosses plus-values', 15, `<div class="tr-liste">${pv || '<div class="empty-state">Aucune donnée.</div>'}</div>`, '<p>Plus-value = montant de la revente − montant de l\'achat du même joueur par le même club, deux mouvements payants consécutifs aux montants connus (prêts exclus), parmi les joueurs de nos fiches.</p>', false)
+        + sec('ligue', 'Records par championnat', 0, ligueCorps, '<p>Plus gros achats et plus grosses ventes des clubs d\'un championnat (club rapproché par sa fiche FotMob ou par son nom exact) ; totaux de la période choisie dans la section Clubs.</p>', false));
+      phHydrater(document.getElementById('page-aux'));
+    }
+    function trSection(id) {
+      const h = document.querySelector(`[aria-controls="trs-${id}"]`), c = document.getElementById('trs-' + id), o = h.getAttribute('aria-expanded') !== 'true';
+      h.setAttribute('aria-expanded', String(o)); c.hidden = !o;
+      const v = lsLire(TR_SEC, {}); v[id] = o; lsEcrire(TR_SEC, v);
+    }
+    function trRecSet(k, v) {
+      trRecF[k] = v; const y = window.scrollY;
+      trRenduRecords().then(() => { window.scrollTo(0, y); const s = document.getElementById(k === 'per' ? 'tr-r-p' : 'tr-r-l'); if (s) s.focus({ preventScroll: true }); });
+    }
+    // Fiche de club : lien vers la page Transferts filtrée sur ce club
+    function trVoirClub(id) {
+      closeInfo();
+      for (let i = 0; i < 6 && SHEET_IDS.some(s => document.getElementById(s).classList.contains('open')); i++) closeTopSheet();
+      trVue = 'transferts';
+      const u = new URL(location.href);
+      ['c', 'p', 'j', 'cl', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';
+      u.searchParams.set('p', 'transferts'); u.searchParams.set('club', id);
+      try { history.pushState({ nav: 1 }, '', u); } catch (e) { /* aperçu hors page */ }
+      route();
+    }
+    // ===== PAGE TRANSFERTS : fin =====
 
     // ---------- Joueurs : liens, notes, fiche individuelle ----------
     function ratingClass(r) {

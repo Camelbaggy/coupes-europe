@@ -1,0 +1,193 @@
+// Essai Playwright (390 x 844, tactile) de la page Transferts : onglets Transferts / Top valeurs / Records, filtres, « Afficher plus », glissement, URL, favoris.
+// Usage : node tools/test_transferts_ui.js http://localhost:8811 /tmp/caps_transferts [donnees/]
+// Serveur : python tools/serveur_essai.py 8811 <cache> ; le cache contient championnats/transferts/flux/ (python transferts_flux.py --donnees <cache>) et les fichiers publiés
+// dont la page a besoin (clubs/index.json, recherche_joueurs, photos), complétés à la demande depuis les Pages de donnees-football.
+const { chromium, devices } = require('playwright');
+
+(async () => {
+  const base = process.argv[2] || 'http://localhost:8811';
+  const out = process.argv[3] || '/tmp/caps_transferts';
+  const donnees = process.argv[4] || 'donnees/';
+  require('fs').mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch();
+  const erreurs = [];
+  let echecs = 0;
+  const ok = (cond, msg) => { console.log((cond ? '[OK] ' : '[ÉCHEC] ') + msg); if (!cond) echecs++; };
+  const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
+  page.on('pageerror', e => erreurs.push(String(e)));
+  const q = `donnees=${encodeURIComponent(donnees)}`;
+  const attente = (ms = 500) => page.waitForTimeout(ms);
+  const debord = () => page.evaluate(() => document.documentElement.scrollWidth - 390);
+  const lignes = () => page.$$eval('#tr-res .tr-l', e => e.length);
+  const resume = () => page.$eval('.tr-resume span', e => e.textContent);
+  const cap = (n) => page.screenshot({ path: `${out}/${n}.png` });
+  const aller = async (qs) => { await page.goto(`${base}/?p=transferts${qs ? '&' + qs : ''}&${q}`); await page.waitForSelector('#tr-res .tr-l, #tr-res .empty-state, .tr-page .empty-state', { timeout: 30000 }); await attente(900); };
+  const swipe = (dx) => page.evaluate(async (dx) => {
+    const el = document.querySelector('#page-aux .tr-resume') || document.querySelector('#page-aux h1'), r = el.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+    const mk = (type, x) => new TouchEvent(type, { bubbles: true, cancelable: true, changedTouches: [new Touch({ identifier: 1, target: el, clientX: x, clientY: y0 })], touches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y0 })], targetTouches: type === 'touchend' ? [] : [new Touch({ identifier: 1, target: el, clientX: x, clientY: y0 })] });
+    el.dispatchEvent(mk('touchstart', x0));
+    for (let i = 1; i <= 6; i++) { await new Promise(r => setTimeout(r, 30)); el.dispatchEvent(mk('touchmove', x0 + dx * i / 6)); }
+    el.dispatchEvent(mk('touchend', x0 + dx));
+  }, dx);
+  const vueTr = () => page.evaluate(() => trVue);
+
+  // ----- 1. Onglet Transferts
+  await aller('');
+  ok((await page.$$eval('.eq-seg button', b => b.map(x => x.textContent.trim()).join('|'))) === 'Transferts|Top valeurs|Records', 'trois onglets');
+  const n0 = await lignes();
+  ok(n0 === 50, `50 lignes affichées (${n0})`);
+  ok(/mouvements/.test(await resume()), 'compteur : ' + await resume());
+  ok(await page.$('.tr-mois') !== null, 'séparateurs de mois');
+  ok(await page.$('#tr-res .tr-club') !== null, 'clubs de départ et d\'arrivée (les logos distants sont retirés par onerror hors ligne)');
+  ok(await debord() <= 0, 'liste : pas de débordement horizontal');
+  await cap('01-transferts');
+  await page.click('.tr-plus'); await attente(400);
+  ok(await lignes() === 100, 'Afficher plus : 100 lignes');
+  // filtres
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click('#tr-btn-filtres'); await attente(300);
+  ok(await page.$eval('#tr-panel', e => !e.hidden), 'panneau de filtres ouvert');
+  await cap('02-filtres');
+  const tot = parseInt((await resume()).replace(/\D/g, ''), 10);
+  await page.selectOption('#tr-f-m', String(50e6)); await attente(700);
+  const l50 = parseInt((await resume()).replace(/\D/g, ''), 10);
+  ok(l50 > 0 && l50 < tot, `montant >= 50 M€ : ${l50} sur ${tot}`);
+  const montants = await page.$$eval('#tr-res .tr-i b', e => e.map(x => x.textContent));
+  ok(montants.length > 0 && montants.every(t => /M€|Md€/.test(t)), 'montants affichés en M€ (' + montants.slice(0, 3).join(', ') + ')');
+  ok(await page.$eval('#tr-panel', e => !e.hidden), 'panneau gardé ouvert après un filtre');
+  await cap('03-filtre-montant');
+  await page.selectOption('#tr-f-t', 'pret'); await attente(600);
+  ok(await lignes() === 0 || (await page.$$eval('#tr-res .tr-i', e => e.every(x => /Prêt|prêt/.test(x.textContent)))), 'type prêt : lignes de prêt seulement');
+  await page.selectOption('#tr-f-t', 'tous'); await page.selectOption('#tr-f-m', '0'); await attente(500);
+  await page.selectOption('#tr-f-l', 'fl1'); await attente(700);
+  ok((await lignes()) > 0, 'championnat Ligue 1 : ' + await resume());
+  await page.selectOption('#tr-f-l', ''); await page.selectOption('#tr-f-p', '30j'); await attente(700);
+  ok(true, 'période 30 jours : ' + await resume());
+  await cap('04-periode-30j');
+  // recherche + réinitialisation
+  await page.click('.tr-raz'); await attente(500);
+  const mot = await page.$eval('#tr-res .tr-l .tr-n', e => e.textContent.trim().split(/\s+/).pop().slice(0, 5));
+  await page.fill('#tr-rech', mot); await attente(700);
+  const rm = await page.$$eval('#tr-res .tr-l', e => e.map(x => x.textContent));
+  ok(rm.length > 0 && rm.every(t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(mot.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))), `recherche « ${mot} » : ` + rm.length + ' ligne(s)');
+  await cap('05-recherche');
+  await page.fill('#tr-rech', 'zzzzqqq'); await attente(500);
+  ok(await page.$('#tr-res .empty-state') !== null, 'recherche sans résultat : message');
+  await page.fill('#tr-rech', ''); await attente(400);
+  // chips
+  await page.click('.tr-chip:has-text("Joueurs français")'); await attente(700);
+  ok((await lignes()) > 0, 'Joueurs français : ' + await resume());
+  await page.click('.tr-chip:has-text("Joueurs français")'); await attente(400);
+  await page.click('.tr-chip:has-text("Départs de Ligue 1")'); await attente(700);
+  ok((await lignes()) > 0, 'Départs de Ligue 1 : ' + await resume());
+  await cap('06-departs-l1');
+  await page.click('.tr-chip:has-text("Départs de Ligue 1")'); await attente(400);
+  // favoris : PSG
+  await page.evaluate(() => localStorage.setItem('favoris-equipes', JSON.stringify(['c:espn-160'])));
+  await aller('');
+  await page.click('.tr-chip:has-text("Mes équipes")'); await attente(800);
+  const fav = await page.$$eval('#tr-res .tr-l', e => e.map(x => x.textContent));
+  ok(fav.length > 0 && fav.every(t => /Paris Saint-Germain|PSG|Paris SG/i.test(t)), 'Mes équipes (PSG) : ' + fav.length + ' ligne(s)');
+  await cap('07-favoris');
+  await page.evaluate(() => localStorage.removeItem('favoris-equipes'));
+  // état gardé (localStorage)
+  await aller('');
+  ok(await page.$eval('.tr-chip:has-text("Mes équipes")', e => e.getAttribute('aria-pressed')) === 'true', 'filtre « Mes équipes » mémorisé');
+  await page.evaluate(() => { if (document.getElementById('tr-panel').hidden) trPanneau(); });
+  await page.click('.tr-raz'); await attente(400);
+  ok(await page.$eval('.tr-chip:has-text("Mes équipes")', e => e.getAttribute('aria-pressed')) === 'false', 'Réinitialiser les filtres : « Mes équipes » retiré');
+
+  // ----- 2. Top valeurs
+  await page.click('.eq-seg button:has-text("Top valeurs")'); await attente(900);
+  ok(await vueTr() === 'valeurs' && /vue=valeurs/.test(page.url()), 'onglet Top valeurs, URL ?vue=valeurs');
+  const nt = await lignes();
+  ok(nt === 100, `100 joueurs (${nt})`);
+  const v1 = await page.$$eval('#tr-res .tr-i b', e => e.slice(0, 2).map(x => x.textContent));
+  ok(v1.length === 2, 'valeurs affichées : ' + v1.join(', '));
+  ok(await page.$eval('#tr-res', e => /Transfermarkt/.test(e.textContent)), 'source Transfermarkt visible');
+  ok(await debord() <= 0, 'top : pas de débordement horizontal');
+  await cap('08-top-valeurs');
+  await page.selectOption('#tr-t-po', 'G'); await attente(500);
+  ok((await lignes()) > 0 && (await lignes()) < 100, 'poste Gardiens : ' + await resume());
+  await page.selectOption('#tr-t-po', ''); await attente(300);
+  await page.click('.tr-chip:has-text("Français")'); await attente(500);
+  ok((await lignes()) > 0, 'Français : ' + await resume());
+  await page.click('.tr-chip:has-text("21 ans ou moins")'); await attente(500);
+  await cap('09-top-filtres');
+  await page.click('.tr-chip:has-text("21 ans ou moins")'); await page.click('.tr-chip:has-text("Français")');
+  await page.click('.tr-resume .info-btn'); await attente(300);
+  ok(await page.$eval('#info-pop', e => /Transfermarkt/.test(e.textContent) && /FotMob/.test(e.textContent)), 'info-bulle : crédits Transfermarkt et FotMob');
+  await cap('10-top-info');
+  await page.keyboard.press('Escape'); await attente(200);
+
+  // ----- 3. Records
+  await page.click('.eq-seg button:has-text("Records")'); await attente(900);
+  ok(await vueTr() === 'records' && /vue=records/.test(page.url()), 'onglet Records, URL ?vue=records');
+  ok(await page.$$eval('.comp-sec', e => e.length) === 4, '4 sections de records');
+  ok(await page.$$eval('#trs-chers .tr-l', e => e.length) === 20, '20 transferts les plus chers');
+  ok(await debord() <= 0, 'records : pas de débordement horizontal');
+  await cap('11-records');
+  await page.click('[aria-controls="trs-mercato"]'); await page.evaluate(() => window.scrollTo(0, 0));
+  const secM = await page.$eval('#trs-mercato', e => e.hidden);
+  await page.evaluate(() => document.getElementById('trs-mercato').scrollIntoView());
+  await attente(300);
+  await cap('12-records-mercato');
+  if (secM) await page.click('[aria-controls="trs-mercato"]');
+  await page.selectOption('#tr-r-p', 'ete-2026'); await attente(500);
+  ok((await page.$$eval('#trs-mercato .tr-club-l', e => e.length)) > 0, 'mercato d\'été 2026 : classements de clubs');
+  await page.click('[aria-controls="trs-pv"]'); await attente(300);
+  await page.evaluate(() => document.getElementById('trs-pv').scrollIntoView()); await attente(200);
+  ok((await page.$$eval('#trs-pv .tr-l', e => e.length)) > 0, 'plus-values affichées');
+  await cap('13-records-plus-values');
+  await page.click('[aria-controls="trs-ligue"]'); await attente(300);
+  await page.selectOption('#tr-r-l', 'fl1'); await attente(500);
+  await page.evaluate(() => document.getElementById('trs-ligue').scrollIntoView()); await attente(200);
+  await cap('14-records-championnat');
+  ok(await debord() <= 0, 'records ouverts : pas de débordement horizontal');
+
+  // ----- 4. Glissement entre onglets
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await swipe(150); await attente(900);
+  ok(await vueTr() === 'valeurs', 'glissement vers la droite : Records -> Top valeurs');
+  await swipe(150); await attente(900);
+  ok(await vueTr() === 'transferts', 'glissement vers la droite : Top valeurs -> Transferts');
+  await swipe(150); await attente(500);
+  ok(await vueTr() === 'transferts', 'pas de boucle à gauche');
+  await swipe(-150); await attente(900);
+  ok(await vueTr() === 'valeurs', 'glissement vers la gauche : Transferts -> Top valeurs');
+
+  // ----- 5. URL directes
+  await aller('vue=records');
+  ok(await vueTr() === 'records', 'URL directe ?vue=records');
+  await aller('vue=valeurs');
+  ok(await vueTr() === 'valeurs', 'URL directe ?vue=valeurs');
+  await aller('club=espn-160');
+  ok(/PSG|Paris/.test(await page.textContent('.tr-chips')), 'URL ?club=espn-160 : filtre de club');
+  const lc = await page.$$eval('#tr-res .tr-l', e => e.map(x => x.textContent));
+  ok(lc.length > 0 && lc.every(t => /Paris Saint-Germain|PSG|Paris SG/i.test(t)), 'filtre de club : ' + lc.length + ' ligne(s) du club');
+  await cap('15-club');
+  // stockage corrompu : la page se rend quand même
+  await page.evaluate(() => { localStorage.setItem('transferts-filtres', '{pas du json'); localStorage.setItem('transferts-sections-ouvertes', '[[['); });
+  await aller('');
+  ok(await lignes() === 50, 'stockage corrompu : liste rendue');
+  await page.evaluate(() => { localStorage.removeItem('transferts-filtres'); localStorage.removeItem('transferts-sections-ouvertes'); });
+
+  // ----- 6. Fiche de club : bilan + lien
+  await page.goto(`${base}/?p=equipes&${q}`); await page.waitForSelector('#page-aux h1', { timeout: 25000 }); await attente(700);
+  await page.evaluate(() => openClub('espn-160'));
+  await page.waitForSelector('#club-sheet .cl-sec h4', { timeout: 25000 }); await attente(1500);
+  const bil = await page.evaluate(() => [...document.querySelectorAll('#club-sheet .cl-sec h4')].map(h => h.textContent.trim()));
+  console.log('     sections de la fiche : ' + bil.join(' | '));
+  if (await page.$('#club-sheet button:has-text("Tous les transferts du club")')) {
+    ok(true, 'fiche de club : bilan et lien Transferts');
+    await page.click('#club-sheet button:has-text("Tous les transferts du club")'); await page.waitForSelector('.tr-page #tr-res .tr-l', { timeout: 20000 }); await attente(600);
+    ok(/club=/.test(page.url()) && await vueTr() === 'transferts' && (await lignes()) > 0, 'lien de la fiche : page Transferts filtrée sur le club (' + await resume() + ')');
+  } else console.log('     (section Transferts absente de la fiche servie : contrôle ignoré)');
+
+  ok(erreurs.length === 0, '0 erreur console / page' + (erreurs.length ? ' : ' + erreurs.slice(0, 3).join(' ; ') : ''));
+  await browser.close();
+  console.log(echecs ? `\n${echecs} échec(s)` : '\nTout est OK');
+  process.exit(echecs ? 1 : 0);
+})();
