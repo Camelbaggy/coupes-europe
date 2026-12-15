@@ -184,6 +184,24 @@
     .comp-globe { width: 24px; height: 24px; flex: none; object-fit: contain; }
     .comp-sec-c { border-top: 1px solid var(--border); }
     .comp-sec-c[hidden], .comp-grp[hidden] { display: none; }
+    .comp-pm[hidden], .comp-pm-c[hidden] { display: none; }
+    .comp-pm { border-bottom: 1px solid var(--border); }
+    .comp-pm:last-child { border-bottom: none; }
+    .comp-pm-h { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px 8px 13px; background: color-mix(in srgb, var(--c-accent, var(--accent-ucl)) 5%, transparent);
+      border: none; border-left: 3px solid color-mix(in srgb, var(--c-accent, var(--accent-ucl)) 45%, transparent); color: var(--text-main); font: inherit; font-weight: 600; font-size: 0.92rem; text-align: left; cursor: pointer; }
+    .comp-pm-h:hover { background: color-mix(in srgb, var(--c-accent, var(--accent-ucl)) 10%, transparent); }
+    .comp-pm-h:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    .comp-pm-h .chev { color: var(--text-muted); transition: transform 0.15s; display: inline-block; width: 10px; }
+    .comp-pm-h[aria-expanded="true"] .chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: reduce) { .comp-pm-h .chev { transition: none; } }
+    .comp-pm-h .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .comp-pm-h .n { margin-left: auto; min-width: 22px; text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); background: var(--bg-elevated, rgba(255,255,255,0.06)); border-radius: 999px; padding: 2px 7px; }
+    .comp-pm-fl { width: 22px; height: 16px; object-fit: cover; border-radius: 3px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+    .comp-pm-fl.glb { width: 20px; height: 20px; object-fit: contain; border-radius: 0; box-shadow: none; }
+    .comp-pm-c { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg-main) 35%, var(--bg-card)); }
+    .comp-pm-c .menu-ligne { padding-left: 28px; }
+    .comp-pm.pays .comp-pm-c .menu-ligne b > img:first-child { display: none; }
+    .comp-pm + .comp-grp > .comp-sub { border-top: none; padding-top: 12px; }
     .comp-sub { padding: 8px 14px 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-top: 1px solid var(--border); }
     .comp-grp:first-child > .comp-sub { border-top: none; }
     .comp-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
@@ -2445,7 +2463,7 @@
     function infoChampionnats() {
       const cp = coefPays || { source: 'repli' };
       const quand = cp.source === 'fichier' && cp.maj ? 'mis à jour le ' + new Date(cp.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : 'relevé le 11 décembre 2026';
-      return `<p>Compétitions européennes classées par coefficient UEFA des pays (source UEFA, ${esc(quand)}) : grands championnats, autres championnats européens, 2es divisions et coupes nationales (Ligue 2, Coupe de France et Trophée des champions restent avec les grands championnats).</p>`;
+      return `<p>Compétitions continentales d'abord, puis un menu par pays : la France en tête, les autres pays dans l'ordre du coefficient UEFA des pays (source UEFA, ${esc(quand)}). Dans un pays : championnat, 2e division, coupe nationale, supercoupe. Les pays dont une seule compétition est suivie sont regroupés sous « Autres championnats ».</p>`;
     }
     // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
     const FAV_CLE = 'favoris-competitions', SEC_CLE = 'competitions-sections-ouvertes';
@@ -2535,6 +2553,11 @@
         let vis = 0;
         sec.querySelectorAll('.comp-row').forEach(r => { const ok = !actif || compCorrespond(r.querySelector('.menu-ligne').dataset.k, q); r.hidden = !ok; if (ok) vis++; });
         sec.querySelectorAll('.comp-grp').forEach(g => { const gVis = [...g.querySelectorAll('.comp-row')].some(r => !r.hidden); g.hidden = actif && !gVis; });
+        sec.querySelectorAll('.comp-pm').forEach(g => {
+          const gVis = [...g.querySelectorAll('.comp-row')].some(r => !r.hidden);
+          g.hidden = actif && !gVis;
+          g.querySelector('.comp-pm-c').hidden = actif ? false : g.querySelector('.comp-pm-h').getAttribute('aria-expanded') !== 'true';
+        });
         if (sec.dataset.sec !== 'favoris') n += vis;
         sec.hidden = actif && !vis;
         const c = sec.querySelector('.comp-sec-c'), h = sec.querySelector('.comp-sec-h');
@@ -2564,18 +2587,48 @@
       const fav = id === 'favoris';
       const coul = cf ? ` style="--c-accent:${(CONT_STYLE[cf] || CONT_STYLE['?'])[0]}"` : '';
       const ic = cf ? `<img class="comp-globe" src="img/continents/${(CONT_STYLE[cf] || CONT_STYLE['?'])[1]}.svg" alt="" width="24" height="24" loading="lazy">` : '';
-      const corps = groupes.map(g => (g.t ? `<div class="comp-grp"><div class="comp-sub">${esc(g.t)}</div>${g.cles.map(k => compLigneHtml(k, fav)).join('')}</div>`
-        : g.cles.map(k => compLigneHtml(k, fav)).join(''))).join('');
+      const corps = groupes.map(g => g.sous ? compSousMenuHtml(g, st, fav)
+        : g.t ? `<div class="comp-grp"><div class="comp-sub">${esc(g.t)}</div>${g.cles.map(k => compLigneHtml(k, fav)).join('')}</div>`
+        : g.cles.map(k => compLigneHtml(k, fav)).join('')).join('');
       return `<section class="comp-sec${cf ? ' comp-conf' : ''}" data-sec="${id}"${coul}><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="cs-h-${id}" aria-expanded="${ouvert}" aria-controls="cs-c-${id}" onclick="compSecBascule('${id}')"><span class="chev" aria-hidden="true">›</span>${ic}<span>${esc(titre)}</span><span class="n">${total}</span></button>${extra}</div>
         <div class="comp-sec-c" id="cs-c-${id}" role="group" aria-labelledby="cs-h-${id}"${ouvert ? '' : ' hidden'}>${corps}</div></section>`;
+    }
+    // Sous-menu repliable dans une section de continent : « Compétitions continentales » ou un pays (drapeau + nom + nombre).
+    // État mémorisé avec celui des sections (clé « g:<id> ») ; pendant une recherche, ouvert sans toucher à l'état.
+    function compSousMenuHtml(g, st, fav) {
+      const cle = 'g:' + g.id, ouvert = cle in st ? st[cle] !== false : !!g.defaut;
+      const ic = g.drapeau ? `<img class="comp-pm-fl" src="https://flagcdn.com/w40/${esc(g.drapeau)}.png" alt="" width="22" height="16" loading="lazy" onerror="this.remove()">`
+        : g.globe ? `<img class="comp-pm-fl glb" src="img/continents/${g.globe}.svg" alt="" width="20" height="20" loading="lazy">` : '';
+      return `<div class="comp-pm${g.drapeau ? ' pays' : ''}" data-g="${g.id}"><button type="button" class="comp-pm-h" id="cg-h-${g.id}" aria-expanded="${ouvert}" aria-controls="cg-c-${g.id}" onclick="compGrpBascule('${g.id}')"><span class="chev" aria-hidden="true">›</span>${ic}<span class="t">${esc(g.t)}</span><span class="n">${g.cles.length}</span></button>`
+        + `<div class="comp-pm-c" id="cg-c-${g.id}" role="group" aria-labelledby="cg-h-${g.id}"${ouvert ? '' : ' hidden'}>${g.cles.map(k => compLigneHtml(k, fav)).join('')}</div></div>`;
+    }
+    function compGrpBascule(id) {
+      const h = document.getElementById('cg-h-' + id), c = document.getElementById('cg-c-' + id);
+      const ouvert = h.getAttribute('aria-expanded') !== 'true';
+      h.setAttribute('aria-expanded', String(ouvert)); c.hidden = !ouvert;
+      try { const e = sectionsEtat(); e['g:' + id] = ouvert; localStorage.setItem(SEC_CLE, JSON.stringify(e)); } catch (e) { /* stockage indisponible */ }
+    }
+    // Groupes d'un continent : « Compétitions continentales » (clubs puis sélections), puis un sous-menu par pays dans l'ordre de `nationales`
+    // (pays = DRAPEAU_LIGUE ; championnat, 2e division, coupes dans l'ordre de la liste). Les pays à une seule compétition sont réunis en fin de
+    // continent sous un intertitre (`solos`), lignes directes : pas de sous-menu d'une seule ligne.
+    function groupesContinent(id, globe, continentales, nationales, ouvertsParDefaut = [], solos = 'Championnats nationaux') {
+      const g = continentales.length ? [{ sous: true, id: id + '-cont', t: 'Compétitions continentales', globe, cles: continentales, defaut: true }] : [];
+      const pays = new Map();
+      nationales.forEach(k => { const d = DRAPEAU_LIGUE[k] || ['', nomCompetition(k)]; const c = d[0] || k; if (!pays.has(c)) pays.set(c, { d, cles: [] }); pays.get(c).cles.push(k); });
+      const seuls = [];
+      pays.forEach((v, c) => { if (v.cles.length > 1) g.push({ sous: true, id: id + '-' + c, t: v.d[1], drapeau: v.d[0], cles: v.cles, defaut: ouvertsParDefaut.includes(c) }); else seuls.push(...v.cles); });
+      if (seuls.length) g.push({ t: solos, cles: seuls });
+      return g;
     }
     function renderCompetitions() {
       if (favoris.length < 2) favEdition = false;
       const reorg = favoris.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEdition}" onclick="favEditer()">${favEdition ? 'Terminé' : 'Réorganiser'}</button>` : '';
-      const big5 = ordreParCoef(['fl1', 'pl', 'liga', 'sa', 'bl']);
-      const autresUefa = ordreParCoef(['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor']);
-      const d2Big4 = ordreParCoef(['eng2', 'sb', 'll2', 'bl2'], PAYS_BIG4_D2);
-      const coupesBig4 = ordreParCoef(['fac', 'cit', 'cdr', 'dfb'], PAYS_BIG4_COUPES);
+      // Europe : France d'abord, puis les pays dans l'ordre du coefficient UEFA ; dans un pays : championnat, 2e division, coupe, supercoupe.
+      const PAR_PAYS = { FRA: ['fl1', 'fl2', 'cdf', 'tdc'], ENG: ['pl', 'eng2', 'fac'], ESP: ['liga', 'll2', 'cdr'], ITA: ['sa', 'sb', 'cit'],
+        GER: ['bl', 'bl2', 'dfb'], POR: ['por'], NED: ['ned'], BEL: ['bel'], TUR: ['tur'], AUT: ['aut'], GRE: ['gre'], NOR: ['nor'] };
+      const cp = coefPays || { rangs: RANG_UEFA_REPLI };
+      const paysEu = Object.keys(PAR_PAYS).filter(c => c !== 'FRA').sort((a, b) => (cp.rangs[a] ?? 999) - (cp.rangs[b] ?? 999));
+      const europeNat = ['FRA', ...paysEu].flatMap(c => PAR_PAYS[c]);
       document.getElementById('page-aux').innerHTML = `<div class="comp-page"><h1>Compétitions</h1>`
         + `<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
         + `<input type="search" id="comp-rech" placeholder="Rechercher une compétition" aria-label="Rechercher une compétition" autocomplete="off" enterkeyhint="search" value="${esc(rechComp)}" oninput="filtrerCompetitions(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); effacerRecherche(); }">`
@@ -2583,33 +2636,18 @@
         + `<div class="empty-state" id="comp-rech-vide" hidden>Aucune compétition ne correspond.</div>`
         + (favoris.length ? compSectionHtml('favoris', 'Favoris', favoris, { extra: reorg }) : '')
         + compSectionHtml('monde', 'Mondial', ['cdm', 'cdmc', 'ci'], { cf: '?' })
-        + compSectionHtml('uefa', 'Europe · UEFA', [
-            { t: "Coupes d'Europe & sélections", cles: ['ucl', 'uel', 'uecl', 'euro', 'ldn'] },
-            { t: 'Grands championnats & France', cles: [...big5, 'fl2', 'cdf', 'tdc'] },
-            { t: 'Autres championnats', cles: autresUefa },
-            { t: '2es divisions', cles: d2Big4 },
-            { t: 'Coupes nationales', cles: coupesBig4 },
-          ], { cf: 'UEFA', extra: infoBtn(infoChampionnats(), 'Ordre des championnats') })
-        + compSectionHtml('conmebol', 'Amérique du Sud · CONMEBOL', [
-            { t: 'Coupes & sélections', cles: ['lib', 'sud', 'copa'] },
-            { t: 'Championnats', cles: ['bra', 'arg', 'col', 'ecu', 'uru'] },
-          ], { cf: 'CONMEBOL', defaut: false })
-        + compSectionHtml('concacaf', 'Amérique du Nord, centrale et Caraïbes · CONCACAF', [
-            { t: 'Coupes & sélections', cles: ['ccc', 'gold', 'cnl'] },
-            { t: 'Championnats', cles: ['mex', 'mls', 'crc', 'hon', 'gua'] },
-          ], { cf: 'CONCACAF', defaut: false })
-        + compSectionHtml('caf', 'Afrique · CAF', [
-            { t: 'Coupes & sélections', cles: ['cafcl', 'cafcc', 'can'] },
-            { t: 'Championnats', cles: ['egy', 'mar', 'alg', 'rsa', 'tun'] },
-          ], { cf: 'CAF', defaut: false })
-        + compSectionHtml('afc', 'Asie · AFC', [
-            { t: 'Coupes & sélections', cles: ['acle', 'acl2', 'acup'] },
-            { t: 'Championnats', cles: ['ksa', 'jpn', 'kor', 'uae', 'qat'] },
-          ], { cf: 'AFC', defaut: false })
-        + compSectionHtml('ofc', 'Océanie · OFC', [
-            { t: 'Coupes & sélections', cles: ['ofccl', 'ofcn'] },
-            { t: 'Championnats', cles: ['ofcpl', 'nzl'] },
-          ], { cf: 'OFC', defaut: false })
+        + compSectionHtml('uefa', 'Europe · UEFA', groupesContinent('uefa', 'europe', ['ucl', 'uel', 'uecl', 'euro', 'ldn'], europeNat, ['fr'], 'Autres championnats'),
+            { cf: 'UEFA', extra: infoBtn(infoChampionnats(), 'Ordre des championnats') })
+        + compSectionHtml('conmebol', 'Amérique du Sud · CONMEBOL', groupesContinent('conmebol', 'amerique-sud', ['lib', 'sud', 'copa'], ['bra', 'arg', 'col', 'ecu', 'uru']),
+            { cf: 'CONMEBOL', defaut: false })
+        + compSectionHtml('concacaf', 'Amérique du Nord, centrale et Caraïbes · CONCACAF', groupesContinent('concacaf', 'amerique-nord', ['ccc', 'gold', 'cnl'], ['mex', 'mls', 'crc', 'hon', 'gua']),
+            { cf: 'CONCACAF', defaut: false })
+        + compSectionHtml('caf', 'Afrique · CAF', groupesContinent('caf', 'afrique', ['cafcl', 'cafcc', 'can'], ['egy', 'mar', 'alg', 'rsa', 'tun']),
+            { cf: 'CAF', defaut: false })
+        + compSectionHtml('afc', 'Asie · AFC', groupesContinent('afc', 'asie', ['acle', 'acl2', 'acup'], ['ksa', 'jpn', 'kor', 'uae', 'qat']),
+            { cf: 'AFC', defaut: false })
+        + compSectionHtml('ofc', 'Océanie · OFC', groupesContinent('ofc', 'oceanie', ['ofccl', 'ofcpl', 'ofcn'], ['nzl']),
+            { cf: 'OFC', defaut: false })
         + '</div>';
       if (rechComp) filtrerCompetitions(rechComp);
       marquerDirect();

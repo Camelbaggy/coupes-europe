@@ -43,6 +43,8 @@ const { chromium, devices } = require('playwright');
   const etat = () => page.evaluate(() => ({ vue, feuille: feuilleOuverte(), actif: [...document.querySelectorAll('#bnav a.on')].map(a => a.dataset.nav).join(','), url: location.search.replace(/[?&]donnees=[^&]*/, '').replace(/^&/, '?') }));
   const ordre = (sec) => page.$$eval(`#cs-c-${sec} .menu-ligne`, e => e.map(x => x.dataset.k).join(','));
   const attente = (ms = 600) => page.waitForTimeout(ms);
+  // sous-menus de pays (11/12 -> 15/12/2026) : déplie celui qui contient la ligne avant de la toucher
+  const deplier = (p, k) => p.evaluate(k => { document.querySelectorAll(`.menu-ligne[data-k="${k}"]`).forEach(l => { const c = l.closest('.comp-pm-c'); if (c && c.hidden) compGrpBascule(c.id.slice(5)); }); }, k);
 
   // ----- 1. Barre du bas
   await aller('', '#mj-liste .mj-comp');
@@ -67,7 +69,7 @@ const { chromium, devices } = require('playwright');
   const secs = await page.$$eval('.comp-sec', s => s.map(x => x.dataset.sec).join(','));
   ok(secs === 'monde,uefa,conmebol,concacaf,caf,afc,ofc', 'sections (7 confédérations sans Favoris au départ) : ' + secs);
   ok(await ordre('monde') === 'cdm,cdmc,ci', 'monde : cdm,cdmc,ci');
-  const REPLI_UEFA = 'ucl,uel,uecl,euro,ldn,pl,sa,liga,bl,fl1,fl2,cdf,tdc,por,bel,ned,tur,gre,nor,aut,eng2,sb,ll2,bl2,fac,cit,cdr,dfb';
+  const REPLI_UEFA = 'ucl,uel,uecl,euro,ldn,fl1,fl2,cdf,tdc,pl,eng2,fac,sa,sb,cit,liga,ll2,cdr,bl,bl2,dfb,por,bel,ned,tur,gre,nor,aut';
   ok(await ordre('uefa') === REPLI_UEFA, 'UEFA (repli UEFA du 11/12/2026, fichier absent) : ' + await ordre('uefa'));
   ok(await page.getAttribute('#cs-h-monde', 'aria-expanded') === 'true' && await page.getAttribute('#cs-h-uefa', 'aria-expanded') === 'true', 'Mondial et UEFA ouverts par défaut');
   ok(await page.getAttribute('#cs-h-conmebol', 'aria-expanded') === 'false' && await page.getAttribute('#cs-h-ofc', 'aria-expanded') === 'false', 'autres confédérations repliées par défaut');
@@ -99,7 +101,7 @@ const { chromium, devices } = require('playwright');
   const s1 = await etoile('ucl');
   ok(await s1.getAttribute('aria-pressed') === 'true' && /Retirer Ligue des Champions des favoris/.test(await s1.getAttribute('aria-label')) && await s1.evaluate(x => x.classList.contains('on') && getComputedStyle(x).color === 'rgb(251, 191, 36)'), 'étoile pleine jaune, « Retirer … des favoris »');
   ok(await page.$('.fav-reorg') === null, 'un seul favori : pas de bouton Réorganiser');
-  await (await etoile('fl1')).click(); await (await etoile('pl')).click(); await attente(300);
+  await deplier(page, 'pl'); await (await etoile('fl1')).click(); await (await etoile('pl')).click(); await attente(300);
   ok(await ordre('favoris') === 'ucl,fl1,pl', 'ordre des favoris = ordre d\'ajout : ' + await ordre('favoris'));
   ok(await page.evaluate(() => document.activeElement.dataset.star) === 'pl', 'focus conservé sur l\'étoile touchée');
   // réorganisation
@@ -133,7 +135,7 @@ const { chromium, devices } = require('playwright');
   await pf.route('**/clubs/coefficients_pays.json*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ source: 'UEFA', maj: '2026-12-11T10:00:00Z', saison: 2027, pays: Object.entries(rangs).map(([code, rang]) => ({ code, nom: code, rang, points: 100 - rang })) }) }));
   await pf.goto(`${base}/?p=competitions&${q}`); await pf.waitForSelector('.comp-page'); await pf.waitForTimeout(600);
   const ordF = await pf.$$eval('#cs-c-uefa .menu-ligne', x => x.map(y => y.dataset.k).join(','));
-  ok(ordF === 'ucl,uel,uecl,euro,ldn,pl,sa,liga,bl,fl1,fl2,cdf,tdc,nor,aut,por,bel,ned,tur,gre,eng2,sb,ll2,bl2,fac,cit,cdr,dfb', 'ordre d\'après clubs/coefficients_pays.json : ' + ordF);
+  ok(ordF === 'ucl,uel,uecl,euro,ldn,fl1,fl2,cdf,tdc,pl,eng2,fac,sa,sb,cit,liga,ll2,cdr,bl,bl2,dfb,nor,aut,por,bel,ned,tur,gre', 'ordre d\'après clubs/coefficients_pays.json : ' + ordF);
   await pf.click('.comp-sec[data-sec="uefa"] .info-btn'); await pf.waitForTimeout(250);
   ok(/mis à jour le 11 décembre 2026/.test(await pf.$eval('#info-pop', x => x.textContent)), 'info-bulle (fichier) : date de mise à jour');
   await ctxF.close();
@@ -173,7 +175,7 @@ const { chromium, devices } = require('playwright');
   e = await etat();
   ok(!e.feuille && e.url === '?p=competitions' && e.actif === 'competitions', '✕ : feuille fermée, URL ?p=competitions : ' + JSON.stringify(e));
   // défilement conservé
-  await page.$eval('#cs-c-uefa .menu-ligne[data-k="eng2"]', el => el.scrollIntoView({ block: 'center' })); await attente(200);
+  await deplier(page, 'eng2'); await page.$eval('#cs-c-uefa .menu-ligne[data-k="eng2"]', el => el.scrollIntoView({ block: 'center' })); await attente(200);
   const y0 = await page.evaluate(() => scrollY);
   await page.click('#cs-c-uefa .menu-ligne[data-k="eng2"]'); await page.waitForSelector(OUVERT); await attente(700);
   await page.keyboard.press('Escape'); await page.waitForFunction(() => !feuilleOuverte()); await attente(300);
@@ -191,7 +193,7 @@ const { chromium, devices } = require('playwright');
   await swipeBas(page, 400); await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {});
   ok(!(await etat()).feuille, 'grand glissement : feuille fermée');
   // retour arrière
-  await page.click('#cs-c-uefa .menu-ligne[data-k="sa"]'); await page.waitForSelector(OUVERT); await attente(700);
+  await deplier(page, 'sa'); await page.click('#cs-c-uefa .menu-ligne[data-k="sa"]'); await page.waitForSelector(OUVERT); await attente(700);
   await page.goBack(); await page.waitForFunction(() => !feuilleOuverte(), null, { timeout: 4000 }).catch(() => {}); await attente(300);
   e = await etat();
   ok(!e.feuille && e.vue === 'competitions' && e.url === '?p=competitions', 'retour arrière : ferme la feuille, reste sur Compétitions : ' + JSON.stringify(e));

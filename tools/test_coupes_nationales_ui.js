@@ -30,10 +30,10 @@ const { chromium, devices } = require('playwright');
   const aller = async (qs, sel) => { await page.goto(`${base}/?${qs}${qs ? '&' : ''}${q}`); await page.waitForSelector(sel, { timeout: 25000 }); await page.waitForTimeout(700); };
   const texte = (sel) => page.$eval(sel, e => e.textContent.replace(/\s+/g, ' ').trim());
 
-  // 1. Page Compétitions : les coupes nationales françaises sont en bas de « Grands championnats & France »
+  // 1. Page Compétitions : les coupes nationales françaises sont dans le sous-menu France (après la Ligue 1 et la Ligue 2)
   await aller('p=competitions', '.comp-page .menu-ligne');
-  const champ = await page.$$eval('.comp-sec[data-sec="uefa"] .comp-grp:nth-child(2) .menu-ligne', e => e.map(x => x.dataset.k));
-  ok(champ.slice(-3).join(',') === 'fl2,cdf,tdc', 'UEFA Grands championnats : Ligue 2, Coupe de France, Trophée des champions en bas : ' + champ.join(','));
+  const champ = await page.$$eval('#cg-c-uefa-fr .menu-ligne', e => e.map(x => x.dataset.k));
+  ok(champ.join(',') === 'fl1,fl2,cdf,tdc', 'sous-menu France : Ligue 1, Ligue 2, Coupe de France, Trophée des champions : ' + champ.join(','));
   const sousCdf = await texte('.menu-ligne[data-k="cdf"]');
   ok(/Coupe de France/.test(sousCdf) && /tour|finale/i.test(sousCdf), 'ligne Coupe de France : ' + sousCdf);
   const sousTdc = await texte('.menu-ligne[data-k="tdc"]');
