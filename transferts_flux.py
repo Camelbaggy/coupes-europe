@@ -42,6 +42,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
+import transfermarkt_matchs
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fotmob_effectifs as fe  # noqa: E402
 
@@ -68,6 +70,37 @@ GENERIQUES = {"fc", "cf", "ac", "as", "sc", "sv", "fk", "sk", "afc", "club", "fo
 
 def _sans_accents(s: Any) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", str(s or "")) if not unicodedata.combining(c)).lower()
+
+
+# Compétition nationale Transfermarkt -> clé de championnat de la page : inverse de transfermarkt_matchs.COMP_VERS_TM (championnats seulement) + championnats absents de cette table
+_NON_CHAMPIONNATS = {"ucl", "uel", "uecl", "cdm", "euro", "copa", "can", "acup", "cdmc", "tdc"}
+COMP_TM_VERS_LIGUE: Dict[str, str] = {tm: k for tm, k in transfermarkt_matchs.TM_VERS_COMP.items() if k not in _NON_CHAMPIONNATS}
+COMP_TM_VERS_LIGUE.update({"ARG1": "arg", "BRA1": "bra", "JAP1": "jpn", "MEX1": "mex", "MLS1": "mls", "SA1": "ksa", "COL1": "col", "RSK1": "kor"})
+
+
+# Nationalité Transfermarkt (`country_of_citizenship`, nom anglais) -> code drapeau flagcdn. Un nom absent de la table = pas de drapeau (jamais deviné).
+NATS: Dict[str, str] = {
+    "Afghanistan": "af", "Albania": "al", "Algeria": "dz", "Andorra": "ad", "Angola": "ao", "Argentina": "ar", "Armenia": "am", "Australia": "au", "Austria": "at",
+    "Azerbaijan": "az", "Bangladesh": "bd", "Barbados": "bb", "Belarus": "by", "Belgium": "be", "Benin": "bj", "Bolivia": "bo", "Bosnia-Herzegovina": "ba", "Botswana": "bw",
+    "Brazil": "br", "Bulgaria": "bg", "Burkina Faso": "bf", "Burundi": "bi", "Cambodia": "kh", "Cameroon": "cm", "Canada": "ca", "Cape Verde": "cv",
+    "Central African Republic": "cf", "Chad": "td", "Chile": "cl", "China": "cn", "Chinese Taipei": "tw", "Colombia": "co", "Comoros": "km", "Congo": "cg",
+    "Cote d'Ivoire": "ci", "Costa Rica": "cr", "Croatia": "hr", "Cuba": "cu", "Curacao": "cw", "Cyprus": "cy", "Czech Republic": "cz", "Denmark": "dk",
+    "DR Congo": "cd", "Dominican Republic": "do", "Ecuador": "ec", "Egypt": "eg", "El Salvador": "sv", "England": "gb-eng", "Equatorial Guinea": "gq", "Estonia": "ee",
+    "Faroe Islands": "fo", "Fiji": "fj", "Finland": "fi", "France": "fr", "French Guiana": "gf", "Gabon": "ga", "Georgia": "ge", "Germany": "de", "Ghana": "gh",
+    "Gibraltar": "gi", "Greece": "gr", "Grenada": "gd", "Guadeloupe": "gp", "Guatemala": "gt", "Guinea": "gn", "Guinea-Bissau": "gw", "Guyana": "gy", "Haiti": "ht",
+    "Honduras": "hn", "Hongkong": "hk", "Hungary": "hu", "Iceland": "is", "India": "in", "Indonesia": "id", "Iran": "ir", "Iraq": "iq", "Ireland": "ie", "Israel": "il",
+    "Italy": "it", "Jamaica": "jm", "Japan": "jp", "Jordan": "jo", "Kazakhstan": "kz", "Kenya": "ke", "Korea, South": "kr", "Kosovo": "xk", "Latvia": "lv", "Lebanon": "lb",
+    "Liberia": "lr", "Libya": "ly", "Liechtenstein": "li", "Lithuania": "lt", "Luxembourg": "lu", "Madagascar": "mg", "Malaysia": "my", "Mali": "ml", "Malta": "mt",
+    "Martinique": "mq", "Mauritania": "mr", "Mexico": "mx", "Moldova": "md", "Montenegro": "me", "Morocco": "ma", "Mozambique": "mz", "Netherlands": "nl",
+    "New Caledonia": "nc", "New Zealand": "nz", "Nicaragua": "ni", "Niger": "ne", "Nigeria": "ng", "North Macedonia": "mk", "Northern Ireland": "gb-nir", "Norway": "no",
+    "Oman": "om", "Pakistan": "pk", "Palestine": "ps", "Panama": "pa", "Paraguay": "py", "Peru": "pe", "Philippines": "ph", "Poland": "pl", "Portugal": "pt",
+    "Puerto Rico": "pr", "Qatar": "qa", "Romania": "ro", "Russia": "ru", "Rwanda": "rw", "San Marino": "sm", "Sao Tome and Principe": "st", "Saudi Arabia": "sa",
+    "Scotland": "gb-sct", "Senegal": "sn", "Serbia": "rs", "Sierra Leone": "sl", "Singapore": "sg", "Slovakia": "sk", "Slovenia": "si", "Somalia": "so",
+    "South Africa": "za", "Spain": "es", "St. Vincent & Grenadinen": "vc", "Sudan": "sd", "Suriname": "sr", "Sweden": "se", "Switzerland": "ch", "Syria": "sy",
+    "Tanzania": "tz", "Thailand": "th", "The Gambia": "gm", "Timor-Leste": "tl", "Togo": "tg", "Trinidad and Tobago": "tt", "Tunisia": "tn", "Türkiye": "tr",
+    "Turkey": "tr", "Uganda": "ug", "Ukraine": "ua", "United Arab Emirates": "ae", "United States": "us", "Uruguay": "uy", "Uzbekistan": "uz", "Venezuela": "ve",
+    "Vietnam": "vn", "Wales": "gb-wls", "Zambia": "zm", "Zimbabwe": "zw",
+}
 
 
 def mots(n: Any) -> List[str]:
@@ -162,8 +195,15 @@ def charger(donnees: str) -> Dict[str, Any]:
         for tid, o in (_json(os.path.join(tm_dir, "joueurs", f"{k:02d}.json"), {}) or {}).items():
             if isinstance(o, dict):
                 tm[str(tid)] = {"nom": o.get("nom") or "", "valeurs": o.get("valeurs") or [], "transferts": o.get("transferts") or [],
-                                "valeurs_hf": o.get("valeurs_hf") or ""}
+                                "valeurs_hf": o.get("valeurs_hf") or "", "tc": o.get("tc") or [], "nat": (o.get("profil") or {}).get("nationalite") or ""}
     D["tm"] = tm
+    # Clubs Transfermarkt : fiche prouvée (clubs.json de transfermarkt_matchs : >= 3 joueurs reliés et >= 50 %) et championnat ACTUEL (clubs_ligues.json : domestic_competition_id)
+    D["tm_fiche"], D["fiche_tm"] = {}, {}
+    for fiche, o in sorted((_json(os.path.join(tm_dir, "clubs.json"), {}).get("clubs") or {}).items(), key=lambda x: (not str(x[0]).startswith("espn-"), str(x[0]))):
+        if isinstance(o, dict) and o.get("tm_id"):
+            D["tm_fiche"].setdefault(str(o["tm_id"]), str(fiche))
+            D["fiche_tm"][str(fiche)] = str(o["tm_id"])
+    D["tm_comp"] = {str(k): str((v or {}).get("c") or "") for k, v in (_json(os.path.join(tm_dir, "clubs_ligues.json"), {}).get("clubs") or {}).items()}
     fm_v: Dict[str, List[List[Any]]] = {}
     for k in range(FICHES):
         for fid, o in (_json(os.path.join(ft_dir, "valeurs", f"{k:02d}.json"), {}) or {}).items():
@@ -292,6 +332,8 @@ def fiche_joueur(c: Dict[str, set], D: Dict[str, Any]) -> Dict[str, Any]:
             if k in D["photos"]:
                 out["ph"] = k
                 break
+    if best is not None and best.get("d"):
+        out["d"] = best["d"]        # nationalité de la fiche (index de recherche)
     if best is not None:
         out["f"] = {"c": str(best["c"]), "p": str(best["p"])} if best.get("c") and best.get("p") else {"i": str(best["i"])}
         if best.get("fr"):
@@ -368,9 +410,14 @@ def club_fm(c: Optional[Dict[str, Any]], D: Dict[str, Any]) -> Dict[str, Any]:
 def fusionner_joueur(c: Dict[str, set], D: Dict[str, Any], serie: List[Tuple[str, int, str]], limite: str) -> List[Dict[str, Any]]:
     """Mouvements dédoublonnés d'un joueur (lignes internes : date, de, a, t, m, v, s)."""
     tms = []
+    ids_tm: Dict[int, List[str]] = {}
     for tid in sorted(c["tm"]):
-        for r in (D["tm"].get(tid) or {}).get("transferts") or []:
+        o = D["tm"].get(tid) or {}
+        tc = o.get("tc") or []
+        for i, r in enumerate(o.get("transferts") or []):
             if isinstance(r, list) and len(r) >= 6 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(r[0])):
+                if i < len(tc) and isinstance(tc[i], list) and len(tc[i]) == 2:
+                    ids_tm[id(r)] = [str(tc[i][0] or ""), str(tc[i][1] or "")]
                 tms.append(r)
     fms: List[Dict[str, Any]] = []
     for fid in sorted(c["fm"]):
@@ -399,6 +446,11 @@ def fusionner_joueur(c: Dict[str, set], D: Dict[str, Any], serie: List[Tuple[str
                 ligne["a"]["nom"] = r[3] or None
         if len(r) > 5 and _est_entier(r[5]) and r[5] > 0:
             ligne["v"] = (int(r[5]), "t", r[0])
+        for cote, k in zip(("de", "a"), ids_tm.get(id(r)) or ["", ""]):
+            if k:
+                ligne[cote]["tm"] = k
+                if not ligne[cote].get("fiche") and D["tm_fiche"].get(k):
+                    ligne[cote]["fiche"] = D["tm_fiche"][k]
         out.append(ligne)
     for m, p in zip(fms, pris):
         if p or m["date"] > limite:
@@ -435,14 +487,24 @@ def construire(D: Dict[str, Any], auj: date, infos_fiche=None) -> Dict[str, Any]
                 nom_de_id.setdefault(str(c["id"]), c["nom"])
     nom_vers_id = {n: next(iter(s)) for n, s in noms.items() if len(s) == 1}
 
-    def ligue_de(club: Dict[str, Any]) -> str:
+    def fiche_de(club: Dict[str, Any]) -> str:
         cid = club.get("id") or nom_vers_id.get(_sans_accents(club.get("nom") or "").strip())
-        fiche = club.get("fiche") or (D["fiche_de_fm"].get(str(cid)) if cid else None)
-        e = D["clubs_index"].get(str(fiche)) if fiche else None
-        return str((e or {}).get("ligue") or "")
+        return str(club.get("fiche") or (D["fiche_de_fm"].get(str(cid)) if cid else None) or (D["tm_fiche"].get(str(club.get("tm"))) if club.get("tm") else None) or "")
+
+    def ligue_de(club: Dict[str, Any]) -> str:
+        """Championnat ACTUEL du club : celui de sa fiche, sinon sa compétition nationale actuelle chez Transfermarkt (`domestic_competition_id`)."""
+        fiche = fiche_de(club)
+        e = D["clubs_index"].get(fiche) if fiche else None
+        if (e or {}).get("ligue"):
+            return str(e["ligue"])
+        tm = str(club.get("tm") or "") or D["fiche_tm"].get(fiche, "")
+        return COMP_TM_VERS_LIGUE.get(D["tm_comp"].get(tm, ""), "")
 
     def cle_club(club: Dict[str, Any]) -> str:
         cid = club.get("id") or nom_vers_id.get(_sans_accents(club.get("nom") or "").strip())
+        fiche = fiche_de(club)
+        if fiche:
+            return "F" + fiche
         return "f" + str(cid) if cid else "n:" + _sans_accents(club.get("nom") or "").strip()
 
     lignes: List[Dict[str, Any]] = []
@@ -470,6 +532,12 @@ def construire(D: Dict[str, Any], auj: date, infos_fiche=None) -> Dict[str, Any]
         if not nom:
             continue
         info = fiche_joueur(c, D)
+        if "d" not in info:           # sinon nationalité Transfermarkt (nom anglais -> drapeau) ; nom inconnu = pas de drapeau
+            for tid in sorted(c["tm"]):
+                code = NATS.get(str((D["tm"].get(tid) or {}).get("nat") or ""))
+                if code:
+                    info["d"] = code
+                    break
         if not info.get("po") and poste_fm:
             info["po"] = poste_fm
         jk = ("f" + min(c["fm"], key=int)) if c["fm"] else ("t" + min(c["tm"], key=int))
@@ -518,7 +586,7 @@ def construire_top(D, candidats, joueurs, ligue_de, auj: date, infos_fiche) -> L
                     break
         d, val, src = serie[-1][0], serie[-1][1], serie[-1][2]
         e: Dict[str, Any] = {"n": nom, "v": val, "vs": src, "vd": d}
-        for k in ("ph", "f", "fr", "po"):
+        for k in ("ph", "f", "fr", "po", "d"):
             if k in info:
                 e[k] = info[k]
         f = info.get("f") or {}
@@ -526,9 +594,9 @@ def construire_top(D, candidats, joueurs, ligue_de, auj: date, infos_fiche) -> L
         if rj:
             if rj.get("cn"):
                 e["club"] = {"n": rj["cn"], "f": str(rj["c"])}
-                lg = D["clubs_index"].get(str(rj["c"]))
-                if lg and lg.get("ligue"):
-                    e["g"] = str(lg["ligue"])
+                g = ligue_de({"fiche": str(rj["c"])})
+                if g:
+                    e["g"] = g
             if rj.get("d"):
                 e["d"] = rj["d"]
         if infos_fiche and f.get("c") and f.get("p"):
@@ -566,7 +634,7 @@ def encoder(lignes: List[Dict[str, Any]], joueurs: Dict[str, Dict[str, Any]]) ->
     jidx: Dict[str, int] = {}
 
     def club(c: Dict[str, Any], g: str) -> int:
-        cle = (c.get("id"), c.get("fiche"), c.get("nom"), g)
+        cle = (c.get("id"), c.get("fiche"), c.get("nom"), g, c.get("tm"))
         if cle not in cidx:
             e: Dict[str, Any] = {}
             if c.get("nom"):
@@ -575,6 +643,8 @@ def encoder(lignes: List[Dict[str, Any]], joueurs: Dict[str, Dict[str, Any]]) ->
                 e["i"] = c["id"]
             if c.get("fiche"):
                 e["f"] = c["fiche"]
+            if c.get("tm"):
+                e["t"] = c["tm"]
             if g:
                 e["g"] = g
             cidx[cle] = len(clubs)
@@ -603,7 +673,7 @@ def ligne_complete(l: Dict[str, Any], joueurs: Dict[str, Dict[str, Any]]) -> Dic
     """Ligne autonome (records) : joueur et clubs inclus."""
     def c(x: Dict[str, Any], g: str) -> Dict[str, Any]:
         e = {"n": x.get("nom")} if x.get("nom") else {}
-        for k_src, k in (("id", "i"), ("fiche", "f")):
+        for k_src, k in (("id", "i"), ("fiche", "f"), ("tm", "t")):
             if x.get(k_src):
                 e[k] = x[k_src]
         if g:
@@ -632,7 +702,7 @@ def records(R: Dict[str, Any], auj: date) -> Dict[str, Any]:
     def fiche_club(l: Dict[str, Any], cote: str) -> None:
         c, k, g = l[cote], l["k" + cote], l["g" + cote]
         e = noms_club.setdefault(k, {"n": c.get("nom") or "", "g": g})
-        for a, b in (("id", "i"), ("fiche", "f")):
+        for a, b in (("id", "i"), ("fiche", "f"), ("tm", "t")):
             if c.get(a) and b not in e:
                 e[b] = c[a]
         if g and not e.get("g"):
@@ -726,11 +796,12 @@ def records(R: Dict[str, Any], auj: date) -> Dict[str, Any]:
     for g in ligues:
         achats = [l for l in payants if l["ga"] == g][:5]
         ventes = [l for l in payants if l["gde"] == g][:5]
+        chers = [l for l in payants if g in (l["ga"], l["gde"])][:10]
         tot: Dict[str, Any] = {}
         for (cle, gg, sens, champ), v in totaux_ligue.items():
             if gg == g:
                 tot.setdefault(cle, {})[sens + "_" + champ] = v
-        pl[g] = {"achats": [ligne_complete(l, J) for l in achats], "ventes": [ligne_complete(l, J) for l in ventes], "periodes": tot}
+        pl[g] = {"plus_chers": [ligne_complete(l, J) for l in chers], "achats": [ligne_complete(l, J) for l in achats], "ventes": [ligne_complete(l, J) for l in ventes], "periodes": tot}
     sorte["par_championnat"] = pl
     sorte["definition"] = {
         "payant": "transfert (hors prêt, libre, fin de prêt) dont la source donne un montant strictement positif",
@@ -935,6 +1006,7 @@ def _test() -> None:
         assert psg["in_m"] >= 44000000 and psg["in_nm"] >= 0 and psg["solde"] == psg.get("out_m", 0) - psg["in_m"], psg
         assert "in_nm" in psg or True
         assert rec["par_championnat"]["fl1"]["achats"], rec["par_championnat"].keys()
+        assert rec["par_championnat"]["fl1"]["plus_chers"], "plus chers par championnat (départ ou arrivée)"
         # 5. Rejouer deux fois : sortie identique (déterministe, aucun fichier réécrit)
         a = fe._ecrire(os.path.join(sortie, "flux.json"), flux)
         assert a is False, "flux.json non déterministe"

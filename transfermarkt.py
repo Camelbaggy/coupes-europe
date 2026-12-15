@@ -39,7 +39,7 @@ SOURCE_DEFAUT = "Transfermarkt (jeu de données transfermarkt-datasets, CC0)"
 SOURCE = SOURCE_DEFAUT
 DOSSIER = os.path.join("championnats", "transfermarkt")   # publié avec championnats/ (publier.sh de donnees-football)
 PARTS = 64
-REGLE = 4          # 4 : points de valeur du jeu Hugging Face (relevé du 19/11/2026) ajoutés aux séries
+REGLE = 5          # 5 : nationalité (profil.nationalite), identifiants de club des transferts (tc) et clubs_ligues.json ; 4 : points de valeur du jeu Hugging Face (relevé du 19/11/2026)
 LOT_SPARQL = 200
 RELIRE_LIENS_H = 20
 
@@ -323,6 +323,9 @@ def profil_joueur(p: Dict[str, str]) -> Dict[str, Any]:
     pays = (p.get("country_of_birth") or "").strip()
     if pays:
         out["naissance_pays"] = pays
+    nat = (p.get("country_of_citizenship") or "").strip()
+    if nat:
+        out["nationalite"] = nat      # nom anglais de Transfermarkt (la page Transferts le convertit en drapeau, jamais deviné)
     return out
 
 
@@ -411,6 +414,13 @@ def statistiques_photos(nos: List[Dict[str, Any]], q: Dict[str, str], j: Dict[st
     }
 
 
+def clubs_ligues(clubs: Iterable[Dict[str, str]], source: str) -> Dict[str, Any]:
+    """`{club_id Transfermarkt: {n: nom, c: domestic_competition_id}}` : championnat ACTUEL du club (colonne `domestic_competition_id`), pour la page Transferts."""
+    out = {c["club_id"]: {"n": c.get("name") or "", "c": c["domestic_competition_id"]} for c in clubs
+           if c.get("club_id") and c.get("domestic_competition_id")}
+    return {"source": source, "clubs": dict(sorted(out.items(), key=lambda x: int(x[0])))}
+
+
 def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms: Dict[str, str], comps: Dict[str, str],
                        tm_joueurs: Dict[str, Dict[str, str]], titles: Optional[Iterable[Dict[str, str]]] = None) -> Dict[str, Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
@@ -443,6 +453,7 @@ def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms:
         if ttype:
             row.append(ttype)
         o["transferts"].append(row)
+        o.setdefault("_tc", []).append((row, [str(t.get("from_club_id") or ""), str(t.get("to_club_id") or "")]))
     agg: Dict[Tuple[str, str, str, str], List[int]] = defaultdict(lambda: [0, 0, 0, 0, 0, 0])
     for a in appearances:
         if a["player_id"] not in out or not a.get("date"):
@@ -462,7 +473,10 @@ def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms:
             o.setdefault("titres", []).append([ti.get("season") or "", ti["title"], ti.get("club_name") or ""])
     for o in out.values():
         o["valeurs"].sort()
-        o["transferts"].sort()
+        tc = sorted(o.pop("_tc", []), key=lambda x: x[0])
+        o["transferts"] = [x[0] for x in tc]
+        if any(a or b for _, (a, b) in tc):      # identifiants de club Transfermarkt [départ, arrivée], parallèles à `transferts`
+            o["tc"] = [x[1] for x in tc]
         o["saisons"].sort(key=lambda r: (r[0], r[1]), reverse=True)
         if o.get("titres"):
             o["titres"].sort(key=lambda r: (r[0], r[1]), reverse=True)
@@ -755,6 +769,7 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
             return {"ecrit": ecrit}
         t_titles = table("player_titles", lire, optionnelle=True)
         donnees_tm = construire_donnees(ids, tv, tt, ta, clubs_noms, comps, tm_joueurs, titles=t_titles)
+        ecrit |= _ecrire(os.path.join(base, "clubs_ligues.json"), clubs_ligues(table("clubs", lire) or [], src))
         n["hf_series"] = ajouter_points_hf(donnees_tm, hf_doc["joueurs"]) if hf_doc else 0
         if hf_doc:
             print(f"[TM] jeu Hugging Face : {n['hf']} joueur(s) reliés en plus, point(s) ajouté(s) à la série de {n['hf_series']} joueur(s)")
@@ -791,7 +806,7 @@ def _test() -> None:
             "image_url": "https://img.a.transfermarkt.technology/portrait/header/342229.jpg?lm=1",
             "sub_position": "Centre-Forward", "foot": "right", "height_in_cm": "178",
             "contract_expiration_date": "2029-06-30 00:00:00", "international_caps": "86", "international_goals": "48",
-            "city_of_birth": "Paris", "country_of_birth": "France",
+            "city_of_birth": "Paris", "country_of_birth": "France", "country_of_citizenship": "France",
         },
         "1": {"player_id": "1", "name": "Jean Dupont", "date_of_birth": "1990-01-01 00:00:00",
               "image_url": "https://img.a.transfermarkt.technology/portrait/header/default.jpg?lm=1"},
@@ -816,7 +831,7 @@ def _test() -> None:
         {"342229"},
         [{"player_id": "342229", "date": "2018-06-01", "market_value_in_eur": "120000000"},
          {"player_id": "342229", "date": "2015-12-02", "market_value_in_eur": "50000"}],
-        [{"player_id": "342229", "transfer_date": "2024-07-01", "transfer_season": "24/25", "from_club_name": "PSG",
+        [{"player_id": "342229", "transfer_date": "2024-07-01", "transfer_season": "24/25", "from_club_id": "583", "to_club_id": "418", "from_club_name": "PSG",
           "to_club_name": "Real Madrid", "transfer_fee": "0.000", "market_value_in_eur": "180000000.000", "transfer_type": "free"},
          {"player_id": "342229", "transfer_date": "2016-01-01", "transfer_season": "15/16", "from_club_name": "Monaco U19",
           "to_club_name": "Monaco", "transfer_fee": "", "market_value_in_eur": ""}],
@@ -832,8 +847,11 @@ def _test() -> None:
     assert d["transferts"][1] == ["2024-07-01", "24/25", "PSG", "Real Madrid", 0, 180000000, "libre"]
     assert d["saisons"] == [["2025-26", "Liga", "Real Madrid", 2, 170, 3, 1, 1, 0]]
     assert d["profil"] == {"poste": "Avant-centre", "pied": "Droit", "taille": 178, "contrat": "2029-06-30",
-                           "sel_m": 86, "sel_b": 48, "naissance_ville": "Paris", "naissance_pays": "France"}, d["profil"]
+                           "sel_m": 86, "sel_b": 48, "naissance_ville": "Paris", "naissance_pays": "France", "nationalite": "France"}, d["profil"]
     assert d["titres"] == [["2023-24", "Ligue 1", "PSG"]]
+    assert d["tc"] == [["", ""], ["583", "418"]], d.get("tc")        # identifiants de club Transfermarkt, parallèles aux transferts triés
+    cl = clubs_ligues([{"club_id": "418", "name": "Real Madrid", "domestic_competition_id": "ES1"}, {"club_id": "9", "name": "X", "domestic_competition_id": ""}], "s")
+    assert cl["clubs"] == {"418": {"n": "Real Madrid", "c": "ES1"}}, cl
     ph = statistiques_photos(nos, q, j, {"342229": d})
     assert ph["total"] == 5 and ph["avec_photo_avant"] == 1 and ph["ajoutees_tm"] == 1 and ph["sans_photo_apres"] == 3, ph
     assert ph["pct_sans_photo_avant"] == 80.0 and ph["pct_sans_photo_apres"] == 60.0, ph
