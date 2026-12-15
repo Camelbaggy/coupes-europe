@@ -1,0 +1,82 @@
+package fr.camelbaggy.football.notifs
+
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+
+/*
+ * Logique PURE des notifications (étape 3b) : aucune dépendance Android, testée sur la JVM (LogiqueTest).
+ * Le serveur (serveur-notifs/, Worker Cloudflare) valide lui-même les réglages ; ici on ne vérifie que ce qui évite un aller-retour inutile
+ * ou un abus (taille, forme générale) et on construit les en-têtes / corps de requête.
+ */
+
+object Liens {
+    /** Seule page ouverte depuis une notification ou un widget : la page publiée (même règle que MainActivity pour les widgets). */
+    const val BASE_PAGE = "https://camelbaggy.github.io/coupes-europe/"
+
+    /** Vrai pour une adresse de NOTRE page seulement (jamais une adresse arbitraire, jamais d'espace ni de contre-oblique). */
+    fun autorise(url: String?): Boolean {
+        if (url.isNullOrEmpty() || url.length > 2048) return false
+        if (!url.startsWith(BASE_PAGE)) return false
+        return url.none { it.isWhitespace() || it == '\\' || it.isISOControl() }
+    }
+
+    /** Adresse à ouvrir pour un message FCM (`data.lien` posé par le serveur) ; null si absente ou refusée. */
+    fun depuisData(data: Map<String, String>?): String? = data?.get("lien")?.takeIf { autorise(it) }
+}
+
+object ApiNotifs {
+    const val BASE = "https://football-notifs.omniscore.workers.dev"
+    const val TAILLE_REGLAGES_MAX = 16 * 1024   // = TAILLE_MAX de serveur-notifs/src/reglages.js
+    const val VERSION_REGLAGES = 1
+
+    fun enteteAppareil(id: String, secret: String) = "Appareil $id.$secret"
+
+    /** Corps de `POST /appareil` : seuls champs permis par le serveur (jeton_fcm, plateforme, version_appli). */
+    fun corpsEnregistrement(jeton: String, versionAppli: String?): String {
+        val o = JSONObject().put("jeton_fcm", jeton).put("plateforme", "android")
+        if (!versionAppli.isNullOrEmpty()) o.put("version_appli", versionAppli.take(32))
+        return o.toString()
+    }
+
+    /** Résultat de `POST /appareil` : identifiant, et secret seulement à l'enregistrement. */
+    data class Identite(val id: String, val secret: String?)
+
+    fun lireIdentite(corps: String): Identite? = try {
+        val o = JSONObject(corps)
+        val id = o.optString("appareil_id", "")
+        if (id.isEmpty()) null else Identite(id, o.optString("secret", "").ifEmpty { null })
+    } catch (e: JSONException) {
+        null
+    }
+
+    /** Contrôle léger avant envoi : objet JSON, version 1, taille bornée. Renvoie un message d'erreur ou null. */
+    fun verifierReglages(json: String?): String? {
+        if (json.isNullOrBlank()) return "réglages absents"
+        if (json.toByteArray(Charsets.UTF_8).size > TAILLE_REGLAGES_MAX) return "réglages trop volumineux (16 Ko au plus)"
+        return try {
+            val o = JSONObject(json)
+            if (o.optInt("version", -1) != VERSION_REGLAGES) "version $VERSION_REGLAGES attendue" else null
+        } catch (e: JSONException) {
+            "réglages illisibles"
+        }
+    }
+
+    /** Détails d'un 422 du serveur (`details`: liste de messages) en une phrase ; vide si illisible. */
+    fun detailsErreur(corps: String): String = try {
+        val o = JSONObject(corps)
+        val d = o.optJSONArray("details") ?: JSONArray()
+        (0 until minOf(d.length(), 3)).joinToString(" ; ") { d.optString(it) }.ifEmpty { o.optString("message", "") }
+    } catch (e: JSONException) {
+        ""
+    }
+
+    /** Code d'erreur envoyé à la page selon le statut HTTP du serveur. */
+    fun codeErreur(statut: Int): String = when (statut) {
+        401 -> "non_authentifie"
+        413, 422 -> "reglages_invalides"
+        503 -> "capacite_atteinte"
+        in 500..599 -> "serveur"
+        else -> "serveur"
+    }
+}

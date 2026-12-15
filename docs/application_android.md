@@ -159,7 +159,7 @@ scoreboard ESPN, compétitions à interroger, suivi rapproché) et `python agend
 réel des widgets (disposition, tailles, coupures de texte, logos), le sélecteur de widgets et l'écran de configuration, l'exécution réelle de WorkManager (cadence de 5 min, Doze), l'ouverture de la page par toucher d'une
 ligne (cold start et `onNewIntent`), la lecture du scoreboard ESPN depuis un téléphone. À essayer sur appareil : poser les deux widgets avec et sans favoris, en mode avion, pendant un match.
 
-### Étape 3 : serveur de notifications (3a LIVRÉE : serveur ; 3b : réglages et réception dans l'appli, à faire)
+### Étape 3 : serveur de notifications (3a LIVRÉE : serveur ; 3b LIVRÉE : réglages et réception dans l'appli)
 
 Dossier `serveur-notifs/` : Worker **Cloudflare** (JavaScript, modules ES, aucune dépendance d'exécution ; `wrangler` 4.169.1 épinglé, `package-lock.json` commité) + base **D1** + **FCM HTTP v1**
 (projet Firebase `fr-camelbaggy-football`, appli `fr.camelbaggy.football`). Déployé par `.github/workflows/serveur_notifs.yml`. Cohabite avec les alertes ntfy (`direct_clubs.py`, notification commune) sans les remplacer.
@@ -237,8 +237,37 @@ du runner de `wrangler.toml`), `wrangler d1 migrations apply DB --remote`, `wran
 (sinon avertissement : le serveur tourne mais n'envoie rien). Le compte Cloudflare doit avoir un sous-domaine `workers.dev` (créé une fois dans le tableau de bord, Workers et Pages). Premier lancement : `gh workflow run serveur_notifs.yml --ref main`.
 Essais locaux : `cd serveur-notifs && npm ci && npm test` ; `npx wrangler dev --local --test-scheduled` avec un `.dev.vars` (ignoré par git) pour exécuter l'API et le cron sur une D1 locale.
 
-**Reste pour 3b** (appli) : demander la permission de notification (Android 13+), créer le canal `evenements_match`, obtenir le jeton FCM, appeler `POST /appareil` puis garder `appareil_id` / `secret` hors de localStorage (stockage natif), écran de réglages
-(modèle ci-dessus ; `comps` des équipes tirés de la fiche), ouverture du `lien` reçu. Le serveur est prévu pour ces appels et ne demande aucun changement.
+### Étape 3b : notifications côté appli (livrée le 15/12/2026, branche `android-p3b`)
+
+**Choix** : service `FirebaseMessagingService` à nous (`notifs/ServiceMessages.kt`) + `firebase-messaging` (BOM 34.4.0, API Java), plutôt que `@capacitor/push-notifications` : une dépendance de moins, pas de `cap sync`,
+maîtrise totale du canal, de l'icône, de l'ouverture du lien et du secret. Le plugin Gradle `google-services` est déjà appliqué quand `google-services.json` existe.
+
+**Flux** : page (écran « Notifications ») -> plugin natif `Notifs` (`window.Capacitor.Plugins.Notifs` : `etat`, `activer`, `desactiver`, `lireReglages`, `enregistrerReglages({json})`) -> `HttpURLConnection` -> Worker
+`https://football-notifs.omniscore.workers.dev`. Le natif fait les requêtes (pas de CORS : aucun en-tête `Origin` n'est envoyé, et `api.js` n'applique le contrôle d'origine que lorsqu'il y en a un : aucun changement côté serveur).
+`activer()` : permission `POST_NOTIFICATIONS` (Android 13+ SEULEMENT, au toucher de l'interrupteur, jamais au lancement) -> jeton FCM -> `POST /appareil` -> `actif = true`. `desactiver()` : `DELETE /appareil`, oubli de l'identité, suppression du jeton.
+`onNewToken` : jeton mémorisé et renvoyé (`POST /appareil` avec l'en-tête d'appareil ; 401 = identité oubliée puis réinscription). Le secret (`appareil_id.secret`) vit dans des SharedPreferences PRIVÉES `notifs`, exclues des sauvegardes
+(`backup_rules.xml`, `data_extraction_rules.xml`), jamais dans localStorage ni renvoyé à la page. Codes d'erreur rejetés vers la page : `permission_refusee`, `reseau`, `non_authentifie`, `reglages_invalides`, `capacite_atteinte`, `serveur`, `firebase`.
+
+**Réception** : message FCM `notification` + `data` ; application fermée ou en arrière-plan, le système affiche la notification (canal, icône et couleur par défaut déclarés dans le manifeste) et un toucher lance l'activité avec `lien` en extra ;
+au premier plan `onMessageReceived` construit la même notification. Dans les deux cas `MainActivity.ouvrirDepuisIntent` n'ouvre que les adresses qui commencent par la page publiée (`Liens.autorise`, même règle que les widgets, ACTION_OUVRIR).
+Canal unique `evenements_match` (« Événements des matchs », importance haute, créé au démarrage) : c'est le seul que le serveur utilise. Icône monochrome `ic_stat_omniscore` (`android-app/outils/icone_notification.py`, Pillow, dérivée de
+`omniscore_logo_source.jpg`), couleur d'accent `#F5B82E`. Permissions : `INTERNET`, `POST_NOTIFICATIONS`.
+
+**Écran** (bloc `// ===== NOTIFICATIONS APPLI : début / fin =====` d'`index.html`, actif SEULEMENT si `Capacitor.isNativePlatform()` et plugin `Notifs` présent) : cloche `#ntf-cloche` dans l'en-tête (`#app-header .header-top`), feuille `#notif-modal`
+(`attachSheetDrag`, `bringToFront`, `SHEET_IDS`, Échap via `closeTopSheet`). Sections repliables : interrupteur général ; « Que suivre ? » (favoris cochables un par un, préremplis, + « Seulement les équipes françaises en compétition continentale ») ;
+« Quels événements ? » (« Résultat seulement » + 7 cases) ; « Heures de silence » (heure de Paris, 23:00-07:00 par défaut). Préférences (cases décochées, événements, silence) dans localStorage `notifs-prefs` ; les réglages sont modifiables avant
+l'activation et envoyés dès qu'elle réussit. Un favori ajouté ou retiré ailleurs (étoiles) renvoie les réglages (1,2 s d'attente, file sérialisée) si les notifications sont actives.
+
+**Déduction des `comps`** (jamais devinée ; une ligne non déductible est grisée avec sa raison et n'est PAS envoyée, car sans `comps` le serveur supposerait les coupes d'Europe) : club = fiche de l'index (`clubIndex`) dont l'id est `espn-<n>`
+(ou fiche UEFA fusionnée qui porte `espn`) ; comps = championnat (`ligue`) + coupes de la fiche UEFA liée (`uefa_id` / fusion) ; sans id ESPN prouvé (`fm-…`, club UEFA seul) ou sans compétition : non suivable. Sélection = code de l'index des
+nations, comps = ses compétitions de SÉLECTIONS seulement (`cdm-2026` -> `cdm`). Joueur = premier `espn-<n>` de ses ids, comps = celles de son club. Compétition favorite sans relevé direct (`SLUG_ESPN` absent) : grisée.
+Limites v1 du serveur (60 / 100 / 200, 12 comps) appliquées et signalées.
+
+**Vérifié** : `./gradlew assembleDebug testDebugUnitTest` (6 tests `LogiqueTest` : adresses autorisées, en-tête d'appareil, corps d'inscription, vérification des réglages, erreurs serveur) ; `node tools/test_android_notifs.js <url>` (faux `Capacitor` +
+faux `Notifs`, JSON validé par `serveur-notifs/src/reglages.js`, refus de permission, serveur injoignable, rien dans un navigateur ordinaire, 390 px sans débordement) ; `test_android_pont.js` et `test_navigation_ui.js` sans régression.
+**Non vérifié** (aucun appareil / émulateur) : réception réelle d'un push, toucher d'une notification application fermée, boîte de permission Android 13+. À essayer sur un téléphone après `fcm_configure: true` de `GET /sante`
+(constaté `false` le 15/12/2026 : le secret `FIREBASE_COMPTE_SERVICE` n'était pas encore pris en compte par le Worker déployé).
+Points ouverts : codes de sélection envoyés tels que l'index des nations les donne (à confirmer face aux codes ESPN du serveur) ; coupes nationales non déduites pour les équipes ; dépend de Google Play Services.
 
 ### Étape 4 : connexion et synchronisation (à faire)
 

@@ -71,6 +71,9 @@ dependencies {
     // Widgets (étape 2)
     implementation 'androidx.glance:glance-appwidget:1.1.1'
     implementation 'androidx.work:work-runtime-ktx:2.10.1'
+    // Notifications (étape 3b) : FCM seul (service à nous), BOM épinglé (Kotlin 2.2.20 / AGP 8.13 compatibles)
+    implementation platform('com.google.firebase:firebase-bom:34.4.0')
+    implementation 'com.google.firebase:firebase-messaging'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     testImplementation 'org.json:json:20240303'
     testImplementation "junit:junit:$junitVersion"

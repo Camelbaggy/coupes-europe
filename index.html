@@ -6624,7 +6624,7 @@
       const ouvertes = SHEET_IDS.map(id => document.getElementById(id)).filter(el => el.classList.contains('open'));
       if (!ouvertes.length) return;
       const haut = ouvertes.reduce((a, b) => Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a);
-      if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else closeMatchModal();
+      if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else if (haut.id === 'notif-modal') { if (window.ntfFermer) window.ntfFermer(); } else closeMatchModal();
     }
     let toastTimer = null;
     function toast(msg) {
@@ -9063,6 +9063,333 @@
       copierTout();   // état déjà présent au lancement de l'appli
     })();
     // ===== APPLI ANDROID : fin =====
+    // ===== NOTIFICATIONS APPLI : début =====
+    // Écran « Notifications » de l'appli Android (docs/application_android.md, étape 3b). SEULEMENT dans l'appli (window.Capacitor natif + plugin `Notifs`) :
+    // dans un navigateur ce bloc ne fait rien (ni cloche, ni feuille, ni style, ni écouteur). La page n'appelle JAMAIS le serveur de notifications : le plugin natif
+    // `Notifs` (etat, activer, desactiver, lireReglages, enregistrerReglages) fait les requêtes et garde le secret d'appareil. Les réglages envoyés suivent EXACTEMENT
+    // le modèle v1 de serveur-notifs/src/reglages.js ; rien n'est inventé : une équipe / un joueur dont les compétitions ou l'identifiant ESPN ne sont pas connus
+    // n'est pas envoyé et l'écran le dit.
+    (() => {
+      let N = null;
+      try {
+        const C = window.Capacitor;
+        if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) N = (C.Plugins && C.Plugins.Notifs) || null;
+      } catch (e) { N = null; }
+      if (!N || typeof N.etat !== 'function') return;
+
+      const CLE_PREFS = 'notifs-prefs', CLE_SEC = 'notifs-sections-ouvertes';
+      const EVENEMENTS = [['coup_envoi', "Coup d'envoi"], ['but', 'Chaque but'], ['mi_temps', 'Mi-temps'], ['fin', 'Résultat final'],
+        ['carton_rouge', 'Carton rouge'], ['compositions', 'Compositions'], ['rappel', 'Rappel 15 min avant']];
+      const SELECTIONS = new Set(['cdm', 'euro', 'ldn', 'can', 'copa', 'acup', 'gold', 'cnl']);   // = serveur-notifs/src/slugs.js SELECTIONS
+      const LIMITES = { competitions: 60, equipes: 100, joueurs: 200, comps: 12 };                // = LIMITES de reglages.js
+      const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+      const defPrefs = () => ({ exclus: [], francais: false, silence: null, resultat: false,
+        ev: { coup_envoi: false, but: true, mi_temps: false, fin: true, carton_rouge: false, compositions: false, rappel: false } });
+      function lirePrefs() {
+        const p = defPrefs();
+        try {
+          const v = JSON.parse(localStorage.getItem(CLE_PREFS));
+          if (v && typeof v === 'object') {
+            if (Array.isArray(v.exclus)) p.exclus = v.exclus.filter(x => typeof x === 'string').slice(0, 500);
+            if (typeof v.francais === 'boolean') p.francais = v.francais;
+            if (typeof v.resultat === 'boolean') p.resultat = v.resultat;
+            if (v.silence && HM.test(v.silence.debut) && HM.test(v.silence.fin) && v.silence.debut !== v.silence.fin) p.silence = { debut: v.silence.debut, fin: v.silence.fin };
+            if (v.ev && typeof v.ev === 'object') EVENEMENTS.forEach(([k]) => { if (typeof v.ev[k] === 'boolean') p.ev[k] = v.ev[k]; });
+          }
+        } catch (e) { /* préférences illisibles : défauts */ }
+        return p;
+      }
+      let prefs = lirePrefs();
+      const ecrirePrefs = () => { try { localStorage.setItem(CLE_PREFS, JSON.stringify(prefs)); } catch (e) { /* stockage indisponible : copie en mémoire */ } };
+      const aDesPrefs = () => { try { return localStorage.getItem(CLE_PREFS) != null; } catch (e) { return false; } };
+      const lsTab = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+      const secOuvertes = () => { try { const v = JSON.parse(localStorage.getItem(CLE_SEC)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
+
+      // ---------- Cibles : favoris -> identifiants et compétitions du modèle v1 (jamais deviné) ----------
+      const base = (k) => String(k).split('-')[0];
+      const cleJoueur = (e) => e && (e.i ? 'i:' + e.i : 'c:' + e.c + ':' + e.p);
+      function ajouterComps(set, liste, selection) {
+        for (const k of liste || []) { const b = base(k); if (SLUG_ESPN[b] && SELECTIONS.has(b) === !!selection) set.add(b); }
+      }
+      // Club : identifiant ESPN (`espn-<n>`) seulement ; compétitions = son championnat + coupes continentales de sa fiche UEFA (liée par `uefa_id` / `espn`).
+      function cibleClub(id) {
+        const e = clubIndex && clubIndex.get(String(id));
+        if (!e) return { raison: 'fiche introuvable' };
+        const espn = String(e.id).startsWith('espn-') ? String(e.id) : (e.espn && String(e.espn).startsWith('espn-') ? String(e.espn) : null);
+        if (!espn) return { raison: 'pas de correspondance ESPN prouvée (suivez la compétition entière)' };
+        const comps = new Set();
+        ajouterComps(comps, e.competitions); if (e.ligue) ajouterComps(comps, [e.ligue]);
+        const lg = e.espn ? clubIndex.get(String(e.espn)) : null;   // fiche UEFA fusionnée avec sa fiche de championnat : on y lit aussi le championnat
+        if (lg && lg !== e) { ajouterComps(comps, lg.competitions); if (lg.ligue) ajouterComps(comps, [lg.ligue]); }
+        const u = e.uefa_id ? clubIndex.get(String(e.uefa_id)) : (e.source === 'ligue' ? null : e);
+        if (u) ajouterComps(comps, u.competitions);
+        if (!comps.size) return { raison: 'compétitions de ce club inconnues' };
+        return { id: espn, comps: [...comps].sort().slice(0, LIMITES.comps), nom: e.nom || espn };
+      }
+      function cibleNation(code) {
+        const n = nationIdx && nationIdx.get(code);
+        if (!n) return { raison: 'fiche introuvable' };
+        const comps = new Set(); ajouterComps(comps, n.competitions, true);
+        if (!comps.size) return { raison: 'aucune compétition de sélections connue' };
+        return { id: code, comps: [...comps].sort().slice(0, LIMITES.comps), nom: n.nom || code };
+      }
+      function cibleJoueur(e) {
+        const id = [...(e.ids || []), e.p, e.i].find(x => /^espn-\d{1,9}$/.test(String(x)));
+        if (!id) return { raison: "pas d'identifiant ESPN (il ne peut pas être reconnu dans un match)" };
+        if (!e.c) return { raison: 'club et compétitions du joueur inconnus' };
+        const c = cibleClub(e.c);
+        if (!c.comps) return { raison: 'compétitions du joueur inconnues (' + c.raison + ')' };
+        return { id: String(id), comps: c.comps, nom: e.n || String(id) };
+      }
+
+      // Liste de TOUS les favoris avec leur état (cochés, suivables) et document de réglages v1.
+      function etatFavoris() {
+        const exclu = new Set(prefs.exclus);
+        const out = { competitions: [], equipes: [], joueurs: [] };
+        for (const k of [...new Set(lsTab('favoris-competitions'))]) {
+          const ok = typeof k === 'string' && !!SLUG_ESPN[k];
+          out.competitions.push({ cle: 'k:' + k, nom: (() => { try { return nomCompetition(k) || COMP_FULL[k] || String(k); } catch (e) { return String(k); } })(), suivable: ok, raison: ok ? '' : 'pas de relevé en direct pour cette compétition', coche: !exclu.has('k:' + k), valeur: k });
+        }
+        for (const k of [...new Set(lsTab('favoris-equipes'))]) {
+          if (typeof k !== 'string') continue;
+          const c = k.startsWith('n:') ? cibleNation(k.slice(2)) : k.startsWith('c:') ? cibleClub(k.slice(2)) : { raison: 'équipe inconnue' };
+          const e = k.startsWith('c:') ? (clubIndex && clubIndex.get(k.slice(2))) : (nationIdx && nationIdx.get(k.slice(2)));
+          out.equipes.push({ cle: k, nom: c.nom || (e && e.nom) || k, suivable: !!c.id, raison: c.raison || '', coche: !exclu.has(k), valeur: c });
+        }
+        for (const e of lsTab('favoris-joueurs')) {
+          if (!e || typeof e !== 'object') continue;
+          const k = 'j:' + cleJoueur(e), c = cibleJoueur(e);
+          out.joueurs.push({ cle: k, nom: e.n || '?', suivable: !!c.id, raison: c.raison || '', coche: !exclu.has(k), valeur: c });
+        }
+        return out;
+      }
+      function construire() {
+        const f = etatFavoris();
+        const doc = { version: 1, competitions: [], equipes: [], joueurs: [], francais_continental: !!prefs.francais,
+          evenements: { ...prefs.ev }, resultat_seulement: !!prefs.resultat };
+        if (prefs.silence) doc.silence = { debut: prefs.silence.debut, fin: prefs.silence.fin };
+        const plein = (type, lim, l) => { const n = doc[type].length; if (n >= lim) { l.suivable = false; l.raison = `limite de ${lim} atteinte`; return true; } return false; };
+        f.competitions.forEach(l => { if (l.suivable && l.coche && !plein('competitions', LIMITES.competitions, l)) doc.competitions.push(l.valeur); });
+        const vus = { equipes: new Set(), joueurs: new Set() };
+        for (const t of ['equipes', 'joueurs']) {
+          f[t].forEach(l => {
+            if (!l.suivable || !l.coche || vus[t].has(l.valeur.id)) return;
+            if (plein(t, LIMITES[t], l)) return;
+            vus[t].add(l.valeur.id); doc[t].push({ id: l.valeur.id, comps: l.valeur.comps });
+          });
+        }
+        return { doc, f };
+      }
+
+      // ---------- État et appels natifs ----------
+      let etat = { actif: false, permission: 'a_demander' }, erreur = '', occupe = false, suivies = null, ouvert = false, hydrate = false;
+      const MESSAGES = {
+        reseau: 'Serveur injoignable. Vérifiez votre connexion puis réessayez.',
+        permission_refusee: "Notifications refusées. Autorisez-les pour OmniScore dans les réglages d'Android (Applications, OmniScore, Notifications).",
+        non_authentifie: "Cet appareil n'est plus reconnu par le serveur. Réactivez les notifications.",
+        capacite_atteinte: 'Le serveur de notifications est complet pour le moment. Réessayez plus tard.',
+        firebase: 'Notifications indisponibles sur cet appareil (Google Play Services).',
+        serveur: 'Le serveur de notifications a répondu une erreur. Réessayez plus tard.',
+      };
+      const messageErreur = (e) => {
+        const c = e && e.code;
+        if (c === 'reglages_invalides' && e.message) return e.message;
+        return MESSAGES[c] || (e && e.message) || MESSAGES.serveur;
+      };
+      async function rafraichirEtat() { try { etat = await N.etat(); } catch (e) { etat = { actif: false, permission: 'a_demander' }; } majCloche(); }
+
+      let tSync = null, syncEnCours = Promise.resolve();
+      function planifierSync() {
+        clearTimeout(tSync);
+        tSync = setTimeout(synchroniser, 1200);
+        if (ouvert) rendre();
+      }
+      function synchroniser() {
+        clearTimeout(tSync);
+        if (!etat.actif) { if (ouvert) rendre(); return Promise.resolve(); }
+        syncEnCours = syncEnCours.then(async () => {
+          try {
+            if (!clubIndex) await loadClubIndex();
+            const r = await N.enregistrerReglages({ json: JSON.stringify(construire().doc) });
+            suivies = Array.isArray(r && r.competitions_suivies) ? r.competitions_suivies : suivies;
+            erreur = '';
+          } catch (e) { erreur = messageErreur(e); if (e && e.code === 'non_authentifie') await rafraichirEtat(); }
+          if (ouvert) rendre();
+        });
+        return syncEnCours;
+      }
+      async function basculerGeneral(veut) {
+        if (occupe) return;
+        occupe = true; erreur = ''; rendre();
+        try {
+          if (veut) {
+            etat = await N.activer();
+            if (!clubIndex) await loadClubIndex().catch(() => {});
+            await synchroniser();
+          } else {
+            etat = await N.desactiver(); suivies = null;
+          }
+        } catch (e) { erreur = messageErreur(e); await rafraichirEtat(); }
+        occupe = false; majCloche(); rendre();
+      }
+      // Premier affichage avec des préférences vides (appli réinstallée) : événements, silence, option « français » repris du serveur.
+      async function hydraterDepuisServeur() {
+        if (hydrate || !etat.actif) return;
+        hydrate = true;
+        try {
+          const r = await N.lireReglages();
+          if (Array.isArray(r && r.competitions_suivies)) suivies = r.competitions_suivies;
+          const s = r && r.reglages;
+          if (s && !aDesPrefs()) {
+            prefs.francais = !!s.francais_continental; prefs.resultat = !!s.resultat_seulement;
+            if (s.evenements) EVENEMENTS.forEach(([k]) => { if (typeof s.evenements[k] === 'boolean') prefs.ev[k] = s.evenements[k]; });
+            prefs.silence = s.silence && HM.test(s.silence.debut) && HM.test(s.silence.fin) ? { debut: s.silence.debut, fin: s.silence.fin } : null;
+            ecrirePrefs();
+          }
+        } catch (e) { erreur = messageErreur(e); }
+      }
+
+      // ---------- Interface ----------
+      const CLOCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg>';
+      const style = document.createElement('style'); style.id = 'ntf-css';
+      style.textContent = `
+        .ntf-cloche { flex: none; position: relative; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 1px solid var(--border); border-radius: 99px; color: var(--text-main); cursor: pointer; }
+        .ntf-cloche svg { width: 20px; height: 20px; }
+        .ntf-cloche.on::after { content: ''; position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #F5B82E; }
+        .ntf-cloche:focus-visible, .ntf-sec .comp-sec-h:focus-visible, .ntf-btn:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
+        .ntf-sec .comp-sec-c { border-top: 1px solid var(--border); }
+        .ntf-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-top: 1px solid var(--border); }
+        .ntf-sec .comp-sec-c > .ntf-row:first-child { border-top: none; }
+        .ntf-row label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; font-size: 0.9rem; overflow-wrap: anywhere; }
+        .ntf-row small { color: var(--text-muted); font-size: 0.74rem; font-weight: 500; }
+        .ntf-row input[type=checkbox]:not([role=switch]) { width: 22px; height: 22px; accent-color: #F5B82E; flex: none; }
+        .ntf-row input[role=switch] { -webkit-appearance: none; appearance: none; flex: none; width: 48px; height: 28px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-main); position: relative; cursor: pointer; transition: background 0.15s; }
+        .ntf-row input[role=switch]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text-muted); transition: transform 0.15s, background 0.15s; }
+        .ntf-row input[role=switch]:checked { background: rgba(245, 184, 46, 0.25); border-color: #F5B82E; }
+        .ntf-row input[role=switch]:checked::after { transform: translateX(20px); background: #F5B82E; }
+        .ntf-row input:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
+        .ntf-row input:disabled { opacity: 0.45; cursor: default; }
+        .ntf-row.off label { opacity: 0.5; }
+        .ntf-grp { padding: 8px 14px 2px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-top: 1px solid var(--border); }
+        .ntf-vide { padding: 10px 14px; font-size: 0.82rem; color: var(--text-muted); }
+        .ntf-heures { display: flex; gap: 10px; align-items: center; padding: 6px 14px 12px; font-size: 0.85rem; flex-wrap: wrap; }
+        .ntf-heures input { background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font: inherit; min-height: 40px; }
+        .ntf-err { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.12); font-size: 0.85rem; }
+        .ntf-etat { margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted); }
+        .ntf-btn { margin: 0 14px 12px; min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; cursor: pointer; }
+      `;
+      document.head.appendChild(style);
+
+      const bouton = document.createElement('button');
+      bouton.type = 'button'; bouton.id = 'ntf-cloche'; bouton.className = 'ntf-cloche'; bouton.innerHTML = CLOCHE;
+      bouton.setAttribute('aria-label', 'Notifications'); bouton.setAttribute('aria-haspopup', 'dialog');
+      bouton.addEventListener('click', () => ouvrir());
+      const tete = document.querySelector('#app-header .header-top');
+      if (tete) tete.appendChild(bouton);
+      function majCloche() { bouton.classList.toggle('on', !!etat.actif); bouton.setAttribute('aria-label', etat.actif ? 'Notifications (activées)' : 'Notifications'); }
+
+      const modal = document.createElement('div');
+      modal.className = 'club-backdrop'; modal.id = 'notif-modal';
+      modal.innerHTML = `<div class="club-sheet" id="notif-sheet" role="dialog" aria-modal="true" aria-labelledby="ntf-titre">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="comp-head" id="notif-head"><b id="ntf-titre">Notifications</b><button type="button" class="comp-x" id="ntf-x" aria-label="Fermer">✕</button></div>
+        <div class="club-body" id="notif-body"></div></div>`;
+      document.body.appendChild(modal);
+      SHEET_IDS.push('notif-modal');
+      modal.addEventListener('click', (e) => { if (e.target === modal) fermer(); });
+      modal.querySelector('#ntf-x').addEventListener('click', () => fermer());
+      attachSheetDrag(modal.querySelector('#notif-sheet'), modal.querySelector('#notif-body'), '.sheet-handle, .comp-head', () => fermer());
+
+      async function ouvrir() {
+        ouvert = true; prefs = lirePrefs();
+        modal.classList.add('open'); bringToFront(modal); syncBodyLock();
+        rendre();
+        await rafraichirEtat();
+        try { if (!clubIndex) await loadClubIndex(); } catch (e) { /* index indisponible : les équipes seront signalées */ }
+        await hydraterDepuisServeur();
+        if (ouvert) rendre();
+      }
+      function fermer() { ouvert = false; modal.classList.remove('open'); syncBodyLock(); }
+      window.ntfFermer = fermer;
+
+      const sw = (id, coche, titre, sous, off) => `<div class="ntf-row${off ? ' off' : ''}"><label for="${id}">${esc(titre)}${sous ? `<small>${esc(sous)}</small>` : ''}</label>`
+        + `<input type="checkbox" role="switch" id="${id}"${coche ? ' checked' : ''}${off ? ' disabled' : ''}></div>`;
+      const caseEv = (id, coche, titre, sous, off, extra) => `<div class="ntf-row${off ? ' off' : ''}"><input type="checkbox" id="${id}"${coche ? ' checked' : ''}${off ? ' disabled' : ''}${extra || ''}>`
+        + `<label for="${id}">${esc(titre)}${sous ? `<small>${esc(sous)}</small>` : ''}</label></div>`;
+      function section(cle, titre, corps, info) {
+        const ouv = secOuvertes()[cle] !== false;
+        return `<section class="comp-sec ntf-sec" data-sec="${cle}"><div class="comp-sec-head"><button type="button" class="comp-sec-h" aria-expanded="${ouv}" aria-controls="ntf-c-${cle}"><span class="chev" aria-hidden="true">›</span><span>${esc(titre)}</span></button>${info ? infoBtn(info, 'Aide : ' + titre) : ''}</div>`
+          + `<div class="comp-sec-c" id="ntf-c-${cle}"${ouv ? '' : ' hidden'}>${corps}</div></section>`;
+      }
+      const INFO_SUIVRE = "<p>Vos favoris (étoiles des pages Compétitions, Équipes et Joueurs) sont cochés par défaut ; décochez ceux que vous ne voulez pas suivre. Un nouveau favori est suivi automatiquement.</p>"
+        + "<p>Une équipe ou un joueur n'est suivi que si l'application connaît sans ambiguïté son identifiant ESPN et ses compétitions : sinon la ligne est grisée avec la raison, et vous pouvez suivre la compétition entière. Un joueur déclenche ses buts et ses cartons rouges.</p>";
+      const INFO_EV = "<p>Choisissez les événements notifiés pour tout ce que vous suivez. « Résultat seulement » ne garde que la fin du match.</p>";
+      const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement survenu pendant le silence n'est ni envoyé ni reporté.</p>";
+
+      function rendre() {
+        const corps = document.getElementById('notif-body');
+        if (!corps) return;
+        const haut = corps.scrollTop;
+        const { f } = construire();
+        const actif = !!etat.actif, perm = etat.permission;
+        const sousGen = actif ? 'Activées sur cet appareil' : perm === 'refusee' ? "Permission refusée dans Android" : 'Désactivées';
+        const ligneFav = (l) => caseEv('ntf-f-' + l.cle.replace(/[^\w-]/g, '_'), l.suivable && l.coche, l.nom, l.suivable ? '' : l.raison, !l.suivable, ` data-cle="${esc(l.cle)}"`);
+        const groupe = (titre, liste) => liste.length ? `<div class="ntf-grp">${esc(titre)}</div>${liste.map(ligneFav).join('')}` : '';
+        const nbFav = f.competitions.length + f.equipes.length + f.joueurs.length;
+        const favoris = nbFav ? groupe('Compétitions', f.competitions) + groupe('Équipes', f.equipes) + groupe('Joueurs', f.joueurs)
+          : '<div class="ntf-vide">Aucun favori pour le moment : touchez l\'étoile d\'une compétition, d\'une équipe ou d\'un joueur pour le suivre ici.</div>';
+        const evOff = !!prefs.resultat;
+        const sil = prefs.silence;
+        corps.innerHTML = (erreur ? `<p class="ntf-err" role="alert">${esc(erreur)}</p>` : '')
+          + `<section class="comp-sec ntf-sec"><div class="comp-sec-c">${sw('ntf-general', actif, 'Recevoir des notifications', sousGen, occupe)}</div></section>`
+          + (actif && suivies ? `<p class="ntf-etat">Le serveur relève ${suivies.length} compétition${suivies.length > 1 ? 's' : ''} pour vous.</p>` : '<p class="ntf-etat">Les réglages ci-dessous sont envoyés au serveur dès que les notifications sont activées.</p>')
+          + section('suivre', 'Que suivre ?', `<div class="ntf-grp" style="border-top:none">Mes favoris</div>` + favoris
+            + caseEv('ntf-fr', prefs.francais, 'Seulement les équipes françaises en compétition continentale', 'Clubs français en coupes d\'Europe, Coupe du monde des clubs et Coupe intercontinentale ; équipe de France en Coupe du monde, Euro et Ligue des nations', false), INFO_SUIVRE)
+          + section('evenements', 'Quels événements ?', sw('ntf-resultat', prefs.resultat, 'Résultat seulement', 'Une seule notification par match, à la fin')
+            + EVENEMENTS.map(([k, t]) => caseEv('ntf-ev-' + k, prefs.ev[k] && !evOff, t, '', evOff, ` data-ev="${k}"`)).join(''), INFO_EV)
+          + section('silence', 'Heures de silence', sw('ntf-silence', !!sil, 'Ne pas déranger', 'Heure de Paris') + (sil ? `<div class="ntf-heures"><label for="ntf-sd">De</label><input type="time" id="ntf-sd" value="${esc(sil.debut)}"><label for="ntf-sf">à</label><input type="time" id="ntf-sf" value="${esc(sil.fin)}"></div>` : ''), INFO_SIL);
+        corps.scrollTop = haut;
+      }
+
+      // Délégation : une seule écoute pour tout l'écran
+      const corpsEl = modal.querySelector('#notif-body');
+      corpsEl.addEventListener('click', (e) => {
+        const h = e.target.closest('.comp-sec-h');
+        if (!h) return;
+        const sec = h.closest('.ntf-sec'), c = sec.querySelector('.comp-sec-c'), ouv = h.getAttribute('aria-expanded') !== 'true';
+        h.setAttribute('aria-expanded', String(ouv)); c.hidden = !ouv;
+        try { const o = secOuvertes(); o[sec.dataset.sec] = ouv; localStorage.setItem(CLE_SEC, JSON.stringify(o)); } catch (x) { /* stockage indisponible */ }
+      });
+      corpsEl.addEventListener('change', (e) => {
+        const t = e.target, id = t.id || '';
+        if (id === 'ntf-general') { basculerGeneral(t.checked); return; }
+        if (t.dataset.cle) {
+          const s = new Set(prefs.exclus);
+          if (t.checked) s.delete(t.dataset.cle); else s.add(t.dataset.cle);
+          prefs.exclus = [...s];
+        } else if (id === 'ntf-fr') prefs.francais = t.checked;
+        else if (id === 'ntf-resultat') prefs.resultat = t.checked;
+        else if (t.dataset.ev) prefs.ev[t.dataset.ev] = t.checked;
+        else if (id === 'ntf-silence') prefs.silence = t.checked ? { debut: '23:00', fin: '07:00' } : null;
+        else if (id === 'ntf-sd' || id === 'ntf-sf') {
+          const d = document.getElementById('ntf-sd').value, f = document.getElementById('ntf-sf').value;
+          if (!HM.test(d) || !HM.test(f) || d === f) { erreur = 'Heures de silence : deux heures différentes au format HH:MM.'; rendre(); return; }
+          erreur = ''; prefs.silence = { debut: d, fin: f };
+        } else return;
+        ecrirePrefs(); planifierSync();
+      });
+
+      // Favoris modifiés ailleurs dans la page (étoiles) : abonnements mis à jour si les notifications sont actives (la copie localStorage -> natif est faite par le pont Réglages)
+      const SUIVIES = new Set(['favoris-competitions', 'favoris-equipes', 'favoris-joueurs']);
+      const proto = Object.getPrototypeOf(window.localStorage);
+      const setO = proto.setItem, remO = proto.removeItem;
+      proto.setItem = function (k, v) { const r = setO.apply(this, arguments); if (SUIVIES.has(k)) planifierSync(); return r; };
+      proto.removeItem = function (k) { const r = remO.apply(this, arguments); if (SUIVIES.has(k)) planifierSync(); return r; };
+
+      rafraichirEtat();
+    })();
+    // ===== NOTIFICATIONS APPLI : fin =====
   </script>
 </body>
 </html>

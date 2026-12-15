@@ -5,4 +5,6 @@
     <color name="colorPrimary">#0B0F17</color>
     <color name="colorPrimaryDark">#0B0F17</color>
     <color name="colorAccent">#38BDF8</color>
+    <!-- Couleur d'accent des notifications (doré du logo OmniScore) -->
+    <color name="accent_notification">#F5B82E</color>
 </resources>
