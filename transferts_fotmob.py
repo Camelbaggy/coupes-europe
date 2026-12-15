@@ -186,6 +186,42 @@ def cle_mouvement(m: Dict[str, Any]) -> Tuple[str, str, str, str]:
             str((m.get("vers") or {}).get("id") or (m.get("vers") or {}).get("nom") or ""))
 
 
+ECART_DOUBLON_J = 3
+
+
+def _compatibles(a: Any, b: Any) -> bool:
+    return a in (None, "") or b in (None, "") or a == b
+
+
+def dedoublonner(ms: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Un même mouvement publié deux fois par FotMob (page du club de départ et page du club d'arrivée, dates à 1-3 jours d'écart) :
+    même club de départ ET d'arrivée, dates à `ECART_DOUBLON_J` jours au plus, type et montant égaux ou absents d'un côté -> UN mouvement
+    (date la plus ancienne, champs connus réunis). Types ou montants contradictoires (« transfert » contre « libre ») : les deux restent,
+    rien n'est tranché."""
+    def club(c: Any) -> str:
+        c = c or {}
+        return str(c.get("id") or c.get("nom") or "")
+    out: List[Dict[str, Any]] = []
+    for m in sorted(ms, key=lambda x: x.get("date", "")):
+        fus = None
+        for o in out:
+            try:
+                ecart = abs((date.fromisoformat(m.get("date", "")[:10]) - date.fromisoformat(o.get("date", "")[:10])).days)
+            except ValueError:
+                continue
+            if ecart <= ECART_DOUBLON_J and club(m.get("de")) == club(o.get("de")) and club(m.get("vers")) == club(o.get("vers")) \
+                    and club(m.get("de")) and _compatibles(m.get("type"), o.get("type")) and _compatibles(m.get("montant"), o.get("montant")):
+                fus = o
+                break
+        if fus is None:
+            out.append(dict(m))
+        else:
+            for k, v in m.items():
+                if fus.get(k) in (None, "", {}, []) and v not in (None, "", {}, []):
+                    fus[k] = v
+    return out
+
+
 def fusionner(anciens: List[Dict[str, Any]], nouveaux: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Les mouvements lus remplacent ceux de même clé ; ceux qui ont quitté la fenêtre de la source restent (jamais supprimés)."""
     par = {cle_mouvement(m): m for m in anciens}
@@ -395,7 +431,7 @@ def reconstruire_index(sortie: str, tids: Dict[str, str], auj: date) -> Dict[str
             par_joueur.setdefault(pid, {})[cle_mouvement(m)] = sans
     shards: Dict[str, Dict[str, Any]] = {f"{i:02d}": {} for i in range(FICHES)}
     for pid, ms in par_joueur.items():
-        shards[_shard(pid)][pid] = sorted(ms.values(), key=lambda m: m["date"], reverse=True)
+        shards[_shard(pid)][pid] = sorted(dedoublonner(list(ms.values())), key=lambda m: m["date"], reverse=True)
     for k, v in shards.items():
         chemin = os.path.join(sortie, "joueurs", f"{k}.json")
         if v or os.path.exists(chemin):
@@ -504,6 +540,14 @@ def _fixture(nom: str) -> Dict[str, Any]:
 
 
 def _test() -> None:
+    a = {"date": "2026-09-01", "de": {"id": "1"}, "vers": {"id": "2"}, "type": "pret", "source": "FotMob"}
+    b = {"date": "2026-09-02", "de": {"id": "1"}, "vers": {"id": "2"}, "type": "pret", "montant": 500000, "source": "FotMob"}
+    c = {"date": "2026-09-02", "de": {"id": "1"}, "vers": {"id": "2"}, "type": "libre", "source": "FotMob"}
+    d = {"date": "2026-09-20", "de": {"id": "1"}, "vers": {"id": "2"}, "type": "pret", "source": "FotMob"}
+    r1 = dedoublonner([b, a])
+    assert len(r1) == 1 and r1[0]["date"] == "2026-09-01" and r1[0]["montant"] == 500000, r1
+    assert len(dedoublonner([a, c])) == 2          # types contradictoires : rien n'est tranché
+    assert len(dedoublonner([a, d])) == 2          # 19 jours d'écart : deux mouvements
     import tempfile
     # 1. Mouvements : prolongations ignorées, types seulement d'après la source, montant seulement s'il est donné
     pp = _fixture("equipe_9847_transferts.json")
