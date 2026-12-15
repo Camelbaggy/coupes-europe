@@ -1696,8 +1696,13 @@
     // Championnats (clubs ESPN : logo sur a.espncdn.com) : le LOGO du club remplace le drapeau du pays, tous les clubs étant du même pays.
     // Image réduite par le service d'ESPN (40 px) ; les coupes gardent le drapeau, et les compétitions internationales aussi (décision du
     // 26/11/2026 : drapeaux partout, y compris pour les clubs de la CdM des clubs / Coupe intercontinentale, reconnus par `fifa_id`).
-    const logoEspn = (t) => t && !t.fifa_id && !t.intl && typeof t.logo === 'string' && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\//.test(t.logo) && !(t.flag && /\/teamlogos\/countries\//.test(t.logo))
-      ? `https://a.espncdn.com/combiner/i?img=${encodeURIComponent(t.logo.replace('https://a.espncdn.com', ''))}&w=40&h=40` : '';
+    // Logos FotMob (championnats / coupes lus sur FotMob : fl3, egy, cze, pol, sui, cyp, cdf…) : `images.fotmob.com/image_resources/logo/teamlogo/<id>_small.png`, servi tel quel (déjà petit).
+    const LOGO_FOTMOB = /^https:\/\/images\.fotmob\.com\/image_resources\/logo\/teamlogo\/\d+(?:_small|_xsmall)?\.png$/;
+    const logoEspn = (t) => t && !t.fifa_id && !t.intl && typeof t.logo === 'string'
+      ? (/^https:\/\/a\.espncdn\.com\/i\/teamlogos\//.test(t.logo) && !(t.flag && /\/teamlogos\/countries\//.test(t.logo))
+        ? `https://a.espncdn.com/combiner/i?img=${encodeURIComponent(t.logo.replace('https://a.espncdn.com', ''))}&w=40&h=40`
+        : LOGO_FOTMOB.test(t.logo) ? t.logo : '')
+      : '';
     // Drapeaux D'ÉPOQUE des pays disparus (historique des sélections : champ `drapeau` = « h-<code> », ex. « h-urs ») : fichiers Wikimedia Commons du
     // domaine public (aucun crédit requis), chargés par Special:FilePath. COPIE de `histoire_internationale.DRAPEAUX_HISTORIQUES` (parité contrôlée par
     // `python histoire_internationale.py --test`). Échec de chargement : image masquée (`img.flag.noimg`), jamais d'image cassée.
