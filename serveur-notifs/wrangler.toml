@@ -1,0 +1,26 @@
+# Serveur de notifications de l'application Android (docs/application_android.md, étape 3).
+# Le Worker est déployé par .github/workflows/serveur_notifs.yml. L'identifiant de la base D1 n'est pas connu d'avance : le workflow crée la base
+# `football-notifs` si elle n'existe pas (scripts/preparer_d1.mjs), puis remplace `database_id` ci-dessous dans la COPIE du runner (jamais commité).
+name = "football-notifs"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "football-notifs"
+database_id = "00000000-0000-0000-0000-000000000000"   # remplacé par le workflow au déploiement
+migrations_dir = "migrations"
+
+[vars]
+ORIGINE_AUTORISEE = "https://camelbaggy.github.io"
+LIEN_PAGE = "https://camelbaggy.github.io/coupes-europe/"
+DONNEES_URL = "https://camelbaggy.github.io/donnees-football/"
+# site.web.api.espn.com : même hôte que la page (site.api.espn.com répond « Access Denied » à certains clients, constaté le 26/11/2026).
+ESPN_BASE = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
+FCM_PROJECT_ID = "fr-camelbaggy-football"
+APPAREILS_MAX = "2000"
+# Secret (jamais ici) : FIREBASE_COMPTE_SERVICE = JSON du compte de service Firebase (`wrangler secret put`, fait par le workflow).

@@ -1,0 +1,15 @@
+{
+  "name": "football-notifs",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serveur de notifications de l'application Android Football (Cloudflare Workers + D1 + FCM)",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "essai-deploiement": "wrangler deploy --dry-run --outdir /tmp/football-notifs-dist"
+  },
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
+}

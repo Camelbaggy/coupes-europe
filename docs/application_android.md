@@ -2,7 +2,7 @@
 
 Demande du propriétaire (15/12/2026) : transformer le dashboard en application Android. Décisions : (1) enveloppe **Capacitor** + code natif **Kotlin**
 pour les ajouts ; (2) plus tard, serveur **Cloudflare Workers** + **Firebase Cloud Messaging** pour les notifications, connexion Google par **Firebase Auth** ;
-(3) diffusion par **APK signé publié dans les Releases GitHub** (pas de Play Store). Quatre étapes ; seule la première est livrée.
+(3) diffusion par **APK signé publié dans les Releases GitHub** (pas de Play Store). Quatre étapes ; la première et le serveur de l'étape 3 (3a) sont livrés.
 
 ## Architecture d'ensemble
 
@@ -159,16 +159,86 @@ scoreboard ESPN, compétitions à interroger, suivi rapproché) et `python agend
 réel des widgets (disposition, tailles, coupures de texte, logos), le sélecteur de widgets et l'écran de configuration, l'exécution réelle de WorkManager (cadence de 5 min, Doze), l'ouverture de la page par toucher d'une
 ligne (cold start et `onNewIntent`), la lecture du scoreboard ESPN depuis un téléphone. À essayer sur appareil : poser les deux widgets avec et sans favoris, en mode avion, pendant un match.
 
-### Étape 3 : serveur de notifications (à faire)
+### Étape 3 : serveur de notifications (3a LIVRÉE : serveur ; 3b : réglages et réception dans l'appli, à faire)
 
-- **Cloudflare Workers**, déclencheur planifié (cron) **chaque minute**, base **D1** (abonnements : jeton FCM, réglages, filtres, dernier état connu par match).
-- Le Worker ne sonde que les compétitions qui ont **un match du jour ET au moins un abonné concerné** ; sinon il sort sans requête. **Limite de 50 sous-requêtes par exécution** sur
-  l'offre gratuite : budget compté dans le code (un scoreboard par compétition active, un `summary` seulement pour les matchs suivis qui ont changé), priorité aux matchs
-  de clubs favoris, reste reporté à la minute suivante ; D1 comptée comme sous-requêtes aussi.
-- Envoi par **FCM HTTP v1** (jeton OAuth du compte de service, mis en cache) ; messages de notification pour les événements, messages de données pour les widgets.
-- **Réglages de notification** (par abonné) : coup d'envoi, chaque but, mi-temps, résultat final, carton rouge, compositions ; **filtres** : équipes, joueurs, compétitions ;
-  option « **seulement les équipes françaises en compétition continentale** » (clubs `countryCode == "FRA"` en LDC / LE / LC, comme `direct_clubs.py`).
-- Cohabite avec les alertes ntfy actuelles (`direct_clubs.py`, notification commune du jour) sans les remplacer tant que l'appli n'est pas adoptée.
+Dossier `serveur-notifs/` : Worker **Cloudflare** (JavaScript, modules ES, aucune dépendance d'exécution ; `wrangler` 4.169.1 épinglé, `package-lock.json` commité) + base **D1** + **FCM HTTP v1**
+(projet Firebase `fr-camelbaggy-football`, appli `fr.camelbaggy.football`). Déployé par `.github/workflows/serveur_notifs.yml`. Cohabite avec les alertes ntfy (`direct_clubs.py`, notification commune) sans les remplacer.
+
+**Fichiers** : `wrangler.toml` (nom `football-notifs`, cron `* * * * *`, liaison D1 `DB`, variables non secrètes), `migrations/0001_initial.sql` (schéma), `src/index.js` (fetch + scheduled),
+`src/api.js` (routes), `src/reglages.js` (modèle et validation), `src/cron.js` (orchestration et budget), `src/suivi.js` (changements, anti-doublon, cadence), `src/decision.js` (qui est notifié),
+`src/messages.js` (textes), `src/espn.js` (lecture des réponses), `src/reference.js` (références publiées), `src/fcm.js` (OAuth + envoi), `src/stockage.js` (D1), `src/slugs.js` (`SLUG_ESPN`, miroir de la table d'`index.html` : un test les compare),
+`scripts/preparer_d1.mjs` (création idempotente de la base), `test/` (53 tests `node:test`, sans réseau, fixtures ESPN réelles allégées, vraies migrations exécutées sur `node:sqlite`).
+
+**API HTTPS** (JSON ; CORS limité à `https://camelbaggy.github.io` ; une autre origine reçoit 403 ; l'appli native, sans en-tête `Origin`, passe) :
+
+| Route | Rôle |
+|---|---|
+| `GET /sante` | état, `fcm_configure`, résumé de la dernière exécution du cron (sans authentification) |
+| `POST /appareil` `{jeton_fcm, version_appli?}` | enregistre un appareil -> `201 {appareil_id, secret, cree}` ; avec `Authorization` : change le jeton FCM (200, sans secret) ; même jeton sans secret (données de l'appli effacées) : NOUVEAU secret, réglages conservés |
+| `GET /reglages` | réglages de l'appareil (défaut si jamais enregistrés : `enregistre: false`) + `competitions_suivies` |
+| `PUT /reglages` | remplace les réglages (validation stricte, 422 + liste d'erreurs, 413 au-delà de 16 Ko) ; recalcule les compétitions à relever |
+| `DELETE /appareil` | supprime l'appareil, ses réglages, abonnements et envois |
+
+Authentification des routes protégées : `Authorization: Appareil <appareil_id>.<secret>` (secret de 32 octets aléatoires, renvoyé UNE fois ; D1 ne garde que son SHA-256, comparaison en temps constant). L'étape 4 ajoutera
+`Bearer <jeton Firebase Auth>` (colonne `compte_uid` déjà prévue) sans changer les routes. Nombre d'appareils borné (`APPAREILS_MAX`, 2 000) pour rester dans les quotas D1. Aucune clé dans le code.
+
+**Modèle de réglages, version 1** (`src/reglages.js`, un champ inconnu ou mal typé refuse tout le document) :
+
+```json
+{ "version": 1,
+  "competitions": ["ucl", "fl1"],
+  "equipes": ["espn-166", { "id": "50124", "comps": ["liga", "ucl"] }, "FRA"],
+  "joueurs": [{ "id": "espn-231828", "comps": ["liga"] }],
+  "francais_continental": false,
+  "evenements": { "coup_envoi": false, "but": true, "mi_temps": false, "fin": true, "carton_rouge": false, "compositions": false, "rappel": false },
+  "resultat_seulement": false,
+  "silence": { "debut": "23:00", "fin": "07:00" } }
+```
+
+- `competitions` : clés de la page (`SLUG_ESPN`) ; tous les matchs de la compétition. `equipes` : ids de fiche de la page ; `comps` = compétitions où relever l'équipe (le serveur ne sait pas déduire les compétitions d'une équipe : l'appli envoie
+  celles de sa fiche ; sans `comps` : seulement `ucl`, `uel`, `uecl`). `joueurs` : mêmes règles ; un joueur suivi déclenche ses BUTS (jamais contre son camp) et ses CARTONS ROUGES. Limites : 60 compétitions, 100 équipes, 200 joueurs.
+- `francais_continental` : AJOUTE aux cibles les clubs français en `ucl`, `uel`, `uecl`, `cdmc`, `ci` (ids ESPN des clubs `francais: true` de `championnats/clubs/index.json`) et l'équipe de France (code ESPN `FRA`) en `cdm`, `euro`, `ldn`.
+- `evenements` : `coup_envoi`, `but` (chaque but, avec buteur, minute, penalty / contre son camp), `mi_temps`, `fin` (résultat final, tirs au but compris), `carton_rouge`, `compositions` (quand ESPN les publie), `rappel` (15 min avant). `resultat_seulement` = la fin seule, prime sur `evenements`.
+- `silence` : heures de Paris, peut passer minuit ; un événement tombé pendant le silence n'est NI envoyé NI reporté.
+- Valeurs par défaut : `but` et `fin` cochés, le reste décoché ; un appareil sans cible ne reçoit rien et n'ajoute aucun relevé.
+
+**Rapprochement des équipes (par identifiant, jamais par nom)** : `espn-<n>` = id ESPN de l'équipe, direct ; id UEFA numérique = correspondance PROUVÉE publiée (`championnats/clubs/correspondances.json` et `internationales/fiches/clubs/correspondances.json` de donnees-football,
+relues toutes les 6 h : mesuré le 15/12/2026, 73 clubs UEFA reliés à leur id ESPN) ; code de sélection (`FRA`…) = code ESPN de l'équipe, seulement dans une compétition de sélections ; `fm-<n>` (FotMob) : AUCUNE correspondance publiée, donc jamais reconnu.
+Un club de coupe d'Europe sans id ESPN prouvé (championnat non couvert) n'est pas reconnu : pas de notification plutôt qu'un rapprochement douteux (la compétition entière reste suivable par `competitions`). Joueurs : seuls les ids `espn-<id>` correspondent
+(id ESPN du joueur dans les détails du match) ; un id UEFA ou `fm-` de joueur n'est pas rapproché.
+
+**Cron chaque minute** (`src/cron.js`) :
+1. Une requête D1 donne les abonnés par compétition ; sans abonné ni envoi en attente, fin immédiate. Sans secret `FIREBASE_COMPTE_SERVICE` : rien n'est relevé ni marqué (le serveur ne perd aucun événement, il attend le secret).
+2. Seules les compétitions avec abonné ET dont le relevé est DÛ sont lues (`competitions_etat.prochain_releve`) : chaque minute pendant un match (ou dès son coup d'envoi), toutes les 5 min dans les 90 min avant un coup d'envoi (compositions), au plus tard 14 min avant (rappel),
+   toutes les 30 min sinon (60 min sans match aujourd'hui). Tableau ESPN `.../<slug>/scoreboard?dates=AAAAMMJJ` (jour de Paris ; la veille aussi avant 6 h s'il reste un match non terminé de la veille en base). Hôte `site.web.api.espn.com` (celui de la page).
+3. **Les buts, cartons rouges, buteurs et minutes viennent des `details` du tableau** (vérifié le 15/12/2026 : buteur, minute, penalty ; but contre son camp : côté déduit du score du tableau quand il est sans ambiguïté, sinon titre sans score après le but) : aucun `summary?event=`
+   (~500 Ko) n'est nécessaire pour un but. Le résumé ne sert qu'aux compositions (au plus un par exécution, relu toutes les 5 min par match tant qu'elles ne sont pas publiées). Un but dont le détail n'est pas publié est annoncé sans buteur après 90 s, et le détail arrivé ensuite n'est pas renvoyé.
+4. Comparaison avec `matchs_suivis` : clés d'événements déjà décidés (rappel, coup d'envoi, mi-temps, fin, chaque but, chaque rouge). **Anti-doublon** : (a) la clé est écrite dans la même transaction que la file d'envoi ; (b) `UNIQUE(appareil_id, cle)` sur `envois` ; (c) un match vu pour la première fois
+   en cours ou terminé est enregistré SANS notification ; (d) un match terminé depuis plus de 4 h découvert après une panne est traité en silence ; (e) un relevé identique n'écrit rien (économie des écritures D1).
+5. Décision par appareil (`src/decision.js`), puis insertion dans `envois` (file persistante). Envoi par FCM HTTP v1 : jeton OAuth obtenu en signant un JWT RS256 (WebCrypto) avec la clé du compte de service, mis en cache ~50 min (mémoire de l'isolat + D1) ;
+   message `notification` + `data` (`type`, `comp`, `match_id`, `lien` = `https://camelbaggy.github.io/coupes-europe/?c=<comp>`, équipes, score), canal Android `evenements_match` (À CRÉER par l'appli, étape 3b), priorité haute. Jeton FCM invalide (404 UNREGISTERED, 400 sur le jeton) : appareil supprimé ;
+   429 / 5xx : réessayé à la minute suivante, 3 essais, une notification de plus de 10 min est abandonnée.
+
+**Limites de l'offre gratuite et respect** :
+
+| Limite | Valeur | Dans le code |
+|---|---|---|
+| Sous-requêtes EXTERNES (`fetch`) par exécution | 50 | `Budget` : 45 (marge de 5), compté avant chaque lecture / envoi ; part réservée aux envois en attente (jusqu'à 16) ; relevés en direct d'abord, puis les plus en retard ; ce qui n'est pas fait reprend à la minute suivante (relevé dû, envoi en attente) |
+| Appels D1 par exécution | ~1 000 (services internes) | quelques requêtes + un `batch` par compétition (compteur `Budget.d1`) |
+| Temps CPU par exécution | 10 ms | analyser 100 Ko de JSON ~ 0,4 ms (mesuré) : budget de 1 Mo lu par exécution (~10 tableaux), résumé (500 Ko) au plus un ; ESPN n'est lu que pour les compétitions dues |
+| Écritures D1 par jour | 100 000 | une ligne n'est réécrite que si elle change ; ~1 écriture par minute pour `derniere_execution` ; purge horaire |
+| Requêtes Worker par jour | 100 000 | cron 1 440 + API |
+
+Si le CPU gratuit s'avérait insuffisant (nombreux tableaux en direct simultanés), le forfait payant de Workers (5 $/mois) lève la limite sans changer le code (`Budget` à ajuster).
+
+**Secrets et déploiement** (secrets du dépôt) : `CLOUDFLARE_API_TOKEN` (permissions Workers Scripts : Edit et D1 : Edit), `CLOUDFLARE_ACCOUNT_ID`, `FIREBASE_COMPTE_SERVICE` (JSON du compte de service Firebase ; devient le secret du Worker du même nom).
+Le workflow (dispatch + push sur `main` touchant `serveur-notifs/**`) : `npm ci`, tests, `wrangler deploy --dry-run`, puis sur `main` seulement et avec les secrets Cloudflare : base D1 créée au premier passage (`scripts/preparer_d1.mjs`, identifiant écrit dans la copie
+du runner de `wrangler.toml`), `wrangler d1 migrations apply DB --remote`, `wrangler deploy` (l'URL `https://football-notifs.<sous-domaine>.workers.dev` est affichée dans le journal et le résumé du run), puis `wrangler secret put FIREBASE_COMPTE_SERVICE` s'il existe
+(sinon avertissement : le serveur tourne mais n'envoie rien). Le compte Cloudflare doit avoir un sous-domaine `workers.dev` (créé une fois dans le tableau de bord, Workers et Pages). Premier lancement : `gh workflow run serveur_notifs.yml --ref main`.
+Essais locaux : `cd serveur-notifs && npm ci && npm test` ; `npx wrangler dev --local --test-scheduled` avec un `.dev.vars` (ignoré par git) pour exécuter l'API et le cron sur une D1 locale.
+
+**Reste pour 3b** (appli) : demander la permission de notification (Android 13+), créer le canal `evenements_match`, obtenir le jeton FCM, appeler `POST /appareil` puis garder `appareil_id` / `secret` hors de localStorage (stockage natif), écran de réglages
+(modèle ci-dessus ; `comps` des équipes tirés de la fiche), ouverture du `lien` reçu. Le serveur est prévu pour ces appels et ne demande aucun changement.
 
 ### Étape 4 : connexion et synchronisation (à faire)
 

@@ -785,6 +785,10 @@ APK signé publié en Release GitHub par `.github/workflows/android.yml` (secret
 chaque équipe, ~170 Ko / 27 Ko gzip, workflow `agenda_widgets.yml` lancé par `veille_ligues.passage_agenda` : 20 min autour des matchs, 3 h sinon) + le scoreboard ESPN pour le direct (WorkManager 30 min, 5 min tant qu'un
 match favori est en cours) ; tests : `python agenda_widgets.py --test`, `cd android-app/android && ./gradlew assembleDebug testDebugUnitTest` (fixtures : `python tools/fixtures_agenda.py`). Étapes 3 et 4 (serveur
 Cloudflare Workers + FCM, Firebase Auth) à faire. Architecture, installation et secrets : `docs/application_android.md`.
+**Étape 3a (serveur de notifications, `serveur-notifs/`)** : Worker Cloudflare (cron chaque minute) + D1 + FCM HTTP v1 ; API `POST /appareil`, `GET` / `PUT /reglages`, `DELETE /appareil`, `GET /sante` ; relève ESPN seulement les compétitions
+ayant un abonné et un relevé dû (buts, rouges et buteurs lus dans les `details` du tableau ESPN), budget de 50 sous-requêtes compté, anti-doublon strict, équipes rapprochées par identifiant prouvé seulement (jamais par nom) ; `SLUG_ESPN` y est recopié (`src/slugs.js`, miroir testé).
+Déploiement : `.github/workflows/serveur_notifs.yml` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `FIREBASE_COMPTE_SERVICE`). Tests : `cd serveur-notifs && npm ci && npm test` (sans réseau), `npx wrangler deploy --dry-run`, `python tools/verifier_workflows.py`.
+Modèle de réglages, rapprochement, limites gratuites : `docs/application_android.md` § Étape 3.
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
