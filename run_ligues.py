@@ -44,6 +44,17 @@ def _mid(m: Dict[str, Any]) -> str:
 
 
 def matchs_saison(lg: str, annee: int) -> Optional[List[Dict[str, Any]]]:
+    if lg in _SAISONS and _SAISONS_ANNEE.get(lg) == annee and _SAISONS[lg] and lg not in _CLUBS:
+        # calendrier déjà lu par `journees_saison` (FotMob) sans le classement actuel : seuls les clubs manquent (15/12/2026 : KeyError sinon)
+        rows, poules, _ = ligues.classement_complet(lg)
+        clubs0: Dict[str, Dict[str, Any]] = {}
+        for r in list(rows or []) + [x for p in (poules or []) for x in (p.get("rows") or [])]:
+            cid = str(r.get("team_id") or "").split("-", 1)[-1]
+            if cid and cid not in clubs0:
+                clubs0[cid] = r
+        _CLUBS[lg] = clubs0
+        if not clubs0:
+            _SAISONS[lg] = None
     if lg not in _SAISONS or _SAISONS_ANNEE.get(lg) != annee:
         rows, poules, _ = ligues.classement_complet(lg)
         clubs: Dict[str, Dict[str, Any]] = {}
@@ -179,7 +190,7 @@ def ecrire_si_change(chemin: str, obj: Any) -> bool:
 # Championnats sans source de journées (pas de page Wikipédia exploitable, décision du propriétaire du 26/11/2026) : numéro
 # déduit du calendrier ESPN (journees_ordre.py ; mesuré : 0 erreur sur 850 matchs joués, 2 sur 1 634 à venir, matchs reportés)
 JOURNEES_DEDUITES = {
-    "por", "ned", "bel", "gre",
+    "por", "ned", "bel", "gre", "den",
     "eng2", "bl2", "sb", "ll2",
     "bra", "arg", "col", "ecu", "uru",
     "mex", "mls", "crc", "hon", "gua",

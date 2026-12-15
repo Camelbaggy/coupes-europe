@@ -87,6 +87,31 @@ LIGUES: Dict[str, Dict[str, Any]] = {
     "nor": {"slug": "nor.1", "nom": "Eliteserien", "debut": 1963, "annee_civile": True,
             "fr": "Championnat de Norvège de football {a}",
             "local": ("no", "Tippeligaen {a}"), "v3": 1987},
+    # 15/12/2026 : 5 premières divisions secondaires. `debut` et `v3` mesurés sur pages réelles le 15/12/2026 (statut `ok` du contrôle
+    # J = V+N+D, points, buts marqués = encaissés) ; une saison illisible reste « à reprendre », jamais devinée.
+    # Danemark : FR illisible en 1995 (source), page EN « Danish Superliga » lisible dès 1995-96 (3 points) ; 1991-1994 = tableaux à 10 clubs en poules, écartés.
+    "den": {"slug": "den.1", "nom": "Superliga", "debut": 1995, "autoriser_poules": True,
+            "fr": "Championnat du Danemark de football {a}-{b}",
+            "local": ("en", "{a}–{b2} Danish Superliga"), "v3": 1995},
+    # Tchéquie : FR lisible dès 1993-94 (2 points), 1994-95 illisible côté FR (EN lisible à 3 points) ; la victoire à 3 points est constatée dès 1994-95
+    "cze": {"slug": None, "fm_id": 122, "nom": "Chance Liga", "debut": 1993, "autoriser_poules": True,
+            "fr": "Championnat de Tchéquie de football {a}-{b}",
+            "local": ("en", "{a}–{b2} Czech First League"), "v3": 1994},
+    # Pologne : titre FR {a}-{b} existant dès 1995-96 (tableau illisible avant 2008, souvent sans tableau) ; page EN « Ekstraklasa » lisible et à 3 points
+    # dès 1995-96 (1993-94 : écarts de points dans les deux hypothèses, donc écartée)
+    "pol": {"slug": None, "fm_id": 196, "nom": "Ekstraklasa", "debut": 1995,
+            "fr": "Championnat de Pologne de football {a}-{b}",
+            "local": ("en", "{a}–{b2} Ekstraklasa"), "v3": 1995},
+    # Suisse : pages FR 1980-2004 sans tableau lisible (2005+ lisibles), page EN « Swiss Super League » lisible dès 2003-04 (avant : « Nationalliga A »,
+    # titre non géré) ; `v3` = début de la plage lue (3 points constatés sur toute la plage)
+    "sui": {"slug": None, "fm_id": 69, "nom": "Super League", "debut": 2003, "autoriser_poules": True,
+            "fr": "Championnat de Suisse de football {a}-{b}",
+            "local": ("en", "{a}–{b2} Swiss Super League"), "v3": 2003},
+    # Chypre : FR lisible depuis 1934-35 (8 clubs) ; 2 points jusqu'en 1988-89, 3 points constatés dès 1991-92 (1989-90 illisible, 1990-91 en écart) ;
+    # 1940-41 sans tableau, 1941-42 à 1943-44 sans page FR : ces saisons restent « à reprendre »
+    "cyp": {"slug": None, "fm_id": 136, "nom": "First Division", "debut": 1934, "autoriser_poules": True,
+            "fr": "Championnat de Chypre de football {a}-{b}",
+            "local": ("en", "{a}–{b2} Cypriot First Division"), "v3": 1991},
     # 4 D2 UEFA
     "eng2": {"slug": "eng.2", "nom": "Championship", "debut": 1892,
              "fr": "Championnat d'Angleterre de football de deuxième division {a}-{b}",
@@ -260,6 +285,7 @@ SAISONS_ABSENTES = {
     "aut": set(),
     "gre": set(),
     "nor": set(),
+    "den": set(), "cze": set(), "pol": set(), "sui": set(), "cyp": set(),
     "eng2": set(range(1915, 1919)) | set(range(1939, 1946)),
     "bl2": set(),
     "sb": {1943, 1944},
@@ -1516,8 +1542,8 @@ def _test() -> None:
     assert derniere_saison_terminee(dt.date(2026, 12, 13), "jpn") == 2025
     assert derniere_saison_terminee(dt.date(2027, 7, 1), "jpn") == 2026
 
-    # Toutes les 39 ligues présentes dans LIGUES et SAISONS_ABSENTES
-    toutes_39 = (
+    # Toutes les 44 ligues présentes dans LIGUES et SAISONS_ABSENTES
+    toutes_ligues = (
         "fl1", "pl", "liga", "sa", "bl", "fl2",
         "por", "ned", "bel", "tur", "aut", "gre", "nor",
         "eng2", "bl2", "sb", "ll2",
@@ -1526,9 +1552,10 @@ def _test() -> None:
         "egy", "mar", "alg", "rsa", "tun",
         "ksa", "jpn", "kor", "uae", "qat",
         "ofcpl", "nzl",
+        "den", "cze", "pol", "sui", "cyp",
     )
-    assert len(LIGUES) == 39 and len(SAISONS_ABSENTES) == 39
-    for lg in toutes_39:
+    assert len(LIGUES) == 44 and len(SAISONS_ABSENTES) == 44
+    for lg in toutes_ligues:
         assert lg in LIGUES and lg in SAISONS_ABSENTES, lg
         assert titres_fr(lg, 2024), lg
     assert sections_mode_pour("eng2", 1990) == "d2" and sections_mode_pour("eng2", 1992) == "toutes"

@@ -75,6 +75,7 @@ COMPETITIONS: Dict[str, Dict[str, Dict[str, Any]]] = {
         "bel": {"fm": [40], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "tur": {"fm": [71], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "aut": {"fm": [38], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
+        "den": {"fm": [46], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "gre": {"fm": [135], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "nor": {"fm": [59], "besoins": {"notes", "momentum", "mi_temps", "xg"}},
         "por": {"fm": [61], "besoins": {"xg"}},

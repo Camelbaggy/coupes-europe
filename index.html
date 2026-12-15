@@ -30,6 +30,7 @@
       --accent-fl2: #fb7185;
       --accent-por: #4ade80; --accent-ned: #fb923c; --accent-bel: #fde047; --accent-tur: #f87171;
       --accent-aut: #fca5a5; --accent-gre: #60a5fa; --accent-nor: #93c5fd;
+      --accent-den: #f472b6; --accent-cze: #a78bfa; --accent-pol: #2dd4bf; --accent-sui: #cbd5e1; --accent-cyp: #bef264;
       /* Coupes nationales et 2es divisions Big 4 */
       --accent-cdf: #60a5fa; --accent-tdc: #fcd34d;
       --accent-eng2: #38bdf8; --accent-bl2: #84cc16; --accent-sb: #06b6d4; --accent-ll2: #fb7185;
@@ -1783,6 +1784,7 @@
       eng2: 'Championship', bl2: '2. Bundesliga', sb: 'Serie B', ll2: 'LaLiga 2',
       por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League (Belgique)', tur: 'Süper Lig', aut: 'Bundesliga (Autriche)',
       gre: 'Super League (Grèce)', nor: 'Eliteserien',
+      den: 'Superliga (Danemark)', cze: 'Chance Liga', pol: 'Ekstraklasa', sui: 'Super League (Suisse)', cyp: 'First Division (Chypre)',
       cdf: 'Coupe de France', tdc: 'Trophée des champions', fac: 'FA Cup', dfb: 'DFB-Pokal', cit: 'Coppa Italia', cdr: 'Copa del Rey',
       bra: 'Brasileirão', arg: 'Liga Profesional (Argentine)', col: 'Categoría Primera A', ecu: 'LigaPro (Équateur)', uru: 'Primera División (Uruguay)',
       mex: 'Liga MX', mls: 'MLS', crc: 'Primera División (Costa Rica)', hon: 'Liga Nacional (Honduras)', gua: 'Liga Nacional (Guatemala)',
@@ -1821,7 +1823,7 @@
     const NIVEAU_INFO = '<p>Niveau de chaque club cette saison (L1, L2, L3, N1 à N3, R1…), d\'après Wikipédia (CC BY-SA) ; 1re / 2e division d\'après ESPN.</p>';
     const LIGUE_CHAMP = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];
     const LIGUE_MAJEURS = [...LIGUE_CHAMP, ...NAT_MAJEURS];
-    const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor',
+    const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor', 'den', 'cze', 'pol', 'sui', 'cyp',
       'eng2', 'bl2', 'sb', 'll2', ...NAT_AUTRES,
       'bra', 'arg', 'col', 'ecu', 'uru', 'mex', 'mls', 'crc', 'hon', 'gua',
       'egy', 'mar', 'alg', 'rsa', 'tun', 'ksa', 'jpn', 'kor', 'uae', 'qat', 'ofcpl', 'nzl'];
@@ -1831,6 +1833,7 @@
       bl: ['de', 'Allemagne'], eng2: ['gb-eng', 'Angleterre'], bl2: ['de', 'Allemagne'], sb: ['it', 'Italie'], ll2: ['es', 'Espagne'],
       por: ['pt', 'Portugal'], ned: ['nl', 'Pays-Bas'], bel: ['be', 'Belgique'], tur: ['tr', 'Turquie'],
       aut: ['at', 'Autriche'], gre: ['gr', 'Grèce'], nor: ['no', 'Norvège'],
+      den: ['dk', 'Danemark'], cze: ['cz', 'Tchéquie'], pol: ['pl', 'Pologne'], sui: ['ch', 'Suisse'], cyp: ['cy', 'Chypre'],
       cdf: ['fr', 'France'], tdc: ['fr', 'France'], fac: ['gb-eng', 'Angleterre'], dfb: ['de', 'Allemagne'], cit: ['it', 'Italie'], cdr: ['es', 'Espagne'],
       bra: ['br', 'Brésil'], arg: ['ar', 'Argentine'], col: ['co', 'Colombie'], ecu: ['ec', 'Équateur'], uru: ['uy', 'Uruguay'],
       mex: ['mx', 'Mexique'], mls: ['us', 'États-Unis / Canada'], crc: ['cr', 'Costa Rica'], hon: ['hn', 'Honduras'], gua: ['gt', 'Guatemala'],
@@ -1839,6 +1842,7 @@
       nzl: ['nz', 'Nouvelle-Zélande'] };
     const NOM_LIGUE = { eng2: 'Championship', bl2: '2. Bundesliga', sb: 'Serie B', ll2: 'LaLiga 2',
       por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League', tur: 'Süper Lig', aut: 'Bundesliga', gre: 'Super League', nor: 'Eliteserien',
+      den: 'Superliga', cze: 'Chance Liga', pol: 'Ekstraklasa', sui: 'Super League', cyp: 'First Division',
       fac: 'FA Cup', dfb: 'DFB-Pokal', cit: 'Coppa Italia', cdr: 'Copa del Rey',
       bra: 'Brasileirão', arg: 'Liga Profesional', col: 'Categoría Primera A', ecu: 'LigaPro', uru: 'Primera División',
       mex: 'Liga MX', mls: 'MLS', crc: 'Primera División', hon: 'Liga Nacional', gua: 'Liga Nacional',
@@ -1959,7 +1963,7 @@
     // « à venir » (groupe À venir, le plus proche d'abord). Un match commencé depuis plus de 150 min n'est plus montré (la collecte
     // l'a, ou l'aura bientôt, dans les résultats). Championnat : la journée vient de Wikipédia ; sans journée : par semaine.
     const PROG_APRES_MIN = 150;
-    const JOURNEES_DEDUITES = new Set(['por', 'ned', 'bel', 'gre']);   // = run_ligues.JOURNEES_DEDUITES (journées déduites du calendrier)
+    const JOURNEES_DEDUITES = new Set(['por', 'ned', 'bel', 'gre', 'den']);   // = run_ligues.JOURNEES_DEDUITES (journées déduites du calendrier)
     function progVisibles(ms) {
       const lim = Date.now() - PROG_APRES_MIN * 60000;
       return (ms || []).filter(x => x.statut === 'Reporté' || !x.debut || new Date(x.debut).getTime() > lim);
@@ -2437,11 +2441,11 @@
     }
     // Ordre des championnats : coefficient UEFA des pays (clubs/coefficients_pays.json, écrit par clubs.py d'après comp.uefa.com). Repli si le
     // fichier est absent ou incomplet : classement UEFA des associations RELEVÉ LE 11/12/2026 (source UEFA, comp.uefa.com/v2/coefficients, saison 2027).
-    const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR' };
+    const PAYS_UEFA = { fl1: 'FRA', pl: 'ENG', liga: 'ESP', sa: 'ITA', bl: 'GER', por: 'POR', ned: 'NED', bel: 'BEL', tur: 'TUR', aut: 'AUT', gre: 'GRE', nor: 'NOR', den: 'DEN', cze: 'CZE', pol: 'POL', sui: 'SUI', cyp: 'CYP' };
     const PAYS_BIG4_D2 = { eng2: 'ENG', sb: 'ITA', ll2: 'ESP', bl2: 'GER' };
     const PAYS_BIG4_COUPES = { fac: 'ENG', cit: 'ITA', cdr: 'ESP', dfb: 'GER' };
     const CHAMP_MONDE_ORDRE = ['bra', 'arg', 'col', 'ecu', 'uru', 'mex', 'mls', 'crc', 'hon', 'gua', 'egy', 'mar', 'alg', 'rsa', 'tun', 'ksa', 'jpn', 'kor', 'uae', 'qat', 'ofcpl', 'nzl'];
-    const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, NOR: 14, AUT: 17 };
+    const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, CZE: 11, POL: 12, DEN: 13, NOR: 14, CYP: 15, SUI: 16, AUT: 17 };
     const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : après les grands championnats européens
     const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc', 'ofccl'];
     const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
@@ -2542,7 +2546,8 @@
       sb: 'serie b d2 italie italy', ll2: 'laliga 2 segunda division d2 espagne spain',
       fac: 'fa cup coupe d angleterre england', dfb: 'dfb pokal coupe d allemagne germany',
       cit: 'coppa italia coupe d italie italy', cdr: 'copa del rey coupe d espagne spain coupe du roi',
-      ned: 'eredivisie pays-bas hollande', por: 'liga portugal primeiraliga', bel: 'jupiler pro league belgique', tur: 'super lig turquie', aut: 'bundesliga autriche', gre: 'super league grece', nor: 'eliteserien norvege',
+      ned: 'eredivisie pays-bas hollande', por: 'liga portugal primeiraliga', bel: 'jupiler pro league belgique', tur: 'super lig turquie', aut: 'bundesliga autriche austria', gre: 'super league grece greece', nor: 'eliteserien norvege norway',
+      den: 'superliga danemark denmark danish', cze: 'chance liga fortuna tchequie republique tcheque czech czechia', pol: 'ekstraklasa pologne poland polish', sui: 'super league suisse switzerland swiss', cyp: 'first division chypre cyprus cypriot',
       bra: 'brasileirao serie a bresil brazil conmebol amerique du sud', arg: 'liga profesional argentina argentine primeira conmebol amerique du sud',
       col: 'categoria primera a colombie colombia betplay conmebol amerique du sud', ecu: 'ligapro serie a equateur ecuador conmebol amerique du sud',
       uru: 'primera division uruguay campeonato uruguayo conmebol amerique du sud',
@@ -2643,7 +2648,7 @@
       const reorg = favoris.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEdition}" onclick="favEditer()">${favEdition ? 'Terminé' : 'Réorganiser'}</button>` : '';
       // Europe : France d'abord, puis les pays dans l'ordre du coefficient UEFA ; dans un pays : championnat, 2e division, coupe, supercoupe.
       const PAR_PAYS = { FRA: ['fl1', 'fl2', 'cdf', 'tdc'], ENG: ['pl', 'eng2', 'fac'], ESP: ['liga', 'll2', 'cdr'], ITA: ['sa', 'sb', 'cit'],
-        GER: ['bl', 'bl2', 'dfb'], POR: ['por'], NED: ['ned'], BEL: ['bel'], TUR: ['tur'], AUT: ['aut'], GRE: ['gre'], NOR: ['nor'] };
+        GER: ['bl', 'bl2', 'dfb'], POR: ['por'], NED: ['ned'], BEL: ['bel'], TUR: ['tur'], AUT: ['aut'], GRE: ['gre'], NOR: ['nor'], CZE: ['cze'], POL: ['pol'], DEN: ['den'], CYP: ['cyp'], SUI: ['sui'] };
       const cp = coefPays || { rangs: RANG_UEFA_REPLI };
       const paysEu = Object.keys(PAR_PAYS).filter(c => c !== 'FRA').sort((a, b) => (cp.rangs[a] ?? 999) - (cp.rangs[b] ?? 999));
       const europeNat = ['FRA', ...paysEu].flatMap(c => PAR_PAYS[c]);
@@ -2727,7 +2732,7 @@
     const CONTINENTS = [['UEFA', 'Europe'], ['CONMEBOL', 'Amérique du Sud'], ['CONCACAF', 'Amérique du Nord, centrale et Caraïbes'], ['CAF', 'Afrique'], ['AFC', 'Asie'], ['OFC', 'Océanie'], ['?', 'Autres']];
     const CONF_COMP = { euro: 'UEFA', ldn: 'UEFA', ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA',
       fl1: 'UEFA', fl2: 'UEFA', pl: 'UEFA', liga: 'UEFA', sa: 'UEFA', bl: 'UEFA', eng2: 'UEFA', bl2: 'UEFA', sb: 'UEFA', ll2: 'UEFA',
-      por: 'UEFA', ned: 'UEFA', bel: 'UEFA', tur: 'UEFA', aut: 'UEFA', gre: 'UEFA', nor: 'UEFA',
+      por: 'UEFA', ned: 'UEFA', bel: 'UEFA', tur: 'UEFA', aut: 'UEFA', gre: 'UEFA', nor: 'UEFA', den: 'UEFA', cze: 'UEFA', pol: 'UEFA', sui: 'UEFA', cyp: 'UEFA',
       cdf: 'UEFA', tdc: 'UEFA', fac: 'UEFA', dfb: 'UEFA', cit: 'UEFA', cdr: 'UEFA',
       can: 'CAF', cafcl: 'CAF', cafcc: 'CAF', egy: 'CAF', mar: 'CAF', alg: 'CAF', rsa: 'CAF', tun: 'CAF',
       copa: 'CONMEBOL', lib: 'CONMEBOL', sud: 'CONMEBOL', bra: 'CONMEBOL', arg: 'CONMEBOL', col: 'CONMEBOL', ecu: 'CONMEBOL', uru: 'CONMEBOL',
@@ -2981,6 +2986,7 @@
       bra: 'Brésil', arg: 'Argentine', col: 'Colombie', ecu: 'Équateur', uru: 'Uruguay',
       mex: 'Liga MX', mls: 'MLS', crc: 'Costa Rica', hon: 'Honduras', gua: 'Guatemala',
       egy: 'Égypte', mar: 'Botola', alg: 'Algérie', rsa: 'AFS', tun: 'Tunisie',
+      den: 'Danemark', cze: 'Tchéquie', pol: 'Pologne', sui: 'Suisse', cyp: 'Chypre',
       ksa: 'Arabie S.', jpn: 'J1', kor: 'K League', uae: 'EAU', qat: 'Qatar', ofcpl: 'OFC PL', nzl: 'NZ' };
     const filComp = (c) => FIL_COURT[c] || (typeof nomCompetition === 'function' && nomCompetition(c)) || c;
     async function chargerFilJ() {
@@ -4253,7 +4259,7 @@
     const ESPN_WEB = 'https://site.web.api.espn.com/apis/site/v2/sports/soccer';
     const SLUG_ESPN = { ucl: 'uefa.champions', uel: 'uefa.europa', uecl: 'uefa.europa.conf', fl1: 'fra.1', fl2: 'fra.2', pl: 'eng.1', liga: 'esp.1',
       sa: 'ita.1', bl: 'ger.1', eng2: 'eng.2', bl2: 'ger.2', sb: 'ita.2', ll2: 'esp.2',
-      por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1',
+      por: 'por.1', ned: 'ned.1', bel: 'bel.1', tur: 'tur.1', aut: 'aut.1', gre: 'gre.1', nor: 'nor.1', den: 'den.1',
       bra: 'bra.1', arg: 'arg.1', col: 'col.1', ecu: 'ecu.1', uru: 'uru.1', mex: 'mex.1', mls: 'usa.1', crc: 'crc.1', hon: 'hon.1', gua: 'gua.1',
       rsa: 'rsa.1', ksa: 'ksa.1', jpn: 'jpn.1',
       cdm: 'fifa.world', euro: 'uefa.euro', ldn: 'uefa.nations', cdmc: 'fifa.cwc', ci: 'fifa.intercontinental_cup',
@@ -4264,7 +4270,7 @@
     // Actions Opta complètes (~1 400-1 900 par match) : seulement l'API core d'ESPN (le résumé n'en donne que ~100). En-tête CORS « * » vérifié
     // le 11/12/2026 (OPTIONS inutile : requête simple). Championnats à flux d'actions réduit (= ligues.py `flux: reduit`) : pas de momentum.
     const ESPN_CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
-    const FLUX_REDUIT_CLES = new Set(['alg', 'aut', 'bel', 'bl2', 'cdf', 'cdr', 'cit', 'crc', 'dfb', 'ecu', 'fl2', 'gre', 'gua', 'hon', 'jpn', 'ksa', 'll2', 'mar', 'nor', 'nzl', 'ofcpl', 'rsa', 'sb', 'tdc', 'tun', 'tur', 'uru']);
+    const FLUX_REDUIT_CLES = new Set(['alg', 'aut', 'bel', 'bl2', 'cdf', 'cdr', 'cit', 'crc', 'cyp', 'den', 'dfb', 'ecu', 'fl2', 'gre', 'gua', 'hon', 'jpn', 'ksa', 'll2', 'mar', 'nor', 'nzl', 'ofcpl', 'rsa', 'sb', 'tdc', 'tun', 'tur', 'uru']);
     const DIRECT_APRES_FIN_MIN = 165;   // un match terminé reste dans le bloc jusqu'à 165 min après son coup d'envoi
     const directEtat = { live: {}, listes: {}, pret: false, minuterie: null, jeton: 0, fiche: null, ficheMinuterie: null };
     const jourParisCompact = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).replace(/-/g, '');
@@ -5119,6 +5125,7 @@
     const CRITERES_LIGUE = {
       ned: CRITERES_GOAL, nor: CRITERES_GOAL, aut: CRITERES_GOAL,
       por: CRITERES_PTS, bel: CRITERES_PTS, tur: CRITERES_PTS, gre: CRITERES_PTS,
+      cze: CRITERES_PTS, cyp: CRITERES_PTS, sui: CRITERES_PTS, den: CRITERES_GOAL, pol: CRITERES_H2H,
       fl2: CRITERES_GOAL, pl: CRITERES_GOAL, bl: CRITERES_GOAL, fl1: CRITERES_GOAL,
       eng2: CRITERES_GOAL, bl2: CRITERES_GOAL, jpn: CRITERES_GOAL,
       liga: CRITERES_H2H, sa: CRITERES_H2H, sb: CRITERES_H2H, ll2: CRITERES_H2H,
