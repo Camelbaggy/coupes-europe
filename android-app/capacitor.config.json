@@ -1,6 +1,6 @@
 {
   "appId": "fr.camelbaggy.football",
-  "appName": "Football",
+  "appName": "OmniScore",
   "webDir": "www",
   "server": {
     "url": "https://camelbaggy.github.io/coupes-europe/",
