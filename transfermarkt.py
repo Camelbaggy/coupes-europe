@@ -31,13 +31,15 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 BASE_DEFAUT = "https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/"
 BASE = BASE_DEFAUT
+HF_DEFAUT = "https://huggingface.co/datasets/minmaxxxer/transfermarkt-player-market-values-2026-11/resolve/main/transfermarkt_player_market_values_2026_11.csv"
+HF_SOURCE = "Hugging Face « minmaxxxer/transfermarkt-player-market-values-2026-11 » (CC BY 4.0, relevé Transfermarkt du 19/11/2026)"
 SALIMT_DEFAUT = "https://raw.githubusercontent.com/salimt/football-datasets/main/datalake/transfermarkt/player_profiles/player_profiles.csv"
 UA = "coupes-europe/1.0 (accord Transfermarkt ; https://github.com/Camelbaggy/coupes-europe)"
 SOURCE_DEFAUT = "Transfermarkt (jeu de données transfermarkt-datasets, CC0)"
 SOURCE = SOURCE_DEFAUT
 DOSSIER = os.path.join("championnats", "transfermarkt")   # publié avec championnats/ (publier.sh de donnees-football)
 PARTS = 64
-REGLE = 3
+REGLE = 4          # 4 : points de valeur du jeu Hugging Face (relevé du 19/11/2026) ajoutés aux séries
 LOT_SPARQL = 200
 RELIRE_LIENS_H = 20
 
@@ -467,6 +469,100 @@ def construire_donnees(ids: set, valuations, transfers, appearances, clubs_noms:
     return out
 
 
+
+# ------------------------------------------------------------------------------
+# Jeu Hugging Face « transfermarkt-player-market-values-2026-11 » (demande du propriétaire du 15/12/2026)
+# ------------------------------------------------------------------------------
+def hf_url() -> Optional[str]:
+    env = os.environ.get("TRANSFERMARKT_HF_URL")
+    if env is not None:
+        v = env.strip()
+        return None if v.lower() in ("", "0", "off", "non", "false") else v
+    return HF_DEFAUT
+
+
+def charger_hf(raw: Optional[bytes]) -> Dict[str, Dict[str, Any]]:
+    """CSV du jeu Hugging Face (un joueur par ligne, identifiant Transfermarkt `player_id`) -> `{id TM: {nom, naissance, club, v: [[date, EUR], ...]}}`.
+    Points retenus : valeur actuelle et valeur précédente avec LEUR date (jamais une valeur vide, jamais une date illisible)."""
+    out: Dict[str, Dict[str, Any]] = {}
+    if not raw:
+        return out
+    for r in csv.DictReader(io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig")):
+        tid = (r.get("player_id") or "").strip()
+        if not tid.isdigit():
+            continue
+        pts: Dict[str, int] = {}
+        for cv, cd in (("previous_market_value_eur", "previous_market_value_date"), ("market_value_eur", "market_value_date")):
+            e = _entier(r.get(cv) or "")
+            d = (r.get(cd) or "").strip()[:10]
+            if e is not None and e >= 0 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+                pts[d] = e
+        if pts:
+            out[tid] = {"nom": (r.get("name") or "").strip(), "naissance": (r.get("date_of_birth") or "").strip()[:10],
+                        "club": (r.get("club") or "").strip(), "url": (r.get("url") or "").strip(), "v": sorted([d, e] for d, e in pts.items())}
+    return out
+
+
+def hf_en_cache(base: str, maintenant: datetime, lire: Optional[Callable[[str], Optional[bytes]]] = None) -> Optional[Dict[str, Any]]:
+    """Jeu HF figé : lu UNE fois puis gardé dans `hf_valeurs.json` (jamais relu tant que le fichier existe). Panne = None (réessayé au passage suivant)."""
+    chemin = os.path.join(base, "hf_valeurs.json")
+    doc = _lire_json(chemin)
+    if doc.get("joueurs"):
+        return doc
+    raw = lire("hf") if lire is not None else None
+    if lire is None:
+        u = hf_url()
+        if not u:
+            return None
+        raw, _ = _ouvrir(u, essais=2, timeout=60, silencieux_404=True)
+    hf = charger_hf(raw)
+    if len(hf) < 100:
+        print("[WARN] Transfermarkt : jeu Hugging Face illisible ou trop court, ignoré")
+        return None
+    doc = {"source": HF_SOURCE, "releve": "2026-11-19", "lu": maintenant.strftime("%Y-%m-%d"), "n": len(hf),
+           "joueurs": {t: [o["nom"], o["naissance"], o["club"], o["v"], o["url"]] for t, o in sorted(hf.items(), key=lambda a: int(a[0]))}}
+    _ecrire(chemin, doc)
+    return doc
+
+
+def relier_hf(nos: List[Dict[str, Any]], deja: Dict[str, str], hf: Dict[str, Any], nom_concorde: Callable[[str, str], bool]
+              ) -> Dict[str, str]:
+    """Joueurs de nos fiches pas encore reliés (`deja` = {id de fiche: id TM}) -> id TM du jeu HF : MÊME date de naissance (au jour) + nom concordant,
+    UN SEUL candidat (deux candidats, ou un même profil HF réclamé par deux de nos joueurs = rien). Le club n'est pas connu de `nos` : jamais utilisé."""
+    par_dob: Dict[str, List[str]] = defaultdict(list)
+    for tid, row in hf.items():
+        if row[1]:
+            par_dob[row[1]].append(tid)
+    pris = set(deja.values())
+    prop: Dict[str, str] = {}
+    for x in nos:
+        if x["id"] in deja or not x.get("naissance") or len(x["naissance"]) < 10:
+            continue
+        cands = [t for t in par_dob.get(x["naissance"][:10], []) if t not in pris and nom_concorde(x.get("nom") or "", hf[t][0])]
+        if len(cands) == 1:
+            prop[x["id"]] = cands[0]
+    comptes: Dict[str, int] = defaultdict(int)
+    for t in prop.values():
+        comptes[t] += 1
+    return {pid: t for pid, t in prop.items() if comptes[t] == 1}
+
+
+def ajouter_points_hf(donnees_tm: Dict[str, Dict[str, Any]], hf: Dict[str, Any]) -> int:
+    """Ajoute à la série `valeurs` (Transfermarkt) les points du jeu HF STRICTEMENT plus récents que le dernier point existant. Retourne le nombre de joueurs touchés."""
+    n = 0
+    for tid, o in donnees_tm.items():
+        row = hf.get(tid)
+        if not row:
+            continue
+        der = o["valeurs"][-1][0] if o["valeurs"] else ""
+        nouveaux = [[d, e] for d, e in row[3] if d > der]
+        if nouveaux:
+            o["valeurs"].extend(nouveaux)
+            o["valeurs"].sort()
+            o["valeurs_hf"] = nouveaux[0][0]     # première date issue du jeu HF (la page peut la signaler)
+            n += 1
+    return n
+
 # ------------------------------------------------------------------------------
 # Mise à jour du dépôt de données
 # ------------------------------------------------------------------------------
@@ -617,6 +713,22 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
     p2446 = p2446_wikidata(sorted({x["qid"] for x in nos if x["qid"]}), cache, maintenant, sparql)
     _ecrire(os.path.join(base, "cache_wikidata.json"), cache)
     q, j, n = relier(nos, tm_joueurs, p2446, nom_concorde)
+    # Jeu Hugging Face (valeurs récentes, relevé du 19/11/2026) : lu une fois, gardé en cache ; joueurs pas encore reliés rapprochés par naissance + nom (candidat unique)
+    hf_doc = None
+    try:
+        hf_doc = hf_en_cache(base, maintenant, lire)
+    except Exception as e:
+        print(f"[WARN] Transfermarkt : jeu Hugging Face ignoré ({e})")
+    n["hf"] = 0
+    if hf_doc:
+        lies = {x["id"]: (q.get(x.get("qid") or "") or j.get(x["id"])) for x in nos if q.get(x.get("qid") or "") or j.get(x["id"])}
+        extra = relier_hf(nos, lies, hf_doc["joueurs"], nom_concorde)
+        for pid, t in extra.items():
+            j[pid] = t
+            if t not in tm_joueurs:
+                row = hf_doc["joueurs"][t]
+                tm_joueurs[t] = {"player_id": t, "name": row[0], "date_of_birth": row[1], "url": row[4] if len(row) > 4 else ""}
+        n["hf"] = len(extra)
     ids = set(q.values()) | set(j.values())
     print(f"[TM] {len(nos)} joueurs : {n['wikidata']} par Wikidata, {n['naissance_nom']} par naissance + nom, {n['ambigu']} ambigus, "
           f"{n['contredit']} contredits par la naissance, {n['absent']} sans correspondant")
@@ -627,9 +739,12 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
                                  "q": dict(sorted(q.items())), "j": dict(sorted(j.items()))}
     if meta.get("fige"):
         liens_obj["fige"] = meta["fige"]
+    if hf_doc:
+        liens_obj["hf"] = {"source": hf_doc.get("source"), "releve": hf_doc.get("releve")}
     ecrit = _ecrire(os.path.join(base, "liens.json"), liens_obj)
     photos = etat.get("photos")
-    if forcer or etat.get("version") != version or etat.get("regle") != REGLE or not ids <= deja:
+    hf_lu = (hf_doc or {}).get("lu")
+    if forcer or etat.get("version") != version or etat.get("regle") != REGLE or not ids <= deja or etat.get("hf_lu") != hf_lu:
         comps = {c["competition_id"]: c.get("name") or "" for c in (table("competitions", lire) or [])}
         clubs_noms = {c["club_id"]: c.get("name") or "" for c in (table("clubs", lire) or [])}
         tv = table("player_valuations", lire)
@@ -640,6 +755,9 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
             return {"ecrit": ecrit}
         t_titles = table("player_titles", lire, optionnelle=True)
         donnees_tm = construire_donnees(ids, tv, tt, ta, clubs_noms, comps, tm_joueurs, titles=t_titles)
+        n["hf_series"] = ajouter_points_hf(donnees_tm, hf_doc["joueurs"]) if hf_doc else 0
+        if hf_doc:
+            print(f"[TM] jeu Hugging Face : {n['hf']} joueur(s) reliés en plus, point(s) ajouté(s) à la série de {n['hf_series']} joueur(s)")
         photos = statistiques_photos(nos, q, j, donnees_tm)
         print(f"[TM] photos : {photos['avec_photo_avant']}/{photos['total']} avant, +{photos['ajoutees_tm']} Transfermarkt, "
               f"reste {photos['sans_photo_apres']} sans photo ({photos['pct_sans_photo_apres']}%)")
@@ -650,7 +768,7 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
             ecrit |= _ecrire(os.path.join(base, "joueurs", f"{k:02d}.json"), dict(sorted(parts.get(k, {}).items())))
         deja = ids
     etat_obj: Dict[str, Any] = {"version": version, "regle": REGLE, "liens_le": horo, "ids": sorted(deja, key=int),
-                                "joueurs": len(nos), "relies": len(ids), "salimt_ajoutes": sal_ajoutes, "detail": n}
+                                "joueurs": len(nos), "relies": len(ids), "salimt_ajoutes": sal_ajoutes, "detail": n, "hf_lu": hf_lu}
     if photos is not None:
         etat_obj["photos"] = photos
     _ecrire(os.path.join(base, "etat.json"), etat_obj)
@@ -747,6 +865,34 @@ def _test() -> None:
                 {"joueurs": {"fifa-9": {"nom": "C", "naissance": "1999-03-04", "wd": {"qid": "Q9"}}}})
         lus = {x["id"]: x for x in nos_joueurs(tmp, coupes=os.path.join(tmp, "coupes"))}
         assert set(lus) == {"espn-1", "250", "fifa-9"} and lus["espn-1"]["a_photo"] and not lus["250"]["a_photo"] and lus["fifa-9"]["qid"] == "Q9"
+    # Jeu Hugging Face (lignes réelles : tools/fixtures/transfermarkt/hf_extrait.csv)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "transfermarkt", "hf_extrait.csv"), "rb") as f:
+        hf = charger_hf(f.read())
+    assert hf["708265"]["v"] == [["2026-07-22", 90000000], ["2026-10-07", 100000000]] and hf["708265"]["naissance"] == "2002-09-02", hf["708265"]
+    assert hf["487969"]["v"][-1] == ["2026-09-22", 30000000] and "708265" in hf
+    ligne = {t: [o["nom"], o["naissance"], o["club"], o["v"], o["url"]] for t, o in hf.items()}
+    # série existante arrêtée en juin 2026 : seuls les points STRICTEMENT plus récents sont ajoutés (jamais deux points à la même date)
+    d_tm = {"708265": {"valeurs": [["2026-05-01", 80000000], ["2026-07-22", 85000000]]}, "487969": {"valeurs": []}, "1": {"valeurs": [["2026-01-01", 5]]}}
+    assert ajouter_points_hf(d_tm, ligne) == 2
+    assert d_tm["708265"]["valeurs"] == [["2026-05-01", 80000000], ["2026-07-22", 85000000], ["2026-10-07", 100000000]], d_tm["708265"]
+    assert d_tm["487969"]["valeurs"][0][0] == "2026-06-03" and d_tm["1"]["valeurs"] == [["2026-01-01", 5]]
+    # joueurs non reliés : naissance + nom, candidat unique ; deux de nos joueurs sur le même profil HF = aucun
+    nos_hf = [{"id": "espn-9", "nom": "Mika Godts", "naissance": "2005-06-07"}, {"id": "espn-10", "nom": "Mika Godts", "naissance": "2005-06-08"},
+              {"id": "espn-11", "nom": "Bradley Barcola", "naissance": "2002-09-02"}, {"id": "espn-12", "nom": "B. Barcola", "naissance": "2002-09-02"},
+              {"id": "espn-13", "nom": "Déjà Relié", "naissance": "1998-12-05"}]
+    rel = relier_hf(nos_hf, {"espn-13": "487969"}, ligne, nom_concorde)
+    assert rel == {"espn-9": "748804", "espn-11": "708265"}, rel
+    import tempfile as _tf
+    with _tf.TemporaryDirectory() as tmp2:
+        d1 = hf_en_cache(tmp2, datetime(2026, 12, 15, tzinfo=timezone.utc), lire=lambda nom: b"x" if nom == "hf" else None)
+        assert d1 is None                                           # illisible / trop court : rien n'est écrit, réessayé plus tard
+        import shutil as _sh
+        big = "player_id,name,date_of_birth,club,market_value_eur,market_value_date,previous_market_value_eur,previous_market_value_date,url\n" + \
+            "".join(f"{i},J{i},1990-01-01,C,{i * 1000},2026-10-01,,,u\n" for i in range(1, 150))
+        d2 = hf_en_cache(tmp2, datetime(2026, 12, 15, tzinfo=timezone.utc), lire=lambda nom: big.encode() if nom == "hf" else None)
+        assert d2 and d2["n"] == 149 and d2["lu"] == "2026-12-15"
+        d3 = hf_en_cache(tmp2, datetime(2026, 12, 20, tzinfo=timezone.utc), lire=lambda nom: (_ for _ in ()).throw(AssertionError("relu")))
+        assert d3["lu"] == "2026-12-15", "fichier figé : lu une seule fois"
     v, m = version_distante(lire=lambda nom: json.dumps({"version": "2026-12-12", "source": "TM", "fige": None}).encode() if nom == "version.json" else None)
     assert v == "2026-12-12" and m.get("source") == "TM"
     print("[OK] transfermarkt : tests passés")

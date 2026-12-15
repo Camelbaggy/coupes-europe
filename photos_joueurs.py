@@ -1487,6 +1487,18 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
     ecrit |= _ecrire(os.path.join(base, "photos.json"), photos_doc)
     ecrit |= _ecrire(os.path.join(base, "etat.json"), etat_doc)
     ecrit |= _ecrire(os.path.join(base, "cache.json"), cache_doc)
+    # Identifiants FotMob connus de nos joueurs (id propre `fm-<id>`, Reep, effectifs) : lus par transferts_fotmob.py (transferts, valeurs) ; un
+    # identifiant déjà publié n'est jamais perdu si ce passage ne le retrouve pas (le rapprochement par effectif ne couvre que les joueurs sans photo)
+    fm_ids_prec = _lire_json(os.path.join(base, "fm_ids.json")).get("ids") or {}
+    fm_ids: Dict[str, str] = {k: v for k, v in fm_ids_prec.items() if isinstance(v, str)}
+    par_id_nos = {x["id"]: x for x in nos}
+    for pid, (fid, _u) in cands_fm.items():
+        fm_ids[pid] = str(fid)
+        for aid in (par_id_nos.get(pid) or {}).get("ids") or []:
+            sa = str(aid or "")
+            if sa and sa != pid and sa not in cands_fm:
+                fm_ids[sa] = str(fid)
+    ecrit |= _ecrire(os.path.join(base, "fm_ids.json"), {"regle": 1, "maj": horo, "ids": dict(sorted(fm_ids.items()))})
     print(f"[PHOTOS] Bilan : {stats['avec_photo_avant']}/{stats['total']} avant, repli {stats['par_source_repli']}, "
           f"reste {stats['sans_photo_apres']} sans photo ({stats['pct_sans_photo_apres']}%)")
     return {"ecrit": ecrit, "dans_photos_json": len(p_map), **stats}
@@ -1651,6 +1663,8 @@ def _test() -> None:
         assert ph_doc["p"]["espn-2"][1] == "commons" and ph_doc["p"]["espn-3"][1] == "espn" and ph_doc["p"]["fm-297554"][1] == "fotmob"
         assert ph_doc["ordre"] == ["espn", "commons", "tm", "fotmob"] and ph_doc["couverture"] == {"espn": 1, "commons": 1, "tm": 1, "fotmob": 1}, ph_doc
         assert ph_doc["sources"]["espn"] == "ESPN" and et_doc["ordre"] == ph_doc["ordre"] and et_doc["couverture"] == ph_doc["couverture"]
+        fm_ids = _lire_json(os.path.join(tmp, DOSSIER, "fm_ids.json"))   # pont publié pour transferts_fotmob : id de nos fiches -> id FotMob (candidats seulement)
+        assert fm_ids["regle"] == 1 and fm_ids["ids"].get("fm-297554") == "297554" and not any(k.startswith("espn-") for k in fm_ids["ids"]), fm_ids
         assert et_doc["avec_photo_avant"] == 2 and et_doc["par_source_repli"]["fotmob"] == 1 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
 
     # 5 bis. Photo FotMob déclarée mais HEAD 403 : jamais comptée ; id fm- sans photo déclarée (joueur parti) : candidat vérifié
