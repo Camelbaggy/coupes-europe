@@ -112,6 +112,12 @@ LIGUES: Dict[str, Dict[str, Any]] = {
     "cyp": {"slug": None, "fm_id": 136, "nom": "First Division", "debut": 1934, "autoriser_poules": True,
             "fr": "Championnat de Chypre de football {a}-{b}",
             "local": ("en", "{a}–{b2} Cypriot First Division"), "v3": 1991},
+    # Ligue 3 (ex-National, 15/12/2026) : première saison 1993-94 ; pages FR « Championnat de France de football de troisième division AAAA-AAAA » (mesuré le 15/12/2026 :
+    # 18 à 20 clubs, 2 points la victoire jusqu'en 1994-95, 3 points dès 1995-96 ; un tiers des saisons seulement a un tableau lisible par le parseur strict, les autres
+    # restent « à reprendre » : 1993, 2001-04, 2006-15, 2017-19, 2021-25 au 15/12/2026)
+    "fl3": {"slug": None, "fm_id": 8970, "nom": "Ligue 3", "debut": 1993,
+            "fr": "Championnat de France de football de troisième division {a}-{b}",
+            "local": None, "v3": 1995},
     # 4 D2 UEFA
     "eng2": {"slug": "eng.2", "nom": "Championship", "debut": 1892,
              "fr": "Championnat d'Angleterre de football de deuxième division {a}-{b}",
@@ -285,7 +291,7 @@ SAISONS_ABSENTES = {
     "aut": set(),
     "gre": set(),
     "nor": set(),
-    "den": set(), "cze": set(), "pol": set(), "sui": set(), "cyp": set(),
+    "den": set(), "cze": set(), "pol": set(), "sui": set(), "cyp": set(), "fl3": set(),
     "eng2": set(range(1915, 1919)) | set(range(1939, 1946)),
     "bl2": set(),
     "sb": {1943, 1944},
@@ -1542,7 +1548,7 @@ def _test() -> None:
     assert derniere_saison_terminee(dt.date(2026, 12, 13), "jpn") == 2025
     assert derniere_saison_terminee(dt.date(2027, 7, 1), "jpn") == 2026
 
-    # Toutes les 44 ligues présentes dans LIGUES et SAISONS_ABSENTES
+    # Toutes les 45 ligues présentes dans LIGUES et SAISONS_ABSENTES
     toutes_ligues = (
         "fl1", "pl", "liga", "sa", "bl", "fl2",
         "por", "ned", "bel", "tur", "aut", "gre", "nor",
@@ -1552,9 +1558,9 @@ def _test() -> None:
         "egy", "mar", "alg", "rsa", "tun",
         "ksa", "jpn", "kor", "uae", "qat",
         "ofcpl", "nzl",
-        "den", "cze", "pol", "sui", "cyp",
+        "den", "cze", "pol", "sui", "cyp", "fl3",
     )
-    assert len(LIGUES) == 44 and len(SAISONS_ABSENTES) == 44
+    assert len(LIGUES) == 45 and len(SAISONS_ABSENTES) == 45
     for lg in toutes_ligues:
         assert lg in LIGUES and lg in SAISONS_ABSENTES, lg
         assert titres_fr(lg, 2024), lg

@@ -30,7 +30,7 @@
       --accent-fl2: #fb7185;
       --accent-por: #4ade80; --accent-ned: #fb923c; --accent-bel: #fde047; --accent-tur: #f87171;
       --accent-aut: #fca5a5; --accent-gre: #60a5fa; --accent-nor: #93c5fd;
-      --accent-den: #f472b6; --accent-cze: #a78bfa; --accent-pol: #2dd4bf; --accent-sui: #cbd5e1; --accent-cyp: #bef264;
+      --accent-den: #f472b6; --accent-cze: #a78bfa; --accent-pol: #2dd4bf; --accent-sui: #cbd5e1; --accent-cyp: #bef264; --accent-fl3: #fbbf24;
       /* Coupes nationales et 2es divisions Big 4 */
       --accent-cdf: #60a5fa; --accent-tdc: #fcd34d;
       --accent-eng2: #38bdf8; --accent-bl2: #84cc16; --accent-sb: #06b6d4; --accent-ll2: #fb7185;
@@ -1780,7 +1780,7 @@
     // ---------- Soirées : soirees/index.json (menu) + soirees/<date>.json ; repli sur data.json sans index ----------
     const COMP_KEYS = ['ucl', 'uel', 'uecl'];
     const COMP_FULL = { ucl: 'Ligue des Champions', uel: 'Ligue Europa', uecl: 'Ligue Conférence',
-      fl1: 'Ligue 1', fl2: 'Ligue 2', pl: 'Premier League', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
+      fl1: 'Ligue 1', fl2: 'Ligue 2', fl3: 'Ligue 3', pl: 'Premier League', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
       eng2: 'Championship', bl2: '2. Bundesliga', sb: 'Serie B', ll2: 'LaLiga 2',
       por: 'Liga Portugal', ned: 'Eredivisie', bel: 'Pro League (Belgique)', tur: 'Süper Lig', aut: 'Bundesliga (Autriche)',
       gre: 'Super League (Grèce)', nor: 'Eliteserien',
@@ -1823,13 +1823,13 @@
     const NIVEAU_INFO = '<p>Niveau de chaque club cette saison (L1, L2, L3, N1 à N3, R1…), d\'après Wikipédia (CC BY-SA) ; 1re / 2e division d\'après ESPN.</p>';
     const LIGUE_CHAMP = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];
     const LIGUE_MAJEURS = [...LIGUE_CHAMP, ...NAT_MAJEURS];
-    const LIGUE_AUTRES = ['por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor', 'den', 'cze', 'pol', 'sui', 'cyp',
+    const LIGUE_AUTRES = ['fl3', 'por', 'ned', 'bel', 'tur', 'aut', 'gre', 'nor', 'den', 'cze', 'pol', 'sui', 'cyp',
       'eng2', 'bl2', 'sb', 'll2', ...NAT_AUTRES,
       'bra', 'arg', 'col', 'ecu', 'uru', 'mex', 'mls', 'crc', 'hon', 'gua',
       'egy', 'mar', 'alg', 'rsa', 'tun', 'ksa', 'jpn', 'kor', 'uae', 'qat', 'ofcpl', 'nzl'];
     const LIGUE_KEYS = [...LIGUE_MAJEURS, ...LIGUE_AUTRES];
     // Drapeau du pays devant le nom de chaque championnat (demande du 26/11/2026 : le pays n'est plus écrit dans le nom) ; drapeaux flagcdn
-    const DRAPEAU_LIGUE = { fl1: ['fr', 'France'], fl2: ['fr', 'France'], pl: ['gb-eng', 'Angleterre'], liga: ['es', 'Espagne'], sa: ['it', 'Italie'],
+    const DRAPEAU_LIGUE = { fl1: ['fr', 'France'], fl2: ['fr', 'France'], fl3: ['fr', 'France'], pl: ['gb-eng', 'Angleterre'], liga: ['es', 'Espagne'], sa: ['it', 'Italie'],
       bl: ['de', 'Allemagne'], eng2: ['gb-eng', 'Angleterre'], bl2: ['de', 'Allemagne'], sb: ['it', 'Italie'], ll2: ['es', 'Espagne'],
       por: ['pt', 'Portugal'], ned: ['nl', 'Pays-Bas'], bel: ['be', 'Belgique'], tur: ['tr', 'Turquie'],
       aut: ['at', 'Autriche'], gre: ['gr', 'Grèce'], nor: ['no', 'Norvège'],
@@ -2446,7 +2446,7 @@
     const PAYS_BIG4_COUPES = { fac: 'ENG', cit: 'ITA', cdr: 'ESP', dfb: 'GER' };
     const CHAMP_MONDE_ORDRE = ['bra', 'arg', 'col', 'ecu', 'uru', 'mex', 'mls', 'crc', 'hon', 'gua', 'egy', 'mar', 'alg', 'rsa', 'tun', 'ksa', 'jpn', 'kor', 'uae', 'qat', 'ofcpl', 'nzl'];
     const RANG_UEFA_REPLI = { ENG: 1, ITA: 2, ESP: 3, GER: 4, FRA: 5, POR: 6, BEL: 7, NED: 8, TUR: 9, GRE: 10, CZE: 11, POL: 12, DEN: 13, NOR: 14, CYP: 15, SUI: 16, AUT: 17 };
-    const CHAMP_BAS = ['fl2', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : après les grands championnats européens
+    const CHAMP_BAS = ['fl2', 'fl3', 'cdf', 'tdc'];   // Ligue 2, Coupe de France, Trophée des champions : après les grands championnats européens
     const CLUBS_INTL_KEYS = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'lib', 'sud', 'cafcl', 'cafcc', 'acle', 'acl2', 'ccc', 'ofccl'];
     const TOUTES_COMPETITIONS = [...CLUBS_INTL_KEYS, ...LIGUE_KEYS, ...SEL_KEYS];
     let coefPays = null;   // {rangs, maj, source: 'fichier' | 'repli'}
@@ -2463,7 +2463,7 @@
       return [...cles].sort((a, b) => (cp.rangs[paysMap[a]] ?? 999) - (cp.rangs[paysMap[b]] ?? 999));
     }
     function ordreChampionnats() {
-      return [...ordreParCoef(Object.keys(PAYS_UEFA)), 'fl2', ...ordreParCoef(['eng2', 'sb', 'll2', 'bl2'], PAYS_BIG4_D2),
+      return [...ordreParCoef(Object.keys(PAYS_UEFA)), 'fl2', 'fl3', ...ordreParCoef(['eng2', 'sb', 'll2', 'bl2'], PAYS_BIG4_D2),
         ...NAT_MAJEURS, ...ordreParCoef(NAT_AUTRES, PAYS_BIG4_COUPES), ...CHAMP_MONDE_ORDRE];
     }
     function infoChampionnats() {
@@ -2505,7 +2505,9 @@
     // Logos des championnats et coupes du top 5 européen (ESPN, `leagues[0].logos` : l'identifiant du LOGO diffère de celui de la ligue) ;
     // affichés seulement dans les sous-menus de pays de la page Compétitions (ailleurs : drapeau du pays). Trophée des champions : ESPN n'a
     // qu'un écusson générique -> logo de l'article Wikipédia FR.
-    const LOGO_NAT = { fl1: 'img/logos/fl1.png', fl2: 'img/logos/fl2.png',   // logos ACTUELS fournis par le propriétaire le 15/12/2026 (ESPN : anciens logos), passés en blanc pour le fond sombre
+    const LOGO_NAT = { fl1: 'img/logos/fl1.png', fl2: 'img/logos/fl2.png',
+      fl3: 'img/logos/fl3.png',   // logo officiel de la Ligue 3 fourni par le propriétaire le 15/12/2026 (couleurs d'origine, PNG 85 x 128 transparent)
+      // fl1 / fl2 : logos ACTUELS fournis par le propriétaire le 15/12/2026 (ESPN : anciens logos), passés en blanc pour le fond sombre
       cdf: ESPN_LOGO(182), tdc: WIKI_LOGO('fr', '9/9a', 'Logo_Troph%C3%A9e_des_Champions_-_2026.svg'),
       pl: ESPN_LOGO(23), eng2: ESPN_LOGO(24), fac: ESPN_LOGO(40), sa: ESPN_LOGO(12), sb: ESPN_LOGO_CLAIR(99), cit: ESPN_LOGO_CLAIR(2192),
       liga: ESPN_LOGO(15), ll2: ESPN_LOGO_CLAIR(107), cdr: ESPN_LOGO(80), bl: ESPN_LOGO(10), bl2: ESPN_LOGO_CLAIR(97), dfb: ESPN_LOGO(2061) };
@@ -2540,7 +2542,7 @@
 
     // Recherche de la page Compétitions : chaque mot saisi (sans accents ni casse) doit commencer un mot du nom, du nom court, du pays ou d'un sigle
     const SIGLES_COMP = { ucl: 'ldc c1 champions league', uel: 'c3 europa league', uecl: 'c4 conference league', cdmc: 'cdm des clubs club world cup mondial des clubs',
-      ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1 ligue 1', fl2: 'l2 ligue 2', cdf: 'cdf coupe de france', tdc: 'tdc supercoupe trophee',
+      ci: 'intercontinental', cdm: 'mondial world cup', euro: 'championnat d europe', ldn: 'nations league', fl1: 'l1 ligue 1', fl2: 'l2 ligue 2', fl3: 'l3 ligue 3 national', cdf: 'cdf coupe de france', tdc: 'tdc supercoupe trophee',
       pl: 'epl premier league angleterre england', liga: 'laliga espagne spain', sa: 'calcio serie a italie italy', bl: 'bundesliga allemagne germany',
       eng2: 'efl championship d2 angleterre england second division', bl2: '2 bundesliga zweite d2 allemagne germany',
       sb: 'serie b d2 italie italy', ll2: 'laliga 2 segunda division d2 espagne spain',
@@ -2647,7 +2649,7 @@
       if (favoris.length < 2) favEdition = false;
       const reorg = favoris.length >= 2 ? `<button type="button" class="fav-reorg" aria-pressed="${favEdition}" onclick="favEditer()">${favEdition ? 'Terminé' : 'Réorganiser'}</button>` : '';
       // Europe : France d'abord, puis les pays dans l'ordre du coefficient UEFA ; dans un pays : championnat, 2e division, coupe, supercoupe.
-      const PAR_PAYS = { FRA: ['fl1', 'fl2', 'cdf', 'tdc'], ENG: ['pl', 'eng2', 'fac'], ESP: ['liga', 'll2', 'cdr'], ITA: ['sa', 'sb', 'cit'],
+      const PAR_PAYS = { FRA: ['fl1', 'fl2', 'fl3', 'cdf', 'tdc'], ENG: ['pl', 'eng2', 'fac'], ESP: ['liga', 'll2', 'cdr'], ITA: ['sa', 'sb', 'cit'],
         GER: ['bl', 'bl2', 'dfb'], POR: ['por'], NED: ['ned'], BEL: ['bel'], TUR: ['tur'], AUT: ['aut'], GRE: ['gre'], NOR: ['nor'], CZE: ['cze'], POL: ['pol'], DEN: ['den'], CYP: ['cyp'], SUI: ['sui'] };
       const cp = coefPays || { rangs: RANG_UEFA_REPLI };
       const paysEu = Object.keys(PAR_PAYS).filter(c => c !== 'FRA').sort((a, b) => (cp.rangs[a] ?? 999) - (cp.rangs[b] ?? 999));
@@ -2731,7 +2733,7 @@
     // (Euro / LdN / coupes d'Europe / championnats = UEFA, CAN / CAF = CAF…). Inconnue = « Autres ». Jamais devinée par le nom.
     const CONTINENTS = [['UEFA', 'Europe'], ['CONMEBOL', 'Amérique du Sud'], ['CONCACAF', 'Amérique du Nord, centrale et Caraïbes'], ['CAF', 'Afrique'], ['AFC', 'Asie'], ['OFC', 'Océanie'], ['?', 'Autres']];
     const CONF_COMP = { euro: 'UEFA', ldn: 'UEFA', ucl: 'UEFA', uel: 'UEFA', uecl: 'UEFA',
-      fl1: 'UEFA', fl2: 'UEFA', pl: 'UEFA', liga: 'UEFA', sa: 'UEFA', bl: 'UEFA', eng2: 'UEFA', bl2: 'UEFA', sb: 'UEFA', ll2: 'UEFA',
+      fl1: 'UEFA', fl2: 'UEFA', fl3: 'UEFA', pl: 'UEFA', liga: 'UEFA', sa: 'UEFA', bl: 'UEFA', eng2: 'UEFA', bl2: 'UEFA', sb: 'UEFA', ll2: 'UEFA',
       por: 'UEFA', ned: 'UEFA', bel: 'UEFA', tur: 'UEFA', aut: 'UEFA', gre: 'UEFA', nor: 'UEFA', den: 'UEFA', cze: 'UEFA', pol: 'UEFA', sui: 'UEFA', cyp: 'UEFA',
       cdf: 'UEFA', tdc: 'UEFA', fac: 'UEFA', dfb: 'UEFA', cit: 'UEFA', cdr: 'UEFA',
       can: 'CAF', cafcl: 'CAF', cafcc: 'CAF', egy: 'CAF', mar: 'CAF', alg: 'CAF', rsa: 'CAF', tun: 'CAF',
@@ -2980,7 +2982,7 @@
     // ---------- Fil de l'onglet Joueurs (fil_joueurs.py : 7 derniers jours glissants, forme sur 30 jours, saison) ----------
     let filJ = null, filJTok = 0, filJN = 10;
     const derniersJ = new Map();   // partie (00-31) -> {clé: [3 derniers matchs]}
-    const FIL_COURT = { ucl: 'LDC', uel: 'LE', uecl: 'LC', fl1: 'L1', fl2: 'L2', pl: 'PL', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
+    const FIL_COURT = { ucl: 'LDC', uel: 'LE', uecl: 'LC', fl1: 'L1', fl2: 'L2', fl3: 'L3', pl: 'PL', liga: 'Liga', sa: 'Serie A', bl: 'Bundesliga',
       eng2: 'Championship', bl2: '2. BL', sb: 'Serie B', ll2: 'LaLiga 2',
       cdf: 'CdF', tdc: 'TdC', fac: 'FA Cup', dfb: 'DFB', cit: 'Coppa', cdr: 'Copa',
       bra: 'Brésil', arg: 'Argentine', col: 'Colombie', ecu: 'Équateur', uru: 'Uruguay',
@@ -4270,7 +4272,7 @@
     // Actions Opta complètes (~1 400-1 900 par match) : seulement l'API core d'ESPN (le résumé n'en donne que ~100). En-tête CORS « * » vérifié
     // le 11/12/2026 (OPTIONS inutile : requête simple). Championnats à flux d'actions réduit (= ligues.py `flux: reduit`) : pas de momentum.
     const ESPN_CORE = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues';
-    const FLUX_REDUIT_CLES = new Set(['alg', 'aut', 'bel', 'bl2', 'cdf', 'cdr', 'cit', 'crc', 'cyp', 'den', 'dfb', 'ecu', 'fl2', 'gre', 'gua', 'hon', 'jpn', 'ksa', 'll2', 'mar', 'nor', 'nzl', 'ofcpl', 'rsa', 'sb', 'tdc', 'tun', 'tur', 'uru']);
+    const FLUX_REDUIT_CLES = new Set(['alg', 'aut', 'bel', 'bl2', 'cdf', 'cdr', 'cit', 'crc', 'cyp', 'den', 'dfb', 'ecu', 'fl2', 'fl3', 'gre', 'gua', 'hon', 'jpn', 'ksa', 'll2', 'mar', 'nor', 'nzl', 'ofcpl', 'rsa', 'sb', 'tdc', 'tun', 'tur', 'uru']);
     const DIRECT_APRES_FIN_MIN = 165;   // un match terminé reste dans le bloc jusqu'à 165 min après son coup d'envoi
     const directEtat = { live: {}, listes: {}, pret: false, minuterie: null, jeton: 0, fiche: null, ficheMinuterie: null };
     const jourParisCompact = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }).replace(/-/g, '');
@@ -5075,7 +5077,7 @@
         const sep = dates.length > 1 && date !== dernier ? `<div class="date-sep">${esc(jourLong(date))}</div>` : '';
         dernier = date;
         const fini = m.status !== 'À venir' && m.status !== 'Reporté' && m.status !== 'Annulé';
-        const tab = (i) => m.tab ? `<small>(${esc(m.tab[i])})</small>` : '';
+        const tab = (i) => m.tab ? `<small>(${esc(m.tab[i])})</small>` : (m.tab_vainqueur === (i ? 'away' : 'home') ? '<small title="Vainqueur aux tirs au but (score des tirs au but non publié)">(t.a.b.)</small>' : '');
         return sep + `<div class="match-tile" role="button" tabindex="0" onclick="ouvrirMatchNat('${esc(k)}', '${esc(ed)}', '${esc(date)}', '${esc(m.match_id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="tile-teams">
             <div class="tile-team-row"><span class="tile-team-name">${flag(m.home_team)} ${esc(m.home_team.name)}${niv(m.home_team)}</span><span class="tile-team-score">${fini ? tab(0) + esc(m.home_team.score) : ''}</span></div>
@@ -5136,7 +5138,7 @@
     const CRITERES_LIGUE = {
       ned: CRITERES_GOAL, nor: CRITERES_GOAL, aut: CRITERES_GOAL,
       por: CRITERES_PTS, bel: CRITERES_PTS, tur: CRITERES_PTS, gre: CRITERES_PTS,
-      cze: CRITERES_PTS, cyp: CRITERES_PTS, sui: CRITERES_PTS, den: CRITERES_GOAL, pol: CRITERES_H2H,
+      cze: CRITERES_PTS, cyp: CRITERES_PTS, fl3: CRITERES_PTS, sui: CRITERES_PTS, den: CRITERES_GOAL, pol: CRITERES_H2H,
       fl2: CRITERES_GOAL, pl: CRITERES_GOAL, bl: CRITERES_GOAL, fl1: CRITERES_GOAL,
       eng2: CRITERES_GOAL, bl2: CRITERES_GOAL, jpn: CRITERES_GOAL,
       liga: CRITERES_H2H, sa: CRITERES_H2H, sb: CRITERES_H2H, ll2: CRITERES_H2H,
@@ -5222,7 +5224,7 @@
       // Compétitions internationales : tour (round.name), groupe et journée ; tirs au but
       const rond = document.getElementById('modal-round');
       const nat = estNat(compKey || currentComp);
-      const lig = nat ? [(found.round || {}).name || found.tour_court, found.tab ? `tirs au but ${found.tab[0]}-${found.tab[1]}` : ''].filter(Boolean)
+      const lig = nat ? [(found.round || {}).name || found.tour_court, found.tab ? `tirs au but ${found.tab[0]}-${found.tab[1]}` : found.tab_vainqueur ? 'qualifié aux tirs au but : ' + (found[found.tab_vainqueur + '_team'] || {}).name : ''].filter(Boolean)
         : intl ? [(found.round || {}).name || found.tour_court, found.groupe, found.journee && found.phase !== 'finale' ? 'J' + found.journee : '',
         found.tab ? `tirs au but ${found.tab[0]}-${found.tab[1]}` : ''].filter(Boolean) : [];
       rond.hidden = !lig.length; rond.textContent = lig.join(' · ');
@@ -5287,7 +5289,7 @@
           ? ' ' + infoBtn(tmInfoHtml(tm._meta) + '<p>Arbitre et affluence complémentaire issus des feuilles de match Transfermarkt.</p>', 'Source Transfermarkt')
           : '';
         const info = [m.direct ? '🔴 En direct (ESPN) · données provisoires, remplacées après le match' : '', m.venue ? '🏟️ ' + esc(m.venue) : '', aff ? esc(Number(aff).toLocaleString('fr-FR')) + ' spectateurs' : '',
-                      (tm && tm.arbitre) ? 'Arbitre : ' + esc(tm.arbitre) : '',
+                      (m.referee || (tm && tm.arbitre)) ? 'Arbitre : ' + esc(m.referee || tm.arbitre) : '',
                       m.player_of_match ? '⭐ Homme du match : ' + esc(m.player_of_match) : '', (m.penalties || m.tab) ? 'Tirs au but : ' + esc(m.penalties || m.tab.join('-')) : '']
                      .filter(Boolean).join(' · ') + aTmInfo;
         const tmEvs = (m.flux === 'reduit' && tm && tm.complement && tm.complement.events) ? tm.complement.events : [];
@@ -5295,7 +5297,7 @@
         const manque = estNat(ctxComp) && m.flux === 'reduit' && m.finished && (m.buts_incomplets || !evs.length) && (Number(m.home_team.score) || 0) + (Number(m.away_team.score) || 0) > 0;
         const noteManque = manque && evs.length ? `<p class="momentum-note" style="margin:0 0 10px">ESPN ne publie pas le détail de tous les buts de ce match : la liste ci-dessous est incomplète.</p>` : '';
         if (evs.length === 0 && tmEvs.length === 0) {
-          container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
+          container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.detail === 'resultat' ? "Résultat seul : " + esc(m.source || 'la source') + " ne publie ni le déroulé, ni les compositions, ni les statistiques de ce match." : estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
           return;
         }
         const listeEvs = evs.length ? evs : tmEvs;
@@ -5354,7 +5356,7 @@
           <div class="subs-list">
             <div><b style="color:var(--home-ink)">Entrés (${esc(m.home_team.short)})</b> : ${subs(L.home_subs || [])}</div>
             <div><b style="color:var(--away-ink)">Entrés (${esc(m.away_team.short)})</b> : ${subs(L.away_subs || [])}</div>
-            <div class="info-row">${infoBtn(`<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie${hasPlayers ? ' · touchez un joueur pour sa fiche' : ''}</p>${hasPlayers ? `<p>Notes sur 10 calculées en interne à partir des statistiques ${esc(m.notes_source || (m.source ? 'Opta (ESPN)' : 'officielles UEFA'))} (méthode : voir la fiche d'un joueur).</p>` : ''}`, 'Légende et méthode des compositions')}</div>
+            <div class="info-row">${infoBtn(`<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie${hasPlayers ? ' · touchez un joueur pour sa fiche' : ''}</p>${m.compos_note ? `<p>${esc(m.compos_note)}</p>` : ''}${hasPlayers ? `<p>Notes sur 10 calculées en interne à partir des statistiques ${esc(m.notes_source || (m.source ? 'Opta (ESPN)' : 'officielles UEFA'))} (méthode : voir la fiche d'un joueur).</p>` : ''}`, 'Légende et méthode des compositions')}</div>
           </div>`;
         layoutPitch(document.getElementById('pitch'), m, hasPlayers);
       }
@@ -5902,7 +5904,7 @@
       }).join('');
       const rest = items.filter(s => !used.has(s.key));
       const restHtml = rest.length ? `<h4 class="st-sec">Autres</h4>${rest.map(row).join('')}` : '';
-      const srcNom = m.source === 'ESPN' ? 'ESPN (données Opta)' : (m.notes_source || m.source || 'statistiques officielles UEFA');
+      const srcNom = m.stats_source ? m.stats_source + ' (statistiques d\'équipe ; déroulé et compositions : ' + (m.source || 'n.d.') + ')' : m.source === 'ESPN' ? 'ESPN (données Opta)' : (m.notes_source || m.source || 'statistiques officielles UEFA');
       const note = period !== 'all'
         ? `Par mi-temps : décompte des actions ${m.source ? (m.notes_source || 'Opta') : 'officielles UEFA'} de la période (pas de buts attendus : seule la valeur du match complet est fournie).`
         : 'Source : ' + srcNom + (m.xg_source && m.xg_source !== srcNom ? ' ; buts attendus (xG, xGOT, xA) : ' + m.xg_source + '.' : '.');
