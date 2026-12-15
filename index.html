@@ -2501,7 +2501,8 @@
     // Logos des championnats et coupes du top 5 européen (ESPN, `leagues[0].logos` : l'identifiant du LOGO diffère de celui de la ligue) ;
     // affichés seulement dans les sous-menus de pays de la page Compétitions (ailleurs : drapeau du pays). Trophée des champions : ESPN n'a
     // qu'un écusson générique -> logo de l'article Wikipédia FR.
-    const LOGO_NAT = { fl1: ESPN_LOGO(9), fl2: ESPN_LOGO(96), cdf: ESPN_LOGO(182), tdc: WIKI_LOGO('fr', '9/9a', 'Logo_Troph%C3%A9e_des_Champions_-_2026.svg'),
+    const LOGO_NAT = { fl1: 'img/logos/fl1.png', fl2: 'img/logos/fl2.png',   // logos ACTUELS fournis par le propriétaire le 15/12/2026 (ESPN : anciens logos), passés en blanc pour le fond sombre
+      cdf: ESPN_LOGO(182), tdc: WIKI_LOGO('fr', '9/9a', 'Logo_Troph%C3%A9e_des_Champions_-_2026.svg'),
       pl: ESPN_LOGO(23), eng2: ESPN_LOGO(24), fac: ESPN_LOGO(40), sa: ESPN_LOGO(12), sb: ESPN_LOGO_CLAIR(99), cit: ESPN_LOGO_CLAIR(2192),
       liga: ESPN_LOGO(15), ll2: ESPN_LOGO_CLAIR(107), cdr: ESPN_LOGO(80), bl: ESPN_LOGO(10), bl2: ESPN_LOGO_CLAIR(97), dfb: ESPN_LOGO(2061) };
     // Le logo FIFA n'existe qu'en PNG sur fond blanc (aucune variante transparente ni sombre, vérifié le 11/12/2026) : détouré au chargement
