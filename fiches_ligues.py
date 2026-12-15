@@ -552,6 +552,11 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             print(f"[PHOTOS] {rp}")
         except Exception as e:
             print(f"[WARN] Photos complémentaires non mises à jour ({e}), fichiers précédents conservés")
+        try:
+            import logos_sombres                         # logos peu visibles sur fond sombre (mesure des images ; jamais bloquant)
+            logos_sombres.mettre_a_jour(donnees, coupes=c_dir, budget_min=4)
+        except Exception as e:
+            print(f"[WARN] logos sombres non mesurés ({e}), fichier précédent conservé")
     _ecrire(os.path.join(base, "wiki_qid.json"), qid_cache)
     _ecrire(os.path.join(base, "liens_historique.json"), liens_hist)
     _ecrire(os.path.join(base, "index.json"), {"saison": lib, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"),
