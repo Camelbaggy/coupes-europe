@@ -11,9 +11,11 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) ko+
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(`${base}/index.html?p=competitions&donnees=${donnees}`);
   await p.waitForSelector('#comp-rech'); await p.waitForTimeout(3000);
-  const logos = await p.$$eval('.comp-page .comp-sec[data-sec="monde"] img.logo-comp, .comp-page .comp-sec[data-sec="uefa"] img.logo-comp', l => l.map(i => i.closest('.menu-ligne').dataset.k + (i.complete && i.naturalWidth > 0 ? '' : '!')));
+  const logos = await p.$$eval('.comp-page .comp-sec[data-sec="monde"] img.logo-comp, .comp-page .comp-sec[data-sec="uefa"] img.logo-comp:not(.logo-nat)', l => l.map(i => i.closest('.menu-ligne').dataset.k + (i.complete && i.naturalWidth > 0 ? '' : '!')));
   ok(logos.join(',') === 'cdm,cdmc,ci,ucl,uel,uecl,euro,ldn', 'logos chargés des 8 compétitions internationales visibles par défaut : ' + logos.join(','));
-  ok(await p.$$eval('.comp-sec[data-sec="uefa"] .comp-grp:nth-child(n+2) img.logo-comp', l => l.length) === 0, 'championnats et coupes nationales UEFA : drapeaux, pas de logo');
+  // top 5 européen (15/12/2026) : logo de la compétition dans le sous-menu de pays (le drapeau y est masqué) ; Trophée = Wikipédia (peut manquer hors ligne)
+  const nat = await p.$$eval('#cg-c-uefa-fr .menu-ligne', l => l.map(x => x.dataset.k + ':' + [...x.querySelectorAll('b img')].filter(i => getComputedStyle(i).display !== 'none').map(i => i.classList.contains('logo-nat') ? 'L' : 'F').join('')));
+  ok(['fl1:L', 'fl2:L', 'cdf:L'].every(x => nat.includes(x)), 'sous-menu France : logos des compétitions, sans drapeau : ' + nat.join(','));
   const vis = () => p.$$eval('.comp-page .comp-sec:not([hidden]) .comp-row:not([hidden]) .menu-ligne', l => l.map(x => x.dataset.k).join(','));
   const attendu = { ldc: 'ucl', tro: 'tdc', france: 'fl1,fl2,cdf,tdc', espagne: 'liga,ll2,cdr', championship: 'eng2', bresil: 'bra', ofc: 'ofccl,ofcpl,ofcn,nzl', 'coupe du': 'cdm,cdmc,cdr,ccc', 'TROPHÉE': 'tdc' };
   for (const [q, r] of Object.entries(attendu)) { await p.fill('#comp-rech', q); await p.waitForTimeout(80); ok(await vis() === r, `« ${q} » -> ${await vis()}`); }
