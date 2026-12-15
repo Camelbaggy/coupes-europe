@@ -228,7 +228,12 @@ def charger(donnees: str) -> Dict[str, Any]:
                 for a in ("type", "montant"):
                     if a not in cur and a in m:
                         cur[a] = m[a]
-    D["fm_mouv"] = list(mouv.values())
+    # même mouvement publié par les deux clubs à 1-3 jours d'écart : une seule ligne (règle de transferts_fotmob.dedoublonner)
+    import transferts_fotmob
+    par_pid: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    for m in mouv.values():
+        par_pid[str((m.get("joueur") or {}).get("id") or "")].append(m)
+    D["fm_mouv"] = [m for pid in sorted(par_pid) for m in transferts_fotmob.dedoublonner(par_pid[pid])]
     ph = _json(os.path.join(base, "photos", "photos.json"), {})
     D["photos"] = set((ph.get("p") or {}).keys()) if isinstance(ph, dict) else set()
     ci = _json(os.path.join(base, "clubs", "index.json"), {})
