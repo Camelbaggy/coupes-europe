@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "138395357487",
+    "project_id": "fr-camelbaggy-football",
+    "storage_bucket": "fr-camelbaggy-football.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:138395357487:android:5075519e907e44986751da",
+        "android_client_info": {
+          "package_name": "fr.camelbaggy.football"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "138395357487-v2r73pucvv96dm7fd9ce63dk2stg3nv4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJ0sDO8xzJ4LMMKqzqhr3-eySqwJRv5U4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "138395357487-v2r73pucvv96dm7fd9ce63dk2stg3nv4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
