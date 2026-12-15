@@ -27,6 +27,9 @@ Troisième famille, les compétitions INTERNATIONALES (étape 3 des internationa
 collecte_internationales.yml (env WF_INTER). Même règle `a_lancer`, mais les matchs « prêts » viennent des listes UEFA / FIFA
 (`run_internationales.editions_du_jour`, `internationales.liste_edition`) et un jour SANS match n'est jamais lancé (la plupart des
 jours n'ont aucun match international). Une erreur dans une famille n'empêche jamais les autres.
+Cinquième passage, l'AGENDA DES WIDGETS ANDROID (15/12/2026, `agenda_widgets.py`) : agenda/agenda.json -> agenda_widgets.yml (env WF_AGENDA),
+sans état ni alerte : relancé quand le dernier passage date d'au moins `agenda_widgets.delai_min` minutes (20 min si un match commence
+dans l'heure, est en cours ou vient de finir ; 3 h sinon), aucun passage en file ou en cours.
 """
 
 import argparse
@@ -47,6 +50,8 @@ ETAT_INTERNATIONALES = "etat_internationales.json"
 WF_COUPES_NATIONALES = "collecte_coupes_nationales.yml"
 ETAT_COUPES_NATIONALES = "etat_coupes_nationales.json"
 COUPES_NATIONALES = ["cdf", "tdc", "fac", "dfb", "cit", "cdr"]
+WF_AGENDA = "agenda_widgets.yml"
+FICHIER_AGENDA = "agenda/agenda.json"
 API = "https://api.github.com"
 
 try:
@@ -202,6 +207,33 @@ def lancer_collecte(repo: str, wf: str, jour: str, maintenant: dt.datetime) -> b
     return False
 
 
+def agenda_a_lancer(agenda: Optional[Dict[str, Any]], runs: Optional[List[Dict[str, Any]]], maintenant: dt.datetime) -> Tuple[bool, str]:
+    """Décision pure : relancer le workflow de l'agenda des widgets ? `runs` = derniers passages (le plus récent d'abord) ou None si illisibles."""
+    import agenda_widgets
+    if runs is None:
+        return False, "agenda : liste des passages illisible"
+    if any(r.get("status") != "completed" for r in runs):
+        return False, "agenda : un passage est en file ou en cours"
+    delai = agenda_widgets.delai_min(agenda or None, maintenant)
+    if runs:
+        age = (maintenant - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))).total_seconds() / 60
+        if age < delai:
+            return False, f"agenda : dernier passage il y a {age:.0f} min (< {delai})"
+    return True, f"agenda : passage nécessaire (délai {delai} min)"
+
+
+def passage_agenda(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> None:
+    maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
+    agenda = etat_publie(repo, FICHIER_AGENDA)
+    if agenda is None:
+        print("[VEILLE-LIGUES] agenda illisible : rien à faire")
+        return
+    ok, raison = agenda_a_lancer(agenda, passages(repo, wf), maintenant)
+    print(f"[VEILLE-LIGUES] {raison}")
+    if ok and lancer(repo, wf, {}):
+        print("[VEILLE-LIGUES] agenda des widgets lancé")
+
+
 def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> None:
     """Un passage pour chaque famille (principaux : `wf`, alerte d'échec ; secondaires : collecte_secondaires.yml, sans alerte)."""
     import ligues
@@ -222,6 +254,11 @@ def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> 
         passage_internationales(repo, os.environ.get("WF_INTER", WF_INTERNATIONALES), maintenant)
     except Exception as e:
         print(f"[VEILLE-LIGUES] internationales : passage en erreur ({e})")
+    print("[VEILLE-LIGUES] — agenda des widgets —")
+    try:
+        passage_agenda(repo, os.environ.get("WF_AGENDA", WF_AGENDA), maintenant)
+    except Exception as e:
+        print(f"[VEILLE-LIGUES] agenda : passage en erreur ({e})")
 
 
 def prets_internationaux(entrees: List[Dict[str, Any]], maintenant: dt.datetime) -> int:
@@ -409,6 +446,17 @@ def _test() -> None:
     import ligues
     assert "cdf" not in ligues.PRINCIPAUX and "cdf" not in ligues.SECONDAIRES
     assert WF_COUPES_NATIONALES == "collecte_coupes_nationales.yml" and ETAT_COUPES_NATIONALES == coupes_nationales.ETAT
+    # --- agenda des widgets ---
+    ag = {"matchs": [{"d": "2026-12-15T20:00Z", "s": "A"}]}
+    run = lambda h, m, st="completed": {"status": st, "created_at": f"2026-12-15T{h:02d}:{m:02d}:00Z"}
+    t0 = dt.datetime(2026, 12, 15, 20, 30, tzinfo=u)
+    assert agenda_a_lancer(ag, [run(20, 5)], t0)[0] is True                       # match en cours, dernier passage il y a 25 min
+    assert agenda_a_lancer(ag, [run(20, 15)], t0)[0] is False                     # il y a 15 min seulement
+    assert agenda_a_lancer(ag, [run(20, 5, "in_progress")], t0)[0] is False       # passage en cours
+    assert agenda_a_lancer(ag, [run(20, 5)], dt.datetime(2026, 12, 15, 8, 30, tzinfo=u))[0] is False   # hors fenêtre : toutes les 3 h
+    assert agenda_a_lancer(ag, [run(5, 0)], dt.datetime(2026, 12, 15, 8, 30, tzinfo=u))[0] is True
+    assert agenda_a_lancer({}, [], t0)[0] is True and agenda_a_lancer(ag, None, t0)[0] is False   # premier passage ; liste illisible
+    assert WF_AGENDA == "agenda_widgets.yml"
     print("[OK] veille_ligues : tests passés")
 
 
