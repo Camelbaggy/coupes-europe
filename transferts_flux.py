@@ -206,6 +206,20 @@ def charger(donnees: str) -> Dict[str, Any]:
                 if i and str(i) not in rj:
                     rj[str(i)] = e
     D["rj"] = rj
+    # Joueurs reliés à Transfermarkt par leur seul élément Wikidata (liens.json `q`) : leur fiche est celle dont l'effectif porte CE MÊME `wd.qid` (preuve par identifiant)
+    qid_tm = {q: t for t, q in D["tm_q"].items() if t in tm}
+    dc2 = os.path.join(base, "clubs")
+    n_q = 0
+    if qid_tm:
+        for fn in sorted(os.listdir(dc2)) if os.path.isdir(dc2) else []:
+            if not re.match(r"(espn|fm)-", fn):
+                continue
+            for j in (_json(os.path.join(dc2, fn), {}) or {}).get("effectif") or []:
+                q = str(((j.get("wd") or {}).get("qid")) or "") if isinstance(j, dict) else ""
+                if q in qid_tm and j.get("id") and str(j["id"]) not in D["tm_j"]:
+                    D["tm_j"][str(j["id"])] = qid_tm[q]
+                    n_q += 1
+    D["fiches_par_qid"] = n_q
     return D
 
 
@@ -272,6 +286,11 @@ def fiche_joueur(c: Dict[str, set], D: Dict[str, Any]) -> Dict[str, Any]:
             e = D["rj"].get(f)
             if e and e.get("i"):
                 best = e
+                break
+    if best is not None and "ph" not in out:
+        for k in [str(best.get("p") or "")] + [str(x) for x in best.get("ids") or []]:
+            if k in D["photos"]:
+                out["ph"] = k
                 break
     if best is not None:
         out["f"] = {"c": str(best["c"]), "p": str(best["p"])} if best.get("c") and best.get("p") else {"i": str(best["i"])}
