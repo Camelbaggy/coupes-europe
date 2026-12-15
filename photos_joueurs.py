@@ -39,6 +39,7 @@ from datetime import date, datetime, timezone
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 import encyclo_joueurs
+import fotmob_effectifs
 import transfermarkt
 
 DOSSIER = os.path.join("championnats", "photos")
@@ -46,6 +47,7 @@ REGLE = 2
 RELIRE_H = 24
 JOURS_CACHE = 30
 BUDGET_DEFAUT_S = 300
+UA_FOTMOB = "coupes-europe/1.0 (dashboard personnel)"
 UA = "coupes-europe/1.0 (accords LFP, Premier League, LaLiga, Lega Serie A, Transfermarkt, FotMob ; https://github.com/Camelbaggy/coupes-europe)"
 
 SOURCES_CREDITS: Dict[str, str] = {
@@ -251,6 +253,9 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
         if not pid:
             return
         wd_u = wd_photo if isinstance(wd_photo, str) and wd_photo.startswith("https://") else ""
+        ps = source_primaire(prim_url)
+        if ps == "fotmob":      # photo FotMob déclarée mais jamais vérifiée (HTTP 403 pour ~12 %) : candidate seulement après HEAD 200
+            a_photo_prim = False
         a_photo = bool(a_photo_prim or wd_u)
         cur = vus.get(pid)
         if cur is None:
@@ -268,7 +273,10 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
                 "ligues": [],
                 "clubs": [],
                 "uefa_ids": set(),
+                "fm_id": "",
             }
+            if pid.startswith("fm-") and pid[3:].isdigit():
+                cur["fm_id"] = pid[3:]      # l'identifiant FotMob EST l'identifiant du joueur (championnats lus sur FotMob, y compris joueurs partis)
             vus[pid] = cur
         else:
             if not cur["nom"] and nom:
@@ -283,8 +291,12 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
             cur["a_photo"] = bool(cur["a_photo_prim"] or cur["wd_photo"])
             if source not in cur["sources"]:
                 cur["sources"].append(source)
-        ps = source_primaire(prim_url)
-        if ps and ps not in cur["prim"]:
+        if ps == "fotmob":
+            m_fm = re.search(r"/playerimages/(\d+)\.png", prim_url)
+            if m_fm and not cur.get("fm_url"):
+                cur["fm_url"] = prim_url
+                cur["fm_url_id"] = m_fm.group(1)
+        elif ps and ps not in cur["prim"]:
             cur["prim"][ps] = prim_url
         for aid in ids_alt or []:
             sa = str(aid or "")
@@ -1007,7 +1019,7 @@ def verifier_head(cibles: Dict[str, str], cache_head: Dict[str, Any], auj: date,
             a_tester.append((cle, url))
 
     def defaut_check(url: str) -> Optional[bool]:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
+        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA_FOTMOB if "fotmob.com" in url else UA})
         try:
             with urllib.request.urlopen(req, timeout=8) as r:
                 return r.status == 200
@@ -1220,7 +1232,10 @@ def compresser_prefixes(p_map: Dict[str, List[str]], min_occ: int = 5,
 
 def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: bool = False,
                   coupes: Optional[str] = None, budget_s: float = BUDGET_DEFAUT_S,
-                  avec_reep: bool = True, avec_lfp: bool = True, avec_ligues: bool = True) -> Dict[str, Any]:
+                  avec_reep: bool = True, avec_lfp: bool = True, avec_ligues: bool = True,
+                  avec_effectifs: bool = True, check_head: Optional[Callable[[str], Optional[bool]]] = None,
+                  lire_fotmob: Optional[Callable[[str], Optional[Dict[str, Any]]]] = None,
+                  ligues_effectifs: Optional[List[str]] = None, max_equipes: Optional[int] = None) -> Dict[str, Any]:
     """Construit `championnats/photos/{photos,etat,cache}.json`. Jamais bloquant pour l'appelant."""
     maintenant = maintenant or datetime.now(timezone.utc)
     auj = maintenant.date()
@@ -1277,6 +1292,27 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
             print(f"[PHOTOS] Lega Serie A : {len(sa_recs)} joueur(s)")
         except Exception as e:
             print(f"[WARN] Photos Lega Serie A ignorées ({e})")
+
+    # 0. Effectifs FotMob (championnats lus sur ESPN) : identifiant FotMob de nos joueurs sans photo, rapprochement strict (fotmob_effectifs.py)
+    fm_liens: Dict[str, Dict[str, str]] = {}
+    bilan_effectifs: Dict[str, Any] = {}
+    if avec_effectifs:
+        try:
+            sans = [x for x in nos if not x.get("a_photo") and not x.get("tm_photo") and not x.get("fm_id") and not x.get("fm_url_id")]
+            fm_liens, bilan_effectifs = fotmob_effectifs.collecter(
+                donnees, sans, auj, min(fin, time.time() + 0.4 * budget_s), ligues_demandees=ligues_effectifs,
+                max_equipes=max_equipes, **({"lire": lire_fotmob} if lire_fotmob else {}))
+            par_id = {x["id"]: x for x in nos}
+            n_dob = 0
+            for pid, c in fm_liens.items():
+                x = par_id.get(pid)
+                if x is not None and c.get("dob") and not (x.get("naissance") or "").strip():
+                    x["naissance"] = c["dob"]          # comble une naissance absente, n'écrase jamais une naissance connue
+                    n_dob += 1
+            print(f"[PHOTOS] Effectifs FotMob : {len(fm_liens)} joueur(s) reliés, {n_dob} naissance(s) comblée(s), "
+                  f"{bilan_effectifs.get('pages', 0)} page(s) lue(s)")
+        except Exception as e:
+            print(f"[WARN] Photos : effectifs FotMob ignorés ({e})")
 
     # 1. Rapprochements directs par date de naissance + nom concordant (LFP, PL, LaLiga)
     lfp_ph, lfp_op = relier_par_dob(nos, lfp_recs) if lfp_recs else ({}, {})
@@ -1369,33 +1405,41 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
                 if u:
                     cands[x["id"]]["tm"] = u
 
-    # 6. FotMob via Reep, HEAD == 200 (cache 30 jours). Les joueurs sans AUCUNE autre photo d'abord (comme avant),
-    #    puis les autres tant que le budget le permet ; le reste est repris au passage suivant (`fotmob_non_verifies`).
+    # 6. FotMob : identifiant propre (joueurs de championnats FotMob, y compris partis, ou URL FotMob déclarée), sinon Reep, sinon effectifs FotMob ;
+    #    HEAD == 200 obligatoire (cache 30 jours). Les joueurs sans AUCUNE autre photo d'abord, puis les autres tant que le budget le permet ;
+    #    le reste est repris au passage suivant (`fotmob_non_verifies`). Une photo FotMob déclarée n'est JAMAIS comptée avant d'avoir répondu 200.
     fotmob_non_verifies = 0
-    if reep and reep_de:
-        r2fm = reep.get("reep_to_fotmob") or {}
-        cands_fm: Dict[str, Tuple[str, str]] = {}
-        for x in nos:
-            pid = x["id"]
-            if "fotmob" in cands[pid]:  # photo primaire FotMob : déjà celle de la source
-                continue
-            fid = r2fm.get(reep_de.get(pid) or "")
-            if fid:
-                cands_fm[pid] = (fid, photo_fotmob_url(fid))
-        prioritaires = {f"fotmob:{fid}": u for pid, (fid, u) in cands_fm.items() if not cands[pid]}
-        autres = {f"fotmob:{fid}": u for pid, (fid, u) in cands_fm.items() if cands[pid]}
-        ok_fm: Dict[str, bool] = {}
-        for lot in (prioritaires, autres):
-            if lot:
-                ok_fm.update(verifier_head(lot, cache_head, auj, fin))
-        for pid, (fid, u) in cands_fm.items():
-            r = ok_fm.get(f"fotmob:{fid}")
-            if r:
-                cands[pid]["fotmob"] = u
-            elif r is None:
-                fotmob_non_verifies += 1
-        if fotmob_non_verifies:
-            print(f"[PHOTOS] FotMob : {fotmob_non_verifies} photo(s) pas encore vérifiée(s) (reprise au prochain passage)")
+    r2fm = (reep.get("reep_to_fotmob") or {}) if (reep and reep_de) else {}
+    cands_fm: Dict[str, Tuple[str, str]] = {}
+    conflits_fm = 0
+    for x in nos:
+        pid = x["id"]
+        fid = x.get("fm_id") or x.get("fm_url_id") or ""
+        if not fid:
+            fid = r2fm.get(reep_de.get(pid) or "") or ""
+            lien = fm_liens.get(pid)
+            if lien and fid and lien["fid"] != fid:
+                conflits_fm += 1                       # Reep et effectifs FotMob se contredisent : Reep seul est gardé
+            elif lien and not fid:
+                fid = lien["fid"]
+        if fid:
+            cands_fm[pid] = (fid, photo_fotmob_url(fid))
+    prioritaires = {f"fotmob:{fid}": u for pid, (fid, u) in cands_fm.items() if not cands[pid]}
+    autres = {f"fotmob:{fid}": u for pid, (fid, u) in cands_fm.items() if cands[pid]}
+    ok_fm: Dict[str, bool] = {}
+    for lot in (prioritaires, autres):
+        if lot:
+            ok_fm.update(verifier_head(lot, cache_head, auj, fin, check_fn=check_head))
+    for pid, (fid, u) in cands_fm.items():
+        r = ok_fm.get(f"fotmob:{fid}")
+        if r:
+            cands[pid]["fotmob"] = u
+        elif r is None:
+            fotmob_non_verifies += 1
+    if fotmob_non_verifies:
+        print(f"[PHOTOS] FotMob : {fotmob_non_verifies} photo(s) pas encore vérifiée(s) (reprise au prochain passage)")
+    if conflits_fm:
+        print(f"[PHOTOS] FotMob : {conflits_fm} rapprochement(s) par effectif écarté(s) (contredits par Reep)")
 
     # 7. Ordre par couverture décroissante, une photo par joueur (première source de l'ordre qui l'a)
     ordre, couverture, choix_etat = choisir_photos(cands)
@@ -1432,6 +1476,8 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
         "ordre": ordre,
         "couverture": couverture,
         "fotmob_non_verifies": fotmob_non_verifies,
+        "effectifs_fotmob": {"relies": len(fm_liens), "par_regle": {r: sum(1 for c in fm_liens.values() if c["regle"] == r) for r in ("A", "B")},
+                             "conflits_reep": conflits_fm, **{k: v for k, v in bilan_effectifs.items() if k in ("ligues", "pages", "arret_budget")}},
         "versions": versions,
         **stats,
     }
@@ -1595,9 +1641,9 @@ def _test() -> None:
         lus = collecter_joueurs(tmp)
         by_id = {x["id"]: x for x in lus}
         assert len(lus) == 4 and by_id["espn-1"]["tm_id"] == "77" and by_id["espn-1"]["tm_photo"].endswith("/77.jpg"), lus
-        assert by_id["fm-297554"]["a_photo_prim"] and by_id["fm-297554"]["ligues"] == ["egy"], by_id["fm-297554"]
+        assert not by_id["fm-297554"]["a_photo_prim"] and by_id["fm-297554"]["fm_id"] == "297554" and by_id["fm-297554"]["ligues"] == ["egy"], by_id["fm-297554"]  # photo FotMob = candidate à vérifier, jamais comptée d'office
         assert not by_id["espn-1"]["a_photo"] and by_id["espn-2"]["a_photo"] and not by_id["espn-2"]["a_photo_prim"] and by_id["espn-3"]["a_photo_prim"]
-        res_maj = mettre_a_jour(tmp, forcer=True, avec_reep=False, avec_lfp=False, avec_ligues=False)
+        res_maj = mettre_a_jour(tmp, forcer=True, avec_reep=False, avec_lfp=False, avec_ligues=False, avec_effectifs=False, check_head=lambda u: u.endswith("/297554.png"))
         assert res_maj["ecrit"] and res_maj["dans_photos_json"] == 5, res_maj  # espn-1, 250001, espn-2, espn-3, fm-297554
         ph_doc = _lire_json(os.path.join(tmp, DOSSIER, "photos.json"))
         et_doc = _lire_json(os.path.join(tmp, DOSSIER, "etat.json"))
@@ -1605,7 +1651,20 @@ def _test() -> None:
         assert ph_doc["p"]["espn-2"][1] == "commons" and ph_doc["p"]["espn-3"][1] == "espn" and ph_doc["p"]["fm-297554"][1] == "fotmob"
         assert ph_doc["ordre"] == ["espn", "commons", "tm", "fotmob"] and ph_doc["couverture"] == {"espn": 1, "commons": 1, "tm": 1, "fotmob": 1}, ph_doc
         assert ph_doc["sources"]["espn"] == "ESPN" and et_doc["ordre"] == ph_doc["ordre"] and et_doc["couverture"] == ph_doc["couverture"]
-        assert et_doc["avec_photo_avant"] == 3 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
+        assert et_doc["avec_photo_avant"] == 2 and et_doc["par_source_repli"]["fotmob"] == 1 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
+
+    # 5 bis. Photo FotMob déclarée mais HEAD 403 : jamais comptée ; id fm- sans photo déclarée (joueur parti) : candidat vérifié
+    with tempfile.TemporaryDirectory() as tmp:
+        _ecrire(os.path.join(tmp, "championnats", "clubs", "fm-1.json"),
+                {"id": "fm-1", "ligue": "egy", "effectif": [
+                    {"id": "fm-11", "nom": "A B", "naissance": "1990-01-01", "photo": "https://images.fotmob.com/image_resources/playerimages/11.png"},
+                    {"id": "fm-12", "nom": "C D", "naissance": "1991-01-01"},
+                    {"id": "fm-13", "nom": "E F", "naissance": "1992-01-01"}]})
+        mettre_a_jour(tmp, forcer=True, avec_reep=False, avec_lfp=False, avec_ligues=False, avec_effectifs=False,
+                      check_head=lambda u: u.endswith("/12.png"))
+        ph = _lire_json(os.path.join(tmp, DOSSIER, "photos.json"))
+        p2 = {k: v for k, v in ph.get("p", {}).items()}
+        assert "fm-11" not in p2 and "fm-13" not in p2 and p2["fm-12"][1] == "fotmob", p2
 
     # 6. Compression table de préfixes `b` + suffixes `s` + déduplication Wikimedia + repli LFP sans DOB
     utm_q = "?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
