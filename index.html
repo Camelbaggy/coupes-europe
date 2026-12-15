@@ -1338,6 +1338,11 @@
     .tr-cl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 0.76rem; color: var(--text-muted); }
     .tr-club { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
     .tr-logo { width: 16px; height: 16px; object-fit: contain; flex: none; }
+    .tr-n .flag { margin-right: 5px; vertical-align: -2px; }
+    .tr-chip-sel { position: relative; padding-right: 10px; }
+    .tr-chip-sel .tr-chev { font-size: 0.7rem; opacity: 0.7; }
+    .tr-chip-sel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+    .tr-chip-sel:focus-within { outline: 2px solid var(--accent-ucl); outline-offset: 1px; }
     .tr-d { color: var(--text-muted); font-size: 0.7rem; }
     .tr-i { text-align: right; font-size: 0.85rem; max-width: 110px; } .tr-i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
     .tr-note { color: var(--text-muted); font-size: 0.74rem; margin: 8px 0; }
@@ -8450,14 +8455,14 @@
     const TR_PREF = 'transferts-filtres', TR_PANEL = 'transferts-filtres-ouverts', TR_SEC = 'transferts-sections-ouvertes';
     const TR_PALIERS = [0, 1e6, 5e6, 10e6, 20e6, 50e6, 100e6];
     const TR_TYPES = [['tous', 'Tous les types'], ['transfert', 'Transferts'], ['pret', 'Prêts'], ['libre', 'Libres']];
-    const TR_DEF = { fav: false, fr: false, l1: false, mmin: 0, vmin: 0, type: 'tous', lg: '', per: 'tout' };
+    const TR_DEF = { fav: false, fr: false, mmin: 0, vmin: 0, type: 'tous', lg: '', per: 'tout' };
     const TR_VUES = ['transferts', 'valeurs', 'records'];
-    const TR_FR_LIGUES = ['fl1', 'fl2', 'fl3'];
     let trVue = 'transferts', trF = { ...TR_DEF, q: '', club: '' }, trN = 50;
     let trTopF = { po: '', lg: '', fr: false, u21: false }, trRecF = { per: '', lg: '' };
     let trFluxP = null, trTopP = null, trRecP = null, trJeton = 0;
     const trParts = new Map();
     const trBase = () => FT + 'flux/';
+    const TR_TM_ECUSSON = 'https://tmssl.akamaized.net/images/wappen/head/';
     const trLogoFm = (id) => `https://images.fotmob.com/image_resources/logo/teamlogo/${encodeURIComponent(id)}_small.png`;
     const trIso = (d) => d.toISOString().slice(0, 10);
     const trDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
@@ -8472,7 +8477,7 @@
     function trLireFiltres() {
       const s = lsLire(TR_PREF, {}), f = { ...TR_DEF };
       if (s && typeof s === 'object') {
-        ['fav', 'fr', 'l1'].forEach(k => { if (typeof s[k] === 'boolean') f[k] = s[k]; });
+        ['fav', 'fr'].forEach(k => { if (typeof s[k] === 'boolean') f[k] = s[k]; });
         ['mmin', 'vmin'].forEach(k => { if (TR_PALIERS.includes(s[k])) f[k] = s[k]; });
         if (TR_TYPES.some(t => t[0] === s.type)) f.type = s.type;
         if (typeof s.lg === 'string' && /^[a-z0-9]{1,8}$/.test(s.lg)) f.lg = s.lg;
@@ -8538,28 +8543,35 @@
         if (f.type === 'libre' && r.t !== 'libre' && r.t !== 'libre_ou_pret') return false;
         if (f.lg && r.de.g !== f.lg && r.a.g !== f.lg) return false;
         if (f.fr && !r.j.fr) return false;
-        if (f.l1 && !(r.de.g === 'fl1' && r.a.g && !TR_FR_LIGUES.includes(r.a.g))) return false;
         if (favs && !(favs.has(String(r.de.f)) || favs.has(String(r.a.f)))) return false;
         if (club && !(club.has(String(r.de.f)) || club.has(String(r.a.f)))) return false;
         if (mots.length && !mots.every(m => r.h.some(w => w.startsWith(m)))) return false;
         return true;
       });
     }
+    // Logo d'un club, par ordre : fiche prouvée (index des fiches) -> logo FotMob du mouvement -> écusson Transfermarkt (identifiant numérique) -> rien
+    function trLogoUrl(c, f) {
+      const e = f && clubIndex.get(f);
+      if (e && e.logos && (e.logos['70'] || e.logos['240'])) return e.logos['70'] || e.logos['240'];
+      if (c.i) return trLogoFm(c.i);
+      return /^\d{1,8}$/.test(String(c.t || '')) ? TR_TM_ECUSSON + c.t + '.png' : '';
+    }
     function trClubHtml(c) {
       c = c || {};
-      const f = c.f && hasClub(String(c.f)) ? String(c.f) : '', e = f && clubIndex.get(f);
-      const logo = (e && e.logos && (e.logos['70'] || e.logos['240'])) || (c.i ? trLogoFm(c.i) : '');
+      const f = c.f && hasClub(String(c.f)) ? String(c.f) : '';
+      const logo = trLogoUrl(c, f);
       const img = logo ? `<img class="tr-logo" src="${esc(logo)}" alt="" width="16" height="16" loading="lazy" onerror="this.remove()">` : '';
       const nom = esc(c.n || '?');
       return `<span class="tr-club">${img}${f ? clubBtn(f, nom) : nom}</span>`;
     }
+    const trFlagJ = (d) => /^[a-z]{2}(-[a-z]{3})?$/.test(d || '') ? flag({ flag: d, country_name: '' }) : '';
     function trJoueurHtml(j) {
       j = j || {};
-      const nom = esc(j.n || '?');
-      if (!j.f) return nom;
+      const nom = esc(j.n || '?'), dr = trFlagJ(j.d);
+      if (!j.f) return dr + nom;
       const e = j.f.c ? { n: j.n, c: String(j.f.c), p: String(j.f.p) } : { n: j.n, i: String(j.f.i) }, k = cleJ(e);
       if (!jVus.has(k)) jVus.set(k, e);
-      return `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`;
+      return dr + `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`;
     }
     function trMontantHtml(r) {
       const m = r.m ? esc(euros(r.m)) : '';
@@ -8623,7 +8635,8 @@
     const TR_INFO = '<p>Mouvements de joueurs, du plus récent au plus ancien. Sources : <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (page Transferts de chaque équipe, fenêtre glissante conservée depuis le 15/12/2025).</p>'
       + '<p>Un mouvement présent dans les deux sources (même joueur, date à 3 jours près, clubs concordants) n\'est affiché qu\'une fois : montant et valeur de Transfermarkt, clubs (logos, fiches) et type de FotMob.</p>'
       + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Montant non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. La valeur du joueur est celle du mouvement (Transfermarkt) ou le point le plus proche de sa série (à 200 jours près), la source est indiquée ; « FotMob » = estimation mensuelle SciSports, pas un montant de transfert.</p>'
-      + '<p>Un club est cliquable seulement si sa fiche est prouvée ; le championnat d\'un club vu seulement par Transfermarkt n\'est connu que si son nom est identique à celui d\'un club FotMob. Les mouvements annoncés pour dans plus d\'un mois sont ignorés.</p>';
+      + '<p>Un club est cliquable seulement si sa fiche est prouvée (par FotMob, ou par Transfermarkt : au moins 3 joueurs reliés et 50 % de l\'effectif) ; son logo vient de la fiche, sinon de FotMob, sinon de l\'écusson Transfermarkt. Le drapeau devant le joueur est sa nationalité (fiche, sinon Transfermarkt) ; absent = inconnue.</p>'
+      + '<p>Le filtre <b>Championnat</b> garde un mouvement si au moins un des deux clubs (départ ou arrivée) en fait partie. Le championnat d\'un club est son championnat <b>actuel</b> : celui de sa fiche, sinon sa compétition nationale actuelle chez Transfermarkt ; il n\'est pas celui de l\'époque du transfert. Les mouvements annoncés pour dans plus d\'un mois sont ignorés.</p>';
     function trOptionsPeriode(meta) {
       const og = (t, l) => l.length ? `<optgroup label="${esc(t)}">${l.map(([v, n]) => `<option value="${esc(v)}"${trF.per === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>` : '';
       const sa = meta.saisons || [];
@@ -8633,30 +8646,41 @@
       return og('Période', rec) + og('Mercato', mer) + og('Saison de transferts', sai);
     }
     const trSelect = (id, titre, opts, val, fn) => `<label>${esc(titre)}<select id="${id}" onchange="${fn}(this.value)">${opts.map(([v, n]) => `<option value="${esc(String(v))}"${String(v) === String(val) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+    // Championnat : UN contrôle (pastille + liste native transparente par-dessus) ; clés dans l'ordre de la page Compétitions
+    function trLiguesOrdre(cles) {
+      const ord = ordreChampionnats().filter(k => cles.includes(k));
+      return ord.concat(cles.filter(k => !ord.includes(k) && LIGUE_KEYS.includes(k)));
+    }
+    function trChipLigue(id, val, cles, fn) {
+      const ligues = trLiguesOrdre(cles), nom = val ? (nomLigue(val) || val) : 'Championnat';
+      const dr = val && DRAPEAU_LIGUE[val] ? flag({ flag: DRAPEAU_LIGUE[val][0], country_name: '' }) : '';
+      return `<span class="tr-chip tr-chip-sel" id="${id}-chip" aria-pressed="${!!val}">${dr}<span>${esc(nom)}</span><span class="tr-chev" aria-hidden="true">▾</span>`
+        + `<select id="${id}" aria-label="Championnat d'un des deux clubs" onchange="${fn}(this.value)"><option value="">Tous les championnats</option>`
+        + ligues.map(k => `<option value="${esc(k)}"${k === val ? ' selected' : ''}>${esc(nomLigue(k) || k)}</option>`).join('') + `</select></span>`;
+    }
     const trPalier = (v) => v ? '≥ ' + euros(v) : 'Aucun minimum';
     function trNbFiltres() {
       const f = trF;
-      return (f.mmin ? 1 : 0) + (f.vmin ? 1 : 0) + (f.type !== 'tous' ? 1 : 0) + (f.lg ? 1 : 0) + (f.per !== 'tout' ? 1 : 0);
+      return (f.mmin ? 1 : 0) + (f.vmin ? 1 : 0) + (f.type !== 'tous' ? 1 : 0) + (f.per !== 'tout' ? 1 : 0);
     }
     async function trRenduListe() {
       const F = await trCharger();
       if (vue !== 'transferts' || trVue !== 'transferts') return;
       if (!F) { trCadre('<div class="empty-state">Les transferts ne sont pas disponibles pour le moment.</div>'); return; }
       const meta = F.meta, ouv = lsLire(TR_PANEL, false) === true, nb = trNbFiltres();
-      const ligues = (meta.ligues || []).filter(l => LIGUE_KEYS.includes(l.k)).sort((a, b) => LIGUE_KEYS.indexOf(a.k) - LIGUE_KEYS.indexOf(b.k));
+      const cles = (meta.ligues || []).map(l => l.k).filter(k => LIGUE_KEYS.includes(k));
       const chip = (k, t) => `<button type="button" class="tr-chip" aria-pressed="${!!trF[k]}" onclick="trBasc('${k}')">${t}</button>`;
       const clubNom = trF.club && clubIndex && clubIndex.get(trF.club) ? clubIndex.get(trF.club).nom : trF.club;
       trCadre(`<div class="comp-rech" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`
         + `<input type="search" id="tr-rech" placeholder="Rechercher un joueur ou un club" aria-label="Rechercher un joueur ou un club" autocomplete="off" enterkeyhint="search" value="${esc(trF.q)}" oninput="trRecherche(this.value)" onkeydown="if (event.key === 'Escape' && this.value) { event.stopPropagation(); trRecherche(''); this.value = ''; }">`
         + `<button type="button" id="tr-rech-x" aria-label="Effacer la recherche" onclick="const i = document.getElementById('tr-rech'); i.value = ''; trRecherche(''); i.focus()"${trF.q ? '' : ' hidden'}>✕</button></div>`
-        + `<div class="tr-chips" data-noswipe>${chip('fav', '★ Mes équipes')}${chip('fr', 'Joueurs français')}${chip('l1', 'Départs de Ligue 1')}`
+        + `<div class="tr-chips" data-noswipe>${chip('fav', '★ Mes équipes')}${chip('fr', 'Joueurs français')}${trChipLigue('tr-l-sel', trF.lg, cles, 'trSetLg')}`
         + `<button type="button" class="tr-chip" id="tr-btn-filtres" aria-expanded="${ouv}" aria-controls="tr-panel" onclick="trPanneau()">Filtres${nb ? ` <span class="n">${nb}</span>` : ''}</button>`
         + (trF.club ? `<button type="button" class="tr-chip" aria-pressed="true" onclick="trRetirerClub()" aria-label="Retirer le filtre du club">${esc(clubNom)} ✕</button>` : '') + `</div>`
         + `<div class="tr-panel" id="tr-panel"${ouv ? '' : ' hidden'}>`
         + trSelect('tr-f-m', 'Montant minimum', TR_PALIERS.map(v => [v, trPalier(v)]), trF.mmin, 'trSet.bind(null, \'mmin\', true)')
         + trSelect('tr-f-v', 'Valeur du joueur minimum', TR_PALIERS.map(v => [v, trPalier(v)]), trF.vmin, 'trSet.bind(null, \'vmin\', true)')
         + trSelect('tr-f-t', 'Type', TR_TYPES, trF.type, 'trSet.bind(null, \'type\', false)')
-        + trSelect('tr-f-l', 'Championnat (départ ou arrivée)', [['', 'Tous']].concat(ligues.map(l => [l.k, (nomLigue(l.k) || l.k)])), trF.lg, 'trSet.bind(null, \'lg\', false)')
         + `<label class="tr-large">Période<select id="tr-f-p" onchange="trSet('per', false, this.value)">${trOptionsPeriode(meta)}</select></label>`
         + `<button type="button" class="tr-raz" onclick="trRaz()">Réinitialiser les filtres</button></div>`
         + `<div id="tr-res" aria-live="polite"></div>`);
@@ -8664,6 +8688,7 @@
     }
     // Les <select> appellent trSet(champ, nombre, valeur) ; `bind` sert à fixer les deux premiers arguments
     function trSet(k, num, v) { trF[k] = num ? Number(v) : v; trN = 50; trSauver(); const y = window.scrollY; trRenduListe().then(() => window.scrollTo(0, y)); }
+    function trSetLg(v) { trF.lg = v; trN = 50; trSauver(); const y = window.scrollY; trRenduListe().then(() => { window.scrollTo(0, y); const e = document.getElementById('tr-l-sel'); if (e) e.focus({ preventScroll: true }); }); }
     function trBasc(k) { trF[k] = !trF[k]; trN = 50; trSauver(); const y = window.scrollY; trRenduListe().then(() => { window.scrollTo(0, y); const b = [...document.querySelectorAll('.tr-chips .tr-chip')].find(x => x.getAttribute('onclick') === `trBasc('${k}')`); if (b) b.focus({ preventScroll: true }); }); }
     function trRaz() { Object.assign(trF, { ...TR_DEF, q: trF.q, club: trF.club }); trN = 50; trSauver(); trRenduListe(); }
     function trRetirerClub() { trF.club = ''; trN = 50; trSyncUrl(); trRenduListe(); }
@@ -8697,7 +8722,7 @@
     const TR_POSTES = [['', 'Tous les postes'], ['G', 'Gardiens'], ['D', 'Défenseurs'], ['M', 'Milieux'], ['A', 'Attaquants']];
     const TR_TOP_INFO = '<p>Les 100 joueurs de nos fiches à la plus forte valeur marchande <b>actuelle</b>, parmi les 300 premiers publiés. Valeur = dernier point de la série du joueur : <b>Transfermarkt</b> (y compris le relevé Hugging Face du 19/11/2026 pour les 5 grands championnats, CC BY 4.0), ou, quand il est plus récent, l\'estimation mensuelle de <b>FotMob</b> (modèle SciSports). Seuls les joueurs dont le dernier point a moins de 12 mois sont classés.</p>'
       + '<p>Ces valeurs viennent de sources différentes : la source et la date de chaque valeur sont indiquées, ne comparez pas deux valeurs de sources ou de dates éloignées sans en tenir compte. Une valeur marchande est une estimation, pas un montant de transfert.</p>'
-      + '<p>Filtres : le classement affiché est celui des 100 premiers joueurs qui remplissent les conditions, parmi les 300 publiés ; « 21 ans ou moins » d\'après la date de naissance de la fiche.</p>';
+      + '<p>Le championnat filtré est celui <b>actuel</b> du club (fiche, sinon compétition nationale Transfermarkt). Filtres : le classement affiché est celui des 100 premiers joueurs qui remplissent les conditions, parmi les 300 publiés ; « 21 ans ou moins » d\'après la date de naissance de la fiche.</p>';
     function trAge(nais) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(nais || '')) return null;
       const n = new Date(nais + 'T12:00:00Z'), t = new Date();
@@ -8709,10 +8734,10 @@
       const T = await trTopCharger();
       if (vue !== 'transferts' || trVue !== 'valeurs') return;
       if (!T) { trCadre('<div class="empty-state">Le top des valeurs n\'est pas disponible pour le moment.</div>'); return; }
-      const ligues = [...new Set(T.joueurs.map(x => x.g).filter(Boolean))].filter(k => LIGUE_KEYS.includes(k)).sort((a, b) => LIGUE_KEYS.indexOf(a) - LIGUE_KEYS.indexOf(b));
+      const cles = [...new Set(T.joueurs.map(x => x.g).filter(Boolean))];
       const chip = (k, t) => `<button type="button" class="tr-chip" aria-pressed="${!!trTopF[k]}" onclick="trTopBasc('${k}')">${t}</button>`;
-      trCadre(`<div class="tr-chips" data-noswipe>${chip('fr', 'Français')}${chip('u21', '21 ans ou moins')}</div>`
-        + `<div class="tr-panel tr-ouvert">${trSelect('tr-t-po', 'Poste', TR_POSTES, trTopF.po, 'trTopSet.bind(null, \'po\')')}${trSelect('tr-t-lg', 'Championnat du club', [['', 'Tous']].concat(ligues.map(k => [k, nomLigue(k) || k])), trTopF.lg, 'trTopSet.bind(null, \'lg\')')}</div>`
+      trCadre(`<div class="tr-chips" data-noswipe>${chip('fr', 'Français')}${chip('u21', '21 ans ou moins')}${trChipLigue('tr-t-lg', trTopF.lg, cles, 'trTopSet.bind(null, \'lg\')')}</div>`
+        + `<div class="tr-panel tr-ouvert">${trSelect('tr-t-po', 'Poste', TR_POSTES, trTopF.po, 'trTopSet.bind(null, \'po\')')}</div>`
         + `<div id="tr-res"></div>`);
       trMajTop(T);
     }
@@ -8727,8 +8752,9 @@
         let nom = esc(x.n);
         if (e) { const k = cleJ(e); if (!jVus.has(k)) jVus.set(k, e); nom = `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`; }
         const age = trAge(x.nais);
-        const club = x.club ? (hasClub(String(x.club.f)) ? clubBtn(String(x.club.f), esc(x.club.n)) : esc(x.club.n)) : '';
-        const sous = [x.d ? flag({ flag: x.d, country_name: '' }) : '', club, x.po ? esc(POSTE_J[x.po]) : '', age != null ? age + ' ans' : ''].filter(Boolean).join(' · ').replace(/^(<img[^>]*>) · /, '$1 ');
+        const club = x.club ? trClubHtml(x.club) : '';
+        const sous = [club, x.po ? esc(POSTE_J[x.po]) : '', age != null ? age + ' ans' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('<span class="tm-fl">·</span>');
+        nom = trFlagJ(x.d) + nom;
         const src = (T.sources || TR_SRC_VAL)[x.vs] || '';
         return `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: x.n, ids: x.ph ? [x.ph] : [] }, 'tr-av')}`
           + `<div class="tr-c"><b class="tr-n">${nom}</b><span class="tr-cl">${sous}</span><small class="tr-d">${esc(src)} · ${esc(tmMois(x.vd))}${x.vs === 'f' ? ' <small class="tm-src">estimation</small>' : ''}</small></div>`
@@ -8741,15 +8767,17 @@
     }
     // ---------- Onglet Records ----------
     const TR_REC_INFO = '<p>Agrégats <b>calculés</b> à partir des montants publiés par <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (depuis le 15/12/2025). Seuls les montants connus sont additionnés : un transfert sans montant publié est compté à part, jamais comme 0. Les prêts, les libres et les fins de prêt ne sont pas additionnés.</p>'
-      + '<p>Les classements de clubs et de mercatos ne portent que sur les périodes entièrement couvertes par FotMob. Les « tous temps » (transferts les plus chers, plus-values, championnats) se limitent aux joueurs de nos fiches : un joueur absent de nos données n\'y figure pas.</p>';
+      + '<p>Les classements de clubs et de mercatos ne portent que sur les périodes entièrement couvertes par FotMob. Les « tous temps » (transferts les plus chers, plus-values, championnats) se limitent aux joueurs de nos fiches : un joueur absent de nos données n\'y figure pas.</p>'
+      + '<p>La pastille Championnat garde les records dont au moins un des deux clubs (départ ou arrivée) appartient à ce championnat, actuel et non celui de l\'époque du transfert.</p>';
     async function trRenduRecords() {
       const R = await trRecCharger();
       if (vue !== 'transferts' || trVue !== 'records') return;
       if (!R) { trCadre('<div class="empty-state">Les records ne sont pas disponibles pour le moment.</div>'); return; }
       const ordre = R.periodes_ordre || [];
       if (!trRecF.per || !ordre.some(p => p.id === trRecF.per)) trRecF.per = (ordre.find(p => p.id.startsWith('saison-')) || ordre[0] || {}).id || '';
-      const ligues = Object.keys(R.par_championnat || {}).filter(k => LIGUE_KEYS.includes(k)).sort((a, b) => LIGUE_KEYS.indexOf(a) - LIGUE_KEYS.indexOf(b));
-      if (!ligues.includes(trRecF.lg)) trRecF.lg = ligues.includes('fl1') ? 'fl1' : (ligues[0] || '');
+      const ligues = Object.keys(R.par_championnat || {}).filter(k => LIGUE_KEYS.includes(k));
+      if (!ligues.includes(trRecF.lg)) trRecF.lg = '';
+      const lg = trRecF.lg;
       const ouv = lsLire(TR_SEC, {});
       const sec = (id, titre, n, corps, info, def) => {
         const o = ouv[id] === undefined ? !!def : ouv[id] !== false;
@@ -8760,28 +8788,28 @@
       const clubL = (x, valeur, aide) => `<div class="tr-l tr-club-l"><span class="tr-r">${aide.rang}</span><div class="tr-c"><b class="tr-n">${trClubHtml(x)}</b><small class="tr-d">${esc(aide.sous)}</small></div><div class="tr-i">${valeur}</div></div>`;
       const sansM = (x, sens) => x[sens + '_nm'] ? ` · ${x[sens + '_nm']} sans montant` : '';
       const liste = (l, fn) => l && l.length ? l.map(fn).join('') : '<div class="empty-state">Aucune donnée pour cette période.</div>';
-      const dep = liste((per.depensiers || []).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.in_m))}</b>`, { rang: i + 1, sous: `${x.in_n || 0} transfert${(x.in_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'in')}` }));
-      const ven = liste((per.vendeurs || []).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.out_m))}</b>`, { rang: i + 1, sous: `${x.out_n || 0} vente${(x.out_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'out')}` }));
+      const dep = liste((per.depensiers || []).filter(x => !lg || x.g === lg).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.in_m))}</b>`, { rang: i + 1, sous: `${x.in_n || 0} transfert${(x.in_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'in')}` }));
+      const ven = liste((per.vendeurs || []).filter(x => !lg || x.g === lg).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.out_m))}</b>`, { rang: i + 1, sous: `${x.out_n || 0} vente${(x.out_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'out')}` }));
       const soldeTxt = (x) => `<b class="${x.solde < 0 ? 'tr-neg' : 'tr-pos'}">${x.solde > 0 ? '+' : '−'}${esc(euros(Math.abs(x.solde)))}</b>`;
       const sd = per.soldes || {};
-      const defi = liste((sd.deficit || []).filter(x => x.solde < 0).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
-      const exce = liste((sd.excedent || []).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
+      const defi = liste((sd.deficit || []).filter(x => x.solde < 0 && (!lg || x.g === lg)).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
+      const exce = liste((sd.excedent || []).filter(x => !lg || x.g === lg).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
       const totalTxt = per.total_m ? `<p class="tr-note">${esc(euros(per.total_m))} de montants connus sur ${per.n_payants || 0} transferts payants ; ${per.n_sans_montant || 0} transfert${(per.n_sans_montant || 0) > 1 ? 's' : ''} sans montant publié (non additionnés).</p>` : '';
-      const chers = (R.plus_chers || []).slice(0, 20).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('');
-      const pv = (R.plus_values || []).slice(0, 15).map((x, i) => `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
+      const pc = (R.par_championnat || {})[lg] || {};
+      const chers = (lg ? (pc.plus_chers || []) : (R.plus_chers || [])).slice(0, 20).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('');
+      const pv = (R.plus_values || []).filter(x => !lg || [x.club, (x.achat || {}).de, (x.vente || {}).a].some(c => c && c.g === lg)).slice(0, 15).map((x, i) => `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
         + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(x.j)}</b><span class="tr-cl">${trClubHtml(x.club)}</span><small class="tr-d">acheté ${esc(euros(x.achat.m))} (${esc(x.achat.d.slice(0, 4))}) → vendu ${esc(euros(x.vente.m))} (${esc(x.vente.d.slice(0, 4))})</small></div>`
         + `<div class="tr-i"><b class="tr-pos">+${esc(euros(x.plus_value))}</b></div></div>`).join('');
-      const pc = (R.par_championnat || {})[trRecF.lg] || {};
       const tot = (pc.periodes || {})[trRecF.per] || {};
       const ligueL = (l, titre) => (l || []).length ? `<h5 class="cl-h5">${esc(titre)}</h5>${l.slice(0, 5).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('')}` : '';
-      const ligueCorps = `<div class="tr-panel tr-ouvert">${trSelect('tr-r-l', 'Championnat', ligues.map(k => [k, nomLigue(k) || k]), trRecF.lg, 'trRecSet.bind(null, \'lg\')')}</div>`
-        + (tot.in_m || tot.out_m ? `<p class="tr-note">${esc((ordre.find(p => p.id === trRecF.per) || {}).libelle || '')} : ${esc(euros(tot.in_m || 0))} dépensés (${tot.in_n || 0} arrivées avec montant${tot.in_nm ? `, ${tot.in_nm} sans montant` : ''}), ${esc(euros(tot.out_m || 0))} encaissés (${tot.out_n || 0} départs avec montant${tot.out_nm ? `, ${tot.out_nm} sans montant` : ''}).</p>` : '')
-        + ligueL(pc.achats, 'Plus gros achats (tous temps)') + ligueL(pc.ventes, 'Plus grosses ventes (tous temps)');
-      trCadre(`<div class="tr-resume"><span>Records calculés</span>${infoBtn(TR_REC_INFO, 'Méthode des records')}</div>`
-        + sec('chers', 'Transferts les plus chers', 20, `<div class="tr-liste">${chers}</div>`, '<p>Transferts payants (hors prêts, libres et fins de prêt) dont une source donne le montant, tous temps parmi les joueurs de nos fiches (Transfermarkt depuis 2000, FotMob depuis 2025).</p>', true)
+      const ligueCorps = !lg ? '<div class="empty-state">Choisis un championnat dans la pastille en tête pour voir ses records.</div>' : (((tot.in_m || tot.out_m) ? `<p class="tr-note">${esc((ordre.find(p => p.id === trRecF.per) || {}).libelle || '')} : ${esc(euros(tot.in_m || 0))} dépensés (${tot.in_n || 0} arrivées avec montant${tot.in_nm ? `, ${tot.in_nm} sans montant` : ''}), ${esc(euros(tot.out_m || 0))} encaissés (${tot.out_n || 0} départs avec montant${tot.out_nm ? `, ${tot.out_nm} sans montant` : ''}).</p>` : '')
+        + ligueL(pc.achats, 'Plus gros achats (tous temps)') + ligueL(pc.ventes, 'Plus grosses ventes (tous temps)'));
+      trCadre(`<div class="tr-chips" data-noswipe>${trChipLigue('tr-r-l', lg, ligues, 'trRecSet.bind(null, \'lg\')')}</div>`
+        + `<div class="tr-resume"><span>Records calculés</span>${infoBtn(TR_REC_INFO, 'Méthode des records')}</div>`
+        + sec('chers', lg ? `Transferts les plus chers · ${nomLigue(lg) || lg}` : 'Transferts les plus chers', 20, `<div class="tr-liste">${chers}</div>`, '<p>Transferts payants (hors prêts, libres et fins de prêt) dont une source donne le montant, tous temps parmi les joueurs de nos fiches (Transfermarkt depuis 2000, FotMob depuis 2025).' + (lg ? ' Filtre championnat : au moins un des deux clubs en fait partie.' : '') + '</p>', true)
         + sec('mercato', 'Clubs : dépenses, ventes, solde', 0, `<div class="tr-panel tr-ouvert">${selPer}</div>${totalTxt}<h5 class="cl-h5">Plus gros dépensiers</h5>${dep}<h5 class="cl-h5">Plus gros vendeurs</h5>${ven}<h5 class="cl-h5">Solde net : plus gros déficits</h5>${defi}<h5 class="cl-h5">Solde net : plus gros excédents</h5>${exce}`, '<p>Somme des montants connus des transferts payants, par club, sur le mercato ou la saison choisi (solde = recettes − dépenses). Un club vu seulement par Transfermarkt est regroupé par son nom exact ; les transferts sans montant sont comptés à côté. Périodes entièrement couvertes par FotMob seulement.</p>', true)
         + sec('pv', 'Plus grosses plus-values', 15, `<div class="tr-liste">${pv || '<div class="empty-state">Aucune donnée.</div>'}</div>`, '<p>Plus-value = montant de la revente − montant de l\'achat du même joueur par le même club, deux mouvements payants consécutifs aux montants connus (prêts exclus), parmi les joueurs de nos fiches.</p>', false)
-        + sec('ligue', 'Records par championnat', 0, ligueCorps, '<p>Plus gros achats et plus grosses ventes des clubs d\'un championnat (club rapproché par sa fiche FotMob ou par son nom exact) ; totaux de la période choisie dans la section Clubs.</p>', false));
+        + sec('ligue', lg ? `Records · ${nomLigue(lg) || lg}` : 'Records par championnat', 0, ligueCorps, '<p>Plus gros achats et plus grosses ventes des clubs d\'un championnat (club rapproché par sa fiche prouvée, sinon par sa compétition nationale actuelle chez Transfermarkt) ; totaux de la période choisie dans la section Clubs.</p>', false));
       phHydrater(document.getElementById('page-aux'));
     }
     function trSection(id) {
