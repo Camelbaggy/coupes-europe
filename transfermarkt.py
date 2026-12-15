@@ -516,7 +516,7 @@ def nos_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[str, An
 
     d = os.path.join(donnees, "championnats", "clubs")
     for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-        if not f.endswith(".json") or f in ("index.json", "correspondances.json") or not f.startswith("espn-"):
+        if not f.endswith(".json") or f in ("index.json", "correspondances.json") or not f.startswith(("espn-", "fm-")):   # fm- : championnats FotMob (15/12/2026)
             continue
         for e in (_lire_json(os.path.join(d, f)).get("effectif") or []):
             ph = bool(e.get("photo") or ((e.get("wd") or {}).get("photo") or {}).get("url"))
