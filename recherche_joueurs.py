@@ -34,7 +34,7 @@ from typing import Any, Callable, Dict, List, Optional
 COUPES_BASE = "https://raw.githubusercontent.com/Camelbaggy/coupes-europe/main/clubs/"
 DOSSIER = os.path.join("championnats", "recherche_joueurs")
 INTERVALLE_H = 6
-REGLE = 3          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
+REGLE = 4          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
 POSTES = {"GOALKEEPER": "G", "DEFENDER": "D", "MIDFIELDER": "M", "FORWARD": "A", "Gardien": "G", "Défenseur": "D", "Milieu": "M", "Attaquant": "A"}
 
 
@@ -60,9 +60,28 @@ def lettres(n: str) -> List[str]:
 
 
 def _photo(j: Dict[str, Any]) -> Optional[str]:
-    """Seules les photos officielles des sources de match (UEFA) vont dans la liste ; les photos Commons exigent leur crédit (fiche seulement)."""
+    """Repli de la photo de liste (décision du 15/12/2026) : n'importe quelle photo https de l'entrée, primaire d'une source de match
+    (UEFA, ESPN, CONCACAF…) ou Commons ; les sources et crédits sont dans la fiche. La photo CHOISIE par `photos.json` (ordre de couverture) la remplace
+    quand le joueur y figure (`appliquer_photos`)."""
     p = j.get("photo")
-    return p if isinstance(p, str) and p.startswith("https://img.uefa.com/") else None
+    if isinstance(p, str) and p.startswith("https://"):
+        return p
+    c = ((j.get("wd") or {}).get("photo") or {}).get("url")
+    return c if isinstance(c, str) and c.startswith("https://") else None
+
+
+def appliquer_photos(entrees: List[Dict[str, Any]], photos: Dict[str, List[str]]) -> int:
+    """`ph` de chaque entrée = photo choisie par photos.json pour l'un de ses identifiants (`ids`, `p` ou `i`) ; sans entrée, `ph` reste le repli.
+    Retourne le nombre d'entrées dont la photo vient de photos.json."""
+    n = 0
+    for e in entrees:
+        for i in _ids(e):
+            h = photos.get(str(i)) if i else None
+            if h:
+                e["ph"] = h[0]
+                n += 1
+                break
+    return n
 
 
 def entree_club(j: Dict[str, Any], club_id: str, club_nom: str, ids: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -458,6 +477,12 @@ def construire(donnees: str, maintenant: Optional[dt.datetime] = None, get: Call
             if str(j.get("id")) in nais:
                 j["naissance"] = nais[str(j["id"])]
     entrees = construire_entrees(ligues, coupes, intl)
+    try:   # photo choisie par ordre de couverture (photos_joueurs, construit juste avant ; sinon dernier photos.json publié dans le dossier)
+        import photos_joueurs
+        n_ph = appliquer_photos(entrees, photos_joueurs.charger_photos(donnees))
+    except Exception as e:
+        n_ph = 0
+        print(f"[WARN] photos des listes : photos.json non lu ({e}), photos de repli conservées")
     parts = repartir(entrees)
     for l, liste in parts.items():
         _ecrire(os.path.join(dossier, l + ".json"), liste)
@@ -466,7 +491,7 @@ def construire(donnees: str, maintenant: Optional[dt.datetime] = None, get: Call
             os.remove(os.path.join(dossier, nom))
     etat = {"maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "regle": REGLE, "joueurs": len(entrees), "francais": sum(1 for e in entrees if e.get("fr")),
             "sources": {"championnats": len(ligues), "coupes": len(coupes), "internationaux": len((intl or {}).get("joueurs") or [])},
-            "lettres": sorted(parts)}
+            "lettres": sorted(parts), "photos_choisies": n_ph, "avec_photo": sum(1 for e in entrees if e.get("ph"))}
     _ecrire(os.path.join(dossier, "etat.json"), etat)
     print(f"[RECHERCHE] {len(entrees)} joueurs indexés ({etat['francais']} français), {len(parts)} fichiers")
     return etat
@@ -551,6 +576,13 @@ def _test() -> None:
     assert next(e for e in E4 if e["n"] == "Alphonso Davies")["ids"] == ["2", "concacaf-1"]
     assert next(e for e in E4 if e["n"] == "Hugo González")["i"] == "espn-3"     # fiche avec naissance gardée
     assert all(not k.startswith("_") for e in E4 for k in e)
+    # photo des listes : repli = n'importe quelle photo https (primaire ESPN, Commons) ; la photo choisie par photos.json la remplace par identifiant
+    assert _photo({"photo": "https://a.espncdn.com/i/headshots/1.png"}) == "https://a.espncdn.com/i/headshots/1.png"
+    assert _photo({"wd": {"photo": {"url": "https://upload.wikimedia.org/x.jpg"}}}) == "https://upload.wikimedia.org/x.jpg"
+    assert _photo({"photo": "http://x/1.jpg"}) is None and _photo({"nom": "A"}) is None
+    EP = [{"n": "A", "c": "1", "p": "10", "ids": ["10", "espn-1"], "ph": "https://img.uefa.com/a.jpg"}, {"n": "B", "i": "espn-2"}, {"n": "C", "i": "espn-3", "ph": "https://x/c.jpg"}]
+    n_ph = appliquer_photos(EP, {"espn-1": ["https://commons/a.jpg", "commons"], "espn-2": ["https://tm/b.jpg", "tm"]})
+    assert n_ph == 2 and EP[0]["ph"] == "https://commons/a.jpg" and EP[1]["ph"] == "https://tm/b.jpg" and EP[2]["ph"] == "https://x/c.jpg", EP
     R = repartir(E)
     assert [e["n"] for e in R["m"]] == ["Kylian Mbappé"] and "Kylian Mbappé" in [e["n"] for e in R["k"]] and "Teuira Tehau" in [e["n"] for e in R["t"]]
     # construction complète sur un faux dépôt : sources incomplètes = rien n'est écrit

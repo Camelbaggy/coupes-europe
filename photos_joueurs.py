@@ -42,13 +42,17 @@ import encyclo_joueurs
 import transfermarkt
 
 DOSSIER = os.path.join("championnats", "photos")
-REGLE = 1
+REGLE = 2
 RELIRE_H = 24
 JOURS_CACHE = 30
 BUDGET_DEFAUT_S = 300
 UA = "coupes-europe/1.0 (accords LFP, Premier League, LaLiga, Lega Serie A, Transfermarkt, FotMob ; https://github.com/Camelbaggy/coupes-europe)"
 
 SOURCES_CREDITS: Dict[str, str] = {
+    "uefa": "UEFA",
+    "espn": "ESPN",
+    "concacaf": "CONCACAF",
+    "primaire": "Source du match",
     "lfp": "LFP",
     "pl": "Premier League",
     "laliga": "LaLiga",
@@ -59,6 +63,9 @@ SOURCES_CREDITS: Dict[str, str] = {
 }
 SOURCES_LIGUES = ("lfp", "pl", "laliga", "seriea")
 ORDRE_REPLI = ("lfp", "pl", "laliga", "seriea", "tm", "fotmob")
+# Ordre fixe = départage des égalités de couverture (ordre d'avant la règle 2 : primaire > Commons > ligues > TM > FotMob).
+ORDRE_FIXE = ("uefa", "espn", "concacaf", "primaire", "commons") + ORDRE_REPLI
+SOURCES_PRIMAIRES = ("uefa", "espn", "concacaf", "primaire")
 LIGUES_ORDRE = (
     "fl1", "fl2", "pl", "liga", "sa", "bl", "por", "ned", "bel", "tur", "aut", "gre", "nor",
     "den", "cze", "pol", "sui", "cyp",
@@ -197,6 +204,22 @@ def photo_fotmob_url(fid: str) -> str:
     return FOTMOB_PHOTO_FMT.format(fid=str(fid).strip())
 
 
+def source_primaire(url: Any) -> str:
+    """Source d'une photo « primaire » d'après l'hôte (jamais d'URL inventée) ; '' si ce n'est pas une URL https."""
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return ""
+    h = url[8:].split("/", 1)[0].lower()
+    if h == "img.uefa.com" or h.endswith(".uefa.com"):
+        return "uefa"
+    if h.endswith("espncdn.com"):
+        return "espn"
+    if h.endswith("concacaf.com"):
+        return "concacaf"
+    if h == "images.fotmob.com":
+        return "fotmob"
+    return "primaire"
+
+
 # ------------------------------------------------------------------------------
 # Collecte de l'inventaire local (3 sources + Transfermarkt existant)
 # ------------------------------------------------------------------------------
@@ -224,7 +247,7 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
 
     def enregistrer(pid: str, nom: str, naissance: str, qid: str, a_photo_prim: bool, wd_photo: str,
                     source: str, ids_alt: Optional[List[Any]] = None, ligue: str = "",
-                    club_id: str = "", numero: str = "") -> None:
+                    club_id: str = "", numero: str = "", prim_url: str = "") -> None:
         if not pid:
             return
         wd_u = wd_photo if isinstance(wd_photo, str) and wd_photo.startswith("https://") else ""
@@ -238,6 +261,7 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
                 "naissance": (naissance or "")[:10],
                 "qid": qid,
                 "a_photo_prim": bool(a_photo_prim),
+                "prim": {},
                 "wd_photo": wd_u,
                 "a_photo": a_photo,
                 "sources": [source],
@@ -259,6 +283,9 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
             cur["a_photo"] = bool(cur["a_photo_prim"] or cur["wd_photo"])
             if source not in cur["sources"]:
                 cur["sources"].append(source)
+        ps = source_primaire(prim_url)
+        if ps and ps not in cur["prim"]:
+            cur["prim"][ps] = prim_url
         for aid in ids_alt or []:
             sa = str(aid or "")
             if sa and sa not in cur["ids"]:
@@ -286,7 +313,8 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
             wd_u = ((e.get("wd") or {}).get("photo") or {}).get("url") or ""
             enregistrer(pid, e.get("nom") or "", e.get("naissance") or "",
                         ((e.get("wd") or {}).get("qid") or ""), prim_ph, wd_u, "championnats",
-                        ids_alt=e.get("ids"), ligue=lg, club_id=cid, numero=str(e.get("numero") or ""))
+                        ids_alt=e.get("ids"), ligue=lg, club_id=cid, numero=str(e.get("numero") or ""),
+                        prim_url=e.get("photo") or "")
 
     if coupes:
         du = os.path.join(coupes, "clubs")
@@ -299,7 +327,7 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
                 wd_u = ((e.get("wd") or {}).get("photo") or {}).get("url") or ""
                 enregistrer(str(e.get("id") or ""), e.get("nom") or "", e.get("naissance") or "",
                             ((e.get("wd") or {}).get("qid") or ""), prim_ph, wd_u, "uefa",
-                            ids_alt=e.get("ids"))
+                            ids_alt=e.get("ids"), prim_url=e.get("photo") or "")
 
     di = os.path.join(donnees, "internationales", "fiches", "joueurs")
     for fn in sorted(os.listdir(di)) if os.path.isdir(di) else []:
@@ -311,7 +339,7 @@ def collecter_joueurs(donnees: str, coupes: Optional[str] = None) -> List[Dict[s
             wd_u = ((e.get("wd") or {}).get("photo") or {}).get("url") or ""
             enregistrer(str(pid), e.get("nom") or "", e.get("naissance") or "",
                         ((e.get("wd") or {}).get("qid") or ""), prim_ph, wd_u, "internationales",
-                        ids_alt=e.get("ids"))
+                        ids_alt=e.get("ids"), prim_url=e.get("photo") or "")
 
     out: List[Dict[str, Any]] = []
     for cur in vus.values():
@@ -994,27 +1022,61 @@ def verifier_head(cibles: Dict[str, str], cache_head: Dict[str, Any], auj: date,
     if a_tester:
         maj = auj.isoformat()
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-            lots = []
-            for cle, url in a_tester:
+            # Par lots de 60 : le budget est revérifié entre deux lots (reprise au passage suivant, cache 30 jours).
+            for i in range(0, len(a_tester), 60):
                 if time.time() > fin:
                     break
-                lots.append((cle, ex.submit(fn, url)))
-            for cle, fut in lots:
-                try:
-                    ok = fut.result(timeout=12)
-                except Exception:
-                    ok = None
-                if ok is not None:
-                    cache_head[cle] = {"ok": 1 if ok else 0, "lu": maj}
-                    res[cle] = ok
+                lots = [(cle, ex.submit(fn, url)) for cle, url in a_tester[i:i + 60]]
+                for cle, fut in lots:
+                    try:
+                        ok = fut.result(timeout=12)
+                    except Exception:
+                        ok = None
+                    if ok is not None:
+                        cache_head[cle] = {"ok": 1 if ok else 0, "lu": maj}
+                        res[cle] = ok
     return res
 
 
 # ------------------------------------------------------------------------------
 # Arbitrage de priorité, statistiques et écriture
 # ------------------------------------------------------------------------------
+def decompresser(doc: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Inverse de `compresser_prefixes` appliqué à un `photos.json` : {id: [url, source]}."""
+    tb = doc.get("b") or []
+    ts = doc.get("s") or []
+    out: Dict[str, List[str]] = {}
+    for pid, ent in (doc.get("p") or {}).items():
+        if not (isinstance(ent, list) and len(ent) >= 2 and isinstance(ent[0], str)):
+            continue
+        val, tail = ent[0], ""
+        m = re.match(r"^(.*)\|(\d+)$", val)
+        if m and int(m.group(2)) < len(ts):
+            val, tail = m.group(1), ts[int(m.group(2))]
+        mt = re.match(r"^(\d+:[0-9a-f]/[0-9a-f]{2}/)([^/]+)/(\d+px-)\*$", val)
+        if mt:
+            val = mt.group(1) + mt.group(2) + "/" + mt.group(3) + mt.group(2)
+        mb = re.match(r"^(\d+):(.*)$", val)
+        if mb and int(mb.group(1)) < len(tb):
+            val = tb[int(mb.group(1))] + mb.group(2)
+        out[pid] = [val + tail, ent[1]]
+    return out
+
+
+def charger_photos(donnees: str) -> Dict[str, List[str]]:
+    """Photos choisies publiées dans `donnees`/championnats/photos/photos.json ({} si absent ou d'une règle sans `ordre`)."""
+    doc = _lire_json(os.path.join(donnees, DOSSIER, "photos.json"))
+    if not isinstance(doc.get("ordre"), list):
+        return {}
+    return {k: v for k, v in decompresser(doc).items() if isinstance(v[0], str) and v[0].startswith("https://")}
+
+
 def calculer_etat(nos: List[Dict[str, Any]], choix: Dict[str, Tuple[str, str]]) -> Dict[str, Any]:
-    """Mesure globale, par pool et par ligue : avant / repli par source / sans après."""
+    """Mesure globale, par pool et par ligue : avant (primaire ou Commons) / repli par source / sans après.
+
+    `choix` = {id: (url, source)} : la photo FINALEMENT retenue (ordre de couverture) pour chaque joueur qui en a une.
+    `par_source_repli` ne compte que les joueurs sans photo primaire ni Commons (sources de repli) ;
+    `par_source_choisie` compte la source retenue pour tous les joueurs."""
     def nouveau_bloc() -> Dict[str, Any]:
         return {
             "total": 0,
@@ -1026,34 +1088,33 @@ def calculer_etat(nos: List[Dict[str, Any]], choix: Dict[str, Tuple[str, str]]) 
         }
 
     g = nouveau_bloc()
+    g["par_source_choisie"] = {}
     par_pool = {p: nouveau_bloc() for p in ("championnats", "internationales", "uefa")}
     par_ligue = {lg: nouveau_bloc() for lg in LIGUES_ORDRE}
 
-    def ajouter(b: Dict[str, Any], avant: bool, src_repli: Optional[str]) -> None:
+    def ajouter(b: Dict[str, Any], avant: bool, src_repli: Optional[str], a_choix: bool) -> None:
         b["total"] += 1
         if avant:
             b["avec_photo_avant"] += 1
-        elif src_repli:
+        elif src_repli in b["par_source_repli"]:
             b["par_source_repli"][src_repli] += 1
-        else:
+        elif not a_choix:
             b["sans_photo_apres"] += 1
 
     for x in nos:
         pid = x["id"]
         avant = bool(x.get("a_photo"))
-        src_repli = None
-        if not avant:
-            if pid in choix:
-                src_repli = choix[pid][1]
-            elif x.get("tm_photo"):
-                src_repli = "tm"
-        ajouter(g, avant, src_repli)
+        ch = choix.get(pid)
+        src_repli = ch[1] if (ch and not avant) else None
+        if ch:
+            g["par_source_choisie"][ch[1]] = g["par_source_choisie"].get(ch[1], 0) + 1
+        ajouter(g, avant, src_repli, bool(ch))
         for p in x.get("sources") or []:
             if p in par_pool:
-                ajouter(par_pool[p], avant, src_repli)
+                ajouter(par_pool[p], avant, src_repli, bool(ch))
         for lg in x.get("ligues") or []:
             if lg in par_ligue:
-                ajouter(par_ligue[lg], avant, src_repli)
+                ajouter(par_ligue[lg], avant, src_repli, bool(ch))
 
     def finaliser(b: Dict[str, Any]) -> None:
         tot = b["total"]
@@ -1066,6 +1127,27 @@ def calculer_etat(nos: List[Dict[str, Any]], choix: Dict[str, Tuple[str, str]]) 
     for b in par_ligue.values():
         finaliser(b)
     return {**g, "par_pool": par_pool, "par_ligue": par_ligue}
+
+
+def choisir_photos(candidats: Dict[str, Dict[str, str]]) -> Tuple[List[str], Dict[str, int], Dict[str, Tuple[str, str]]]:
+    """`candidats` = {id: {source: url}} (UNE entrée par joueur, uniquement des photos valides).
+
+    Couverture d'une source = nombre de joueurs pour qui elle a une photo valide ; ordre = couverture décroissante,
+    égalité départagée par `ORDRE_FIXE`. Chaque joueur reçoit la photo de la première source de cet ordre qui l'a.
+    Retourne (ordre, couverture, {id: (url, source)})."""
+    cov: Dict[str, int] = {}
+    for c in candidats.values():
+        for src in c:
+            cov[src] = cov.get(src, 0) + 1
+    rang_fixe = {s: i for i, s in enumerate(ORDRE_FIXE)}
+    ordre = sorted(cov, key=lambda s: (-cov[s], rang_fixe.get(s, 99), s))
+    choix: Dict[str, Tuple[str, str]] = {}
+    for pid, c in candidats.items():
+        for src in ordre:
+            if c.get(src):
+                choix[pid] = (c[src], src)
+                break
+    return ordre, {s: cov[s] for s in ordre}, choix
 
 
 def compresser_prefixes(p_map: Dict[str, List[str]], min_occ: int = 5,
@@ -1247,19 +1329,26 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
         ok_pl = verifier_head(cibles_pl, cache_head, auj, fin)
         pl_ph = {pid: v for pid, v in pl_ph.items() if ok_pl.get(f"pl:{v.get('code')}")}
 
-    # 4. Priorité ligues (`lfp > pl > laliga > seriea`) pour les joueurs sans photo primaire/Commons
-    ligue_choisie: Dict[str, Tuple[str, str]] = {}
+    # 4. Sources de ligues : photos valides de TOUS les joueurs (plus seulement des sans-photo)
+    cands: Dict[str, Dict[str, str]] = {}
+    for x in nos:
+        c: Dict[str, str] = {}
+        for src, u in (x.get("prim") or {}).items():
+            c[src] = u
+        if x.get("wd_photo"):
+            c["commons"] = x["wd_photo"]
+        if x.get("tm_photo"):
+            c["tm"] = x["tm_photo"]
+        cands[x["id"]] = c
     for src_nom, dico in (("lfp", lfp_ph), ("pl", pl_ph), ("laliga", laliga_ph), ("seriea", sa_ph)):
         for pid, v in dico.items():
-            if pid not in ligue_choisie and v.get("url"):
-                ligue_choisie[pid] = (v["url"], src_nom)
+            if pid in cands and v.get("url"):
+                cands[pid].setdefault(src_nom, v["url"])
 
-    # 5. Sauvetage TM via Reep + `salimt` pour joueurs sans photo (primaire/Commons/ligue/TM existante)
-    tm_sauves: Dict[str, Tuple[str, str]] = {}
+    # 5. Transfermarkt via Reep + `salimt` (un seul fichier, aucune requête par joueur)
     if reep and reep_de:
         r2tm = reep.get("reep_to_tm") or {}
-        manquants_tm = [x for x in nos if not x["a_photo"] and x["id"] not in ligue_choisie and not x.get("tm_photo")
-                        and r2tm.get(reep_de.get(x["id"], ""))]
+        manquants_tm = [x for x in nos if "tm" not in cands[x["id"]] and r2tm.get(reep_de.get(x["id"], ""))]
         if manquants_tm:
             su = transfermarkt.salimt_url()
             sal_map: Dict[str, Dict[str, str]] = {}
@@ -1278,54 +1367,40 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
                     continue
                 u = transfermarkt.photo_tm_valide(prof.get("image_url"))
                 if u:
-                    tm_sauves[x["id"]] = (u, "tm")
+                    cands[x["id"]]["tm"] = u
 
-    # 6. Candidats FotMob via Reep pour joueurs toujours sans photo, puis HEAD == 200
-    fotmob_choisie: Dict[str, Tuple[str, str]] = {}
+    # 6. FotMob via Reep, HEAD == 200 (cache 30 jours). Les joueurs sans AUCUNE autre photo d'abord (comme avant),
+    #    puis les autres tant que le budget le permet ; le reste est repris au passage suivant (`fotmob_non_verifies`).
+    fotmob_non_verifies = 0
     if reep and reep_de:
         r2fm = reep.get("reep_to_fotmob") or {}
         cands_fm: Dict[str, Tuple[str, str]] = {}
-        cibles_fm: Dict[str, str] = {}
         for x in nos:
             pid = x["id"]
-            if x["a_photo"] or pid in ligue_choisie or x.get("tm_photo") or pid in tm_sauves:
+            if "fotmob" in cands[pid]:  # photo primaire FotMob : déjà celle de la source
                 continue
-            rid = reep_de.get(pid)
-            fid = r2fm.get(rid or "")
+            fid = r2fm.get(reep_de.get(pid) or "")
             if fid:
-                u = photo_fotmob_url(fid)
-                cands_fm[pid] = (fid, u)
-                cibles_fm[f"fotmob:{fid}"] = u
-        if cibles_fm:
-            ok_fm = verifier_head(cibles_fm, cache_head, auj, fin)
-            for pid, (fid, u) in cands_fm.items():
-                if ok_fm.get(f"fotmob:{fid}"):
-                    fotmob_choisie[pid] = (u, "fotmob")
+                cands_fm[pid] = (fid, photo_fotmob_url(fid))
+        prioritaires = {f"fotmob:{fid}": u for pid, (fid, u) in cands_fm.items() if not cands[pid]}
+        autres = {f"fotmob:{fid}": u for pid, (fid, u) in cands_fm.items() if cands[pid]}
+        ok_fm: Dict[str, bool] = {}
+        for lot in (prioritaires, autres):
+            if lot:
+                ok_fm.update(verifier_head(lot, cache_head, auj, fin))
+        for pid, (fid, u) in cands_fm.items():
+            r = ok_fm.get(f"fotmob:{fid}")
+            if r:
+                cands[pid]["fotmob"] = u
+            elif r is None:
+                fotmob_non_verifies += 1
+        if fotmob_non_verifies:
+            print(f"[PHOTOS] FotMob : {fotmob_non_verifies} photo(s) pas encore vérifiée(s) (reprise au prochain passage)")
 
-    # 7. Fusion finale pour `photos.json` et calcul exact d'`etat.json`
-    par_pid: Dict[str, List[str]] = {}
-    choix_etat: Dict[str, Tuple[str, str]] = {}
-    for x in nos:
-        pid = x["id"]
-        if x.get("a_photo_prim"):
-            continue
-        if x.get("wd_photo"):
-            par_pid[pid] = [x["wd_photo"], "commons"]
-        elif pid in ligue_choisie:
-            u, src = ligue_choisie[pid]
-            par_pid[pid] = [u, src]
-            choix_etat[pid] = (u, src)
-        elif x.get("tm_photo"):
-            par_pid[pid] = [x["tm_photo"], "tm"]
-            choix_etat[pid] = (x["tm_photo"], "tm")
-        elif pid in tm_sauves:
-            u, src = tm_sauves[pid]
-            par_pid[pid] = [u, src]
-            choix_etat[pid] = (u, src)
-        elif pid in fotmob_choisie:
-            u, src = fotmob_choisie[pid]
-            par_pid[pid] = [u, src]
-            choix_etat[pid] = (u, src)
+    # 7. Ordre par couverture décroissante, une photo par joueur (première source de l'ordre qui l'a)
+    ordre, couverture, choix_etat = choisir_photos(cands)
+    print(f"[PHOTOS] Couverture par source : {couverture} ; ordre {ordre}")
+    par_pid: Dict[str, List[str]] = {pid: [u, src] for pid, (u, src) in choix_etat.items()}
 
     pids_prim = {x["id"] for x in nos}
     p_map: Dict[str, List[str]] = dict(par_pid)
@@ -1344,6 +1419,8 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
     photos_doc = {
         "regle": REGLE,
         "maj": horo,
+        "ordre": ordre,
+        "couverture": couverture,
         "sources": SOURCES_CREDITS,
         "b": table_b,
         "s": table_s,
@@ -1352,6 +1429,9 @@ def mettre_a_jour(donnees: str, maintenant: Optional[datetime] = None, forcer: b
     etat_doc = {
         "regle": REGLE,
         "maj": horo,
+        "ordre": ordre,
+        "couverture": couverture,
+        "fotmob_non_verifies": fotmob_non_verifies,
         "versions": versions,
         **stats,
     }
@@ -1469,10 +1549,33 @@ def _test() -> None:
         {"id": "4", "a_photo": False, "tm_photo": "", "sources": ["internationales"], "ligues": []},
         {"id": "5", "a_photo": False, "tm_photo": "", "sources": ["championnats"], "ligues": ["nor"]},
     ]
-    st = calculer_etat(nos_stat, {"2": ("https://lfp/2.png", "lfp"), "4": ("https://fm/4.png", "fotmob")})
+    st = calculer_etat(nos_stat, {"1": ("https://u/1.jpg", "uefa"), "2": ("https://lfp/2.png", "lfp"),
+                                  "3": ("https://tm/3.jpg", "tm"), "4": ("https://fm/4.png", "fotmob")})
     assert st["total"] == 5 and st["avec_photo_avant"] == 1 and st["sans_photo_apres"] == 1
     assert st["par_source_repli"] == {"lfp": 1, "pl": 0, "laliga": 0, "seriea": 0, "tm": 1, "fotmob": 1}, st
+    assert st["par_source_choisie"] == {"uefa": 1, "lfp": 1, "tm": 1, "fotmob": 1}, st
     assert st["pct_sans_photo_avant"] == 80.0 and st["pct_sans_photo_apres"] == 20.0, st
+
+    # 4b. Source primaire par hôte, ordre par couverture (égalité : ordre fixe) et photo choisie par joueur
+    assert source_primaire("https://img.uefa.com/imgml/TP/players/1/2026/324x324/1.jpg") == "uefa"
+    assert source_primaire("https://a.espncdn.com/i/headshots/soccer/players/full/1.png") == "espn"
+    assert source_primaire("https://media-sdp.concacaf.com/playerImages/x/y.png") == "concacaf"
+    assert source_primaire("https://images.fotmob.com/image_resources/playerimages/1.png") == "fotmob"
+    assert source_primaire("https://autre.exemple/x.png") == "primaire"
+    assert source_primaire("http://img.uefa.com/x.jpg") == "" and source_primaire(None) == ""
+    cands_t = {
+        "a": {"uefa": "https://u/a", "commons": "https://c/a", "tm": "https://t/a"},
+        "b": {"espn": "https://e/b", "commons": "https://c/b", "tm": "https://t/b", "lfp": "https://l/b"},
+        "c": {"commons": "https://c/c", "tm": "https://t/c"},
+        "d": {"lfp": "https://l/d"},
+        "e": {},
+    }
+    ordre_t, cov_t, ch_t = choisir_photos(cands_t)
+    # couvertures : commons 3, tm 3, uefa 1, espn 1, lfp 2 ; égalité commons / tm départagée par l'ordre fixe
+    assert ordre_t == ["commons", "tm", "lfp", "uefa", "espn"], ordre_t
+    assert cov_t == {"commons": 3, "tm": 3, "lfp": 2, "uefa": 1, "espn": 1}, cov_t
+    assert ch_t == {"a": ("https://c/a", "commons"), "b": ("https://c/b", "commons"),
+                    "c": ("https://c/c", "commons"), "d": ("https://l/d", "lfp")}, ch_t
 
     # 5. Inventaire collecter_joueurs sur dossier temporaire + unification photos.json + compresser_prefixes + relier_lfp_sans_dob
     with tempfile.TemporaryDirectory() as tmp:
@@ -1495,11 +1598,13 @@ def _test() -> None:
         assert by_id["fm-297554"]["a_photo_prim"] and by_id["fm-297554"]["ligues"] == ["egy"], by_id["fm-297554"]
         assert not by_id["espn-1"]["a_photo"] and by_id["espn-2"]["a_photo"] and not by_id["espn-2"]["a_photo_prim"] and by_id["espn-3"]["a_photo_prim"]
         res_maj = mettre_a_jour(tmp, forcer=True, avec_reep=False, avec_lfp=False, avec_ligues=False)
-        assert res_maj["ecrit"] and res_maj["dans_photos_json"] == 3, res_maj  # espn-1, 250001, espn-2
+        assert res_maj["ecrit"] and res_maj["dans_photos_json"] == 5, res_maj  # espn-1, 250001, espn-2, espn-3, fm-297554
         ph_doc = _lire_json(os.path.join(tmp, DOSSIER, "photos.json"))
         et_doc = _lire_json(os.path.join(tmp, DOSSIER, "etat.json"))
         assert ph_doc["p"]["espn-1"][1] == "tm" and ph_doc["p"]["250001"][1] == "tm"
-        assert ph_doc["p"]["espn-2"][1] == "commons" and "espn-3" not in ph_doc["p"] and "fm-297554" not in ph_doc["p"]
+        assert ph_doc["p"]["espn-2"][1] == "commons" and ph_doc["p"]["espn-3"][1] == "espn" and ph_doc["p"]["fm-297554"][1] == "fotmob"
+        assert ph_doc["ordre"] == ["espn", "commons", "tm", "fotmob"] and ph_doc["couverture"] == {"espn": 1, "commons": 1, "tm": 1, "fotmob": 1}, ph_doc
+        assert ph_doc["sources"]["espn"] == "ESPN" and et_doc["ordre"] == ph_doc["ordre"] and et_doc["couverture"] == ph_doc["couverture"]
         assert et_doc["avec_photo_avant"] == 3 and et_doc["par_source_repli"]["tm"] == 1 and et_doc["sans_photo_apres"] == 0, et_doc
 
     # 6. Compression table de préfixes `b` + suffixes `s` + déduplication Wikimedia + repli LFP sans DOB
@@ -1515,17 +1620,9 @@ def _test() -> None:
     idx_plain = tb.index("https://upload.wikimedia.org/wikipedia/commons/")
     assert comp["p0"][0].startswith(f"{idx_thumb}:") and "/250px-*|" in comp["p0"][0], (tb, comp["p0"])
     assert comp["p_plain_0"][0].startswith(f"{idx_plain}:"), (tb, comp["p_plain_0"])
+    dec = decompresser({"b": tb, "s": ts, "p": comp})
     for k, v in brut.items():
-        val, tail = comp[k][0], ""
-        if "|" in val and val.rsplit("|", 1)[1].isdigit():
-            val, si = val.rsplit("|", 1)
-            tail = ts[int(si)]
-        mt = re.match(r"^(\d+:[0-9a-f]/[0-9a-f]{2}/)([^/]+)/(\d+px-)\*$", val)
-        if mt:
-            val = mt.group(1) + mt.group(2) + "/" + mt.group(3) + mt.group(2)
-        if ":" in val and val.split(":", 1)[0].isdigit():
-            val = tb[int(val.split(":", 1)[0])] + val.split(":", 1)[1]
-        assert val + tail == v[0], (k, val + tail, v[0])
+        assert dec[k] == v, (k, dec[k], v)
 
     nos_l2 = [
         {"id": "e1", "nom": "Hichem Abderrebi", "naissance": "", "ligues": ["fl2"]},
