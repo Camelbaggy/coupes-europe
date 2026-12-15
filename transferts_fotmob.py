@@ -483,6 +483,11 @@ def executer(donnees: str, sortie: Optional[str] = None, budget_min: float = 40.
     etat = fe._lire_json(os.path.join(sortie, "etat.json"))
     etat["dernier_passage"] = bilan
     fe._ecrire(os.path.join(sortie, "etat.json"), etat)
+    try:   # fichiers prêts pour la page Transferts (flux, top des valeurs, records) : lecture seule des fichiers publiés, jamais bloquant
+        import transferts_flux
+        transferts_flux.executer(donnees, os.path.join(sortie, "flux"), auj)
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] flux de transferts non mis à jour : {e}")
     ko = STAT["ko_gz"] / max(1, STAT["pages"]) / 1024
     print(f"[TRANSFERTS] équipes lues {b1['equipes_lues']}/{b1['equipes_connues']} ({b1['mouvements']} mouvements lus), "
           f"joueurs avec mouvements {b2['joueurs_avec_mouvements']} ; valeurs : {b3['lus']} pages lues, {b3['avec_serie']}/{b3['joueurs_connus']} avec série, "
