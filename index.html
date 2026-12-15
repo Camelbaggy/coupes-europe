@@ -465,6 +465,13 @@
     tr.zone-elimine .rank-cell::before { background: var(--zone-elim); }
     tr.zone-promu .rank-cell::before { background: var(--zone-top8); }
     tr.zone-relegue .rank-cell::before { background: var(--zone-elim); }
+    img.logo-inverse { filter: invert(1) hue-rotate(180deg); }
+    img.logo-halo { filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.45)); }
+    /* Vainqueur d'un match terminé (score, tirs au but, qualifié) : nom et score en avant, le perdant atténué */
+    .mj-eq.gagne .mj-nm, .tile-team-row.gagne .tile-team-name { font-weight: 700; color: var(--text-main); }
+    .mj-eq.perd .mj-nm, .tile-team-row.perd .tile-team-name, .mj-sc.perd, .tile-team-row.perd .tile-team-score { color: var(--text-muted); }
+    .mj-sc.perd { font-weight: 600; }
+    .mj-sc.gagne { color: var(--text-main); }
     .tile-team-score small { font-weight: 600; font-size: 0.72rem; color: var(--text-muted); margin-right: 4px; }
     .tile-grp { font-size: 0.68rem; color: var(--text-muted); }
     .bracket { position: relative; display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 10px; scroll-snap-type: x proximity; }
@@ -1872,6 +1879,36 @@
       const b = v || 'https://camelbaggy.github.io/donnees-football/';
       return b.endsWith('/') ? b : b + '/';
     })();
+    // ===== LOGOS SOMBRES (15/12/2026) : logos de club peu visibles sur le fond sombre, mesurés par `logos_sombres.py` sur l'image de la source
+    // (championnats/clubs/logos_sombres.json) : ESPN -> variante officielle « 500-dark » quand elle existe (`espn_dark`) ; « inverse » = logo noir / gris
+    // presque monochrome (luminosité inversée, teinte gardée) ; « halo » = logo sombre coloré (liseré clair, couleurs du club gardées). Appliqué à TOUTE
+    // image chargée (écouteur `load` en capture), où qu'elle soit ; une image chargée avant le fichier est reprise quand il arrive (`logoBalayer`).
+    // `cleLogo` = miroir de `logos_sombres.cle_logo`.
+    let LOGO_SOMBRE = null;
+    function cleLogo(u) {
+      if (typeof u !== 'string' || !u.startsWith('https://')) return null;
+      let m = /teamlogos(?:\/|%2F)soccer(?:\/|%2F)500(?:-dark)?(?:\/|%2F)(\d+)\.png/i.exec(u);
+      if (m && u.includes('espncdn.com')) return 'espn:' + m[1];
+      m = /images\.fotmob\.com\/image_resources\/logo\/teamlogo\/(\d+)(?:_small|_xsmall)?\.png/.exec(u);
+      if (m) return 'fm:' + m[1];
+      m = /img\.uefa\.com\/imgml\/TP\/teams\/logos\/\w+\/(\d+)\.png/.exec(u);
+      return m ? 'uefa:' + m[1] : null;
+    }
+    function logoTraiter(img) {
+      if (!LOGO_SOMBRE || !img || img.dataset.lgOk) return;
+      const src = img.currentSrc || img.src || '', k = cleLogo(src);
+      if (!k) return;
+      img.dataset.lgOk = '1';
+      if (k.startsWith('espn:') && LOGO_SOMBRE.dark.has(k.slice(5)) && !/500-dark|500%2Fdark/.test(src)) {
+        const dark = src.replace(/(teamlogos(?:\/|%2F)soccer(?:\/|%2F))500((?:\/|%2F)\d+\.png)/i, '$1500-dark$2');
+        if (dark !== src) img.src = dark;   // variante prévue par ESPN pour les fonds sombres
+      }
+      const t = LOGO_SOMBRE.logos[k];
+      if (t) img.classList.add(t === 'inverse' ? 'logo-inverse' : 'logo-halo');
+    }
+    const logoBalayer = () => { if (LOGO_SOMBRE) Array.from(document.images).forEach(logoTraiter); };
+    document.addEventListener('load', (e) => { if (e.target && e.target.tagName === 'IMG') logoTraiter(e.target); }, true);
+    // ===== LOGOS SOMBRES : fin =====
     // Saison en cours (1er juillet -> 30 juin) : « 2026-27 »
     const SAISON_LIGUES = (() => { const d = new Date(); const y = d.getUTCMonth() >= 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; })();
     // Dossier de la saison en cours de chaque championnat (championnats/saisons.json, écrit par la collecte : « 2026-27 », ou « 2026 »
@@ -3830,9 +3867,19 @@
       }
       return rows.sort((a, b) => a.cle - b.cle || a.ordre - b.ordre);
     }
-    function mjEquipeHtml(t, k) {
+    // Vainqueur d'un match TERMINÉ : 'home' | 'away' | null. Score, puis tirs au but (`tab` / `penalties`), puis `tab_vainqueur` (FotMob : score des
+    // tirs au but non publié) ; nul sans départage = aucun vainqueur. Jamais deviné.
+    function vainqueurMatch(m) {
+      if (!m) return null;
+      const h = parseInt((m.home_team || {}).score, 10), a = parseInt((m.away_team || {}).score, 10);
+      if (Number.isFinite(h) && Number.isFinite(a) && h !== a) return h > a ? 'home' : 'away';
+      const t = mjTab(m);
+      if (t) { const x = parseInt(t[0], 10), y = parseInt(t[1], 10); if (Number.isFinite(x) && Number.isFinite(y) && x !== y) return x > y ? 'home' : 'away'; }
+      return m.tab_vainqueur === 'home' || m.tab_vainqueur === 'away' ? m.tab_vainqueur : null;
+    }
+    function mjEquipeHtml(t, k, res) {
       if (t.a_determiner) return `<span class="mj-eq"><span class="mj-nm"><i>${esc(t.name || 'À déterminer')}</i></span></span>`;
-      return `<span class="mj-eq${!estLigue(k) && t.is_french ? ' is-fr' : ''}">${flag(t)}<span class="mj-nm">${esc(t.name)}</span>${niv(t)}</span>`;
+      return `<span class="mj-eq${!estLigue(k) && t.is_french ? ' is-fr' : ''}${res ? ' ' + res : ''}">${flag(t)}<span class="mj-nm">${esc(t.name)}</span>${niv(t)}</span>`;
     }
     function mjLigneHtml(r, k, jour) {
       const it = r.it, x = r.live, m = it && it.m;
@@ -3852,8 +3899,11 @@
       }
       const nom = (t) => t.a_determiner ? (t.name || 'À déterminer') : t.name;
       const resume = `${nom(H)}${sh !== '' ? ' ' + sh + ' - ' + sa + ' ' : ' contre '}${nom(A)}, ${label}${etat === 'live' ? ' en direct' : etat === 'prov' ? ' (provisoire)' : ''}`;
-      const sc = (v, i) => `<span class="mj-sc">${tab ? `<small>(${esc(tab[i])})</small>` : ''}${esc(v)}</span>`;
-      const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k)}${mjEquipeHtml(A, k)}</span>`
+      const gagnant = etat === 'fini' ? vainqueurMatch(m) : null;
+      const res = (i) => gagnant ? ((gagnant === 'home') === (i === 0) ? 'gagne' : 'perd') : '';
+      const tabv = (i) => !tab && etat === 'fini' && m.tab_vainqueur === (i ? 'away' : 'home') ? '<small title="Qualifié aux tirs au but (score des tirs au but non publié)">(t.a.b.)</small>' : '';
+      const sc = (v, i) => `<span class="mj-sc${res(i) ? ' ' + res(i) : ''}">${tab ? `<small>(${esc(tab[i])})</small>` : tabv(i)}${esc(v)}</span>`;
+      const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k, res(0))}${mjEquipeHtml(A, k, res(1))}</span>`
         + `<span class="mj-scs">${sh !== '' ? sc(sh, 0) + sc(sa, 1) : ''}</span>`;
       if (!clic) return `<div class="mj-m ${etat}">${corps}</div>`;
       return `<button type="button" class="mj-m ${etat}" aria-label="${esc(resume)}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}</button>`;
@@ -5091,8 +5141,8 @@
         const tab = (i) => m.tab ? `<small>(${esc(m.tab[i])})</small>` : (m.tab_vainqueur === (i ? 'away' : 'home') ? '<small title="Vainqueur aux tirs au but (score des tirs au but non publié)">(t.a.b.)</small>' : '');
         return sep + `<div class="match-tile" role="button" tabindex="0" onclick="ouvrirMatchNat('${esc(k)}', '${esc(ed)}', '${esc(date)}', '${esc(m.match_id)}')" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.click(); }">
           <div class="tile-teams">
-            <div class="tile-team-row"><span class="tile-team-name">${flag(m.home_team)} ${esc(m.home_team.name)}${niv(m.home_team)}</span><span class="tile-team-score">${fini ? tab(0) + esc(m.home_team.score) : ''}</span></div>
-            <div class="tile-team-row"><span class="tile-team-name">${flag(m.away_team)} ${esc(m.away_team.name)}${niv(m.away_team)}</span><span class="tile-team-score">${fini ? tab(1) + esc(m.away_team.score) : ''}</span></div>
+            <div class="tile-team-row${fini && vainqueurMatch(m) ? (vainqueurMatch(m) === 'home' ? ' gagne' : ' perd') : ''}"><span class="tile-team-name">${flag(m.home_team)} ${esc(m.home_team.name)}${niv(m.home_team)}</span><span class="tile-team-score">${fini ? tab(0) + esc(m.home_team.score) : ''}</span></div>
+            <div class="tile-team-row${fini && vainqueurMatch(m) ? (vainqueurMatch(m) === 'away' ? ' gagne' : ' perd') : ''}"><span class="tile-team-name">${flag(m.away_team)} ${esc(m.away_team.name)}${niv(m.away_team)}</span><span class="tile-team-score">${fini ? tab(1) + esc(m.away_team.score) : ''}</span></div>
           </div>
           <div class="tile-meta"><div>${esc(m.kickoff || '')}</div><div>${esc(m.status)}</div><div style="margin-top:4px;color:var(--accent-${esc(k)})">Détails ›</div></div></div>`;
       }).join('');
@@ -8425,6 +8475,11 @@
       closeTopSheet();
     });
     initDashboard();
+    fetchJson(DONNEES + 'championnats/clubs/logos_sombres.json').then(d => {
+      if (!d || typeof d.logos !== 'object') return;
+      LOGO_SOMBRE = { logos: d.logos || {}, dark: new Set(d.espn_dark || []) };
+      logoBalayer();
+    }).catch(() => {});
     phCharger();   // photos.json chargé d'emblée : la photo choisie par ordre de couverture est prête avant les premières listes
   </script>
 </body>

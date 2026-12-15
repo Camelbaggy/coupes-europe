@@ -59,6 +59,7 @@ python coupes_nationales.py --test                       # coupes nationales (+ 
 python fotmob_effectifs.py --test                       # effectifs FotMob des championnats ESPN : rapprochement club / joueur strict (sans réseau ; fixtures tools/fixtures/fotmob_effectifs/)
 python transferts_fotmob.py --test                      # transferts et valeurs FotMob (sans réseau ; fixtures réelles allégées tools/fixtures/transferts_fotmob/) ; passage réel : --donnees DIR --budget-min 40
 python fotmob_effectifs.py --test                       # effectifs FotMob des championnats ESPN : rapprochement club / joueur strict (sans réseau ; fixtures tools/fixtures/fotmob_effectifs/)
+python logos_sombres.py --test                          # logos peu visibles sur fond sombre (décodeur PNG stdlib, sans réseau) ; passage réel : --donnees DIR [--coupes .] [--budget-min 5]
 python lfp_matchs.py                                     # Ligue 3 : rapprochement strict FotMob <-> LFP, stats sans xG ni note, compos (sans réseau ; fixtures réelles : tools/fixtures/lfp_l3/)
 node tools/test_matchs_ui.js http://localhost:8803 /tmp/caps_matchs donnees/   # Playwright 390 x 844 : onglet Matchs par jour (horloge fixée, ESPN simulé ; serveur : python tools/serveur_essai.py 8803 [cache])
 node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf donnees/   # Playwright 390 x 844 : coupes nationales sur la page Compétitions, feuilles cdf / tdc, éditions passées, direct simulé (serveur : python tools/serveur_essai.py 8801)
@@ -741,6 +742,20 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
   joués (Sporting BM : même affiche listée deux fois, annulée contre Arsenal puis reprogrammée contre L'Eclair) ; 156 sur 24-25/10, 6 terminés ailleurs (23/10, 28/10, 31/10 x3, 1/11) ; aucun doublon d'identifiant ni de paire ; 160 des 162 vainqueurs
   retrouvés au 7e tour. Les 155 matchs annoncés par Wikipédia ne sont pas retrouvés (écart de 7 sur les matchs joués : non expliqué, la page n'a pas de section « 6e tour »).
 - **À faire** : fiches minimales des clubs amateurs (nom, ville, niveau, parcours : aucune fiche pour l'instant, les noms ne sont pas des liens), blocs « Derniers résultats » très longs les jours de gros tour (32 matchs, non plafonnés).
+
+## Logos sombres et vainqueur mis en avant (15/12/2026, demande du propriétaire)
+
+- **Logos peu visibles sur fond sombre** (`logos_sombres.py`, fin de `fiches_ligues.construire` quand l'encyclopédie tourne, budget 4 min, jamais bloquant) : chaque logo de club
+  (index des fiches de championnat, des clubs du monde, des coupes d'Europe, fichiers de l'édition courante des coupes nationales) est mesuré UNE fois sur l'image de la source
+  (ESPN : variante officielle `500-dark` réduite à 64 px par le combineur, logo standard si elle répond 404 ; FotMob `_small` ; UEFA) : part de pixels opaques sombres
+  (luminance < 0,05) / clairs (> 0,18) et saturation des sombres. Sombres >= 60 % et clairs < 15 % : « inverse » (saturation < 0,35, logo noir / gris presque monochrome)
+  sinon « halo ». Sortie donnees-football `championnats/clubs/logos_sombres.json` {regle, logos {clé: inverse|halo}, espn_dark [ids ESPN qui ont la variante sombre]} + cache
+  `logos_analyse.json` (une image jamais relue ; 404 noté ; panne réseau = retentée). Page (bloc `LOGOS SOMBRES`) : écouteur `load` en capture sur toute image ; ESPN
+  -> `500-dark` si l'id est dans `espn_dark` (Juventus, Tottenham, Vérone, Swansea…), classes `logo-inverse` (`invert(1) hue-rotate(180deg)`) / `logo-halo` (liseré clair).
+  Clé commune (`cleLogo` JS = `logos_sombres.cle_logo`) : `espn:<id>`, `fm:<id>`, `uefa:<id>`. Aucun logo n'est copié ni modifié dans les données.
+- **Vainqueur mis en avant** (`vainqueurMatch` : score, puis tirs au but `tab` / `penalties`, puis `tab_vainqueur` ; nul sans départage = aucun) : dans `mjLigneHtml` (onglet Matchs,
+  matchs de la feuille de compétition) et les tuiles des éditions passées, nom et score du vainqueur en gras clair, perdant atténué ; « (t.a.b.) » devant le score du qualifié
+  quand le score des tirs au but n'est pas publié (FotMob).
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
