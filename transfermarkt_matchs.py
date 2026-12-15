@@ -32,6 +32,7 @@ import transfermarkt
 COMP_VERS_TM: Dict[str, str] = {
     "fl1": "FR1", "fl2": "FR2", "pl": "GB1", "liga": "ES1", "sa": "IT1", "bl": "L1",
     "por": "PO1", "ned": "NL1", "bel": "BE1", "tur": "TR1", "aut": "A1", "gre": "GR1", "nor": "NO1",
+    "den": "DK1", "cze": "TS1", "pol": "PL1", "sui": "C1",   # 15/12/2026 ; Chypre absente du jeu de données (aucun code ZYP1)
     "ucl": "CL", "uel": "EL", "uecl": "UCOL",
     "cdm": "FIWC", "euro": "EURO", "copa": "COPA", "can": "AFCN", "acup": "AFAC",
     "cdmc": "KLUB", "tdc": "FRCH",

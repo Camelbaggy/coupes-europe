@@ -437,7 +437,7 @@ def relier(editions: List[Dict[str, Any]], qids: Dict[str, str], cles: Dict[str,
 # Soulier d'or calculé (saison en cours)
 # ------------------------------------------------------------------------------
 PAYS_LIGUE = {"pl": "ENG", "liga": "ESP", "sa": "ITA", "bl": "GER", "fl1": "FRA", "por": "POR", "ned": "NED", "bel": "BEL", "tur": "TUR",
-              "gre": "GRE", "aut": "AUT"}
+              "gre": "GRE", "aut": "AUT", "den": "DEN", "cze": "CZE", "pol": "POL", "cyp": "CYP", "sui": "SUI"}   # 5 derniers : 15/12/2026
 
 
 def coefficient_esm(rang_pays: Optional[int]) -> Optional[float]:
