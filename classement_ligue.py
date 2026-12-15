@@ -54,7 +54,7 @@ CRITERES = {
     "ofcpl": ["points"], "nzl": ["points"],
     # 15/12/2026 : Pologne (confrontations directes, règlement PZPN), Danemark (points, différence de buts, buts marqués) ; autres = points seuls
     "pol": ["points", "h2h", "gd", "gf"], "den": ["points", "gd", "gf"],
-    "cze": ["points"], "cyp": ["points"], "sui": ["points"],
+    "cze": ["points"], "cyp": ["points"], "sui": ["points"], "fl3": ["points"],
 }
 LIBELLES = {"points": "points", "gd": "différence de buts", "gf": "buts marqués",
             "h2h": "confrontations directes (points puis différence de buts, seulement si tous ces matchs ont été joués)"}

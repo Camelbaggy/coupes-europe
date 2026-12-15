@@ -77,6 +77,11 @@ LIGUES.update({
     "sui": {"source": "fotmob", "fm_id": 69, "name": "Super League", "short_name": "SUI", "country": "SUI", "country_name": "Suisse", "confederation": "UEFA"},
     "cyp": {"source": "fotmob", "fm_id": 136, "name": "First Division", "short_name": "CYP", "country": "CYP", "country_name": "Chypre", "confederation": "UEFA", "flux": "reduit"},
 })
+# Ligue 3 (ex-National, 15/12/2026) : ESPN n'a rien ; FotMob 8970 = calendrier, journées (`round`), classement officiel avec zones, 14-18 événements et compos
+# par match (le CDN gsm répond HTTP 403 : aucune action, donc flux réduit) ; `lfp` = championnat 11 de l'API LFP (accord écrit du propriétaire) qui
+# complète chaque match terminé (stats d'équipe, affluence, arbitre, stade ; lfp_matchs.py). Famille SECONDAIRES : ni notification ni alerte.
+LIGUES["fl3"] = {"source": "fotmob", "fm_id": 8970, "lfp": 11, "name": "Ligue 3", "short_name": "L3", "country": "FRA", "country_name": "France",
+                 "confederation": "UEFA", "flux": "reduit"}
 # Extension mondiale (26 championnats : D2 UEFA, CONMEBOL, CONCACAF, CAF, AFC, OFC)
 LIGUES.update({
     # 4 D2 UEFA
@@ -115,7 +120,7 @@ LIGUES.update({
 # Championnats qui entrent dans la notification commune du jour et les alertes d'échec (décision du 26/11/2026 : big 5 +
 # Ligue 2 ; tout championnat ajouté ensuite est « secondaire », « ameriques » ou « monde » : collecté et affiché, jamais notifié ni alerté).
 PRINCIPAUX = ["fl1", "pl", "liga", "sa", "bl", "fl2"]
-SECONDAIRES = ["por", "ned", "bel", "tur", "aut", "gre", "nor", "eng2", "bl2", "sb", "ll2", "den", "cze", "pol", "sui", "cyp"]
+SECONDAIRES = ["por", "ned", "bel", "tur", "aut", "gre", "nor", "eng2", "bl2", "sb", "ll2", "den", "cze", "pol", "sui", "cyp", "fl3"]
 AMERIQUES = ["bra", "arg", "col", "ecu", "uru", "mex", "mls", "crc", "hon", "gua"]
 MONDE = ["egy", "mar", "alg", "rsa", "tun", "ksa", "jpn", "kor", "uae", "qat", "ofcpl", "nzl"]
 # Familles de collecte : chacune a son workflow (donnees-football) et son fichier d'état ; seuls les principaux ont une alerte d'échec

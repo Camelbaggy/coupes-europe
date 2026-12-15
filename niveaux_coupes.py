@@ -279,7 +279,8 @@ def _poser(equipe: Dict[str, Any], niveau: Optional[str], source: str, pro: Dict
 
 def _nul_sans_tab(m: Dict[str, Any]) -> bool:
     h, a = (m.get("home_team") or {}).get("score"), (m.get("away_team") or {}).get("score")
-    return isinstance(h, int) and isinstance(a, int) and h == a and not m.get("tab") and not m.get("penalties")
+    return (isinstance(h, int) and isinstance(a, int) and h == a and not m.get("tab") and not m.get("penalties")
+            and not m.get("tab_vainqueur"))
 
 
 def corriger_score(m: Dict[str, Any], rencontre: Dict[str, Any], inv: bool, cle: str = "cdf") -> bool:
@@ -325,6 +326,8 @@ def enrichir_matchs(matchs: List[Dict[str, Any]], rencontres: List[Dict[str, Any
     """Ajoute `niveau` / `niveau_source` aux équipes des matchs (format fichier de jour ou programme). Renvoie vrai si quelque chose a changé."""
     avant = json.dumps(matchs, sort_keys=True, ensure_ascii=False)
     for m in matchs:
+        if m.get("source") == "FotMob":   # tour absent d'ESPN (6e tour) : niveau posé PAR IDENTIFIANT FotMob à la collecte, jamais par nom
+            continue
         ht, at = m["home_team"], m["away_team"]
         mm = {"date": m.get("date") or jour, "home_team": ht, "away_team": at}
         r = rapprocher(mm, rencontres) if rencontres else None

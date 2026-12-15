@@ -68,7 +68,7 @@ ORDRE_FIXE = ("uefa", "espn", "concacaf", "primaire", "commons") + ORDRE_REPLI
 SOURCES_PRIMAIRES = ("uefa", "espn", "concacaf", "primaire")
 LIGUES_ORDRE = (
     "fl1", "fl2", "pl", "liga", "sa", "bl", "por", "ned", "bel", "tur", "aut", "gre", "nor",
-    "den", "cze", "pol", "sui", "cyp",
+    "den", "cze", "pol", "sui", "cyp", "fl3",
     "eng2", "bl2", "sb", "ll2",
     "bra", "arg", "col", "ecu", "uru", "mex", "mls", "crc", "hon", "gua",
     "egy", "mar", "alg", "rsa", "tun", "ksa", "jpn", "kor", "uae", "qat", "ofcpl", "nzl",

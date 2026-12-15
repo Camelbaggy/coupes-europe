@@ -600,6 +600,11 @@ def completer_match(lg: str, match: Dict[str, Any], avec_stats_joueurs: bool = T
         if ltc:
             match["actions_opta"] = len(ltc)
 
+    # Complément LFP (Ligue 3) : stats d'équipe, stade, affluence, arbitre, compos avec poste, buteurs / passeurs.
+    if (ligues.LIGUES.get(lg) or {}).get("lfp"):
+        import lfp_matchs
+        lfp_matchs.appliquer(match, int(ligues.LIGUES[lg]["lfp"]))
+
     h, a = match["home_team"], match["away_team"]
     sh, sa = int(h.get("score") or 0), int(a.get("score") or 0)
     goals = match.get("goals") or []

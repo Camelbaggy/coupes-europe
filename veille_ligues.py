@@ -157,6 +157,18 @@ def matchs_espn(jour: str, lgs: Optional[List[str]] = None) -> Optional[List[Dic
         if not lg_ok:
             continue
         nb_ok += 1
+        if lg in COUPES_NATIONALES:   # tours absents d'ESPN (Coupe de France : 6e tour, FotMob) ; lecture illisible = rien d'ajouté
+            try:
+                evs_lg_jour = [e for e in evs_lg if ligues._jour_paris(e.get("date", "")) == jour]
+                fm, _ = coupes_nationales.fotmob_du_jour(lg, jour, evs_lg_jour)
+            except Exception as e:
+                print(f"[WARN] veille : FotMob {lg} {jour} illisible ({type(e).__name__})")
+                fm = []
+            for m in fm:
+                mid = m.get("match_id")
+                if mid and mid not in vus:
+                    vus.add(mid)
+                    out.append(m)
         for ev in evs_lg:
             if lg in COUPES_NATIONALES and not coupes_nationales.tour_inclus(lg, coupes_nationales.slug_tour(ev)):
                 continue

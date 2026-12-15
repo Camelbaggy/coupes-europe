@@ -74,6 +74,11 @@ GARDE_JOURS = 60
 EXCLUS_COMPTE = ("Reporté", "Annulé", "Arrêté", "Abandonné")
 ETAT = "etat_coupes_nationales.json"
 FORMAT = 1
+# Tours ABSENTS d'ESPN que FotMob publie (15/12/2026) : {coupe: {id FotMob, tours: {`round` FotMob: slug ESPN du même tour}}}. Résultats SEULS
+# (score, tirs au but, aucun événement / compo / stat). Un jour dont ESPN publie déjà ce tour n'est JAMAIS repris de FotMob (`fotmob_du_jour`).
+FOTMOB_COUPES = {"cdf": {"fm_id": 134, "tours": {"6": "sixth-round"}}}
+FOTMOB_LIGUES_PRO = (("L1", 53), ("L2", 110), ("L3", 8970))   # niveau d'un club d'après les classements FotMob, par IDENTIFIANT seulement
+SOURCE_FM = "FotMob"
 DEBUT_RECONSTITUTION = {"tdc": "2025-08-01"}            # le Trophée 2025 s'est joué en janvier 2026 (saison 2025-26)
 FICHIER_PRO = os.path.join("coupes", "clubs_pro.json")
 FICHIER_INDEX = os.path.join("coupes", "index.json")
@@ -199,6 +204,149 @@ def clubs_pro(donnees: str, maintenant: datetime, lecture: Optional[Callable[[st
 
 
 # ------------------------------------------------------------------------------
+# Tours absents d'ESPN : FotMob (résultats seuls)
+# ------------------------------------------------------------------------------
+_FM_BRUT: Dict[int, Tuple[list, str]] = {}
+
+
+def _lire_fixtures_fotmob(fm_id: int) -> Tuple[list, str]:
+    """`fixtures.allMatches` de la page SSR FotMob de la compétition (saison par défaut = la courante) ; jamais d'API privée."""
+    import enrichir_matchs
+    pp, st = enrichir_matchs._fm_page_props(f"https://www.fotmob.com/leagues/{fm_id}/fixtures/x")
+    if st != "ok" or not isinstance(pp, dict):
+        return [], "erreur"
+    return list((pp.get("fixtures") or {}).get("allMatches") or []), "ok"
+
+
+def fixtures_fotmob(cle: str, lecture: Optional[Callable[[int], Tuple[list, str]]] = None) -> Tuple[List[Dict[str, Any]], str]:
+    """Matchs FotMob des tours de `FOTMOB_COUPES[cle]` (liste brute, `round` retenus), lus une fois par processus."""
+    cfg = FOTMOB_COUPES.get(cle)
+    if not cfg:
+        return [], "ok"
+    if lecture is None and cfg["fm_id"] in _FM_BRUT:
+        brut, st = _FM_BRUT[cfg["fm_id"]]
+    else:
+        brut, st = (lecture or _lire_fixtures_fotmob)(cfg["fm_id"])
+        if lecture is None:
+            _FM_BRUT[cfg["fm_id"]] = (brut, st)
+    return [m for m in brut if str(m.get("round")) in cfg["tours"]], st
+
+
+def match_fotmob(cle: str, raw: Dict[str, Any], niveaux: Optional[Dict[str, str]] = None) -> Optional[Dict[str, Any]]:
+    """Fixture FotMob d'un tour absent d'ESPN -> match RÉSULTAT SEUL au schéma des coupes ; None si la date, une équipe ou (match terminé) le
+    score n'est pas lisible, ou si le match n'est ni terminé ni annulé (reporté / à venir : jamais écrits ici)."""
+    import fotmob_ligues
+    enregistrer([cle])
+    st = raw.get("status") or {}
+    h, a = raw.get("home") or {}, raw.get("away") or {}
+    if not (st.get("utcTime") and h.get("id") and a.get("id") and (h.get("name") or h.get("shortName")) and (a.get("name") or a.get("shortName"))):
+        return None
+    m = fotmob_ligues.match_de_base(cle, raw)
+    if not m["date"]:
+        return None
+    if m["status"] not in ("Terminé", "Annulé"):
+        return None
+    if m["status"] == "Terminé" and fotmob_ligues.enrichir_matchs._parse_score_str(str(st.get("scoreStr") or "")) is None:
+        return None
+    slug = FOTMOB_COUPES[cle]["tours"][str(raw.get("round"))]
+    tour = tour_de(cle, slug)
+    m.pop("ligue", None)
+    m.update({"stage": "knockout", "phase": "finale", "matchday": "", "journee": None, "tour_court": tour, "tour_slug": slug,
+              "round": {"name": tour, "type": "KNOCKOUT"}, "edition": ligues.libelle_saison(ligues.saison_de(m["date"])),
+              "source": SOURCE_FM, "flux": "reduit", "detail": "resultat", "is_french_match": COUPES[cle]["country"] == "FRA"})
+    if m["status"] == "Annulé":
+        m["home_team"]["score"] = m["away_team"]["score"] = None      # annulé : aucun score (jamais un 0-0 inventé), jamais compté comme joué
+        m["finished"] = False
+    if m["status"] == "Terminé" and str((st.get("reason") or {}).get("short") or "") == "Pen":
+        # FotMob ne donne PAS le score des tirs au but, seulement l'équipe éliminée : le vainqueur est connu, jamais le score.
+        elim = str(raw.get("eliminatedTeamId") or "")
+        if elim and elim == str(h.get("id")):
+            m["tab_vainqueur"] = "away"
+        elif elim and elim == str(a.get("id")):
+            m["tab_vainqueur"] = "home"
+        m["aux_tirs_au_but"] = True
+    if niveaux:
+        for cote in ("home_team", "away_team"):
+            n = niveaux.get(str(m[cote]["fm_id"]))
+            if n:
+                m[cote]["niveau"] = n
+                m[cote]["niveau_source"] = SOURCE_FM
+    return m
+
+
+def niveaux_fotmob(donnees: str, maintenant: datetime,
+                   lecture: Optional[Callable[[int], List[str]]] = None) -> Optional[Dict[str, str]]:
+    """{id FotMob: L1 / L2 / L3} d'après les classements FotMob (53, 110, 8970), relus une fois par jour (cache `coupes/clubs_pro.json`,
+    clés `fm_L1`…). Jamais par nom ; None si ni lecture ni cache."""
+    chemin = os.path.join(donnees, FICHIER_PRO)
+    cache = _lire(chemin) or {}
+    auj = maintenant.date().isoformat()
+    if cache and (cache.get("maj_fm") or "")[:10] == auj and all(f"fm_{n}" in cache for n, _ in FOTMOB_LIGUES_PRO):
+        return {i: n for n, _ in FOTMOB_LIGUES_PRO for i in cache[f"fm_{n}"]}
+    lecture = lecture or _ids_table_fotmob
+    listes: Dict[str, List[str]] = {}
+    for n, fid in FOTMOB_LIGUES_PRO:
+        try:
+            ids = lecture(fid)
+        except Exception as e:
+            print(f"[WARN] classement FotMob {fid} illisible ({e})")
+            ids = []
+        if len(ids) >= 10:
+            listes[n] = sorted(ids)
+    if len(listes) == len(FOTMOB_LIGUES_PRO):
+        nouveau = dict(cache)
+        nouveau.update({f"fm_{n}": v for n, v in listes.items()})
+        nouveau["maj_fm"] = _horo(maintenant)
+        ecrire_si_change(chemin, nouveau)
+        return {i: n for n, v in listes.items() for i in v}
+    if all(f"fm_{n}" in cache for n, _ in FOTMOB_LIGUES_PRO):
+        print("[WARN] niveaux FotMob : classements illisibles, fichier précédent utilisé")
+        return {i: n for n, _ in FOTMOB_LIGUES_PRO for i in cache[f"fm_{n}"]}
+    return None
+
+
+def _ids_table_fotmob(fm_id: int) -> List[str]:
+    import enrichir_matchs
+    import fotmob_ligues
+    enregistrer(["cdf"])
+    pp, st = enrichir_matchs._fm_page_props(f"https://www.fotmob.com/leagues/{fm_id}/table/x")
+    if st != "ok" or not isinstance(pp, dict):
+        return []
+    rows, poules = fotmob_ligues._parser_bloc_table(pp, "cdf")
+    toutes = list(rows) + [r for p in poules for r in (p.get("rows") or [])]
+    return sorted({str(r.get("team_id") or "").removeprefix("fm-") for r in toutes if r.get("team_id")} - {""})
+
+
+def fotmob_du_jour(cle: str, jour: str, evs_espn: Optional[List[Dict[str, Any]]] = None, niveaux: Optional[Dict[str, str]] = None,
+                   lecture: Optional[Callable[[int], Tuple[list, str]]] = None) -> Tuple[List[Dict[str, Any]], str]:
+    """Matchs FotMob (tours absents d'ESPN) du jour `jour` (heure de Paris) : terminés ou annulés seulement. Si ESPN publie ce jour-là un match
+    d'un de ces tours (slug), RIEN n'est repris de FotMob (aucun doublon, ESPN prioritaire). Retourne (matchs, statut de lecture)."""
+    if cle not in FOTMOB_COUPES:
+        return [], "ok"
+    slugs = set(FOTMOB_COUPES[cle]["tours"].values())
+    if any(slug_tour(ev) in slugs for ev in evs_espn or []):
+        return [], "ok"
+    brut, st = fixtures_fotmob(cle, lecture)
+    out = []
+    for raw in brut:
+        m = match_fotmob(cle, raw, niveaux)
+        if m and m["date"] == jour:
+            out.append(m)
+    return out, st
+
+
+def jours_fotmob(cle: str, debut: str, fin: str, lecture: Optional[Callable[[int], Tuple[list, str]]] = None) -> Dict[str, List[str]]:
+    """{jour (Paris): [match_id]} des matchs FotMob terminés ou annulés dans [debut, fin[ (reconstitution)."""
+    brut, st = fixtures_fotmob(cle, lecture)
+    out: Dict[str, List[str]] = {}
+    for raw in brut:
+        m = match_fotmob(cle, raw)
+        if m and debut <= m["date"] < fin:
+            out.setdefault(m["date"], []).append(m["match_id"])
+    return out
+
+
+# ------------------------------------------------------------------------------
 # Match
 # ------------------------------------------------------------------------------
 def match_cn(cle: str, ev: Dict[str, Any], jour: str, pro: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
@@ -231,14 +379,15 @@ def match_cn(cle: str, ev: Dict[str, Any], jour: str, pro: Optional[Dict[str, st
 def reporter_niveaux(anciens: List[Dict[str, Any]], nouveaux: List[Dict[str, Any]], cle_id: str = "espn_id") -> None:
     """Reporte `niveau` / `niveau_source` d'une version précédente (même match, même équipe) : une collecte qui refait un match, ou un
     programme réécrit, n'efface jamais un niveau déjà obtenu (les niveaux Wikipédia sont ajoutés après coup, § niveaux_coupes)."""
-    prec = {str(a.get(cle_id) or a.get("id")): a for a in anciens}
+    prec = {str(a.get(cle_id) or a.get("match_id") or a.get("id")): a for a in anciens}
     for m in nouveaux:
-        a = prec.get(str(m.get(cle_id) or m.get("id")))
+        a = prec.get(str(m.get(cle_id) or m.get("match_id") or m.get("id")))
         if not a:
             continue
         for side in ("home_team", "away_team"):
             t, ta = m[side], a.get(side) or {}
-            if not t.get("niveau") and ta.get("niveau") and str(ta.get("espn_id")) == str(t.get("espn_id")):
+            cle_eq = "espn_id" if t.get("espn_id") else "fm_id"
+            if not t.get("niveau") and ta.get("niveau") and ta.get(cle_eq) and str(ta.get(cle_eq)) == str(t.get(cle_eq)):
                 t["niveau"], t["niveau_source"] = ta["niveau"], ta.get("niveau_source") or (
                     "ESPN" if ta["niveau"] in ("L1", "L2", "PL", "CH", "BL", "BL2", "SA", "SB", "Liga", "LL2") else "Wikipédia"
                 )
@@ -257,7 +406,8 @@ def a_recollecter(m: Dict[str, Any], maintenant: datetime, cle: str = "") -> boo
 
 
 def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] = None, reconstituee: bool = False,
-              pro: Optional[Dict[str, str]] = None, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None
+              pro: Optional[Dict[str, str]] = None, scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
+              fotmob: Optional[Callable[[int], Tuple[list, str]]] = None, niveaux_fm: Optional[Dict[str, str]] = None
               ) -> Dict[str, Any]:
     """Un jour (heure de Paris) d'une coupe -> fichier du jour + ligne d'index. Retourne le bilan
     {statut, matchs, termines, edition, tours, pro, nouveaux, ecrit}. Un match terminé depuis moins de 2 h après son coup d'envoi est
@@ -276,10 +426,22 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
                 continue
             if ligues._jour_paris(ev.get("date", "")) == jour:
                 vus[str(ev.get("id"))] = ev
-    if not vus:
+    # Tours absents d'ESPN (Coupe de France : 6e tour) : résultats seuls FotMob, jamais en doublon d'un match ESPN
+    fm_matchs: List[Dict[str, Any]] = []
+    niv_fm = niveaux_fm
+    if cle in FOTMOB_COUPES:
+        if niv_fm is None:
+            try:
+                niv_fm = niveaux_fotmob(donnees, maintenant)
+            except Exception as e:
+                print(f"[WARN] niveaux FotMob : {type(e).__name__} : {e}")
+        fm_matchs, st_fm = fotmob_du_jour(cle, jour, list(vus.values()), niv_fm, fotmob)
+        if st_fm != "ok" and not vus:
+            incomplet = True
+    if not vus and not fm_matchs:
         return {"statut": "partiel" if incomplet else "aucun_match", "matchs": 0, "termines": 0, "edition": None, "tours": [],
                 "pro": None, "nouveaux": 0, "ecrit": False}
-    editions = sorted({edition_de(cle, ev, jour) for ev in vus.values()})
+    editions = sorted({edition_de(cle, ev, jour) for ev in vus.values()} or {m["edition"] for m in fm_matchs})
     if len(editions) > 1:   # jamais vu : deux éditions un même jour ; on garde la plus récente et on le signale
         print(f"[WARN] {cle} {jour} : plusieurs éditions ({editions}), seule la dernière est écrite")
     edition = editions[-1]
@@ -288,7 +450,7 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
     precedent = _lire(chemin) or {}
     anciens = ((precedent.get("competitions") or {}).get(cle) or {}).get("matches") or []
     deja = {m["espn_id"]: m for m in anciens
-            if m.get("finished") and (m.get("flux") or m.get("source")) and not m.get("detail_manquant")
+            if m.get("espn_id") and m.get("finished") and (m.get("flux") or m.get("source")) and not m.get("detail_manquant")
             and not m.get("en_attente") and not a_recollecter(m, maintenant, cle)}
     matchs, nouveaux = [], 0
     for ev in vus.values():
@@ -309,6 +471,7 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
             print(f"[INFO] {COUPES[cle]['court']} {m['tour_court'] or m['tour_slug']} : {m['home_team']['name']} "
                   f"{m['home_team']['score']}-{m['away_team']['score']} {m['away_team']['name']} : {r}")
         matchs.append(m)
+    matchs.extend(m for m in fm_matchs if m["edition"] == edition)
     reporter_niveaux(anciens, matchs)
     if incomplet and not matchs and precedent:
         print(f"[WARN] {cle} {jour} : ESPN illisible ; fichier précédent conservé")
@@ -318,7 +481,7 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
     notes: Dict[str, Any] = {}
     try:   # Complément non bloquant (FotMob / LFP / 365Scores) : notes internes, momentum (si assez d'actions), mi-temps, xG
         import enrichir_matchs
-        enrichir_matchs.enrichir_matchs_jour("coupe", cle, matchs, saison=str(edition), donnees=donnees)
+        enrichir_matchs.enrichir_matchs_jour("coupe", cle, [m for m in matchs if m.get("detail") != "resultat"], saison=str(edition), donnees=donnees)
     except Exception as e:
         print(f"[ENRICHIR] {cle} {jour} : ignoré ({type(e).__name__}: {e})")
     lot_notes = [m for m in matchs if m.get("players") and (m.get("flux") != "reduit" or m.get("notes_source"))]
@@ -345,7 +508,12 @@ def collecter(cle: str, jour: str, donnees: str, maintenant: Optional[datetime] 
         t = m.get("tour_court") or m.get("tour_slug") or ""
         if t:
             par_tour[t] = par_tour.get(t, 0) + 1
-    avec_pro = None if pro is None else any(t.get("niveau") for m in comptes for t in (m["home_team"], m["away_team"]))
+    # « pro » = un club de L1 / L2 joue. Matchs FotMob : seuls L1 / L2 comptent (un club de L3 ne déclenche rien) et la réponse est connue
+    # même sans la liste ESPN des clubs pros dès que les classements FotMob sont lus.
+    fm_connu = bool(fm_matchs) and niv_fm is not None and all(m.get("source") == SOURCE_FM for m in comptes)
+    avec_pro = None if (pro is None and not fm_connu) else any(
+        (t.get("niveau") in ("L1", "L2")) if m.get("source") == SOURCE_FM else bool(t.get("niveau"))
+        for m in comptes for t in (m["home_team"], m["away_team"]))
     ligne = {"date": jour, "matchs": len(comptes), "termines": termines, "incomplet": incomplet, "par_tour": par_tour,
              "tours": tours, "pro": avec_pro, "maj": _horo(maintenant), "fichier": f"{jour}.json",
              **({"reconstituee": True} if sortie.get("reconstituee") else {})}
@@ -539,6 +707,8 @@ def _entree_club(m: Dict[str, Any], cote: str, cle: str, jour: str, fichier: boo
             tp, tc = (tab[0], tab[1]) if cote == "home" else (tab[1], tab[0])
             x["tab"] = {"pour": tp, "contre": tc}
             x["resultat"] = "V" if tp > tc else "D"
+        elif p == c and m.get("tab_vainqueur") in ("home", "away"):
+            x["resultat"] = "V" if m["tab_vainqueur"] == cote else "D"      # qualifié aux tirs au but (score des tirs au but non publié)
         else:
             x["resultat"] = "V" if p > c else "N" if p == c else "D"
     return x
@@ -626,7 +796,8 @@ def _mois_entre(debut: date, fin: date) -> List[str]:
 
 
 def a_reconstituer(donnees: str, cles: List[str], maintenant: datetime, du: Optional[str] = None,
-                   scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None) -> List[Tuple[str, str]]:
+                   scoreboard: Optional[Callable[[str, str], Tuple[list, str]]] = None,
+                   fotmob: Optional[Callable[[int], Tuple[list, str]]] = None) -> List[Tuple[str, str]]:
     """[(jour, coupe)] : jours (heure de Paris) antérieurs à aujourd'hui avec au moins un match terminé, sans fichier publié, du plus
     récent au plus ancien. Un scoreboard ESPN par MOIS depuis le début de la saison (`du` ; Trophée : DEBUT_RECONSTITUTION) ; un mois
     illisible est simplement sauté (repris au passage suivant)."""
@@ -650,6 +821,16 @@ def a_reconstituer(donnees: str, cles: List[str], maintenant: datetime, du: Opti
                         jours.add((j, edition_de(cle, ev, j)))
         for j, ed in jours:
             if not os.path.exists(os.path.join(donnees, "coupes", cle, ed, f"{j}.json")):
+                out.append((j, cle))
+        # Tours absents d'ESPN (FotMob) : un jour sans fichier, OU dont le fichier (ESPN) ne porte pas encore ses matchs FotMob
+        for j, ids in jours_fotmob(cle, debut.isoformat(), auj.isoformat(), fotmob).items():
+            ed = ligues.libelle_saison(ligues.saison_de(j))
+            fichier = _lire(os.path.join(donnees, "coupes", cle, ed, f"{j}.json"))
+            if fichier is None:
+                out.append((j, cle))
+                continue
+            presents = {m.get("match_id") for m in ((fichier.get("competitions") or {}).get(cle) or {}).get("matches") or []}
+            if not set(ids) <= presents:
                 out.append((j, cle))
     return sorted(set(out), reverse=True)
 
@@ -880,13 +1061,13 @@ def _test() -> None:
                     mois_vus.append((cle, m))
                     return {("cdf", "2026-11"): e7, ("tdc", "2026-01"): t25, ("tdc", "2026-08"): t26}.get((cle, m), []), "ok"
                 auj = datetime(2026, 12, 11, 8, tzinfo=u)
-                todo = a_reconstituer(d3, ["cdf", "tdc"], auj, None, sb_mois)
+                todo = a_reconstituer(d3, ["cdf", "tdc"], auj, None, sb_mois, lambda i: ([], "ok"))
                 assert len(mois_vus) == 5 + 17 and ("tdc", "2025-08") in mois_vus and ("cdf", "2026-12") in mois_vus, mois_vus
                 assert todo == [("2026-11-15", "cdf"), ("2026-08-16", "tdc"), ("2026-01-08", "tdc")], todo
                 collecter("tdc", "2026-01-08", d3, auj, True, None, sb_rec)
-                assert a_reconstituer(d3, ["tdc"], auj, None, sb_mois) == [("2026-08-16", "tdc")]
-                assert a_reconstituer(d3, ["cdf"], auj, "2026-11-16", sb_mois) == []
-                assert a_reconstituer(d3, ["cdf"], auj, None, lambda c, m: ([], "erreur")) == []
+                assert a_reconstituer(d3, ["tdc"], auj, None, sb_mois, lambda i: ([], "ok")) == [("2026-08-16", "tdc")]
+                assert a_reconstituer(d3, ["cdf"], auj, "2026-11-16", sb_mois, lambda i: ([], "ok")) == []
+                assert a_reconstituer(d3, ["cdf"], auj, None, lambda c, m: ([], "erreur"), lambda i: ([], "ok")) == []
     finally:
         ligues._get = reel
     # --- clubs pros : cache quotidien, panne = cache, jamais par nom, multi-pays ---
@@ -909,6 +1090,49 @@ def _test() -> None:
         assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}, cle="fac") == r_fac
         assert clubs_pro(d, datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}, cle="dfb") is None        # pays absent du cache + panne
         assert clubs_pro(tempfile.mkdtemp(), datetime(2026, 12, 12, 8, tzinfo=u), lambda lg: {}) is None   # ni l'un ni l'autre : inconnu
+    # --- 6e tour de la Coupe de France : FotMob (résultats seuls, tour absent d'ESPN) ---
+    fm = _fixture("fotmob_cdf_6e_tour.json")
+    lec = lambda i: (fm, "ok")
+    jf = jours_fotmob("cdf", "2026-10-01", "2026-12-01", lec)
+    assert sorted(jf) == ["2026-10-23", "2026-10-24", "2026-10-25", "2026-10-28", "2026-10-31", "2026-11-01"], jf
+    assert jf["2026-10-28"] == ["fm-6503683", "fm-6503684"]                       # le reporté (FotMob « PP ») n'est pas écrit ; l'annulé l'est, avec son statut
+    pen = next(match_fotmob("cdf", r) for r in fm if r["id"] == "6522596")
+    assert pen["match_id"] == "fm-6522596" and pen["source"] == "FotMob" and pen["flux"] == "reduit" and pen["detail"] == "resultat"
+    assert pen["tour_court"] == "6e tour" and pen["tour_slug"] == "sixth-round" and pen["stage"] == "knockout" and pen["edition"] == "2026-27"
+    assert pen["home_team"]["score"] == 0 and pen["away_team"]["score"] == 0 and pen.get("tab") is None and pen["tab_vainqueur"] == "away"
+    assert next(match_fotmob("cdf", r) for r in fm if r["id"] == "6522597")["tab_vainqueur"] == "home"      # éliminé = extérieur
+    ann = next(match_fotmob("cdf", r) for r in fm if r["id"] == "6503684")
+    assert ann["status"] == "Annulé" and ann["home_team"]["score"] is None and not ann["finished"]
+    assert next(match_fotmob("cdf", r, {"165429": "L3"}) for r in fm if r["id"] == "6522596")["home_team"]["niveau"] == "L3"
+    assert "niveau" not in pen["home_team"]                                       # sans identifiant connu : aucun niveau (jamais par nom)
+    assert match_fotmob("cdf", {**fm[1], "status": {**fm[1]["status"], "scoreStr": ""}}) is None      # score illisible : rien d'écrit
+    assert match_fotmob("cdf", {**fm[1], "away": {"name": "", "id": ""}}) is None
+    j25, st25 = fotmob_du_jour("cdf", "2026-10-25", [], None, lec)
+    assert st25 == "ok" and len(j25) == 2
+    assert fotmob_du_jour("cdf", "2026-10-25", [{"season": {"slug": "sixth-round"}}], None, lec)[0] == []   # ESPN couvre le tour : jamais de doublon
+    assert fotmob_du_jour("tdc", "2026-10-25", [], None, lec) == ([], "ok")
+    with tempfile.TemporaryDirectory() as d6:
+        auj6 = datetime(2026, 12, 15, 8, tzinfo=u)
+        assert ("2026-10-24", "cdf") in a_reconstituer(d6, ["cdf"], auj6, "2026-10-23", lambda c, m: ([], "ok"), lec)
+        # collecte d'un jour 100 % FotMob (aucun match ESPN) : fichier + index, annulé non compté, pro seulement pour L1 / L2
+        nivs = {"165429": "L3", "889903": "L2"}
+        b = collecter("cdf", "2026-10-28", d6, auj6, True, None, lambda c, j: ([], "ok"), lec, nivs)
+        assert (b["statut"], b["matchs"], b["termines"], b["edition"], b["tours"], b["pro"]) == ("complet", 1, 1, "2026-27", ["sixth-round"], False), b
+        idx6 = _lire(os.path.join(d6, "coupes", "cdf", "2026-27", "index.json"))
+        assert idx6[0]["par_tour"] == {"6e tour": 1} and idx6[0]["termines"] == 1, idx6      # l'annulé (Sporting BM, L2) n'est ni compté ni « pro »
+        assert collecter("cdf", "2026-10-28", d6, auj6, True, None, lambda c, j: ([], "ok"), lec, {"213658": "L2"})["pro"] is True   # club de L2 : « pro »
+        f28 = _lire(os.path.join(d6, "coupes", "cdf", "2026-27", "2026-10-28.json"))["competitions"]["cdf"]["matches"]
+        assert [m["match_id"] for m in f28] == ["fm-6503683", "fm-6503684"] and f28[1]["status"] == "Annulé" and f28[0]["source"] == "FotMob"
+        b = collecter("cdf", "2026-10-23", d6, auj6, True, None, lambda c, j: ([], "ok"), lec, nivs)
+        assert b["pro"] is False and b["matchs"] == 1, b                                  # un club de L3 ne compte pas comme « pro »
+        assert all(m["tour_slug"] in TOURS_REGIONAUX for m in _lire(os.path.join(d6, "coupes", "cdf", "2026-27", "2026-10-23.json"))["competitions"]["cdf"]["matches"])
+        import notification_jour
+        assert notification_jour.comps_coupes_nationales({"coupes": {"cdf": {"matchs": 1, "pro": False, "tours": ["sixth-round"]}}}) == []   # 6e tour : jamais nommé
+        assert not notification_jour.comps_coupes_nationales({"coupes": {"cdf": {"matchs": 1, "pro": b["pro"], "tours": b["tours"]}}})
+        nf = niveaux_fotmob(d6, auj6, lambda fid: [str(fid * 100 + i) for i in range(12)])
+        assert nf["5300"] == "L1" and nf["11000"] == "L2" and nf["897000"] == "L3" and len(nf) == 36
+        assert niveaux_fotmob(d6, auj6, lambda fid: 1 / 0) == nf                  # relu le même jour : aucune requête
+        assert niveaux_fotmob(tempfile.mkdtemp(), auj6, lambda fid: []) is None   # classements illisibles et pas de cache : inconnu
     for c in COUPES:
         assert c not in ligues.PRINCIPAUX and c not in ligues.SECONDAIRES
     import niveaux_coupes
