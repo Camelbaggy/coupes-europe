@@ -789,6 +789,8 @@ Cloudflare Workers + FCM, Firebase Auth) à faire. Architecture, installation et
 ayant un abonné et un relevé dû (buts, rouges et buteurs lus dans les `details` du tableau ESPN), budget de 50 sous-requêtes compté, anti-doublon strict, équipes rapprochées par identifiant prouvé seulement (jamais par nom) ; `SLUG_ESPN` y est recopié (`src/slugs.js`, miroir testé).
 Déploiement : `.github/workflows/serveur_notifs.yml` (secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `FIREBASE_COMPTE_SERVICE`). Tests : `cd serveur-notifs && npm ci && npm test` (sans réseau), `npx wrangler deploy --dry-run`, `python tools/verifier_workflows.py`.
 Modèle de réglages, rapprochement, limites gratuites : `docs/application_android.md` § Étape 3.
+**Étape 3b (notifications côté appli, 15/12/2026)** : plugin natif `Notifs` (`notifs/`, `FirebaseMessagingService` à nous + BOM Firebase 34.4.0 ; les requêtes au Worker sont faites par le natif, secret d'appareil en SharedPreferences privées) et bloc
+`// ===== NOTIFICATIONS APPLI : début / fin =====` d'`index.html` (cloche dans l'en-tête, feuille `#notif-modal`, actif seulement dans l'appli ; `comps` déduits des fiches, jamais devinés). Essai : `node tools/test_android_notifs.js <url>` ; icône : `python android-app/outils/icone_notification.py`.
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
