@@ -1,0 +1,129 @@
+name: Application Android (APK)
+
+# Construit l'APK de l'application Android (enveloppe Capacitor du dashboard, dossier android-app/ ; docs/application_android.md) et,
+# sur main, le publie dans une Release GitHub `android-v1.0.<numéro du run>` (APK en pièce jointe). L'appli charge la page publiée
+# (GitHub Pages) : une modification d'index.html NE demande PAS de nouvelle version ; ce workflow ne sert qu'aux changements de android-app/.
+# Signature : secrets ANDROID_KEYSTORE_B64 (keystore en base64), ANDROID_KEYSTORE_MDP, ANDROID_CLE_ALIAS, ANDROID_CLE_MDP. Le keystore est
+# décodé dans le dossier temporaire du runner, jamais commité. Sans ces secrets : APK de DÉBOGAGE (signé par la clé de débogage du runner,
+# donc non mis à jour par-dessus une version signée), publié en pré-version, et le journal le dit.
+# versionCode = numéro du run, versionName = 1.0.<numéro du run>.
+# Premier lancement ou à la demande : gh workflow run android.yml --ref main
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # création de la Release (seulement utilisée sur main)
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      # Capacitor 8 : Android Gradle Plugin 8.13 + Java 21 (capacitor.build.gradle). Le SDK Android (plateforme 36) est préinstallé sur ubuntu-latest.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Dépendances Node (npm ci, versions épinglées par package-lock.json)
+        run: npm ci
+
+      - name: Synchronisation Capacitor
+        run: npx cap sync android
+
+      - name: Signature disponible ?
+        id: signature
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_MDP: ${{ secrets.ANDROID_KEYSTORE_MDP }}
+          CLE_ALIAS: ${{ secrets.ANDROID_CLE_ALIAS }}
+          CLE_MDP: ${{ secrets.ANDROID_CLE_MDP }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_MDP" ] && [ -n "$CLE_ALIAS" ] && [ -n "$CLE_MDP" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/football.keystore"
+            echo "ANDROID_KEYSTORE_FICHIER=$RUNNER_TEMP/football.keystore" >> "$GITHUB_ENV"
+            echo "signe=oui" >> "$GITHUB_OUTPUT"
+            echo "Secrets de signature présents : APK de PRODUCTION signé."
+          else
+            echo "signe=non" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secrets de signature absents (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_MDP, ANDROID_CLE_ALIAS, ANDROID_CLE_MDP) : construction de l'APK de DÉBOGAGE."
+          fi
+
+      - name: Construction de l'APK
+        working-directory: android-app/android
+        env:
+          ANDROID_KEYSTORE_MDP: ${{ secrets.ANDROID_KEYSTORE_MDP }}
+          ANDROID_CLE_ALIAS: ${{ secrets.ANDROID_CLE_ALIAS }}
+          ANDROID_CLE_MDP: ${{ secrets.ANDROID_CLE_MDP }}
+        run: |
+          if [ "${{ steps.signature.outputs.signe }}" = "oui" ]; then TACHE=assembleRelease; else TACHE=assembleDebug; fi
+          ./gradlew --no-daemon "$TACHE" -PversionCodeApp="$VERSION_CODE" -PversionNameApp="$VERSION_NAME"
+
+      - name: Nom et contrôle de l'APK
+        id: apk
+        run: |
+          if [ "${{ steps.signature.outputs.signe }}" = "oui" ]; then
+            SRC=android/app/build/outputs/apk/release/app-release.apk
+            DEST="football-$VERSION_NAME.apk"
+          else
+            SRC=android/app/build/outputs/apk/debug/app-debug.apk
+            DEST="football-$VERSION_NAME-debug.apk"
+          fi
+          test -s "$SRC"
+          cp "$SRC" "$DEST"
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          "${BT}aapt2" dump badging "$DEST" | head -3
+          if [ "${{ steps.signature.outputs.signe }}" = "oui" ]; then
+            "${BT}apksigner" verify --print-certs "$DEST" | head -3
+          fi
+          echo "fichier=android-app/$DEST" >> "$GITHUB_OUTPUT"
+          echo "nom=$DEST" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.nom }}
+          path: ${{ steps.apk.outputs.fichier }}
+          retention-days: 30
+
+      # `gh release create` passe par l'API REST (création + envoi du fichier), pas par GraphQL.
+      - name: Publication de la Release GitHub (main seulement)
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          OPTIONS=""
+          NOTE="Application Android (APK). versionCode $VERSION_CODE. L'appli charge la page publiée : elle se met à jour sans nouvelle version."
+          if [ "${{ steps.signature.outputs.signe }}" != "oui" ]; then
+            OPTIONS="--prerelease"
+            NOTE="$NOTE APK de DÉBOGAGE (secrets de signature absents) : à ne pas utiliser comme version de référence."
+          fi
+          gh release create "android-v$VERSION_NAME" "${{ steps.apk.outputs.fichier }}" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Android $VERSION_NAME" --notes "$NOTE" $OPTIONS

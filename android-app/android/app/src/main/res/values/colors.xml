@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même fond que la page (jeton bg-main) -->
+    <color name="fond_page">#0B0F17</color>
+    <color name="colorPrimary">#0B0F17</color>
+    <color name="colorPrimaryDark">#0B0F17</color>
+    <color name="colorAccent">#38BDF8</color>
+</resources>

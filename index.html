@@ -9010,6 +9010,59 @@
       logoBalayer();
     }).catch(() => {});
     phCharger();   // photos.json chargé d'emblée : la photo choisie par ordre de couverture est prête avant les premières listes
+    // ===== APPLI ANDROID : début =====
+    // Pont vers l'appli Android (Capacitor, dossier android-app/ ; docs/application_android.md). SEULEMENT dans l'appli : hors de celle-ci (navigateur,
+    // `window.Capacitor` absent ou non natif) ce bloc ne fait rien. Il recopie vers le plugin natif `Reglages` (SharedPreferences) tout ce que la page garde
+    // dans localStorage (favoris des compétitions / équipes / joueurs, filtres, sections ouvertes…) pour que les parties natives (widgets, notifications)
+    // le lisent sans passer par le WebView. Valeurs = chaînes telles que la page les écrit (JSON) ; une clé supprimée est envoyée avec `valeur: null`.
+    // Le comportement de la page ne change pas : on enveloppe `Storage.prototype.setItem / removeItem / clear` de localStorage et on appelle l'original d'abord.
+    (() => {
+      let pont = null;
+      try {
+        const C = window.Capacitor;
+        if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) pont = (C.Plugins && C.Plugins.Reglages) || null;
+      } catch (e) { pont = null; }
+      if (!pont || typeof pont.enregistrer !== 'function') return;
+      let ls = null;
+      try { ls = window.localStorage; } catch (e) { return; }
+      if (!ls) return;
+      const TAILLE_MAX = 200000;          // un réglage plus gros n'est pas un réglage : ignoré
+      const envoye = new Map();           // clé -> dernière valeur envoyée (pas de doublon d'appel)
+      const envoyer = (cle, valeur) => {
+        try {
+          if (envoye.has(cle) && envoye.get(cle) === valeur) return;
+          if (valeur != null && String(valeur).length > TAILLE_MAX) return;
+          envoye.set(cle, valeur);
+          const p = pont.enregistrer({ cle: String(cle), valeur: valeur == null ? null : String(valeur) });
+          if (p && typeof p.catch === 'function') p.catch(() => { envoye.delete(cle); });
+        } catch (e) { /* pont indisponible : la page continue normalement */ }
+      };
+      const copierTout = () => {
+        try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); envoyer(k, ls.getItem(k)); } } catch (e) { /* stockage indisponible */ }
+      };
+      const proto = Object.getPrototypeOf(ls);
+      const setO = proto.setItem, remO = proto.removeItem, clrO = proto.clear;
+      proto.setItem = function (k, v) {
+        const r = setO.apply(this, arguments);
+        if (this === ls) { try { envoyer(k, ls.getItem(k)); } catch (e) { /* ignoré */ } }
+        return r;
+      };
+      proto.removeItem = function (k) {
+        const r = remO.apply(this, arguments);
+        if (this === ls) envoyer(k, null);
+        return r;
+      };
+      proto.clear = function () {
+        let cles = [];
+        if (this === ls) { try { for (let i = 0; i < ls.length; i++) cles.push(ls.key(i)); } catch (e) { cles = []; } }
+        const r = clrO.apply(this, arguments);
+        cles.forEach(k => envoyer(k, null));
+        return r;
+      };
+      window.addEventListener('storage', e => { if (e.storageArea === ls && e.key != null) envoyer(e.key, e.newValue); });  // autre onglet / fenêtre
+      copierTout();   // état déjà présent au lancement de l'appli
+    })();
+    // ===== APPLI ANDROID : fin =====
   </script>
 </body>
 </html>

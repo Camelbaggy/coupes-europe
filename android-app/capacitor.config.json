@@ -1,0 +1,22 @@
+{
+  "appId": "fr.camelbaggy.football",
+  "appName": "Football",
+  "webDir": "www",
+  "server": {
+    "url": "https://camelbaggy.github.io/coupes-europe/",
+    "cleartext": false,
+    "allowNavigation": [
+      "camelbaggy.github.io"
+    ],
+    "errorPath": "index.html"
+  },
+  "android": {
+    "backgroundColor": "#0b0f17"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "css"
+    }
+  }
+}

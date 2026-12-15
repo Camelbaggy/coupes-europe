@@ -1,0 +1,17 @@
+{
+  "name": "football-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enveloppe Android (Capacitor) du dashboard football",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  },
+  "engines": { "node": ">=22" }
+}
