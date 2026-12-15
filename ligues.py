@@ -54,7 +54,8 @@ LIGUES: Dict[str, Dict[str, Any]] = {
 }
 # Championnats SECONDAIRES (décision du 26/11/2026 : championnats hors big 5 représentés en LDC 2026-27 ; mesuré le 26/11/2026) :
 # Portugal et Pays-Bas = flux Opta complet SANS xG ; Belgique, Turquie, Autriche, Grèce, Norvège = actions clés seulement (« reduit »).
-# Pas chez ESPN : Slovaquie, Ukraine, Azerbaïdjan (HTTP 400) ; Tchéquie (`cze.1` vide). Norvège : saison sur l'année civile.
+# Pas chez ESPN : Slovaquie, Ukraine, Azerbaïdjan (HTTP 400) ; Tchéquie (`cze.1` vide, donc FotMob depuis le 15/12/2026), Pologne (`pol.1`
+# HTTP 400, FotMob) et Suisse (`sui.1` sans données 2026, FotMob). Norvège : saison sur l'année civile.
 LIGUES.update({
     "por": {"slug": "por.1", "name": "Liga Portugal", "short_name": "POR", "country": "POR", "country_name": "Portugal", "confederation": "UEFA"},
     "ned": {"slug": "ned.1", "name": "Eredivisie", "short_name": "NED", "country": "NED", "country_name": "Pays-Bas", "confederation": "UEFA"},
@@ -65,6 +66,16 @@ LIGUES.update({
     "gre": {"slug": "gre.1", "name": "Super League grecque", "short_name": "GRE", "country": "GRE", "country_name": "Grèce", "confederation": "UEFA", "flux": "reduit"},
     "nor": {"slug": "nor.1", "name": "Eliteserien", "short_name": "NOR", "country": "NOR", "country_name": "Norvège", "confederation": "UEFA", "flux": "reduit",
             "annee_civile": True},
+})
+# Cinq premières divisions secondaires ajoutées le 15/12/2026 (sonde du 15/12/2026) : Danemark = ESPN `den.1` (flux réduit : 15-18 actions par
+# match, 14 stats par joueur, pas d'xG) ; Tchéquie, Pologne, Suisse = FotMob (flux complet) ; Chypre = FotMob, flux réduit (le CDN gsm répond
+# HTTP 403 pour ce championnat : aucune action). Saison 2026-27 (pas d'année civile).
+LIGUES.update({
+    "den": {"slug": "den.1", "fm_id": 46, "name": "Superliga", "short_name": "DEN", "country": "DEN", "country_name": "Danemark", "confederation": "UEFA", "flux": "reduit"},
+    "cze": {"source": "fotmob", "fm_id": 122, "name": "Chance Liga", "short_name": "CZE", "country": "CZE", "country_name": "Tchéquie", "confederation": "UEFA"},
+    "pol": {"source": "fotmob", "fm_id": 196, "name": "Ekstraklasa", "short_name": "POL", "country": "POL", "country_name": "Pologne", "confederation": "UEFA"},
+    "sui": {"source": "fotmob", "fm_id": 69, "name": "Super League", "short_name": "SUI", "country": "SUI", "country_name": "Suisse", "confederation": "UEFA"},
+    "cyp": {"source": "fotmob", "fm_id": 136, "name": "First Division", "short_name": "CYP", "country": "CYP", "country_name": "Chypre", "confederation": "UEFA", "flux": "reduit"},
 })
 # Extension mondiale (26 championnats : D2 UEFA, CONMEBOL, CONCACAF, CAF, AFC, OFC)
 LIGUES.update({
@@ -104,7 +115,7 @@ LIGUES.update({
 # Championnats qui entrent dans la notification commune du jour et les alertes d'échec (décision du 26/11/2026 : big 5 +
 # Ligue 2 ; tout championnat ajouté ensuite est « secondaire », « ameriques » ou « monde » : collecté et affiché, jamais notifié ni alerté).
 PRINCIPAUX = ["fl1", "pl", "liga", "sa", "bl", "fl2"]
-SECONDAIRES = ["por", "ned", "bel", "tur", "aut", "gre", "nor", "eng2", "bl2", "sb", "ll2"]
+SECONDAIRES = ["por", "ned", "bel", "tur", "aut", "gre", "nor", "eng2", "bl2", "sb", "ll2", "den", "cze", "pol", "sui", "cyp"]
 AMERIQUES = ["bra", "arg", "col", "ecu", "uru", "mex", "mls", "crc", "hon", "gua"]
 MONDE = ["egy", "mar", "alg", "rsa", "tun", "ksa", "jpn", "kor", "uae", "qat", "ofcpl", "nzl"]
 # Familles de collecte : chacune a son workflow (donnees-football) et son fichier d'état ; seuls les principaux ont une alerte d'échec

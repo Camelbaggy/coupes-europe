@@ -24,7 +24,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) ko+
   await p.fill('#comp-rech', 'lig'); await p.click('.comp-row:not([hidden]) .star'); await p.waitForTimeout(200);
   ok(await p.inputValue('#comp-rech') === 'lig' && (await vis()).startsWith('ucl,ucl'), 'étoile pendant une recherche : filtre gardé, favori ajouté');
   await p.screenshot({ path: `${out}/recherche.png` });
-  await p.click('#comp-rech-x'); ok(await p.inputValue('#comp-rech') === '' && await p.$$eval('.comp-page .comp-sec:not([data-sec="favoris"]) .comp-row:not([hidden])', l => l.length) === 67, 'bouton ✕ : liste complète (67 compétitions)');
+  await p.click('#comp-rech-x'); ok(await p.inputValue('#comp-rech') === '' && await p.$$eval('.comp-page .comp-sec:not([data-sec="favoris"]) .comp-row:not([hidden])', l => l.length) === 72, 'bouton ✕ : liste complète (72 compétitions)');
   await p.fill('#comp-rech', 'euro'); await p.keyboard.press('Escape');
   ok(await p.inputValue('#comp-rech') === '', 'Échap efface la recherche');
   await p.goto(`${base}/index.html?c=ucl&donnees=${donnees}`); await p.waitForTimeout(2500);
