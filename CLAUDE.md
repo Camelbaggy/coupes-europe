@@ -49,6 +49,7 @@ python run_ligues.py --date 2026-11-22 --donnees /tmp/donnees [--ligues fl1,pl] 
 python ligues.py --date 2026-11-22 --ligues fl1 --max-matchs 1 --sortie /tmp/l1.json   # collecteur ESPN seul (sans écriture dans le dépôt de données)
 python journees_ordre.py && python journees_wiki.py --test && python tools/inspect_ligues.py /tmp/donnees    # journées Wikipédia (sans réseau) ; résumé des données de championnats
 python notification_jour.py --test && python veille_ligues.py --test && python classement_ligue.py --test && python fiches_ligues.py --test && python encyclo_ligues.py --test && python encyclo_joueurs.py --test && python historique_classements.py --test   # notification commune du jour ; veille de la collecte quotidienne des championnats
+python agenda_widgets.py --test                         # agenda des widgets Android (sans réseau ; fixtures tools/fixtures/agenda/) ; réel : --donnees DIR --sortie F
 python direct_clubs.py --test                           # alertes en direct des clubs français (sans réseau) ; --veille : code 0 si un suivi doit tourner
 python notification_jour.py --veille                    # jours prêts à notifier d'après les fichiers PUBLIÉS (lecture seule)
 python run_ligues.py --date J --donnees DIR --etat      # + etat_championnats.json (collecte quotidienne) ; --alerte J --cause X : alerte d'échec
@@ -780,8 +781,10 @@ affichées AVEC les coupes d'Europe). Données dans donnees-football, `internati
 
 Enveloppe Capacitor (8.7.1) + Kotlin du dashboard ; l'appli CHARGE la page publiée (`server.url` = `https://camelbaggy.github.io/coupes-europe/`) : modifier `index.html` ne demande aucun nouvel APK.
 Pont natif `Reglages` (SharedPreferences) alimenté par le bloc `// ===== APPLI ANDROID : début / fin =====` d'`index.html` (actif seulement si `window.Capacitor.isNativePlatform()`, recopie tout localStorage).
-APK signé publié en Release GitHub par `.github/workflows/android.yml` (secrets `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_MDP`, `ANDROID_CLE_ALIAS`, `ANDROID_CLE_MDP` ; sans eux : APK de débogage). Étapes 2 à 4 (widgets,
-serveur Cloudflare Workers + FCM, Firebase Auth) à faire. Architecture, installation et secrets : `docs/application_android.md`.
+APK signé publié en Release GitHub par `.github/workflows/android.yml` (secrets `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_MDP`, `ANDROID_CLE_ALIAS`, `ANDROID_CLE_MDP` ; sans eux : APK de débogage). **Étape 2 (widgets Glance « Mes matchs » / « Compétition », 15/12/2026)** : lisent l'**agenda** `agenda/agenda.json` de donnees-football (`agenda_widgets.py`, matchs J-3..J+7 avec TOUS les identifiants prouvés de
+chaque équipe, ~170 Ko / 27 Ko gzip, workflow `agenda_widgets.yml` lancé par `veille_ligues.passage_agenda` : 20 min autour des matchs, 3 h sinon) + le scoreboard ESPN pour le direct (WorkManager 30 min, 5 min tant qu'un
+match favori est en cours) ; tests : `python agenda_widgets.py --test`, `cd android-app/android && ./gradlew assembleDebug testDebugUnitTest` (fixtures : `python tools/fixtures_agenda.py`). Étapes 3 et 4 (serveur
+Cloudflare Workers + FCM, Firebase Auth) à faire. Architecture, installation et secrets : `docs/application_android.md`.
 
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
