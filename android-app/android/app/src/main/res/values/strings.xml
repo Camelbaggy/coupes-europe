@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Football</string>
-    <string name="title_activity_main">Football</string>
+    <string name="app_name">OmniScore</string>
+    <string name="title_activity_main">OmniScore</string>
     <string name="package_name">fr.camelbaggy.football</string>
     <string name="custom_url_scheme">fr.camelbaggy.football</string>
     <string name="widget_mes_matchs">Mes matchs</string>

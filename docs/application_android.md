@@ -19,7 +19,7 @@ au prochain lancement sans reconstruire l'APK. Un nouvel APK n'est nécessaire q
 
 - Dossier `android-app/` : projet Capacitor 8.7.1 (`@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, versions exactes, `package-lock.json` commité).
   Capacitor 9.2.0 existe mais exige Node 24 ; la ligne 8 (Node >= 22, Java 21) a été retenue.
-- `capacitor.config.json` : `appId` `fr.camelbaggy.football`, nom « Football », `server.url` = `https://camelbaggy.github.io/coupes-europe/`
+- `capacitor.config.json` : `appId` `fr.camelbaggy.football`, nom « OmniScore », `server.url` = `https://camelbaggy.github.io/coupes-europe/`
   (page publiée du dépôt ; les données de donnees-football sont sur le même hôte), `allowNavigation` = `camelbaggy.github.io` seulement (ESPN, flagcdn…
   ne sont que des requêtes `fetch` / images de la page, pas des navigations ; les liens externes s'ouvrent dans le navigateur), barre d'état sombre
   (`SystemBars` style DARK), fond `#0b0f17`.
