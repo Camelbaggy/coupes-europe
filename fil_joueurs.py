@@ -108,13 +108,14 @@ def performances(jour: Dict[str, Any]) -> List[Dict[str, Any]]:
                 if sp is not None and so is not None:
                     perf["score"] = f"{int(sp)}-{int(so)}"
                     perf["res"] = "V" if sp > so else ("D" if sp < so else "N")
-                if isinstance(p.get("photo"), str) and p["photo"].startswith("https://img.uefa.com/"):
+                if isinstance(p.get("photo"), str) and p["photo"].startswith("https://"):
                     perf["photo"] = p["photo"]
                 out.append(perf)
     return out
 
 
-def _entree(perf: Dict[str, Any], index: Dict[str, Dict[str, Any]]) -> Tuple[str, Dict[str, Any]]:
+def _entree(perf: Dict[str, Any], index: Dict[str, Dict[str, Any]],
+            photos: Optional[Dict[str, List[str]]] = None) -> Tuple[str, Dict[str, Any]]:
     e = index.get(perf["pid"])
     if e:
         return cle_entree(e), {k: e[k] for k in CHAMPS_ENTREE if e.get(k) is not None}
@@ -123,7 +124,10 @@ def _entree(perf: Dict[str, Any], index: Dict[str, Dict[str, Any]]) -> Tuple[str
         x["d"] = perf["flag"]
     if perf["flag"] == "fr":
         x["fr"] = 1
-    if perf.get("photo"):
+    ch = (photos or {}).get(perf["pid"])        # photo choisie par photos.json (ordre de couverture) avant celle du match
+    if ch:
+        x["ph"] = ch[0]
+    elif perf.get("photo"):
         x["ph"] = perf["photo"]
     if perf["pos"]:
         x["po"] = perf["pos"]
@@ -153,7 +157,8 @@ def _saison_debut(aujourdhui: dt.date) -> str:
     return f"{aujourdhui.year if aujourdhui.month >= 7 else aujourdhui.year - 1}-07-01"
 
 
-def construire_fil(perfs: List[Dict[str, Any]], index: Dict[str, Dict[str, Any]], aujourdhui: dt.date) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
+def construire_fil(perfs: List[Dict[str, Any]], index: Dict[str, Dict[str, Any]], aujourdhui: dt.date,
+                   photos: Optional[Dict[str, List[str]]] = None) -> Tuple[Dict[str, Any], Dict[str, List[Dict[str, Any]]]]:
     """Fonction pure : (fil, {clé: 3 derniers matchs})."""
     au = aujourdhui.isoformat()
     du7 = (aujourdhui - dt.timedelta(days=JOURS_SEMAINE - 1)).isoformat()
@@ -164,7 +169,7 @@ def construire_fil(perfs: List[Dict[str, Any]], index: Dict[str, Dict[str, Any]]
         if (p["pid"], p["match"]) in vus:      # même match lu deux fois (soirée + data.json, deux sources)
             continue
         vus.add((p["pid"], p["match"]))
-        k, e = _entree(p, index)
+        k, e = _entree(p, index, photos)
         joueurs.setdefault(k, e)
         par_cle.setdefault(k, []).append(p)
     # un même match vu sous deux identifiants du même joueur : une seule performance
@@ -305,7 +310,13 @@ def construire(donnees: str, coupes: Optional[str] = None, maintenant: Optional[
     if not perfs:
         print("[FIL] aucun match lu : fil précédent conservé")
         return None
-    fil, derniers = construire_fil(perfs, index, auj)
+    try:
+        import photos_joueurs
+        photos = photos_joueurs.charger_photos(donnees)
+    except Exception as e:
+        photos = {}
+        print(f"[WARN] fil : photos.json non lu ({e})")
+    fil, derniers = construire_fil(perfs, index, auj, photos)
     fil["maj"] = maintenant.strftime("%Y-%m-%dT%H:%M:%SZ")
     fil["saisons"] = saisons
     dossier = os.path.join(donnees, DOSSIER)
@@ -353,6 +364,10 @@ def _test() -> None:
     assert len(derniers["c:50051:u1"]) == 3 and derniers["c:50051:u1"][0]["m"] == "1"
     assert fil["forme"] and fil["forme"][0]["k"] == "c:50051:u1" and fil["forme"][0]["note"] == round((8.0 + 7.2 + 9.1) / 3, 2)
     assert not fil["jeunes"]                                         # Risser : un seul match
+    # photo d'un joueur absent de l'index : celle de photos.json, sinon celle du match (toute source https)
+    p_ph = [{**perfs[0], "pid": "zz9", "photo": "https://a.espncdn.com/i/z.png"}]
+    assert _entree(p_ph[0], {}, {"zz9": ["https://tm/z.jpg", "tm"]})[1]["ph"] == "https://tm/z.jpg"
+    assert _entree(p_ph[0], {}, {})[1]["ph"] == "https://a.espncdn.com/i/z.png"
     vieux = construire_fil(perfs, index, dt.date(2027, 1, 10))[0]   # plus de 30 jours : ni forme ni derniers matchs
     assert not vieux["forme"] and not vieux["francais"]
     assert partie("c:50051:u1") == f"{zlib.crc32(b'c:50051:u1') % 32:02d}"

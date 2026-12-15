@@ -3027,7 +3027,7 @@
         const u = phUrl(pids, p.photo || e.ph);
         return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-k="${esc(p.id)}" onclick="joueurOuvrir(this.dataset.k)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${p.club ? ', ' + p.club : ''}`)}">
-          <span class="et-av"${!u && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
+          <span class="et-av"${(!u || !phMap) && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${e.d ? flag({ flag: e.d, country_name: '' }) : ''}<span>${esc(p.court || String(p.nom).split(' ').slice(-1)[0])}</span></span></button>`;
       };
       const info = '<p>Les joueurs <b>notés</b> des 7 derniers jours (au moins 10 minutes jouées), toutes compétitions suivies avec des notes : chaque joueur compte pour sa <b>meilleure note</b> de la période. Un gardien et dix joueurs de champ ; la formation est celle, parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1 et 4-2-4, qui maximise la note moyenne. Toucher un joueur ouvre sa fiche.</p>';
@@ -4660,7 +4660,7 @@
     // ----- Transfermarkt partagé (joueurs, records historiques, clubs, matchs) -----
     const TM = 'championnats/transfermarkt/';
     const PH = 'championnats/photos/';
-    let phMap = null, phBases = [], phSuffixes = [], phSources = {}, phProm = null;
+    let phMap = null, phBases = [], phSuffixes = [], phSources = {}, phProm = null, phOrdre = null;
     function phDecomp(u) {
       if (typeof u !== 'string') return '';
       let s = u, tail = '';
@@ -4680,6 +4680,8 @@
             phBases = Array.isArray(D.b) ? D.b : [];
             phSuffixes = Array.isArray(D.s) ? D.s : [];
             phSources = (D.sources && typeof D.sources === 'object') ? D.sources : {};
+            // Format « ordre » (règle 2, 15/12/2026) : UNE photo par joueur, déjà choisie par couverture de source décroissante ; elle PASSE avant la photo primaire.
+            phOrdre = Array.isArray(D.ordre) ? D.ordre : null;
             phMap = D.p;
             return phMap;
           }
@@ -4707,6 +4709,11 @@
       return null;
     }
     function phUrl(ids, prim) {
+      if (phOrdre) {   // photos.json au format « ordre » : prioritaire, la primaire ne sert que sans entrée
+        const h = phEntry(ids);
+        if (h) return h.url;
+        return PHOTO_OK(prim) ? prim : '';
+      }
       if (PHOTO_OK(prim)) return prim;
       const hit = phEntry(ids);
       return hit ? hit.url : '';
@@ -4730,7 +4737,8 @@
           if (!hit) { el.removeAttribute('data-ph-id'); return; }
           if (kind === 'ap') {
             el.removeAttribute('data-ph-id');
-            if (el.querySelector('img')) return;
+            const cur = el.querySelector('img');
+            if (cur) { if (phOrdre && cur.getAttribute('src') !== hit.url) cur.src = hit.url; return; }
             const im = document.createElement('img');
             im.alt = '';
             im.loading = 'lazy';
@@ -4739,7 +4747,9 @@
             el.appendChild(im);
           } else if (kind === 'et') {
             el.removeAttribute('data-ph-id');
-            if (el.querySelector('img') || el.dataset.phSrc === hit.url) return;
+            const cur = el.querySelector('img');
+            if (cur) { if (phOrdre && cur.getAttribute('src') !== hit.url) cur.src = hit.url; return; }
+            if (el.dataset.phSrc === hit.url) return;
             el.dataset.phSrc = hit.url;
             const im = new Image();
             im.alt = '';
@@ -4753,6 +4763,7 @@
             };
             im.src = hit.url;
           } else if (kind === 'eff') {
+            if (el.tagName === 'IMG' && el.getAttribute('src') === hit.url) { el.removeAttribute('data-ph-id'); return; }
             const im = document.createElement('img');
             im.className = 'ph';
             im.alt = '';
@@ -6165,7 +6176,7 @@
         const pids = phIdsStr(p), u = phUrl(pids, p.photo);
         return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${clubNom(k, S, p.club) ? ', ' + clubNom(k, S, p.club) : ''}`)}">
-          <span class="et-av"${!u && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
+          <span class="et-av"${(!u || !phMap) && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${ecusson(k, S, p.club)}<span>${esc(p.court || p.nom)}</span></span></button>`;
       };
       const lignes = (E.lignes || []).map(l => `<div class="et-row">${l.map(joueur).join('')}</div>`).join('');
@@ -6214,11 +6225,13 @@
       if (ficheEtat.k !== k || ficheEtat.et !== i0) return;
       document.querySelectorAll('#et-sec .et-j').forEach(b => {
         const av = b.querySelector('.et-av');
-        if (!av || av.querySelector('img')) return;
+        if (!av) return;
         const m = hit && hit.comp && (hit.comp.matches || []).find(x => x.match_id === b.dataset.mid);
         const pl = m && m.players && m.players[b.dataset.id];
         const ids = pl && pl.ids ? [b.dataset.id, ...pl.ids] : [b.dataset.id];
-        const u = (pl && PHOTO_OK(pl.photo)) ? pl.photo : phUrl(ids, '');
+        const u = phUrl(ids, pl && pl.photo);
+        const cur = av.querySelector('img');
+        if (cur) { if (u && cur.getAttribute('src') !== u) cur.src = u; return; }
         if (u && av.dataset.phSrc !== u) {
           av.dataset.phSrc = u;
           av.removeAttribute('data-ph-id');
@@ -6418,7 +6431,7 @@
     const PHOTO_OK = (u) => typeof u === 'string' && /^https:\/\//.test(u);
     const avatarJoueur = (r, cls) => {
       const ids = phIdsStr(r), u = phUrl(ids, r && r.photo);
-      return `<span class="et-ini ap-av ${cls || ''}"${!u && ids ? ` data-ph-id="${esc(ids)}" data-ph-kind="ap"` : ''}>${esc(initiales(r && r.nom))}${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
+      return `<span class="et-ini ap-av ${cls || ''}"${(!u || !phMap) && ids ? ` data-ph-id="${esc(ids)}" data-ph-kind="ap"` : ''}>${esc(initiales(r && r.nom))}${u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>`;
     };
     // Liens des classements de statistiques : équipe -> fiche de club (ou de nation pour une sélection), joueur -> sa fiche
     function equipeStatLien(k, S, id, html) {
@@ -6959,7 +6972,7 @@
         `<div class="cl-round">${esc(p)}s</div>` + par.get(p).slice().sort((a, b) => (b.minutes || 0) - (a.minutes || 0)).map(j => {
           const ids = [j.id, ...(j.ids || [])].filter(Boolean), idsS = ids.join(','), phU = phUrl(ids, j.photo || (j.wd && j.wd.photo && j.wd.photo.url));
           return `<button type="button" class="cl-eff-row" onclick="openJoueurIntl('${esc(j.id)}')"><span class="num">${esc(j.numero || '')}</span>
-            ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
+            ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy"${!phMap && idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''} onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
             <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: j.nationalite }) : ''}${esc(j.nationalite || '')}</small></span>
             <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(Number(j.note_moyenne).toFixed(1))}</span>` : ''}</span></button>`;
         }).join('')).join('');
@@ -7706,7 +7719,7 @@
         const ids = [j.id, ...(j.ids || [])].filter(Boolean), idsS = ids.join(','), phU = phUrl(ids, j.photo || (j.wd && j.wd.photo && j.wd.photo.url));
         return `<button type="button" class="cl-eff-row ${j.joue ? '' : 'sans-minute'}" onclick="openPlayerFromClub('${esc(j.id)}')">
           <span class="num">${esc(j.numero || '')}</span>
-          ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
+          ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy"${!phMap && idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''} onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
           <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: nationaliteFr(j) }) : ''}${esc(nationaliteFr(j))}${j.age ? ' · ' + esc(j.age) + ' ans' : ''}${j.parti ? ' · parti' : ''}</small></span>
           <span class="st">${esc(st)}</span></button>`;
       }).join('') : '';
@@ -7756,9 +7769,10 @@
       const ph = wd && wd.photo && lienSur(wd.photo.url) ? wd.photo : null;
       const out = { photo: null, credit: '', tags: [], sections: '' };
       if (!wd) return out;
-      if (ph && !j.photo) {
-        out.photo = ph.url;
-        out.credit = `Photo${ph.annee ? ' (' + esc(ph.annee) + ')' : ''} : ${esc(ph.auteur || 'auteur inconnu')} · ${lienSur(ph.page) ? `<a href="${esc(ph.page)}" target="_blank" rel="noopener noreferrer">${esc(ph.licence)}</a>` : esc(ph.licence)}, Wikimedia Commons`;
+      if (ph) {
+        out.commons = ph.url;
+        out.commonsCredit = `Photo${ph.annee ? ' (' + esc(ph.annee) + ')' : ''} : ${esc(ph.auteur || 'auteur inconnu')} · ${lienSur(ph.page) ? `<a href="${esc(ph.page)}" target="_blank" rel="noopener noreferrer">${esc(ph.licence)}</a>` : esc(ph.licence)}, Wikimedia Commons`;
+        if (!j.photo) { out.photo = out.commons; out.credit = out.commonsCredit; }
       }
       if (wd.taille) out.tags.push(wd.taille + ' cm');
       if (wd.lieu_naissance) out.tags.push('Né à ' + wd.lieu_naissance);
@@ -7801,14 +7815,17 @@
     function pjTete(M) {
       const j = M.j || {}, p = M.p, enc = pjEnc(M);
       const primPhoto = (p && p.photo) || j.photo || (M.intl && M.intl.photo);
-      const ph = (M.ph && lienSur(M.ph.url)) ? M.ph : null;
+      const ph = (M.ph && lienSur(M.ph.url)) ? M.ph : (phOrdre ? phEntry(phIdsFiche(M)) : null);
       const commonsPhoto = enc.photo ? null : (ph && ph.src === 'commons' ? ph : null);
       const liguePhoto = (ph && (ph.src === 'lfp' || ph.src === 'pl' || ph.src === 'laliga' || ph.src === 'seriea')) ? ph : null;
       const tmPhoto = (M.tm && lienSur(M.tm.photo)) ? M.tm.photo : (ph && ph.src === 'tm' ? ph.url : '');
       const fotmobPhoto = (ph && ph.src === 'fotmob') ? ph : null;
-      const src = primPhoto || enc.photo || (commonsPhoto && commonsPhoto.url) || (liguePhoto && liguePhoto.url) || tmPhoto || (fotmobPhoto && fotmobPhoto.url) || '';
+      // Photos au format « ordre » : la photo choisie par photos.json (source de couverture la plus large qui a le joueur) passe avant tout, crédit = source réellement affichée
+      const choisie = (phOrdre && ph) ? ph : null;
+      const src = choisie ? choisie.url : (primPhoto || enc.photo || (commonsPhoto && commonsPhoto.url) || (liguePhoto && liguePhoto.url) || tmPhoto || (fotmobPhoto && fotmobPhoto.url) || '');
       const photo = src ? `<img class="ps-photo" src="${esc(src)}" alt="" onerror="this.style.visibility='hidden'">` : `<div class="ps-photo"></div>`;
-      const photoCredit = (!primPhoto && enc.photo && enc.credit) ? enc.credit
+      const photoCredit = choisie ? (choisie.src === 'commons' ? ((enc.commonsCredit && enc.commons === choisie.url) ? enc.commonsCredit : `Photo : ${esc(choisie.label || 'Wikimedia Commons')}`) : `Photo : ${esc(choisie.label)}`)
+        : (!primPhoto && enc.photo && enc.credit) ? enc.credit
         : (!primPhoto && !enc.photo && commonsPhoto) ? `Photo : ${esc(commonsPhoto.label || 'Wikimedia Commons')}`
         : (!primPhoto && !enc.photo && !commonsPhoto && liguePhoto) ? `Photo : ${esc(liguePhoto.label)}`
         : (!primPhoto && !enc.photo && !commonsPhoto && !liguePhoto && tmPhoto) ? 'Photo : Transfermarkt'
@@ -8126,11 +8143,14 @@
       const x = sh && sh[t];
       return x ? { id: t, _meta: { source: L.source, version: L.version, fige: L.fige }, ...x } : null;
     }
-    async function photoComplement(M) {
-      await phCharger();
+    function phIdsFiche(M) {
       const ids = [...(M.ids || [])];
       if (M.j && M.j.id && !ids.includes(String(M.j.id))) ids.push(String(M.j.id));
-      return phEntry(ids);
+      return ids;
+    }
+    async function photoComplement(M) {
+      await phCharger();
+      return phEntry(phIdsFiche(M));
     }
     function euros(v) {
       if (v == null) return '';
@@ -8281,6 +8301,7 @@
       closeTopSheet();
     });
     initDashboard();
+    phCharger();   // photos.json chargé d'emblée : la photo choisie par ordre de couverture est prête avant les premières listes
   </script>
 </body>
 </html>
