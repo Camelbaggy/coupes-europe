@@ -1526,6 +1526,15 @@
     .tm-ligne { fill: none; stroke: var(--accent-ucl); stroke-width: 2; stroke-linejoin: round; } .tm-aire { fill: var(--accent-ucl); opacity: 0.12; }
     .tm-grille { stroke: var(--border); stroke-width: 1; } .tm-ax { fill: var(--text-muted); font-size: 10px; }
     .tm-pt { fill: var(--accent-ucl); stroke: var(--bg-card); stroke-width: 2; } .tm-cur { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
+    .tm-dot { fill: var(--accent-ucl); stroke: var(--bg-card); stroke-width: 1; } .tm-dot.ft { fill: var(--bg-card); stroke: var(--text-muted); stroke-width: 1.4; }
+    .tm-mv { position: absolute; width: 22px; height: 22px; padding: 0; margin: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; touch-action: manipulation; }
+    .tm-mv img { width: 18px; height: 18px; object-fit: contain; display: block; } .tm-mv[aria-expanded="true"], .tm-mv:focus-visible { border-color: var(--accent-ucl); outline: none; box-shadow: 0 0 0 2px var(--accent-ucl); }
+    .tm-ini { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); line-height: 1; }
+    .tm-mvn { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--accent-ucl); color: var(--bg-card); font-size: 0.6rem; font-weight: 700; line-height: 14px; text-align: center; }
+    .tm-mv-bulle { position: absolute; z-index: 3; width: max-content; max-width: min(260px, 100%); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
+    .tm-mv-bulle[hidden] { display: none; } .tm-mvi + .tm-mvi { border-top: 1px solid var(--border); margin-top: 5px; padding-top: 5px; } .tm-mv-bulle small { color: var(--text-muted); display: block; }
+    .tm-leg .k.lg { width: 10px; height: 10px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
     .tm-bulle { position: absolute; top: -6px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-size: 0.78rem; white-space: nowrap; pointer-events: none; }
     .tm-tab { margin-top: 6px; font-size: 0.8rem; } .tm-tab summary { color: var(--text-muted); cursor: pointer; }
     .tm-de { display: block; color: var(--text-muted); font-size: 0.72rem; } .tm-poste { color: var(--text-muted); font-size: 0.68rem; margin-left: 3px; }
@@ -8342,11 +8351,89 @@
       const fm = ((F && F.valeurs) || []).filter(x => !dernierTm || x[0] > dernierTm).sort(tri).map(x => [x[0], x[1], 'fm']);
       return { v: tm.concat(fm), dernierTm, nTm: tm.length, nFm: fm.length };
     }
+    // ----- Changements de club sur la courbe de valeur (16/12/2026) : mêmes transferts / prêts / fins de prêt que la liste Carrière (Transfermarkt + FotMob dédoublonnés) -----
+    const TM_MV_LIB = { transfert: 'Transfert', pret: 'Prêt', fin_pret: 'Fin de prêt', libre: 'Libre', libre_ou_pret: 'Libre ou prêt' };
+    // Logo d'un club FotMob : fiche prouvée -> logo de la fiche, sinon logo publié avec le mouvement, sinon logo FotMob par identifiant ; sinon rien (jamais deviné)
+    function ftLogoClub(c) {
+      if (!c) return '';
+      const e = c.fiche && typeof clubIndex !== 'undefined' && clubIndex && clubIndex.get(String(c.fiche));
+      if (e && e.logos && (e.logos['70'] || e.logos['240'])) return e.logos['70'] || e.logos['240'];
+      if (typeof c.logo === 'string' && c.logo.startsWith('https://')) return c.logo;
+      return c.id != null && /^\d+$/.test(String(c.id)) ? trLogoFm(c.id) : '';
+    }
+    function tmMouvements(T, F) {
+      const tc = (T && T.tc) || [], fts = (F && F.mouvements) || [];
+      const tmL = ((T && T.transferts) || []).map((x, i) => {
+        const id = String((tc[i] || [])[1] || ''), dbl = fts.find(m => ftDoublon(x, m));
+        return { date: x[0], de: x[2] || '', vers: x[3] || '', t: x[6] || (x[4] === 0 ? 'libre_ou_pret' : x[4] > 0 ? 'transfert' : ''), m: x[4] > 0 ? x[4] : 0,
+          logo: /^\d{1,8}$/.test(id) ? TR_TM_ECUSSON + id + '.png' : ftLogoClub(dbl && dbl.vers), tm: x };
+      });
+      const ftL = fts.filter(m => !tmL.some(t => ftDoublon(t.tm, m))).map(m => ({ date: m.date, de: (m.de || {}).nom || '', vers: (m.vers || {}).nom || '',
+        t: m.type || (m.montant ? 'transfert' : ''), m: m.montant || 0, logo: ftLogoClub(m.vers) }));
+      return tmL.concat(ftL).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')).sort((a, b) => a.date.localeCompare(b.date));
+    }
+    // Logos posés sur la courbe : [{x, y, logo, nom, bulle}] ; position = valeur interpolée à la date (aucune valeur inventée hors des deux relevés voisins)
+    function tmMouvementsCourbe(T, F, v, X, Y) {
+      const mv = tmMouvements(T, F);
+      if (!mv.length) return [];
+      const d0 = v[0][0], d1 = v[v.length - 1][0], tp = v.map(p => Date.parse(p[0]));
+      const interp = (iso) => {
+        const t = Date.parse(iso);
+        for (let i = 0; i < v.length; i++) {
+          if (tp[i] === t) return { val: v[i][1], exact: true };
+          if (i < v.length - 1 && t > tp[i] && t < tp[i + 1]) return { val: v[i][1] + (v[i + 1][1] - v[i][1]) * (t - tp[i]) / (tp[i + 1] - tp[i]), exact: false };
+        }
+        return { val: v[0][1], exact: true };
+      };
+      const avant = mv.filter(m => m.date <= d0), items = [];
+      if (avant.length) items.push({ m: avant[avant.length - 1], debut: true, iso: d0 });
+      mv.filter(m => m.date > d0 && m.date <= d1).forEach(m => items.push({ m, debut: false, iso: m.date }));
+      items.forEach(it => { const i = interp(it.iso); it.val = i.val; it.exact = i.exact; it.x = X([it.iso]); it.y = Y([it.iso, i.val]); });
+      const groupes = [];
+      items.forEach(it => {
+        const g = groupes[groupes.length - 1];
+        if (g && Math.abs(it.x - g.x) < 26 && Math.abs(it.y - g.y) < 26) { g.l.push(it); g.x = it.x; g.y = it.y; } else groupes.push({ x: it.x, y: it.y, l: [it] });
+      });
+      return groupes.map(g => {
+        const der = g.l[g.l.length - 1].m, bloc = (it) => {
+          const m = it.m, typ = TM_MV_LIB[m.t] || 'Mouvement', mont = m.m ? ' · ' + esc(euros(m.m)) : (m.t === 'transfert' || !m.t ? ' · montant non communiqué' : '');
+          return `<div class="tm-mvi"><b>${esc(pjDate(m.date))}</b> · ${esc(typ)}${mont}<br>${esc(m.de || '?')} → <b>${esc(m.vers || '?')}</b>`
+            + (it.debut && m.date < d0 ? `<br><small>Club au début de la courbe (arrivé le ${esc(pjDate(m.date))})</small>` : '')
+            + `<br><small>Valeur ${it.exact ? 'à cette date' : 'interpolée entre deux relevés'} : ${esc(euros(Math.round(it.val)))}</small></div>`;
+        };
+        const ent = g.l.length > 1 ? `<small>${g.l.length} changements de club très proches : un seul logo (le dernier club) est affiché.</small>` : '';
+        const lib = g.l.length > 1 ? `${g.l.length} changements de club, dernier : ${der.vers}` : `${TM_MV_LIB[der.t] || 'Changement'} vers ${der.vers}`;
+        return { x: g.x, y: g.y, logo: der.logo, nom: der.vers, n: g.l.length, bulle: ent + g.l.map(bloc).join(''), label: `${lib}, ${pjDate(der.date)}. Afficher le détail.` };
+      });
+    }
+    function tmLogoKo(img) {
+      const b = img.parentNode, ini = document.createElement('span');
+      ini.className = 'tm-ini'; ini.textContent = img.dataset.ini || '?'; img.replaceWith(ini); if (b) b.classList.add('sans-logo');
+    }
+    let tmMvOuvert = null;
+    function tmMvFermer() {
+      if (!tmMvOuvert) return;
+      tmMvOuvert.setAttribute('aria-expanded', 'false');
+      const b = tmMvOuvert.parentNode.querySelector('.tm-mv-bulle'); if (b) b.hidden = true;
+      tmMvOuvert = null;
+    }
+    function tmMvToggle(btn) {
+      const meme = tmMvOuvert === btn; tmMvFermer(); if (meme) return;
+      const g = btn.parentNode, bulle = g.querySelector('.tm-mv-bulle'), vb = g.querySelector('.tm-bulle'), sv = g.querySelector('.tm-sv');
+      if (vb) vb.hidden = true; if (sv) sv.style.display = 'none';
+      bulle.innerHTML = btn.dataset.b; bulle.hidden = false; btn.setAttribute('aria-expanded', 'true'); tmMvOuvert = btn;
+      const r = g.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = bulle.offsetWidth, h = bulle.offsetHeight;
+      bulle.style.left = Math.max(0, Math.min(r.width - w, br.left - r.left + br.width / 2 - w / 2)) + 'px';
+      const haut = br.top - r.top + br.height / 2 < r.height / 2;
+      bulle.style.top = (haut || br.top - r.top - h - 6 < -40 ? br.bottom - r.top + 6 : br.top - r.top - h - 6) + 'px';
+    }
+    document.addEventListener('pointerdown', (e) => { if (tmMvOuvert && !e.target.closest('.tm-mv, .tm-mv-bulle')) tmMvFermer(); }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tmMvOuvert) { const b = tmMvOuvert; tmMvFermer(); b.focus(); e.stopPropagation(); } }, true);
     function tmValeurHtml(T, F) {
       const mix = valeursMixtes(T, F), v = mix.v;
       if (!v.length) return '';
       const der = v[v.length - 1], max = v.reduce((m, x) => x[1] > m[1] ? x : m, v[0]);
-      const W = 340, H = 150, g = 34, d = 8, h0 = 18, b = 22;
+      const W = 340, H = 150, g = 42, d = 16, h0 = 20, b = 22;
       const t0 = Date.parse(v[0][0]), t1 = Date.parse(der[0]), span = Math.max(t1 - t0, 1);
       const vmax = max[1] || 1;
       const X = (x) => v.length === 1 ? (g + W - d) / 2 : g + (Date.parse(x[0]) - t0) / span * (W - g - d);
@@ -8359,6 +8446,12 @@
       const graduations = [0, 0.5, 1].map(f => { const y = h0 + (1 - f) * (H - h0 - b); return `<line x1="${g}" x2="${W - d}" y1="${y}" y2="${y}" class="tm-grille"/><text x="${g - 4}" y="${y + 3}" class="tm-ax" text-anchor="end">${esc(euros(vmax * f).replace(' €', '').replace(' ', ''))}</text>`; }).join('');
       const a0 = v[0][0].slice(0, 4), a1 = der[0].slice(0, 4);
       const pm = pts[v.indexOf(max)];
+      const mvs = tmMouvementsCourbe(T, F, v, X, Y);
+      const rp = v.length > 120 ? 1.4 : 2.4;
+      const points = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${rp}" class="tm-dot${v[i][2] === 'fm' ? ' ft' : ''}"/>`).join('');
+      const logos = mvs.map(m => `<button type="button" class="tm-mv" style="left:${(m.x / W * 100).toFixed(2)}%;top:${(m.y / H * 100).toFixed(2)}%" data-b="${esc(m.bulle)}" aria-label="${esc(m.label)}" aria-expanded="false" onclick="tmMvToggle(this)">`
+        + (m.logo ? `<img src="${esc(m.logo)}" alt="" width="18" height="18" data-ini="${esc((m.nom || '?').trim().charAt(0).toUpperCase())}" onerror="tmLogoKo(this)">` : `<span class="tm-ini">${esc((m.nom || '?').trim().charAt(0).toUpperCase())}</span>`)
+        + (m.n > 1 ? `<span class="tm-mvn">${m.n}</span>` : '') + '</button>').join('');
       const donnees = esc(JSON.stringify(v.map((x, i) => [x[0], x[1], +pts[i][0].toFixed(1), +pts[i][1].toFixed(1), x[2]])));
       const tableau = v.slice().reverse().map(x => `<tr><td>${esc(pjDate(x[0]))}</td><td>${esc(euros(x[1]))}${x[2] === 'fm' ? ' <small class="tm-src">FotMob</small>' : ''}</td></tr>`).join('');
       const hf = T && T.valeurs_hf ? `<p>Les points depuis le ${esc(pjDate(T.valeurs_hf))} viennent du jeu public Hugging Face « minmaxxxer/transfermarkt-player-market-values-2026-11 » (CC BY 4.0), repris de Transfermarkt.</p>` : '';
@@ -8366,17 +8459,17 @@
         : mix.nFm ? '<p><b>Estimation FotMob (SciSports)</b>, points mensuels : aucune valeur Transfermarkt n\'est disponible pour ce joueur.</p>' : '';
       const fmNote = mix.nFm ? '<p>Source des estimations : <b>FotMob</b> (page du joueur, modèle SciSports ; ce sont des estimations, pas des montants de transfert).</p>' : '';
       const tmNote = mix.nTm ? tmInfoHtml(T._meta) + '<p>Estimations de la communauté Transfermarkt, pas des montants de transfert.</p>' + hf : '';
-      const info = infoBtn(resume + tmNote + fmNote + '<p>Toucher le graphique affiche la valeur à chaque date.</p>', 'Source de la valeur marchande');
-      const legende = mix.nFm ? `<div class="tm-leg">${mix.nTm ? '<span><i class="k tm"></i>Transfermarkt</span>' : ''}<span><i class="k ft"></i>Estimation FotMob (SciSports)</span></div>` : '';
+      const info = infoBtn(resume + tmNote + fmNote + '<p>Toucher le graphique affiche la valeur à chaque date.</p>' + (mvs.length ? '<p>Les logos marquent les changements de club (transferts, prêts, fins de prêt de la liste Carrière), posés à la valeur interpolée entre les deux relevés voisins ; le logo est celui du club d\'arrivée. Le logo du début de courbe est le club d\'arrivée du dernier mouvement connu avant le premier relevé. Les mouvements hors de la période de la courbe ne sont pas affichés. Toucher un logo affiche le détail.</p>' : ''), 'Source de la valeur marchande');
+      const legende = mix.nFm || mvs.length ? `<div class="tm-leg">${mix.nFm ? (mix.nTm ? '<span><i class="k tm"></i>Transfermarkt</span>' : '') + '<span><i class="k ft"></i>Estimation FotMob (SciSports)</span>' : ''}${mvs.length ? '<span><i class="k lg"></i>Changement de club (logo = club d\'arrivée)</span>' : ''}</div>` : '';
       return `<div class="ps-section"><h4>Valeur marchande ${info}</h4>
         <div class="tm-kpi"><div><b>${esc(euros(der[1]))}</b><small>${esc(pjDate(der[0]))}${der[2] === 'fm' ? ' · estimation FotMob' : ''}</small></div><div><b>${esc(euros(max[1]))}</b><small>maximum · ${esc(tmMois(max[0]))}</small></div></div>
         <div class="tm-graph" data-noswipe><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur marchande de ${esc(euros(v[0][1]))} (${esc(a0)}) à ${esc(euros(der[1]))} (${esc(a1)}), maximum ${esc(euros(max[1]))}${mix.nFm ? ' ; estimation FotMob après le ' + esc(pjDate(mix.dernierTm)) : ''}" data-v="${donnees}"
-          onpointermove="tmSurvol(event, this)" onpointerdown="tmSurvol(event, this)" onpointerleave="tmSurvol(null, this)">
-          ${graduations}${aire ? `<path d="${aire}" class="tm-aire"/>` : ''}${lTm ? `<path d="${lTm}" class="tm-ligne"/>` : ''}${lFm ? `<path d="${lFm}" class="tm-ligne tm-ft"/>` : ''}
+          onpointermove="tmSurvol(event, this)" onpointerdown="tmSurvol(event, this)" onpointerleave="if (event.pointerType !== 'touch') tmSurvol(null, this)">
+          ${graduations}${aire ? `<path d="${aire}" class="tm-aire"/>` : ''}${lTm ? `<path d="${lTm}" class="tm-ligne"/>` : ''}${lFm ? `<path d="${lFm}" class="tm-ligne tm-ft"/>` : ''}${points}
           <circle cx="${pm[0].toFixed(1)}" cy="${pm[1].toFixed(1)}" r="4" class="tm-pt"/><circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="4" class="tm-pt${der[2] === 'fm' ? ' tm-ft-pt' : ''}"/>
           <text x="${g}" y="${H - 6}" class="tm-ax">${esc(a0)}</text><text x="${W - d}" y="${H - 6}" class="tm-ax" text-anchor="end">${esc(a1)}</text>
           <g class="tm-sv" style="display:none"><line class="tm-cur" y1="${h0}" y2="${H - b}"/><circle r="5" class="tm-pt tm-on"/></g></svg>
-          <div class="tm-bulle" hidden></div></div>${legende}
+          <div class="tm-bulle" hidden></div>${logos}<div class="tm-mv-bulle" role="status" hidden></div></div>${legende}
         <details class="tm-tab"><summary>Voir les ${v.length} valeurs</summary><table class="cl-table"><thead><tr><th>Date</th><th>Valeur</th></tr></thead><tbody>${tableau}</tbody></table></details></div>`;
     }
     function tmSurvol(ev, svg) {
@@ -8384,6 +8477,7 @@
       if (!ev) { sv.style.display = 'none'; bulle.hidden = true; return; }
       const v = JSON.parse(svg.dataset.v), r = svg.getBoundingClientRect(), k = 340 / r.width, x = (ev.clientX - r.left) * k;
       const p = v.reduce((m, q) => Math.abs(q[2] - x) < Math.abs(m[2] - x) ? q : m, v[0]);
+      tmMvFermer();
       sv.style.display = ''; sv.querySelector('line').setAttribute('x1', p[2]); sv.querySelector('line').setAttribute('x2', p[2]);
       sv.querySelector('circle').setAttribute('cx', p[2]); sv.querySelector('circle').setAttribute('cy', p[3]);
       bulle.hidden = false; bulle.innerHTML = `<b>${esc(euros(p[1]))}</b> · ${esc(pjDate(p[0]))}${p[4] === 'fm' ? ' · <i>estimation FotMob</i>' : ''}`;
