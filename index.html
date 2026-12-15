@@ -201,6 +201,8 @@
     .comp-pm-c { border-top: 1px solid var(--border); background: color-mix(in srgb, var(--bg-main) 35%, var(--bg-card)); }
     .comp-pm-c .menu-ligne { padding-left: 28px; }
     .comp-pm.pays .comp-pm-c .menu-ligne b > img:first-child { display: none; }
+    .logo-nat { display: none; }
+    .comp-pm.pays .comp-pm-c .menu-ligne .logo-nat { display: inline-block; margin-right: 8px; }
     .comp-pm + .comp-grp > .comp-sub { border-top: none; padding-top: 12px; }
     .comp-sub { padding: 8px 14px 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); border-top: 1px solid var(--border); }
     .comp-grp:first-child > .comp-sub { border-top: none; }
@@ -2482,13 +2484,26 @@
     // (`leagues[0].logos`, variante « dark », relevés le 11/12/2026) ; Coupe intercontinentale absente d'ESPN : image de l'édition dans l'API FIFA
     // (`PictureUrl` de la saison 292989, accord du 26/11/2026). Rien n'est copié dans le dépôt ; image en échec = masquée.
     const ESPN_LOGO = (id) => `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/${id}.png&w=64&h=64`;
+    // vignette 120 px d'un fichier Wikipédia (dossier = deux premiers niveaux du hachage MD5 du nom, lus sur la page) ; un SVG est servi en PNG
+    const WIKI_LOGO = (w, h, f) => `https://upload.wikimedia.org/wikipedia/${w}/thumb/${h}/${f}/120px-${f}${f.endsWith('.svg') ? '.png' : ''}`;
     const ESPN_LOGO_CLAIR = (id) => `https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500/${id}.png&w=64&h=64`; // pas de variante « dark » chez ESPN
     const LOGO_COMP = { ucl: ESPN_LOGO(2), uel: ESPN_LOGO(2310), uecl: ESPN_LOGO(20296), cdmc: ESPN_LOGO(1932), cdm: ESPN_LOGO(4), euro: ESPN_LOGO(74),
       ldn: ESPN_LOGO(2395), ci: 'https://api.fifa.com/api/v3/picture/tournaments-sq-4/292989',
       ccc: ESPN_LOGO(2298), gold: ESPN_LOGO(59), cnl: ESPN_LOGO_CLAIR(2406),
       cafcl: ESPN_LOGO(2391), can: ESPN_LOGO(76), lib: ESPN_LOGO(58), sud: ESPN_LOGO(1208), copa: ESPN_LOGO(83),
       acle: ESPN_LOGO(2200), acup: ESPN_LOGO(2243),
-      ofccl: 'img/continents/oceanie.svg', ofcn: 'img/continents/oceanie.svg' };   // OFC : aucun logo chez ESPN ni à la FIFA : globe de l'Océanie du projet   // Coupe de la Confédération : aucun logo chez ESPN ; LdC Two de l'AFC : ESPN lui donne celui de la Coupe d'Asie (non repris)
+      cafcc: 'https://www.cafonline.com/media/pujml0r4/logo-confederation-cup-color-potrait.png?width=128',   // site de la CAF (accord du 12/12/2026) : ESPN n'a qu'un écusson générique
+      acl2: 'https://assets.the-afc.com/CompetitionLogos_2024/ACLTwo_sq.png',   // AFC (accord total) : `squareLogoWhite` de sa configuration ; ESPN lui donne le logo de la Coupe d'Asie
+      // OFC : ni ESPN ni la FIFA ; logos des articles Wikipédia EN (infobox) ; échec de chargement = globe de l'Océanie (LOGO_REPLI)
+      ofccl: WIKI_LOGO('en', '4/46', 'Ofc-champions-league-logo-%282013%29.png'), ofcpl: WIKI_LOGO('en', 'b/bf', 'OFC_Pro_League.png'),
+      ofcn: WIKI_LOGO('en', 'c/c9', 'OFC_Men%27s_Nations_Cup.jpg') };
+    const LOGO_REPLI = { ofccl: 'img/continents/oceanie.svg', ofcpl: 'img/continents/oceanie.svg', ofcn: 'img/continents/oceanie.svg' };
+    // Logos des championnats et coupes du top 5 européen (ESPN, `leagues[0].logos` : l'identifiant du LOGO diffère de celui de la ligue) ;
+    // affichés seulement dans les sous-menus de pays de la page Compétitions (ailleurs : drapeau du pays). Trophée des champions : ESPN n'a
+    // qu'un écusson générique -> logo de l'article Wikipédia FR.
+    const LOGO_NAT = { fl1: ESPN_LOGO(9), fl2: ESPN_LOGO(96), cdf: ESPN_LOGO(182), tdc: WIKI_LOGO('fr', '9/9a', 'Logo_Troph%C3%A9e_des_Champions_-_2026.svg'),
+      pl: ESPN_LOGO(23), eng2: ESPN_LOGO(24), fac: ESPN_LOGO(40), sa: ESPN_LOGO(12), sb: ESPN_LOGO_CLAIR(99), cit: ESPN_LOGO_CLAIR(2192),
+      liga: ESPN_LOGO(15), ll2: ESPN_LOGO_CLAIR(107), cdr: ESPN_LOGO(80), bl: ESPN_LOGO(10), bl2: ESPN_LOGO_CLAIR(97), dfb: ESPN_LOGO(2061) };
     // Le logo FIFA n'existe qu'en PNG sur fond blanc (aucune variante transparente ni sombre, vérifié le 11/12/2026) : détouré au chargement
     // dans un canevas (CORS « * » de l'API FIFA) : blanc -> transparent (bords adoucis), texte bleu marine -> clair pour le fond sombre ; résultat
     // gardé en mémoire. Échec (canevas indisponible) : image d'origine, coins arrondis.
@@ -2512,9 +2527,11 @@
         img.classList.add('detoure');
       } catch (e) { /* image d'origine */ }
     }
-    const marqueComp = (k) => estLigue(k) ? drapeauLigue(k) + ' '
+    const repliLogo = (k) => LOGO_REPLI[k] ? `this.onerror=null;this.src='${LOGO_REPLI[k]}'` : 'this.remove()';
+    const marqueComp = (k) => k === 'ofcpl' ? `<img class="logo-comp" src="${LOGO_COMP.ofcpl}" alt="" width="22" height="22" loading="lazy" onerror="${repliLogo(k)}"> `
+      : estLigue(k) ? drapeauLigue(k) + (LOGO_NAT[k] ? `<img class="logo-comp logo-nat" src="${LOGO_NAT[k]}" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">` : '') + ' '
       : LOGO_DETOURE[k] ? `<img class="logo-comp detoure" src="${LOGO_DETOURE[k]}" alt="" width="22" height="22"> `
-      : LOGO_COMP[k] ? `<img class="logo-comp" src="${LOGO_COMP[k]}" alt="" width="22" height="22" loading="lazy"${k === 'ci' ? ` crossorigin="anonymous" data-detour="${k}" onload="detourerLogo(this)"` : ''} onerror="this.remove()"> ` : '';
+      : LOGO_COMP[k] ? `<img class="logo-comp" src="${LOGO_COMP[k]}" alt="" width="22" height="22" loading="lazy"${k === 'ci' ? ` crossorigin="anonymous" data-detour="${k}" onload="detourerLogo(this)"` : ''} onerror="${repliLogo(k)}"> ` : '';
 
     // Recherche de la page Compétitions : chaque mot saisi (sans accents ni casse) doit commencer un mot du nom, du nom court, du pays ou d'un sigle
     const SIGLES_COMP = { ucl: 'ldc c1 champions league', uel: 'c3 europa league', uecl: 'c4 conference league', cdmc: 'cdm des clubs club world cup mondial des clubs',
