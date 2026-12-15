@@ -99,5 +99,16 @@ jobs:
           if [ -z "$FIREBASE_COMPTE_SERVICE" ]; then
             echo "::warning::Secret FIREBASE_COMPTE_SERVICE absent : le serveur tourne mais n'enverra aucune notification."
           else
+            # Diagnostic SANS afficher le secret : forme du JSON et champs attendus (oui / non seulement).
+            node -e '
+              const t = process.env.FIREBASE_COMPTE_SERVICE; let c = null, err = "";
+              try { c = JSON.parse(t); } catch (e) { err = e.message.replace(/[^A-Za-z ]/g, "").slice(0, 60); }
+              console.log("Secret FIREBASE_COMPTE_SERVICE : " + t.length + " caractères, commence par une accolade : " + (t.trim().startsWith("{") ? "oui" : "non") + ", JSON lisible : " + (c ? "oui" : "non " + err));
+              if (c) for (const k of ["type", "project_id", "client_email", "private_key"]) console.log("  champ " + k + " : " + (typeof c[k] === "string" && c[k] ? "présent" : "ABSENT"));
+              if (c && c.private_key) console.log("  clé PEM reconnue : " + (c.private_key.includes("BEGIN PRIVATE KEY") ? "oui" : "non"));
+              if (c && c.type) console.log("  type = service_account : " + (c.type === "service_account" ? "oui" : "non"));
+              if (c && c.project_id) console.log("  projet fr-camelbaggy-football : " + (c.project_id === "fr-camelbaggy-football" ? "oui" : "non"));
+              if (!c || typeof c.private_key !== "string" || !c.private_key.includes("BEGIN PRIVATE KEY")) console.log("::warning::FIREBASE_COMPTE_SERVICE illisible : le serveur n enverra rien (voir le diagnostic ci-dessus).");
+            '
             printf '%s' "$FIREBASE_COMPTE_SERVICE" | npx wrangler secret put FIREBASE_COMPTE_SERVICE
           fi
