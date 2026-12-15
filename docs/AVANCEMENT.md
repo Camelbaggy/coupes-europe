@@ -184,6 +184,11 @@ Accords écrits obtenus par le propriétaire (**`salimt/football-datasets`**, **
 
 ## Suivi automatique
 
+- **15/12/2026 (06 h 30 UTC)** : aucun échec dans les quatre dépôts ; battements en cours partout. Pas de soirée de coupes d'Europe depuis le 10/12 (normal) ;
+  notifications communes envoyées jusqu'au 14/12. Championnats principaux et secondaires du 13 et du 14/12 `complet` ; coupes nationales `aucun_match`.
+  10 collectes de championnats « annulées » : même cause que la veille (remplacées en attente derrière les reconstitutions du groupe `championnats`), sans erreur.
+  Nouveaux : 6 passages de `photos_joueurs.yml` et 6 de `transferts_fotmob.yml` réussis (auto-relance en cours ; 5 065 joueurs sur 22 137 avec série de valeur FotMob,
+  13 719 mouvements lus sur 562 clubs) ; 27 passages de `classements.yml`. Vélo : 17 mises à jour réussies, 6 sources terminées, saisons d'archives complètes, Wikidata le 13/12.
 - **14/12/2026 (06 h 55 UTC ; relevé retardé de 40 min : authentification GitHub de l'environnement en HTTP 503 de 06 h 15 à ~06 h 50)** : aucun échec dans les
   quatre dépôts ; battements en cours partout. Pas de soirée de coupes d'Europe depuis le 10/12 (aucun passage d'`update_dashboard`, normal). Notifications
   communes envoyées les 11, 12 et 13/12 (championnats ; Coupe intercontinentale le 12/12). Championnats du 12 et du 13/12 `complet` ; internationales du 12/12
