@@ -31,5 +31,16 @@ export const NOMS_COMP = {
   cafcc: 'Coupe de la Confédération', can: "Coupe d'Afrique des nations", lib: 'Copa Libertadores', sud: 'Copa Sudamericana', copa: 'Copa América',
   acle: 'Ligue des champions AFC', acl2: 'AFC Cup', acup: "Coupe d'Asie",
 };
-export const nomComp = (k) => NOMS_COMP[k] || String(k).toUpperCase();
+// Compétitions que le serveur ne relève PAS chez ESPN (lues sur FotMob ou ailleurs) mais que l'agenda publié couvre : suivables aux niveaux « score final » et
+// « résumé » seulement, avec un délai d'environ 30 minutes (aucun direct). Miroir de `COMPS_DIFFERES` d'index.html ; clés = celles de l'agenda (agenda_widgets.py).
+export const COMPS_AGENDA = {
+  fl3: 'Ligue 3', cze: 'Chance Liga', pol: 'Ekstraklasa', sui: 'Super League (Suisse)', cyp: 'First Division (Chypre)', egy: 'Premier League (Égypte)',
+  mar: 'Botola Pro', alg: 'Ligue 1 (Algérie)', tun: 'Ligue 1 (Tunisie)', kor: 'K League 1', uae: 'UAE Pro League', qat: 'Qatar Stars League',
+  ofcpl: 'OFC Pro League', nzl: 'National League (Nouvelle-Zélande)', ofccl: "Ligue des champions de l'OFC", ofcn: "Coupe d'Océanie des nations",
+};
+export const nomComp = (k) => NOMS_COMP[k] || COMPS_AGENDA[k] || String(k).toUpperCase();
 export const compConnue = (k) => Object.prototype.hasOwnProperty.call(SLUG_ESPN, k);
+/** Compétition relevée par l'agenda seulement (résultats différés). */
+export const compAgenda = (k) => Object.prototype.hasOwnProperty.call(COMPS_AGENDA, k);
+/** Compétition que l'on peut viser dans une règle : relevée chez ESPN ou couverte par l'agenda. */
+export const compSuivable = (k) => compConnue(k) || compAgenda(k);

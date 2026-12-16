@@ -9089,6 +9089,13 @@
       const SELECTIONS = new Set(['cdm', 'euro', 'ldn', 'can', 'copa', 'acup', 'gold', 'cnl']);   // = serveur-notifs/src/slugs.js SELECTIONS
       const LIMITES = { competitions: 60, equipes: 100, joueurs: 200, comps: 12 };                // = LIMITES de reglages.js
       const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+      // Compétitions que le serveur ne relève PAS chez ESPN (lues sur FotMob ou ailleurs) : suivies par l'agenda publié, donc RÉSULTATS DIFFÉRÉS (~30 min), jamais de direct.
+      // = serveur-notifs/src/slugs.js COMPS_AGENDA (contrôlé par `npm test`). Équipes concernées : `fm-<n>` (FotMob) et clubs « UEFA seuls » (id UEFA numérique, sans id ESPN prouvé).
+      const COMPS_DIFFERES = ['fl3', 'cze', 'pol', 'sui', 'cyp', 'egy', 'mar', 'alg', 'tun', 'kor', 'uae', 'qat', 'ofcpl', 'nzl', 'ofccl', 'ofcn'];
+      const MENTION_DIFFERE = 'résultats différés (30 à 60 min), pas de direct';
+      const compSuivable = (k) => typeof k === 'string' && (!!SLUG_ESPN[k] || COMPS_DIFFERES.includes(k));
+      const idDiffere = (id) => /^(fm-\d+|\d+)$/.test(String(id));   // équipe suivie par l'agenda : FotMob ou UEFA seul (un id ESPN `espn-<n>` ou un code de sélection est relevé en direct)
+      const estDiffere = (r) => r.t === 'competition' ? !SLUG_ESPN[r.comp] : r.t === 'equipe' ? idDiffere(r.id) : false;
       const MAJEURS = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];                                   // = ligues.PRINCIPAUX (big 5 + Ligue 2)
       const GROUPES = { equipes: 'Mes équipes favorites', joueurs: 'Mes joueurs favoris', competitions: 'Mes compétitions favorites' };
 
@@ -9103,7 +9110,7 @@
         if (!x || typeof x !== 'object' || !NIVEAUX.some(([k]) => k === x.n)) return null;
         const r = { t: x.t, n: x.n };
         if (x.t === 'groupe') { if (!GROUPES[x.g]) return null; r.g = x.g; }
-        else if (x.t === 'competition') { if (typeof x.comp !== 'string' || !SLUG_ESPN[x.comp]) return null; r.comp = x.comp; }
+        else if (x.t === 'competition') { if (!compSuivable(x.comp)) return null; r.comp = x.comp; }
         else if (x.t === 'equipe' || x.t === 'joueur') {
           if (typeof x.id !== 'string' || !x.id) return null;
           r.id = x.id; r.nom = typeof x.nom === 'string' ? x.nom.slice(0, 80) : x.id;
@@ -9111,6 +9118,7 @@
         } else if (x.t !== 'francais' && x.t !== 'france') return null;
         if (x.t === 'competition' || x.t === 'groupe') r.ph = x.ph === 'finale' ? 'finale' : 'toutes';
         if (estJoueur(r) && r.n !== 'detail' && r.n !== 'aucune') r.n = 'aucune';
+        if (estDiffere(r) && r.n === 'detail') r.n = 'score_final';   // pas de direct : le détail n'existe pas pour cette cible
         const permis = estJoueur(r) ? EV_JOUEUR : EV_CLES;
         r.ev = Array.isArray(x.ev) ? x.ev.filter(k => permis.includes(k)) : evDefaut(r);
         return r;
@@ -9156,7 +9164,13 @@
         const e = clubIndex && clubIndex.get(String(id));
         if (!e) return { raison: 'fiche introuvable' };
         const espn = String(e.id).startsWith('espn-') ? String(e.id) : (e.espn && String(e.espn).startsWith('espn-') ? String(e.espn) : null);
-        if (!espn) return { raison: 'pas de correspondance ESPN prouvée (suivez la compétition entière)' };
+        // Sans id ESPN : club FotMob (`fm-<n>`) ou « UEFA seul » (id UEFA numérique) : suivi par l'agenda publié (résultats différés), reconnu par les identifiants prouvés de l'agenda.
+        if (!espn) {
+          const sid = String(e.id);
+          if (!idDiffere(sid)) return { raison: 'identifiant de club inconnu du serveur (suivez la compétition entière)' };
+          const cs = new Set(); ajouterComps(cs, e.competitions); if (e.ligue) ajouterComps(cs, [e.ligue]);
+          return { id: sid, comps: /^fm-/.test(sid) ? [] : [...cs].sort().slice(0, LIMITES.comps), nom: e.nom || sid, differe: true };
+        }
         const comps = new Set();
         ajouterComps(comps, e.competitions); if (e.ligue) ajouterComps(comps, [e.ligue]);
         const lg = e.espn ? clubIndex.get(String(e.espn)) : null;   // fiche UEFA fusionnée avec sa fiche de championnat : on y lit aussi le championnat
@@ -9187,14 +9201,14 @@
         const exclu = new Set(prefs.exclus);
         const out = { competitions: [], equipes: [], joueurs: [] };
         for (const k of [...new Set(lsTab('favoris-competitions'))]) {
-          const ok = typeof k === 'string' && !!SLUG_ESPN[k];
-          out.competitions.push({ cle: 'k:' + k, nom: nomComp(k), suivable: ok, raison: ok ? '' : 'pas de relevé en direct pour cette compétition', coche: !exclu.has('k:' + k), valeur: k });
+          const ok = compSuivable(k), dif = ok && !SLUG_ESPN[k];
+          out.competitions.push({ cle: 'k:' + k, nom: nomComp(k), suivable: ok, differe: dif, raison: ok ? (dif ? MENTION_DIFFERE : '') : 'pas de relevé pour cette compétition', coche: !exclu.has('k:' + k), valeur: k });
         }
         for (const k of [...new Set(lsTab('favoris-equipes'))]) {
           if (typeof k !== 'string') continue;
           const c = k.startsWith('n:') ? cibleNation(k.slice(2)) : k.startsWith('c:') ? cibleClub(k.slice(2)) : { raison: 'équipe inconnue' };
           const e = k.startsWith('c:') ? (clubIndex && clubIndex.get(k.slice(2))) : (nationIdx && nationIdx.get(k.slice(2)));
-          out.equipes.push({ cle: k, nom: c.nom || (e && e.nom) || k, suivable: !!c.id, raison: c.raison || '', coche: !exclu.has(k), valeur: c });
+          out.equipes.push({ cle: k, nom: c.nom || (e && e.nom) || k, suivable: !!c.id, differe: !!c.differe, raison: c.raison || (c.differe ? MENTION_DIFFERE : ''), coche: !exclu.has(k), valeur: c });
         }
         for (const e of lsTab('favoris-joueurs')) {
           if (!e || typeof e !== 'object') continue;
@@ -9211,7 +9225,8 @@
         const lim = { equipe: LIMITES.equipes, joueur: LIMITES.joueurs, competition: LIMITES.competitions };
         const pleins = new Set();
         const pousser = (g, r, ev) => {
-          const niveau = g.type === 'joueur' && r.n !== 'detail' ? 'aucune' : r.n;
+          let niveau = g.type === 'joueur' && r.n !== 'detail' ? 'aucune' : r.n;
+          if (niveau === 'detail' && estDiffere({ t: g.type, id: g.id, comp: g.comp })) niveau = 'score_final';   // pas de direct : résultat final différé
           const cle = g.type + ':' + (g.id || g.comp || '');
           if (vus.has(cle)) return;
           if (lim[g.type] !== undefined && nb[g.type] >= lim[g.type]) { pleins.add(g.type); return; }
@@ -9259,7 +9274,7 @@
 
       // ---------- Suggestions en un toucher (exemple du propriétaire) ----------
       const SUGGESTIONS = [
-        { id: 'eq', titre: 'Mes équipes favorites', sous: 'Détaillé : coup d\'envoi, buts, mi-temps, résultat, cartons rouges', n: 'detail', regles: [{ t: 'groupe', g: 'equipes' }] },
+        { id: 'eq', titre: 'Mes équipes favorites', sous: 'Détaillé : coup d\'envoi, buts, mi-temps, résultat, cartons rouges (équipes sans direct : résultat différé de 30 à 60 min)', n: 'detail', regles: [{ t: 'groupe', g: 'equipes' }] },
         { id: 'fr', titre: "Clubs français en coupe d'Europe", sous: 'Détaillé : Ligue des champions, Ligue Europa, Ligue Conférence, Coupe du monde des clubs', n: 'detail', regles: [{ t: 'francais' }] },
         { id: 'maj', titre: 'Championnats majeurs', sous: 'Résumé : Ligue 1, Ligue 2, Premier League, Liga, Serie A, Bundesliga', n: 'resume', regles: MAJEURS.map(comp => ({ t: 'competition', comp, ph: 'toutes' })) },
         { id: 'ldc', titre: 'Ligue des champions', sous: 'Résumé (les matchs des clubs français restent détaillés si vous les avez choisis plus haut)', n: 'resume', regles: [{ t: 'competition', comp: 'ucl', ph: 'toutes' }] },
@@ -9441,6 +9456,7 @@
       const INFO_NIVEAUX = "<p>Chaque règle associe une cible (équipe, joueur, compétition, clubs français, équipe de France) à un niveau :</p>"
         + "<p><b>Détaillé</b> : les événements que vous cochez (coup d'envoi, buts, mi-temps, résultat, cartons rouges, compositions, rappel). <b>Score final</b> : une notification au coup de sifflet final. <b>Résumé</b> : une seule notification groupée « Nouveaux résultats » quand les matchs sont finis (au calme : pas pendant un autre de vos matchs en résumé). <b>Aucune</b> : la règle est gardée mais ne fait rien.</p>"
         + "<p>Quand plusieurs règles touchent un même match, le niveau le plus détaillé l'emporte, et un match déjà notifié en détail n'est pas repris dans le résumé. Exemple : « Ligue des champions en Résumé » + « Clubs français en Détaillé » = les matchs des clubs français en détail, tous les autres en résumé.</p>";
+      const INFO_DIFFERES = "<p><b>Sans direct, résultats différés.</b> Les championnats lus sur FotMob (Ligue 3, Tchéquie, Pologne, Suisse, Chypre, Égypte, etc.), leurs clubs et les clubs suivis par l'UEFA seulement ne sont pas relevés pendant le match : leur résultat arrive 30 à 60 minutes après la fin, avec le niveau Score final ou Résumé (le Résumé les regroupe avec les autres résultats).</p>";
       const INFO_REGLES = "<p>Les favoris (étoiles des pages Compétitions, Équipes et Joueurs) se suivent par groupes : « Mes équipes favorites » suit tout de suite un nouveau favori. Une équipe ou un joueur n'est suivi que si l'application connaît sans ambiguïté son identifiant ESPN et ses compétitions : sinon la ligne est grisée avec la raison, et vous pouvez suivre la compétition entière. Un joueur déclenche ses buts et ses cartons rouges.</p>";
       const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement détaillé survenu pendant le silence n'est ni envoyé ni reporté ; un résumé retenu part à la fin du silence.</p>";
 
@@ -9450,12 +9466,13 @@
         if (r.t === 'groupe') { const nb = f[r.g].filter(l => l.suivable && l.coche).length; return [GROUPES[r.g], nb + (r.g === 'competitions' ? ' compétition' : r.g === 'equipes' ? ' équipe' : ' joueur') + (nb > 1 ? 's' : '') + ' suivie' + (nb > 1 ? 's' : '') + (r.ph === 'finale' ? ' · à partir de la phase finale' : '')]; }
         if (r.t === 'francais') return ["Clubs français en coupe d'Europe", 'Ligue des champions, Europa, Conférence, Coupe du monde des clubs'];
         if (r.t === 'france') return ['Équipe de France', 'Coupe du monde, Euro, Ligue des nations'];
-        if (r.t === 'competition') return [nomComp(r.comp), r.ph === 'finale' ? 'À partir de la phase finale' : 'Toutes les phases'];
-        return [r.nom || r.id, r.t === 'joueur' ? 'Joueur' : 'Équipe'];
+        if (r.t === 'competition') return [nomComp(r.comp), (r.ph === 'finale' ? 'À partir de la phase finale' : 'Toutes les phases') + (estDiffere(r) ? ' · ' + MENTION_DIFFERE : '')];
+        return [r.nom || r.id, r.t === 'joueur' ? 'Joueur' : (estDiffere(r) ? 'Équipe · ' + MENTION_DIFFERE : 'Équipe')];
       }
       function ligneRegle(r, f) {
         const cle = cleRegle(r), [nom, sous] = nomRegle(r, f), ouv = depliees.has(cle), idc = 'ntf-r-' + cle.replace(/[^\w-]/g, '_');
-        const niveaux = estJoueur(r) ? NIVEAUX.filter(([k]) => NIV_JOUEUR.includes(k)) : NIVEAUX;
+        const dif = estDiffere(r);
+        const niveaux = estJoueur(r) ? NIVEAUX.filter(([k]) => NIV_JOUEUR.includes(k)) : dif ? NIVEAUX.filter(([k]) => k !== 'detail') : NIVEAUX;   // sans direct : pas de « Détaillé »
         const seg = niveaux.map(([k, t]) => `<button type="button" role="radio" aria-checked="${r.n === k}" data-act="niveau" data-n="${k}" tabindex="${r.n === k ? 0 : -1}">${esc(t)}</button>`).join('');
         let det = '';
         if (ouv) {
@@ -9467,9 +9484,10 @@
             det += `<div class="ntf-grp">Événements</div>` + permis.map(([k, t]) => caseEv(`${idc}-ev-${k}`, (r.ev || []).includes(k), t, '', false, ` data-ev="${k}"`)).join('');
           } else if (r.n === 'aucune') det += '<div class="ntf-note">Règle désactivée : aucune notification, aucun relevé pour elle.</div>';
           else det += `<div class="ntf-note">${esc(sousNiveau(r))}.</div>`;
+          if (dif) det += `<div class="ntf-note">Cette cible n'est pas suivie en direct : ${esc(MENTION_DIFFERE)}. Score final ou Résumé seulement.</div>`;
           if (r.t === 'groupe') {
             const liste = f[r.g];
-            det += `<div class="ntf-grp">Favoris concernés</div>` + (liste.length ? liste.map(l => caseEv('ntf-f-' + l.cle.replace(/[^\w-]/g, '_'), l.suivable && l.coche, l.nom, l.suivable ? '' : l.raison, !l.suivable, ` data-cle="${esc(l.cle)}"`)).join('')
+            det += `<div class="ntf-grp">Favoris concernés</div>` + (liste.length ? liste.map(l => caseEv('ntf-f-' + l.cle.replace(/[^\w-]/g, '_'), l.suivable && l.coche, l.nom, l.raison, !l.suivable, ` data-cle="${esc(l.cle)}"`)).join('')
               : '<div class="ntf-vide">Aucun favori pour le moment : touchez l\'étoile d\'une compétition, d\'une équipe ou d\'un joueur.</div>');
           }
         }
@@ -9485,9 +9503,9 @@
         const spe = [[{ t: 'francais' }, "Clubs français en coupe d'Europe", 'Ligue des champions, Europa, Conférence, Coupe du monde des clubs'], [{ t: 'france' }, 'Équipe de France', 'Coupe du monde, Euro, Ligue des nations'],
           [{ t: 'groupe', g: 'equipes' }, GROUPES.equipes, 'Tous vos favoris, y compris les prochains'], [{ t: 'groupe', g: 'joueurs' }, GROUPES.joueurs, 'Buts et cartons rouges'], [{ t: 'groupe', g: 'competitions' }, GROUPES.competitions, 'Toutes vos compétitions étoilées']];
         for (const [spec, titre, sous] of spe) if (!aDeja(spec)) res.push({ grp: 'Cibles spéciales', titre, sous, spec });
-        for (const l of f.equipes) { const spec = l.suivable ? { t: l.valeur.id && /^[A-Z]{3}$/.test(l.valeur.id) || String(l.cle).startsWith('n:') ? 'equipe' : 'equipe', id: l.valeur.id, comps: l.valeur.comps, nom: l.nom } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes équipes', titre: l.nom, sous: l.suivable ? '' : l.raison, off: !l.suivable, spec }); }
-        for (const l of f.joueurs) { const spec = l.suivable ? { t: 'joueur', id: l.valeur.id, comps: l.valeur.comps, nom: l.nom } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes joueurs', titre: l.nom, sous: l.suivable ? '' : l.raison, off: !l.suivable, spec }); }
-        for (const l of f.competitions) { const spec = l.suivable ? { t: 'competition', comp: l.valeur, ph: 'toutes' } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes compétitions', titre: l.nom, sous: l.suivable ? '' : l.raison, off: !l.suivable, spec }); }
+        for (const l of f.equipes) { const spec = l.suivable ? { t: 'equipe', id: l.valeur.id, comps: l.valeur.comps, nom: l.nom } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes équipes', titre: l.nom, sous: l.raison, off: !l.suivable, spec }); }
+        for (const l of f.joueurs) { const spec = l.suivable ? { t: 'joueur', id: l.valeur.id, comps: l.valeur.comps, nom: l.nom } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes joueurs', titre: l.nom, sous: l.raison, off: !l.suivable, spec }); }
+        for (const l of f.competitions) { const spec = l.suivable ? { t: 'competition', comp: l.valeur, ph: 'toutes' } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes compétitions', titre: l.nom, sous: l.raison, off: !l.suivable, spec }); }
         return res;
       }
       const candHtml = (c, i, src) => `<div class="ntf-sug"><div>${esc(c.titre)}${c.sous ? `<small>${esc(c.sous)}</small>` : ''}</div>`
@@ -9499,13 +9517,13 @@
       }
       function resultatsRecherche() {
         const q = rechTexte;
-        candsRech = !normRech(q) ? [] : Object.keys(SLUG_ESPN).filter(k => !aDeja({ t: 'competition', comp: k }) && compCorrespond(k, q)).slice(0, 12)
-          .map(k => ({ titre: nomComp(k), sous: '', spec: { t: 'competition', comp: k, ph: 'toutes' } }));
+        candsRech = !normRech(q) ? [] : [...Object.keys(SLUG_ESPN), ...COMPS_DIFFERES.filter(k => nomCompetition(k))].filter(k => !aDeja({ t: 'competition', comp: k }) && compCorrespond(k, q)).slice(0, 12)
+          .map(k => ({ titre: nomComp(k), sous: SLUG_ESPN[k] ? '' : MENTION_DIFFERE, spec: { t: 'competition', comp: k, ph: 'toutes' } }));
         return !normRech(q) ? '<div class="ntf-vide">Tapez le nom d\'une compétition (Ligue 1, Europa, Coupe du monde…).</div>' : candsRech.length ? listeCands(candsRech, 'rech') : '<div class="ntf-vide">Aucune compétition suivable ne correspond.</div>';
       }
       function ajouterCand(c) {
         if (!c || !c.spec || c.off) return;
-        const r = specVersRegle(c.spec, c.spec.t === 'competition' ? 'resume' : 'detail');
+        const r = specVersRegle(c.spec, c.spec.t === 'competition' ? 'resume' : estDiffere({ t: c.spec.t, id: c.spec.id }) ? 'score_final' : 'detail');
         if (!r || aDeja(r)) return;
         prefs.regles.push(r); depliees.add(cleRegle(r)); ajoutOuvert = false; rechTexte = '';
         ecrirePrefs(); planifierSync();
@@ -9533,7 +9551,7 @@
           + `<section class="comp-sec ntf-sec"><div class="comp-sec-c">${sw('ntf-general', actif, 'Recevoir des notifications', sousGen, occupe)}</div></section>`
           + (actif && suivies ? `<p class="ntf-etat">Le serveur relève ${suivies.length} compétition${suivies.length > 1 ? 's' : ''} pour vous.</p>` : '<p class="ntf-etat">Les règles ci-dessous sont envoyées au serveur dès que les notifications sont activées.</p>')
           + section('sugg', 'Suggestions', sugg, INFO_NIVEAUX)
-          + section('regles', 'Mes règles', regles, INFO_REGLES)
+          + section('regles', 'Mes règles', regles, INFO_REGLES + INFO_DIFFERES)
           + section('silence', 'Heures de silence', sw('ntf-silence', !!sil, 'Ne pas déranger', 'Heure de Paris') + (sil ? `<div class="ntf-heures"><label for="ntf-sd">De</label><input type="time" id="ntf-sd" value="${esc(sil.debut)}"><label for="ntf-sf">à</label><input type="time" id="ntf-sf" value="${esc(sil.fin)}"></div>` : ''), INFO_SIL);
         corps.scrollTop = haut;
       }

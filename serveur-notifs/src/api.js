@@ -10,7 +10,7 @@
 // migré à la lecture (GET). Le serveur ne renvoie que la version 2.
 // Authorization : `Appareil <appareil_id>.<secret>` (le secret n'est renvoyé qu'à l'enregistrement ; seule son empreinte SHA-256 est stockée).
 // L'étape 4 acceptera en plus un jeton Firebase Auth (`Bearer <jeton>`), sans changer ces routes.
-import { validerReglages, reglagesParDefaut, competitionsAbonnees, TAILLE_MAX, VERSION_REGLAGES } from './reglages.js';
+import { validerReglages, reglagesParDefaut, competitionsAbonnees, suitAgenda, TAILLE_MAX, VERSION_REGLAGES } from './reglages.js';
 import { hex, octetsAleatoires, b64url, sha256Hex, egalConstant } from './util.js';
 import { requeteSupprimerAppareil } from './stockage.js';
 import { lireCompteService } from './fcm.js';
@@ -62,6 +62,8 @@ async function ecrireReglages(db, id, r, maintenant) {
     db.prepare('INSERT INTO reglages (appareil_id, version, json, maj_le) VALUES (?1,?2,?3,?4) ON CONFLICT(appareil_id) DO UPDATE SET version=?2, json=?3, maj_le=?4').bind(id, r.version, JSON.stringify(r), maintenant),
     db.prepare('DELETE FROM abonnements_comp WHERE appareil_id = ?').bind(id),
     ...comps.map((c) => db.prepare('INSERT INTO abonnements_comp (appareil_id, competition) VALUES (?,?)').bind(id, c)),
+    // Pseudo-compétition « agenda » : appareil à servir par l'agenda publié (résultats différés), sans relevé ESPN (jamais renvoyée comme compétition suivie).
+    ...(suitAgenda(r) ? [db.prepare("INSERT INTO abonnements_comp (appareil_id, competition) VALUES (?, 'agenda')").bind(id)] : []),
   ]);
   return comps;
 }
@@ -104,7 +106,7 @@ export async function gererRequete(req, env, deps = {}) {
       const v = validerReglages(c.json);
       if (!v.ok) return erreur(422, 'reglages_invalides', 'réglages refusés', cors, { details: v.erreurs });
       const comps = await ecrireReglages(db, a.id, v.reglages, maintenant);
-      return reponse({ enregistre: true, maj_le: maintenant, reglages: v.reglages, competitions_suivies: comps }, 200, cors);
+      return reponse({ enregistre: true, maj_le: maintenant, reglages: v.reglages, competitions_suivies: comps, avertissements: v.avertissements || [] }, 200, cors);
     }
     if (['/sante', '/appareil', '/reglages'].includes(url.pathname)) return erreur(405, 'methode_non_permise', 'méthode non permise', cors);
     return erreur(404, 'introuvable', 'route inconnue', cors);
