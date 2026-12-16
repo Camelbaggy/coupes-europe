@@ -9092,7 +9092,7 @@
       // Compétitions que le serveur ne relève PAS chez ESPN (lues sur FotMob ou ailleurs) : suivies par l'agenda publié, donc RÉSULTATS DIFFÉRÉS (~30 min), jamais de direct.
       // = serveur-notifs/src/slugs.js COMPS_AGENDA (contrôlé par `npm test`). Équipes concernées : `fm-<n>` (FotMob) et clubs « UEFA seuls » (id UEFA numérique, sans id ESPN prouvé).
       const COMPS_DIFFERES = ['fl3', 'cze', 'pol', 'sui', 'cyp', 'egy', 'mar', 'alg', 'tun', 'kor', 'uae', 'qat', 'ofcpl', 'nzl', 'ofccl', 'ofcn'];
-      const MENTION_DIFFERE = 'résultats différés (≈ 30 min), pas de direct';
+      const MENTION_DIFFERE = 'résultats différés (30 à 60 min), pas de direct';
       const compSuivable = (k) => typeof k === 'string' && (!!SLUG_ESPN[k] || COMPS_DIFFERES.includes(k));
       const idDiffere = (id) => /^(fm-\d+|\d+)$/.test(String(id));   // équipe suivie par l'agenda : FotMob ou UEFA seul (un id ESPN `espn-<n>` ou un code de sélection est relevé en direct)
       const estDiffere = (r) => r.t === 'competition' ? !SLUG_ESPN[r.comp] : r.t === 'equipe' ? idDiffere(r.id) : false;
@@ -9274,7 +9274,7 @@
 
       // ---------- Suggestions en un toucher (exemple du propriétaire) ----------
       const SUGGESTIONS = [
-        { id: 'eq', titre: 'Mes équipes favorites', sous: 'Détaillé : coup d\'envoi, buts, mi-temps, résultat, cartons rouges (équipes sans direct : résultat différé de ≈ 30 min)', n: 'detail', regles: [{ t: 'groupe', g: 'equipes' }] },
+        { id: 'eq', titre: 'Mes équipes favorites', sous: 'Détaillé : coup d\'envoi, buts, mi-temps, résultat, cartons rouges (équipes sans direct : résultat différé de 30 à 60 min)', n: 'detail', regles: [{ t: 'groupe', g: 'equipes' }] },
         { id: 'fr', titre: "Clubs français en coupe d'Europe", sous: 'Détaillé : Ligue des champions, Ligue Europa, Ligue Conférence, Coupe du monde des clubs', n: 'detail', regles: [{ t: 'francais' }] },
         { id: 'maj', titre: 'Championnats majeurs', sous: 'Résumé : Ligue 1, Ligue 2, Premier League, Liga, Serie A, Bundesliga', n: 'resume', regles: MAJEURS.map(comp => ({ t: 'competition', comp, ph: 'toutes' })) },
         { id: 'ldc', titre: 'Ligue des champions', sous: 'Résumé (les matchs des clubs français restent détaillés si vous les avez choisis plus haut)', n: 'resume', regles: [{ t: 'competition', comp: 'ucl', ph: 'toutes' }] },
@@ -9456,7 +9456,7 @@
       const INFO_NIVEAUX = "<p>Chaque règle associe une cible (équipe, joueur, compétition, clubs français, équipe de France) à un niveau :</p>"
         + "<p><b>Détaillé</b> : les événements que vous cochez (coup d'envoi, buts, mi-temps, résultat, cartons rouges, compositions, rappel). <b>Score final</b> : une notification au coup de sifflet final. <b>Résumé</b> : une seule notification groupée « Nouveaux résultats » quand les matchs sont finis (au calme : pas pendant un autre de vos matchs en résumé). <b>Aucune</b> : la règle est gardée mais ne fait rien.</p>"
         + "<p>Quand plusieurs règles touchent un même match, le niveau le plus détaillé l'emporte, et un match déjà notifié en détail n'est pas repris dans le résumé. Exemple : « Ligue des champions en Résumé » + « Clubs français en Détaillé » = les matchs des clubs français en détail, tous les autres en résumé.</p>";
-      const INFO_DIFFERES = "<p><b>Sans direct, résultats différés.</b> Les championnats lus sur FotMob (Ligue 3, Tchéquie, Pologne, Suisse, Chypre, Égypte, etc.), leurs clubs et les clubs suivis par l'UEFA seulement ne sont pas relevés pendant le match : leur résultat arrive environ 30 minutes après la fin, avec le niveau Score final ou Résumé (le Résumé les regroupe avec les autres résultats).</p>";
+      const INFO_DIFFERES = "<p><b>Sans direct, résultats différés.</b> Les championnats lus sur FotMob (Ligue 3, Tchéquie, Pologne, Suisse, Chypre, Égypte, etc.), leurs clubs et les clubs suivis par l'UEFA seulement ne sont pas relevés pendant le match : leur résultat arrive 30 à 60 minutes après la fin, avec le niveau Score final ou Résumé (le Résumé les regroupe avec les autres résultats).</p>";
       const INFO_REGLES = "<p>Les favoris (étoiles des pages Compétitions, Équipes et Joueurs) se suivent par groupes : « Mes équipes favorites » suit tout de suite un nouveau favori. Une équipe ou un joueur n'est suivi que si l'application connaît sans ambiguïté son identifiant ESPN et ses compétitions : sinon la ligne est grisée avec la raison, et vous pouvez suivre la compétition entière. Un joueur déclenche ses buts et ses cartons rouges.</p>";
       const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement détaillé survenu pendant le silence n'est ni envoyé ni reporté ; un résumé retenu part à la fin du silence.</p>";
 

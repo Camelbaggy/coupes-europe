@@ -129,7 +129,7 @@ const fs = require('fs');
     ok((await page.$$eval('.ntf-regle[data-r="g:competitions"] [data-cle="k:fl3"]', els => els.filter(e => !e.disabled).length)) === 1, 'Ligue 3 suivable dans le groupe des compétitions favorites');
     ok((await page.$$eval('.ntf-regle[data-r="g:competitions"] [data-cle="k:inconnue"]', els => els.filter(e => e.disabled).length)) === 1, 'compétition inconnue grisée');
     ok(/pas de relevé pour cette compétition/.test(await page.textContent('#notif-body')), 'raison affichée pour une compétition inconnue');
-    ok((await page.textContent('#notif-body')).includes('résultats différés (≈ 30 min), pas de direct'), 'mention « résultats différés (≈ 30 min), pas de direct » affichée');
+    ok((await page.textContent('#notif-body')).includes('résultats différés (30 à 60 min), pas de direct'), 'mention « résultats différés (30 à 60 min), pas de direct » affichée');
     await page.screenshot({ path: dossier + '/notifs-3b-differes.png' });
     // Ajout d'une règle : recherche de compétition (une compétition FotMob est proposée, en Résumé, sans « Détaillé »)
     await page.click('[data-act="ajout-ouvrir"]');
