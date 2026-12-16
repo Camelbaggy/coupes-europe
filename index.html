@@ -9337,6 +9337,7 @@
             etat = await N.activer();
             if (!clubIndex) await loadClubIndex().catch(() => {});
             await synchroniser();
+            if (typeof window.compteApresNotifs === 'function') window.compteApresNotifs();   // compte connecté : l'appareil vient d'être enregistré, il faut le lier
           } else {
             etat = await N.desactiver(); suivies = null;
           }
@@ -9620,9 +9621,358 @@
       proto.setItem = function (k, v) { const r = setO.apply(this, arguments); if (SUIVIES.has(k)) planifierSync(); return r; };
       proto.removeItem = function (k) { const r = remO.apply(this, arguments); if (SUIVIES.has(k)) planifierSync(); return r; };
 
+      // Points d'accès pour le bloc COMPTE GOOGLE (synchronisation des favoris et réglages entre téléphones) : document de réglages courant (null si les notifications ne sont pas actives)
+      // et relecture des préférences après qu'elles ont été remplacées dans localStorage par le compte.
+      window.ntfDocReglages = async () => { if (!etat.actif) return null; try { if (!clubIndex) await loadClubIndex(); return construire().doc; } catch (e) { return null; } };
+      window.ntfRelirePrefs = () => { prefs = lirePrefs(); };
+
       rafraichirEtat();
     })();
     // ===== NOTIFICATIONS APPLI : fin =====
+    // ===== COMPTE GOOGLE : début =====
+    // Connexion Google de l'appli Android (docs/application_android.md, étape 4) : retrouver favoris et réglages sur un autre téléphone. SEULEMENT dans l'appli (window.Capacitor natif +
+    // plugin `Compte`) : dans un navigateur ce bloc ne fait rien (ni bouton, ni feuille, ni style, ni écouteur). La page n'appelle JAMAIS le serveur : le plugin natif `Compte` fait les
+    // requêtes avec le jeton d'identité Firebase (jamais exposé ici). Données synchronisées = localStorage `favoris-competitions` / `favoris-equipes` / `favoris-joueurs` (avec leur ordre),
+    // `notifs-prefs` (règles de notification de la page), états des sections ouvertes, plus le document de réglages de notification v2 (bloc NOTIFICATIONS, `ntfDocReglages`) que le serveur
+    // applique à TOUS les appareils liés. Règle : « dernier écrit gagne » (horodatage `maj` de la dernière modification) ; hors connexion, l'état local est la file d'attente (drapeau `dirty`).
+    (() => {
+      let C = null;
+      try {
+        const P = window.Capacitor;
+        if (P && typeof P.isNativePlatform === 'function' && P.isNativePlatform()) C = (P.Plugins && P.Plugins.Compte) || null;
+      } catch (e) { C = null; }
+      if (!C || typeof C.etat !== 'function') return;
+
+      const CLE_SYNC = 'compte-sync';   // { uid, maj, t, dirty, modif } : état local de la synchronisation (jamais envoyé)
+      const K_FAV = ['favoris-competitions', 'favoris-equipes', 'favoris-joueurs'], K_PREFS = 'notifs-prefs';
+      const K_AFF = ['competitions-sections-ouvertes', 'equipes-menus-ouverts', 'joueurs-sections-ouvertes'];
+      const SUIVIES = new Set([...K_FAV, K_PREFS, ...K_AFF]);
+      const MOTIF_CLE = /^[A-Za-z0-9._:-]{1,80}$/;
+      let etat = { connecte: false }, ouvert = false, occupe = false, erreur = '', note = '', fusion = null, confirmSuppr = false;
+      let sync = null, statut = 'ok', tPush = null, tRetry = null, delaiRetry = 30000, chaine = Promise.resolve(), appliquant = false, dernierTirage = 0;
+
+      // ---------- Stockage local ----------
+      const lsObj = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : null; } catch (e) { return null; } };
+      const lsListe = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+      const lireSync = () => { const v = lsObj(CLE_SYNC); return v && typeof v.uid === 'string' ? v : null; };
+      const ecrireSync = () => { try { if (sync) localStorage.setItem(CLE_SYNC, JSON.stringify(sync)); else localStorage.removeItem(CLE_SYNC); } catch (e) { /* stockage indisponible : copie en mémoire */ } };
+      const cleJ = (e) => e && (e.i ? 'i:' + e.i : 'c:' + e.c + ':' + e.p);
+
+      /** Entrée de favori joueur réduite à ce que le serveur accepte (champs trop longs retirés, jamais d'objet imbriqué). */
+      function joueurLeger(e) {
+        if (!e || typeof e !== 'object' || typeof e.n !== 'string' || !e.n || !(e.i || (e.c && e.p))) return null;
+        const o = {};
+        for (const [k, v] of Object.entries(e)) {
+          if (!/^[A-Za-z0-9_]{1,24}$/.test(k) || Object.keys(o).length >= 24) continue;
+          if (typeof v === 'string') { if (v.length <= 1000) o[k] = v; }
+          else if (typeof v === 'number') { if (Number.isFinite(v)) o[k] = v; }
+          else if (typeof v === 'boolean') o[k] = v;
+          else if (Array.isArray(v)) { const l = v.filter(x => typeof x === 'string' ? x.length <= 200 : (typeof x === 'number' && Number.isFinite(x))).slice(0, 30); if (l.length) o[k] = l; }
+        }
+        return JSON.stringify(o).length <= 4096 ? o : null;
+      }
+      const unique = (l, cle) => { const vus = new Set(), r = []; for (const x of l) { const k = cle(x); if (!vus.has(k)) { vus.add(k); r.push(x); } } return r; };
+      function lireLocal() {
+        const p = lsObj(K_PREFS);
+        const aff = {};
+        for (const k of K_AFF) { const v = lsObj(k); if (v) { const o = {}; Object.keys(v).slice(0, 200).forEach(x => { if (typeof v[x] === 'boolean') o[x] = v[x]; }); aff[k] = o; } }
+        return {
+          favoris: {
+            competitions: unique(lsListe('favoris-competitions').filter(x => typeof x === 'string' && MOTIF_CLE.test(x) && x.length <= 40), x => x).slice(0, 200),
+            equipes: unique(lsListe('favoris-equipes').filter(x => typeof x === 'string' && MOTIF_CLE.test(x)), x => x).slice(0, 400),
+            joueurs: unique(lsListe('favoris-joueurs').map(joueurLeger).filter(Boolean), cleJ).slice(0, 300),
+          },
+          notifs: p && Array.isArray(p.regles) ? { v: 2, regles: p.regles, exclus: Array.isArray(p.exclus) ? p.exclus : [], silence: p.silence || null } : null,
+          affichage: aff,
+        };
+      }
+      const estVide = (d) => !d || (!(d.favoris && ['competitions', 'equipes', 'joueurs'].some(k => (d.favoris[k] || []).length)) && !(d.notifs && (d.notifs.regles || []).length));
+      /** Union : ordre du compte d'abord, puis les éléments locaux absents ; règles et silence du compte prioritaires. */
+      function fusionner(local, compte) {
+        const f = (k, cle) => unique([...((compte.favoris || {})[k] || []), ...((local.favoris || {})[k] || [])], cle);
+        const aff = { ...(local.affichage || {}) };
+        for (const [k, v] of Object.entries(compte.affichage || {})) aff[k] = { ...(aff[k] || {}), ...v };
+        return { favoris: { competitions: f('competitions', x => x).slice(0, 200), equipes: f('equipes', x => x).slice(0, 400), joueurs: f('joueurs', cleJ).slice(0, 300) },
+          notifs: compte.notifs || local.notifs || null, affichage: aff };
+      }
+
+      /** Écrit des données du compte dans localStorage (sans les compter comme une modification locale), puis rafraîchit la vue affichée. */
+      function appliquerLocal(d) {
+        appliquant = true;
+        try {
+          const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
+          if (d.notifs) { ecrire(K_PREFS, { v: 2, regles: d.notifs.regles || [], exclus: d.notifs.exclus || [], silence: d.notifs.silence || null }); if (typeof window.ntfRelirePrefs === 'function') window.ntfRelirePrefs(); }
+          const f = d.favoris || {};
+          ecrire('favoris-competitions', f.competitions || []); ecrire('favoris-equipes', f.equipes || []); ecrire('favoris-joueurs', f.joueurs || []);
+          for (const [k, v] of Object.entries(d.affichage || {})) if (K_AFF.includes(k)) ecrire(k, v);
+        } finally { appliquant = false; }
+        try {
+          if (vue === 'competitions') afficherCompetitions();
+          else if (vue === 'equipes') afficherEquipes();
+          else if (vue === 'joueurs') afficherJoueurs();
+        } catch (e) { /* la vue se rechargera à sa prochaine ouverture */ }
+      }
+
+      // ---------- Appels natifs ----------
+      const MESSAGES = {
+        annule: 'Connexion annulée.',
+        aucun_compte: "Aucun compte Google sur cet appareil. Ajoutez-en un dans les réglages d'Android, puis réessayez.",
+        google: 'Connexion Google impossible pour le moment. Réessayez.',
+        firebase: 'Connexion refusée. Réessayez ; si le problème persiste, mettez à jour OmniScore.',
+        reseau: 'Serveur injoignable. Vérifiez votre connexion.',
+        non_authentifie: 'Session expirée : reconnectez-vous.',
+        non_connecte: 'Aucun compte connecté.',
+        donnees_invalides: 'Le serveur a refusé les données.',
+        serveur_occupe: 'Le serveur est complet pour le moment. Réessayez plus tard.',
+        serveur: 'Le serveur a répondu une erreur. Réessayez plus tard.',
+      };
+      const messageErreur = (e) => (e && MESSAGES[e.code]) || (e && e.message) || MESSAGES.serveur;
+      async function rafraichirEtat() { try { etat = await C.etat(); } catch (e) { etat = { connecte: false }; } majBouton(); }
+
+      // ---------- Synchronisation ----------
+      const maintenantHM = (t) => { try { return new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+      function marquerModif() {
+        if (!sync || appliquant || fusion) return;
+        sync.dirty = true; sync.modif = Date.now(); ecrireSync();
+        statut = 'attente'; planifierPush(); if (ouvert) rendre();
+      }
+      function planifierPush(delai) { clearTimeout(tPush); tPush = setTimeout(() => { chaine = chaine.then(pousser); }, delai == null ? 2000 : delai); }
+      function planifierRetry() { clearTimeout(tRetry); tRetry = setTimeout(() => { chaine = chaine.then(pousser); }, delaiRetry); delaiRetry = Math.min(delaiRetry * 2, 300000); }
+
+      /** Envoie l'état local (idempotent : c'est lui, la file d'attente). Conflit (le compte est plus récent) : l'état du compte est repris. */
+      async function pousser() {
+        if (!sync || !etat.connecte || !sync.dirty || fusion) return;
+        statut = 'sync'; if (ouvert) rendre();
+        try {
+          const l = lireLocal();
+          const reglages = typeof window.ntfDocReglages === 'function' ? await window.ntfDocReglages() : null;
+          const maj = sync.modif || Date.now();
+          const corps = { version: 1, maj, favoris: l.favoris, notifs: l.notifs, reglages: reglages || null, affichage: l.affichage };
+          const r = await C.ecrireDonnees({ json: JSON.stringify(corps) });
+          sync.maj = (r && r.maj) || maj; sync.t = Date.now(); if ((sync.modif || 0) <= maj) sync.dirty = false; ecrireSync();
+          statut = sync.dirty ? 'attente' : 'ok'; erreur = ''; delaiRetry = 30000;
+          if (sync.dirty) planifierPush();
+        } catch (e) {
+          if (e && e.code === 'conflit' && e.data && e.data.donnees) {
+            appliquerLocal(e.data.donnees); sync.maj = e.data.maj || sync.maj; sync.dirty = false; sync.t = Date.now(); ecrireSync(); statut = 'ok'; erreur = '';
+          } else if (e && e.code === 'reseau') { statut = 'hors_ligne'; planifierRetry(); }
+          else if (e && (e.code === 'non_authentifie' || e.code === 'non_connecte')) { statut = 'erreur'; erreur = messageErreur(e); await rafraichirEtat(); }
+          else { statut = 'erreur'; erreur = messageErreur(e); planifierRetry(); }
+        }
+        if (ouvert) rendre();
+      }
+
+      /** Liaison de l'appareil au compte (réglages de notification suivis par le compte). Sans notifications activées il n'y a pas d'appareil : silencieux. */
+      async function lier() {
+        if (!etat.connecte || etat.lie) return;
+        try { await C.lier(); await rafraichirEtat(); }
+        catch (e) { if (e && e.code !== 'non_enregistre' && e.code !== 'reseau') { erreur = messageErreur(e); } }
+      }
+      window.compteApresNotifs = () => { if (etat.connecte) { chaine = chaine.then(async () => { await rafraichirEtat(); await lier(); if (ouvert) rendre(); }); } };
+
+      /** Première synchronisation avec ce compte sur cet appareil, ou relecture à l'ouverture de l'appli (dernier écrit gagne). */
+      async function tirer(initial) {
+        if (!etat.connecte) return;
+        statut = 'sync'; if (ouvert) rendre();
+        try {
+          const r = await C.lireDonnees();
+          const local = lireLocal();
+          if (initial || !sync) {
+            const compte = r && r.existe ? r.donnees : null;
+            sync = { uid: etat.uid || 'compte', maj: 0, t: 0, dirty: false, modif: Date.now() };
+            if (estVide(compte)) {
+              if (!estVide(local)) { sync.dirty = true; ecrireSync(); await pousser(); }
+              else { sync.maj = (r && r.maj) || 0; sync.t = Date.now(); ecrireSync(); statut = 'ok'; }
+            } else if (estVide(local)) {
+              appliquerLocal(compte); sync.maj = r.maj; sync.t = Date.now(); ecrireSync(); statut = 'ok';
+            } else {
+              fusion = { compte, maj: r.maj, local };   // les deux ont des données : confirmation simple (rien n'est écrit tant qu'elle manque : un redémarrage la redemande)
+              statut = 'ok';
+            }
+          } else if (!r || !r.existe) {
+            if (!estVide(local)) { sync.dirty = true; sync.modif = Date.now(); ecrireSync(); await pousser(); }
+          } else if (sync.dirty && (sync.modif || 0) > r.maj) {
+            await pousser();
+          } else if (r.maj !== sync.maj) {
+            appliquerLocal(r.donnees); sync.maj = r.maj; sync.dirty = false; sync.t = Date.now(); ecrireSync(); statut = 'ok';
+          } else { statut = sync.dirty ? 'attente' : 'ok'; if (sync.dirty) planifierPush(0); }
+          erreur = '';
+        } catch (e) {
+          if (e && e.code === 'reseau') statut = 'hors_ligne'; else { statut = 'erreur'; erreur = messageErreur(e); }
+          if (e && e.code === 'non_authentifie') await rafraichirEtat();
+        }
+        dernierTirage = Date.now();
+        if (ouvert) rendre();
+      }
+      async function choisirFusion(mode) {
+        if (!fusion || occupe) return;
+        const { compte, maj, local } = fusion; fusion = null; occupe = true; rendre();
+        if (mode === 'compte') { appliquerLocal(compte); sync.maj = maj; sync.dirty = false; sync.t = Date.now(); ecrireSync(); statut = 'ok'; }
+        else { const f = fusionner(local, compte); appliquerLocal(f); sync.maj = maj; sync.dirty = true; sync.modif = Date.now(); ecrireSync(); await pousser(); }
+        occupe = false; if (ouvert) rendre();
+      }
+
+      // ---------- Actions de la feuille ----------
+      async function connecter() {
+        if (occupe) return;
+        occupe = true; erreur = ''; note = ''; rendre();
+        try {
+          etat = await C.connecter(); majBouton();
+          await lier();
+          await tirer(true);
+        } catch (e) { erreur = e && e.code === 'annule' ? '' : messageErreur(e); note = e && e.code === 'annule' ? MESSAGES.annule : ''; await rafraichirEtat(); }
+        occupe = false; rendre();
+      }
+      async function deconnecter() {
+        if (occupe) return;
+        occupe = true; erreur = ''; note = ''; clearTimeout(tPush); clearTimeout(tRetry); fusion = null; confirmSuppr = false; rendre();
+        try { etat = await C.deconnecter(); } catch (e) { await rafraichirEtat(); }
+        sync = null; ecrireSync(); statut = 'ok';
+        occupe = false; majBouton(); rendre();
+      }
+      async function supprimerDonnees() {
+        if (occupe) return;
+        occupe = true; erreur = ''; confirmSuppr = false; clearTimeout(tPush); rendre();
+        try {
+          await C.supprimerDonnees();
+          try { etat = await C.deconnecter(); } catch (e) { await rafraichirEtat(); }   // sinon la prochaine modification recréerait le compte en ligne
+          sync = null; ecrireSync(); statut = 'ok';
+          note = 'Vos données en ligne ont été supprimées. Vos favoris et réglages restent sur cet appareil.';
+        } catch (e) { erreur = messageErreur(e); }
+        occupe = false; majBouton(); rendre();
+      }
+
+      // ---------- Interface ----------
+      const PERSONNE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/></svg>';
+      const GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.2 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 13.9a6.6 6.6 0 0 1 0-4.2V6.9H2.1a11 11 0 0 0 0 10z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.1 6.9l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>';
+      const style = document.createElement('style'); style.id = 'cpt-css';
+      style.textContent = `
+        .cpt-btn { flex: none; position: relative; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 1px solid var(--border); border-radius: 99px; color: var(--text-main); cursor: pointer; font: inherit; font-weight: 700; font-size: 0.92rem; }
+        .cpt-btn svg { width: 20px; height: 20px; }
+        .cpt-btn.on { background: rgba(245, 184, 46, 0.2); border-color: #F5B82E; }
+        .cpt-btn:focus-visible, .cpt-act:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
+        .cpt-expl { margin: 0 0 14px; font-size: 0.88rem; line-height: 1.45; color: var(--text-main); }
+        .cpt-id { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; min-width: 0; }
+        .cpt-av { flex: none; width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: rgba(245, 184, 46, 0.2); border: 1px solid #F5B82E; font-weight: 700; font-size: 1.1rem; }
+        .cpt-mail { min-width: 0; overflow-wrap: anywhere; font-size: 0.92rem; }
+        .cpt-mail small { display: block; color: var(--text-muted); font-size: 0.76rem; margin-top: 2px; }
+        .cpt-etat { margin: 0 0 14px; font-size: 0.82rem; color: var(--text-muted); }
+        .cpt-etat.err { color: var(--text-main); }
+        .cpt-act { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 0 0 10px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main); font: inherit; font-size: 0.92rem; cursor: pointer; }
+        .cpt-act.google { background: #fff; color: #1f1f1f; border-color: #dadce0; font-weight: 600; }
+        .cpt-act.danger { color: #f87171; border-color: rgba(239, 68, 68, 0.5); }
+        .cpt-act[disabled] { opacity: 0.55; cursor: default; }
+        .cpt-err { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.12); font-size: 0.85rem; }
+        .cpt-note { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-elevated, var(--bg-main)); font-size: 0.85rem; }
+        .cpt-conf { margin: 0 0 14px; padding: 12px; border-radius: 12px; border: 1px solid #F5B82E; background: rgba(245, 184, 46, 0.1); font-size: 0.88rem; line-height: 1.45; }
+        .cpt-conf p { margin: 0 0 10px; }
+        .cpt-conf .cpt-act:last-child { margin-bottom: 0; }
+        .cpt-sep { height: 1px; background: var(--border); margin: 6px 0 14px; }
+      `;
+      document.head.appendChild(style);
+
+      const bouton = document.createElement('button');
+      bouton.type = 'button'; bouton.id = 'cpt-btn'; bouton.className = 'cpt-btn'; bouton.setAttribute('aria-haspopup', 'dialog');
+      bouton.addEventListener('click', () => ouvrir());
+      const tete = document.querySelector('#app-header .header-top');
+      if (tete) tete.appendChild(bouton);
+      function majBouton() {
+        bouton.classList.toggle('on', !!etat.connecte);
+        bouton.innerHTML = etat.connecte ? esc(etat.initiale || '?') : PERSONNE;
+        bouton.setAttribute('aria-label', etat.connecte ? 'Compte : ' + (etat.email || 'connecté') : 'Compte : se connecter');
+      }
+
+      const modal = document.createElement('div');
+      modal.className = 'club-backdrop'; modal.id = 'compte-modal';
+      modal.innerHTML = `<div class="club-sheet" id="compte-sheet" role="dialog" aria-modal="true" aria-labelledby="cpt-titre">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="comp-head" id="compte-head"><b id="cpt-titre">Compte</b><button type="button" class="comp-x" id="cpt-x" aria-label="Fermer">✕</button></div>
+        <div class="club-body" id="compte-body"></div></div>`;
+      document.body.appendChild(modal);
+      SHEET_IDS.push('compte-modal');
+      modal.addEventListener('click', (e) => { if (e.target === modal) fermer(); });
+      modal.querySelector('#cpt-x').addEventListener('click', () => fermer());
+      attachSheetDrag(modal.querySelector('#compte-sheet'), modal.querySelector('#compte-body'), '.sheet-handle, .comp-head', () => fermer());
+      const corps = modal.querySelector('#compte-body');
+
+      async function ouvrir() {
+        ouvert = true; erreur = ''; modal.classList.add('open'); bringToFront(modal); syncBodyLock(); rendre();
+        await rafraichirEtat();
+        if (etat.connecte && sync) { await lier(); if (Date.now() - dernierTirage > 5000) await tirer(false); }
+        if (ouvert) rendre();
+      }
+      function fermer() { ouvert = false; confirmSuppr = false; note = ''; modal.classList.remove('open'); syncBodyLock(); }
+
+      function texteStatut() {
+        if (statut === 'sync') return 'Synchronisation…';
+        if (statut === 'hors_ligne') return 'Hors connexion : les modifications seront envoyées dès que le réseau revient.';
+        if (statut === 'attente') return 'Modifications en attente d\'envoi…';
+        if (statut === 'erreur') return erreur || 'Synchronisation impossible.';
+        return sync && sync.t ? 'Synchronisé à ' + maintenantHM(sync.t) : 'Synchronisation prête.';
+      }
+      function rendre() {
+        if (!ouvert) return;
+        const haut = corps.scrollTop;
+        let h = '';
+        if (erreur && statut !== 'erreur') h += `<div class="cpt-err" role="alert">${esc(erreur)}</div>`;
+        if (note) h += `<div class="cpt-note" role="status">${esc(note)}</div>`;
+        if (!etat.connecte) {
+          h += '<p class="cpt-expl">Connectez-vous avec Google pour retrouver vos favoris (compétitions, équipes, joueurs) et vos réglages de notification sur un autre téléphone. Nous ne gardons que votre identifiant Google et votre adresse e-mail.</p>'
+            + `<button type="button" class="cpt-act google" data-act="connecter"${occupe ? ' disabled' : ''}>${GOOGLE}<span>${occupe ? 'Connexion…' : 'Se connecter avec Google'}</span></button>`;
+        } else {
+          h += `<div class="cpt-id"><span class="cpt-av" aria-hidden="true">${esc(etat.initiale || '?')}</span><div class="cpt-mail">${esc(etat.email || etat.nom || 'Compte Google')}${etat.nom && etat.email ? `<small>${esc(etat.nom)}</small>` : ''}</div></div>`;
+          if (fusion) {
+            h += '<div class="cpt-conf" role="alertdialog" aria-labelledby="cpt-conf-t"><p id="cpt-conf-t"><b>Des favoris existent déjà sur ce compte et sur cet appareil.</b> « Fusionner » garde les deux (l\'ordre et les réglages de notification du compte passent en premier) ; « Garder celles du compte » remplace les données de cet appareil.</p>'
+              + `<button type="button" class="cpt-act" data-act="fusionner"${occupe ? ' disabled' : ''}>Fusionner</button><button type="button" class="cpt-act" data-act="compte"${occupe ? ' disabled' : ''}>Garder celles du compte</button></div>`;
+          } else {
+            h += `<p class="cpt-etat${statut === 'erreur' ? ' err' : ''}" role="status">${esc(texteStatut())}</p>`;
+            if (etat.appareil_enregistre === false) h += '<p class="cpt-etat">Activez les notifications (cloche) pour que vos réglages de notification suivent ce compte sur vos autres téléphones.</p>';
+            h += `<button type="button" class="cpt-act" data-act="synchroniser"${occupe || statut === 'sync' ? ' disabled' : ''}>Synchroniser maintenant</button>`;
+          }
+          h += '<div class="cpt-sep"></div>';
+          h += `<button type="button" class="cpt-act" data-act="deconnecter"${occupe ? ' disabled' : ''}>Se déconnecter</button>`;
+          if (confirmSuppr) {
+            h += '<div class="cpt-conf" role="alertdialog" aria-labelledby="cpt-sup-t"><p id="cpt-sup-t"><b>Supprimer vos données en ligne ?</b> Vos favoris et réglages sauvegardés sur le serveur seront effacés et ce téléphone sera déconnecté. Ils restent sur cet appareil.</p>'
+              + '<button type="button" class="cpt-act danger" data-act="suppr-oui">Supprimer mes données en ligne</button><button type="button" class="cpt-act" data-act="suppr-non">Annuler</button></div>';
+          } else h += `<button type="button" class="cpt-act danger" data-act="suppr"${occupe ? ' disabled' : ''}>Supprimer mes données en ligne</button>`;
+        }
+        corps.innerHTML = h;
+        corps.scrollTop = haut;
+      }
+      corps.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+        const a = b.dataset.act;
+        if (a === 'connecter') connecter();
+        else if (a === 'deconnecter') deconnecter();
+        else if (a === 'fusionner') choisirFusion('fusion');
+        else if (a === 'compte') choisirFusion('compte');
+        else if (a === 'suppr') { confirmSuppr = true; rendre(); const o = corps.querySelector('[data-act="suppr-non"]'); if (o) o.focus(); }
+        else if (a === 'suppr-non') { confirmSuppr = false; rendre(); }
+        else if (a === 'suppr-oui') supprimerDonnees();
+        else if (a === 'synchroniser') { if (sync) { sync.dirty = true; sync.modif = Date.now(); ecrireSync(); } chaine = chaine.then(async () => { await tirer(false); await pousser(); }); }
+      });
+
+      // Modifications locales des données suivies : file d'attente + envoi différé (~2 s). Même technique que les blocs ci-dessus (enveloppe de Storage.prototype).
+      const proto = Object.getPrototypeOf(window.localStorage);
+      const setO = proto.setItem, remO = proto.removeItem;
+      proto.setItem = function (k, v) { const r = setO.apply(this, arguments); if (SUIVIES.has(k) && this === window.localStorage) marquerModif(); return r; };
+      proto.removeItem = function (k) { const r = remO.apply(this, arguments); if (SUIVIES.has(k) && this === window.localStorage) marquerModif(); return r; };
+      window.addEventListener('online', () => { if (sync && sync.dirty) { delaiRetry = 30000; planifierPush(500); } });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && sync && etat.connecte && Date.now() - dernierTirage > 60000) chaine = chaine.then(() => tirer(false)); });
+
+      // Au lancement : état de la session ; compte connecté -> liaison de l'appareil puis relecture du compte (dernier écrit gagne), sans bloquer la page.
+      sync = lireSync();
+      majBouton();
+      rafraichirEtat().then(async () => {
+        if (!etat.connecte) { if (sync) { sync = null; ecrireSync(); } return; }
+        await lier();
+        if (sync && sync.uid !== etat.uid) { sync = null; ecrireSync(); }
+        await tirer(!sync);
+        if (fusion) ouvrir();   // les deux côtés ont des données : la question doit être vue
+        else if (sync && sync.dirty) planifierPush(0);
+      });
+    })();
+    // ===== COMPTE GOOGLE : fin =====
   </script>
 </body>
 </html>

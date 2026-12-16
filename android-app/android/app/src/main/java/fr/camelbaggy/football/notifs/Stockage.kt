@@ -31,6 +31,14 @@ class Stockage(context: Context) {
         get() = p.getBoolean("perm_demandee", false)
         set(v) { p.edit().putBoolean("perm_demandee", v).apply() }
 
+    /** Compte et appareil de la dernière liaison réussie (étape 4) : sert seulement à savoir s'il faut relier (voir LogiqueCompte.estLie). */
+    var compteLieUid: String?
+        get() = p.getString("compte_lie_uid", null)
+        set(v) { p.edit().putString("compte_lie_uid", v).apply() }
+    var compteLieAppareil: String?
+        get() = p.getString("compte_lie_appareil", null)
+        set(v) { p.edit().putString("compte_lie_appareil", v).apply() }
+
     fun enteteAutorisation(): String? {
         val i = appareilId
         val s = secret

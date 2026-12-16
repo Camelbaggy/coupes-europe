@@ -5,15 +5,17 @@
 //   DELETE /appareil                    supprime l'appareil (Authorization requis)
 //   GET    /reglages                    réglages de l'appareil (Authorization requis)
 //   PUT    /reglages                    remplace les réglages (Authorization requis)
+//   GET|PUT /compte/donnees, POST /compte/lier, POST /compte/delier, DELETE /compte   comptes (étape 4, voir compte.js ; jeton d'identité Firebase)
 //
 // Réglages : version 2 (règles = cible + niveau, voir reglages.js) ; un document de version 1 est accepté (PUT) et migré, et un ancien enregistrement est
 // migré à la lecture (GET). Le serveur ne renvoie que la version 2.
 // Authorization : `Appareil <appareil_id>.<secret>` (le secret n'est renvoyé qu'à l'enregistrement ; seule son empreinte SHA-256 est stockée).
-// L'étape 4 acceptera en plus un jeton Firebase Auth (`Bearer <jeton>`), sans changer ces routes.
+// Étape 4 : les routes /compte* acceptent un jeton Firebase Auth (`Bearer <jeton>`), sans changer les routes ci-dessus.
 import { validerReglages, reglagesParDefaut, competitionsAbonnees, suitAgenda, TAILLE_MAX, VERSION_REGLAGES } from './reglages.js';
 import { hex, octetsAleatoires, b64url, sha256Hex, egalConstant } from './util.js';
 import { requeteSupprimerAppareil } from './stockage.js';
 import { lireCompteService } from './fcm.js';
+import { gererCompte } from './compte.js';
 
 export const VERSION_API = 1;
 const TAILLE_APPAREIL_MAX = 4 * 1024;
@@ -27,7 +29,7 @@ export function entetesCors(req, env) {
   if (origine && origine === env.ORIGINE_AUTORISEE) {
     h['access-control-allow-origin'] = origine;
     h['access-control-allow-methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
-    h['access-control-allow-headers'] = 'Authorization, Content-Type';
+    h['access-control-allow-headers'] = 'Authorization, Content-Type, X-Jeton-Compte';
     h['access-control-max-age'] = '86400';
   }
   return h;
@@ -47,7 +49,7 @@ async function lireCorps(req, max) {
   try { return { json: JSON.parse(texte) }; } catch { return { err: ['400', 'json_invalide', 'JSON illisible'] }; }
 }
 
-async function authentifier(req, db) {
+export async function authentifier(req, db) {
   const h = req.headers.get('authorization') || '';
   const m = /^Appareil (a_[0-9a-f]{16})\.([A-Za-z0-9_-]{43})$/.exec(h);
   if (!m) return null;
@@ -56,7 +58,7 @@ async function authentifier(req, db) {
   return egalConstant(ligne.secret_hash, await sha256Hex(m[2])) ? ligne : null;
 }
 
-async function ecrireReglages(db, id, r, maintenant) {
+export async function ecrireReglages(db, id, r, maintenant) {
   const comps = competitionsAbonnees(r);
   await db.batch([
     db.prepare('INSERT INTO reglages (appareil_id, version, json, maj_le) VALUES (?1,?2,?3,?4) ON CONFLICT(appareil_id) DO UPDATE SET version=?2, json=?3, maj_le=?4').bind(id, r.version, JSON.stringify(r), maintenant),
@@ -107,6 +109,10 @@ export async function gererRequete(req, env, deps = {}) {
       if (!v.ok) return erreur(422, 'reglages_invalides', 'réglages refusés', cors, { details: v.erreurs });
       const comps = await ecrireReglages(db, a.id, v.reglages, maintenant);
       return reponse({ enregistre: true, maj_le: maintenant, reglages: v.reglages, competitions_suivies: comps, avertissements: v.avertissements || [] }, 200, cors);
+    }
+    if (url.pathname === '/compte' || url.pathname.startsWith('/compte/')) {
+      const r = await gererCompte(req, env, deps, { reponse, erreur, lireCorps, authentifierAppareil: authentifier, ecrireReglages, cors, maintenant });
+      if (r) return r;
     }
     if (['/sante', '/appareil', '/reglages'].includes(url.pathname)) return erreur(405, 'methode_non_permise', 'méthode non permise', cors);
     return erreur(404, 'introuvable', 'route inconnue', cors);
