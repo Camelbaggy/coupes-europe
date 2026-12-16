@@ -10,14 +10,14 @@ export const stockageCache = (db) => ({
 /** Abonnés : { parComp: Map<comp, [{ id, jeton, reglages }]> }. Une seule requête ; les appareils sans réglages valides sont ignorés. */
 export async function lireAbonnes(db, parseReglages) {
   const { results } = await db.prepare(
-    'SELECT c.competition AS comp, a.id AS id, a.jeton_fcm AS jeton, r.json AS json FROM abonnements_comp c JOIN appareils a ON a.id = c.appareil_id JOIN reglages r ON r.appareil_id = a.id LIMIT 10000').all();
+    'SELECT c.competition AS comp, a.id AS id, a.jeton_fcm AS jeton, r.json AS json, r.maj_le AS maj FROM abonnements_comp c JOIN appareils a ON a.id = c.appareil_id JOIN reglages r ON r.appareil_id = a.id LIMIT 10000').all();
   const parComp = new Map(), cache = new Map();
   for (const l of results || []) {
     if (!cache.has(l.id)) cache.set(l.id, parseReglages(l.json));
     const reglages = cache.get(l.id);
     if (!reglages) continue;
     if (!parComp.has(l.comp)) parComp.set(l.comp, []);
-    parComp.get(l.comp).push({ id: l.id, jeton: l.jeton, reglages });
+    parComp.get(l.comp).push({ id: l.id, jeton: l.jeton, reglages, maj: l.maj });
   }
   return parComp;
 }
@@ -102,4 +102,14 @@ export async function lireMatchsActifs(db, maintenant, avantMs) {
     "SELECT comp, id, debut, statut, dom_id, ext_id, dom_abbr, ext_abbr, phase, dom_fr, ext_fr, sel FROM matchs_suivis WHERE (statut = 'in' AND debut > ?1) OR (statut = 'pre' AND debut <= ?2 AND debut > ?3)")
     .bind(maintenant - 8 * 3600_000, maintenant + avantMs, maintenant - 3 * 3600_000).all();
   return results || [];
+}
+
+/** Matchs (comp, id ESPN) dont la fin a déjà été DÉCIDÉE par le relevé ESPN (clé `fin` dans `notifies`, même si elle n'a rien envoyé : silence, niveau) : Set de `comp:id`. */
+export async function lireFinsDecidees(db, paires) {
+  const res = new Set();
+  const uniques = [...new Set(paires.map((p) => p.id))];
+  if (!uniques.length) return res;
+  const { results } = await db.prepare(`SELECT comp, id, notifies FROM matchs_suivis WHERE id IN (${uniques.map(() => '?').join(',')})`).bind(...uniques).all();
+  for (const r of results || []) if (JSON_LISTE(r.notifies).includes('fin')) res.add(`${r.comp}:${r.id}`);
+  return res;
 }

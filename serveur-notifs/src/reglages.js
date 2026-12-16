@@ -16,7 +16,7 @@
 // groupée « nouveaux résultats »), `aucune` (règle gardée mais sans effet). `evenements` n'existe que pour `detail`.
 // Un document de version 1 (réglages antérieurs : competitions / equipes / joueurs / francais_continental / evenements / resultat_seulement)
 // est accepté et MIGRÉ automatiquement (`migrerV1`) : le serveur ne renvoie et ne conserve que la version 2.
-import { SLUG_ESPN, compConnue, CONTINENTALES_CLUBS_FR, CONTINENTALES_SELECTION_FR } from './slugs.js';
+import { SLUG_ESPN, compConnue, compSuivable, CONTINENTALES_CLUBS_FR, CONTINENTALES_SELECTION_FR } from './slugs.js';
 import { hmEnMinutes } from './temps.js';
 
 export const VERSION_REGLAGES = 2;
@@ -95,7 +95,7 @@ function regleValide(g, i, erreurs) {
     r.id = g.id;
     r.comps = g.comps === undefined ? [] : listeComps(g.comps, `${ch}.comps`, erreurs, LIMITES.comps_par_cible);
   } else if (g.type === 'competition') {
-    if (typeof g.comp !== 'string' || !compConnue(g.comp)) { erreurs.push(`${ch}.comp : compétition inconnue`); return null; }
+    if (typeof g.comp !== 'string' || !compSuivable(g.comp)) { erreurs.push(`${ch}.comp : compétition inconnue`); return null; }
     r.comp = g.comp;
     if (g.phase !== undefined && !PHASES.includes(g.phase)) { erreurs.push(`${ch}.phase : toutes ou finale`); return null; }
     r.phase = g.phase || 'toutes';
@@ -108,8 +108,19 @@ function regleValide(g, i, erreurs) {
 
 const cleRegle = (r) => `${r.type}:${r.id || r.comp || ''}`;
 
+// Cibles SANS direct : compétition que l'agenda seul couvre, équipe FotMob (`fm-<n>`). Résultats différés d'environ 30 minutes (agenda publié), donc ni détail ni
+// événement en cours de match : une règle « detail » sur une telle cible est ABAISSÉE à « score_final » (avertissement renvoyé, jamais de refus du document).
+export const equipeFotmob = (id) => /^fm-\d/.test(String(id));
+export const cibleEnDirect = (g) => (g.type === 'competition' ? compConnue(g.comp) : g.type === 'equipe' ? !equipeFotmob(g.id) : true);
+/**
+ * La règle peut avoir besoin de l'agenda pour être servie : compétition de l'agenda seul, équipe FotMob, ou identifiant UEFA numérique (club « UEFA seul » : le
+ * relevé ESPN ne le reconnaît que si une correspondance est publiée). Les autres cibles (ESPN, sélections, clubs français, équipe de France) sont servies en direct.
+ */
+export const regleAgenda = (g) => g.niveau !== 'aucune' && ((g.type === 'competition' && !compConnue(g.comp)) || (g.type === 'equipe' && (equipeFotmob(g.id) || /^\d+$/.test(g.id))));
+export const suitAgenda = (r) => r.regles.some(regleAgenda);
+
 function validerV2(brut) {
-  const erreurs = [];
+  const erreurs = [], avertissements = [];
   for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
   const r = reglagesParDefaut();
   if (brut.regles !== undefined) {
@@ -123,12 +134,16 @@ function validerV2(brut) {
         if (vues.has(cleRegle(v))) { erreurs.push(`regles[${i}] : cible en double`); return; }
         vues.add(cleRegle(v));
         if (nb[v.type] !== undefined && ++nb[v.type] > LIMITES[v.type === 'equipe' ? 'equipes' : v.type === 'joueur' ? 'joueurs' : 'competitions']) { erreurs.push(`regles : trop de règles de type « ${v.type} »`); return; }
+        if (v.niveau === 'detail' && !cibleEnDirect(v)) {
+          avertissements.push(`regles[${i}] : « ${v.id || v.comp} » est suivi par l'agenda publié (résultats différés d'environ 30 minutes, pas de direct) : niveau « detail » abaissé à « score_final »`);
+          v.niveau = 'score_final'; delete v.evenements;
+        }
         r.regles.push(v);
       });
     }
   }
   if (brut.silence !== undefined && brut.silence !== null) r.silence = silenceValide(brut.silence, erreurs);
-  return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r };
+  return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r, avertissements };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -220,6 +235,7 @@ export function competitionsRegle(g) {
   if (g.niveau === 'aucune') return [];
   let l;
   if (g.type === 'competition') l = [g.comp];
+  else if (g.type === 'equipe' && equipeFotmob(g.id)) l = [];   // aucune correspondance ESPN possible : servi par l'agenda
   else if (g.type === 'equipe' || g.type === 'joueur') l = g.comps.length ? g.comps : COMPS_PAR_DEFAUT;
   else if (g.type === 'francais_continental') l = CONTINENTALES_CLUBS_FR;
   else l = CONTINENTALES_SELECTION_FR;

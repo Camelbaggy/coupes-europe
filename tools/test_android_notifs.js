@@ -17,8 +17,8 @@ const fs = require('fs');
   const FAUX = (natif, options) => `
     window.__notifs = []; window.__etat = { actif: false, permission: 'a_demander' }; window.__opts = ${JSON.stringify(options || {})};
     try {
-      localStorage.setItem('favoris-competitions', JSON.stringify(['ucl', 'fl1', 'inconnue']));
-      localStorage.setItem('favoris-equipes', JSON.stringify(['c:52747', 'c:52277', 'n:FRA']));
+      localStorage.setItem('favoris-competitions', JSON.stringify(['ucl', 'fl1', 'fl3', 'inconnue']));
+      localStorage.setItem('favoris-equipes', JSON.stringify(['c:52747', 'c:52277', 'c:fm-1001', 'n:FRA']));
       localStorage.setItem('favoris-joueurs', JSON.stringify([{ n: 'Joueur Un', c: '52747', p: 'espn-1234', ids: ['espn-1234'] }, { n: 'Joueur Sans', c: '52747', p: 'fm-9' }]));
     } catch (e) {}
     const rep = (nom, v) => { window.__notifs.push([nom, v]); return Promise.resolve(v); };
@@ -37,7 +37,7 @@ const fs = require('fs');
     if (init) await ctx.addInitScript(init);
     // Index de fiches de championnat simulé (PSG liée à la fiche UEFA 52747)
     await ctx.route(/championnats\/clubs\/index\.json/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
-      body: JSON.stringify({ clubs: [{ id: 'espn-160', nom: 'Paris Saint-Germain', ligue: 'fl1', uefa_id: '52747', competitions: ['fl1'] }] }) }));
+      body: JSON.stringify({ clubs: [{ id: 'espn-160', nom: 'Paris Saint-Germain', ligue: 'fl1', uefa_id: '52747', competitions: ['fl1'] }, { id: 'fm-1001', nom: 'Dijon', ligue: 'fl3', competitions: ['fl3'] }] }) }));
     await ctx.route(/internationales\/fiches\/selections\/index\.json/, r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
       body: JSON.stringify({ selections: [{ code: 'FRA', nom: 'France', competitions: ['cdm-2026', 'euro-2024', 'ldn-2027'] }] }) }));
     const page = await ctx.newPage();
@@ -89,6 +89,11 @@ const fs = require('fs');
     ok(psg && psg.niveau === 'detail' && psg.comps.includes('fl1') && Array.isArray(psg.evenements), 'équipe favorite : Détaillé + id ESPN + comps : ' + JSON.stringify(psg));
     const fra = reg('equipe', r => r.id === 'FRA');
     ok(fra && JSON.stringify(fra.comps) === JSON.stringify(['cdm', 'euro', 'ldn']), 'nation : comps de sélections seulement');
+    // Cibles SANS direct (FotMob, UEFA seul) : suivies en Score final (résultat différé), jamais en Détaillé, comps vides ou ESPN seulement
+    const dij = reg('equipe', r => r.id === 'fm-1001'), uefaSeul = reg('equipe', r => r.id === '52277');
+    ok(dij && dij.niveau === 'score_final' && dij.evenements === undefined && dij.comps.length === 0, 'club FotMob (Dijon) : règle Score final sans direct : ' + JSON.stringify(dij));
+    ok(uefaSeul && uefaSeul.niveau === 'score_final', 'club UEFA seul : règle Score final (id UEFA numérique) : ' + JSON.stringify(uefaSeul));
+    ok(v.avertissements.length === 0, 'aucun avertissement du serveur : la page abaisse elle-même le niveau');
     ok(!doc.regles.some(r => r.type === 'joueur'), 'aucune règle joueur tant que le groupe des joueurs favoris n\'est pas ajouté');
     ok(!doc.regles.some(r => r.type === 'equipe' && r.id === 'espn-160' && false), 'pas de règle fantôme');
     // Dépliage d'une règle, changement de niveau, événements, phase
@@ -116,9 +121,29 @@ const fs = require('fs');
     await page.waitForTimeout(1800);
     doc = await dernierJson(page);
     ok(!doc.regles.some(r => r.type === 'equipe' && r.id === 'espn-160'), 'équipe décochée retirée du groupe');
-    ok((await page.$$eval('#notif-body [data-cle]', els => els.filter(e => e.disabled).length)) >= 1, 'cibles non suivables grisées (club sans ESPN) avec raison');
-    ok(/pas de correspondance ESPN/.test(await page.textContent('#notif-body')), 'raison affichée pour un club sans correspondance');
-    // Ajout d'une règle : recherche de compétition
+    ok((await page.$$eval('#notif-body [data-cle="c:52277"], #notif-body [data-cle="c:fm-1001"]', els => els.filter(e => !e.disabled).length)) === 2, 'club UEFA seul et club FotMob ne sont plus grisés');
+    // groupe des compétitions favorites : Ligue 3 (FotMob) suivable, compétition inconnue grisée avec sa raison
+    await page.click('[data-act="ajout-ouvrir"]');
+    await page.click('[data-act="ajout"][aria-label="Ajouter : Mes compétitions favorites"]');
+    await page.waitForTimeout(300);
+    ok((await page.$$eval('.ntf-regle[data-r="g:competitions"] [data-cle="k:fl3"]', els => els.filter(e => !e.disabled).length)) === 1, 'Ligue 3 suivable dans le groupe des compétitions favorites');
+    ok((await page.$$eval('.ntf-regle[data-r="g:competitions"] [data-cle="k:inconnue"]', els => els.filter(e => e.disabled).length)) === 1, 'compétition inconnue grisée');
+    ok(/pas de relevé pour cette compétition/.test(await page.textContent('#notif-body')), 'raison affichée pour une compétition inconnue');
+    ok((await page.textContent('#notif-body')).includes('résultats différés (≈ 30 min), pas de direct'), 'mention « résultats différés (≈ 30 min), pas de direct » affichée');
+    await page.screenshot({ path: dossier + '/notifs-3b-differes.png' });
+    // Ajout d'une règle : recherche de compétition (une compétition FotMob est proposée, en Résumé, sans « Détaillé »)
+    await page.click('[data-act="ajout-ouvrir"]');
+    await page.fill('#ntf-rech', 'ligue 3');
+    await page.waitForTimeout(200);
+    ok((await page.textContent('#ntf-res')).includes('Ligue 3'), 'recherche : Ligue 3 (FotMob) proposée');
+    await page.click('#ntf-res [data-act="ajout"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    ok(doc.regles.some(r => r.type === 'competition' && r.comp === 'fl3' && r.niveau === 'resume') && validerReglages(doc).ok === true, 'Ligue 3 ajoutée en Résumé : document valide');
+    const bn = await page.$$eval('.ntf-regle[data-r="k:fl3"] .ntf-seg button', els => els.map(e => e.dataset.n));
+    ok(JSON.stringify(bn) === JSON.stringify(['score_final', 'resume', 'aucune']), 'Ligue 3 : niveaux Score final / Résumé / Aucune seulement : ' + JSON.stringify(bn));
+    ok(/pas suivie en direct/.test(await page.textContent('.ntf-regle[data-r="k:fl3"]')), 'note « pas suivie en direct » sous la règle');
+    await page.screenshot({ path: dossier + '/notifs-3c-fl3.png' });
     await page.click('[data-act="ajout-ouvrir"]');
     await page.fill('#ntf-rech', 'coupe du monde');
     await page.waitForTimeout(200);

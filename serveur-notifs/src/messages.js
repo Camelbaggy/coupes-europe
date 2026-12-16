@@ -35,7 +35,7 @@ export function composerMessage(evt, comp, m, lienPage) {
     case 'compo': titre = 'Compositions disponibles'; corps = `${affiche(m)} · ${nc}`; break;
     default: titre = nc; corps = affiche(m);
   }
-  const data = { type: evt.type === 'but_gen' ? 'but' : evt.type, comp, match_id: `espn-${m.id}`, lien: `${lienPage}?c=${comp}`, domicile: m.dom_nom, exterieur: m.ext_nom, score: score(m) };
+  const data = { type: evt.type === 'but_gen' ? 'but' : evt.type, comp, match_id: m.id_page || `espn-${m.id}`, lien: `${lienPage}?c=${comp}`, domicile: m.dom_nom, exterieur: m.ext_nom, score: score(m) };
   return { titre: titre.slice(0, 120), corps: corps.slice(0, 300), data };
 }
 
