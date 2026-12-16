@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
 import com.getcapacitor.BridgeActivity
+import fr.camelbaggy.football.compte.ComptePlugin
 import fr.camelbaggy.football.notifs.Canaux
 import fr.camelbaggy.football.notifs.Liens
 import fr.camelbaggy.football.notifs.NotifsPlugin
@@ -16,6 +17,7 @@ class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(ReglagesPlugin::class.java)
         registerPlugin(NotifsPlugin::class.java)
+        registerPlugin(ComptePlugin::class.java)
         super.onCreate(savedInstanceState)
         Canaux.creer(this)   // canal `evenements_match` (sans permission ; le serveur y envoie)
 

@@ -13,7 +13,7 @@ object Serveur {
 
     /** Lève IOException (réseau, délai) ; un statut HTTP d'erreur est une Reponse normale. */
     @Throws(IOException::class)
-    fun appeler(methode: String, chemin: String, autorisation: String?, corps: String?): Reponse {
+    fun appeler(methode: String, chemin: String, autorisation: String?, corps: String?, entetes: Map<String, String> = emptyMap()): Reponse {
         val c = URL(ApiNotifs.BASE + chemin).openConnection() as HttpURLConnection
         try {
             c.requestMethod = methode
@@ -21,6 +21,7 @@ object Serveur {
             c.readTimeout = 20_000
             c.setRequestProperty("Accept", "application/json")
             if (autorisation != null) c.setRequestProperty("Authorization", autorisation)
+            for ((k, v) in entetes) c.setRequestProperty(k, v)
             if (corps != null) {
                 c.doOutput = true
                 c.setRequestProperty("Content-Type", "application/json; charset=utf-8")

@@ -23,4 +23,5 @@ DONNEES_URL = "https://camelbaggy.github.io/donnees-football/"
 ESPN_BASE = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
 FCM_PROJECT_ID = "fr-camelbaggy-football"
 APPAREILS_MAX = "2000"
+COMPTES_MAX = "5000"
 # Secret (jamais ici) : FIREBASE_COMPTE_SERVICE = JSON du compte de service Firebase (`wrangler secret put`, fait par le workflow).

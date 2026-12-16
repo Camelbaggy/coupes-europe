@@ -179,8 +179,8 @@ Dossier `serveur-notifs/` : Worker **Cloudflare** (JavaScript, modules ES, aucun
 | `PUT /reglages` | remplace les réglages (validation stricte, 422 + liste d'erreurs, 413 au-delà de 16 Ko) ; recalcule les compétitions à relever |
 | `DELETE /appareil` | supprime l'appareil, ses réglages, abonnements et envois |
 
-Authentification des routes protégées : `Authorization: Appareil <appareil_id>.<secret>` (secret de 32 octets aléatoires, renvoyé UNE fois ; D1 ne garde que son SHA-256, comparaison en temps constant). L'étape 4 ajoutera
-`Bearer <jeton Firebase Auth>` (colonne `compte_uid` déjà prévue) sans changer les routes. Nombre d'appareils borné (`APPAREILS_MAX`, 2 000) pour rester dans les quotas D1. Aucune clé dans le code.
+Authentification des routes protégées : `Authorization: Appareil <appareil_id>.<secret>` (secret de 32 octets aléatoires, renvoyé UNE fois ; D1 ne garde que son SHA-256, comparaison en temps constant). L'étape 4 ajoute
+`Bearer <jeton Firebase Auth>` (colonne `compte_uid`) sans changer ces routes : voir § Étape 4. Nombre d'appareils borné (`APPAREILS_MAX`, 2 000) pour rester dans les quotas D1. Aucune clé dans le code.
 
 **Modèle de réglages, version 1** (`src/reglages.js`, un champ inconnu ou mal typé refuse tout le document) :
 
@@ -275,10 +275,39 @@ Réglages `version: 2` : liste de règles (cible + niveau Détaillé / Score fin
 Résumé : table D1 `resume_attente` (migration `0002`), envoi quand plus aucun match « Résumé » de l'appareil n'est en cours ni proche (20 min, 3 h au plus, heures calmes respectées), canal Android `resumes_resultats` (importance basse). Cadence de relevé : 1 / 2 / 5 min selon le niveau le plus fin des abonnés. Agenda `version: 2` (`st`, `fr`, `sel`) lu seulement si une règle en a besoin, jamais pour rapprocher par nom.
 Écran : suggestions en un toucher, règles avec sélecteur de niveau, ajout (favoris, recherche de compétition, cibles spéciales). Vérifié : `npm test` (75), `wrangler deploy --dry-run`, migrations D1 locales, `./gradlew assembleDebug testDebugUnitTest`, `tools/test_android_notifs.js`. Non vérifié : réception réelle sur appareil.
 
-### Étape 4 : connexion et synchronisation (à faire)
+### Étape 4 : connexion Google et synchronisation (livrée le 16/12/2026, branche `connexion-google`)
 
-**Firebase Auth** avec connexion Google ; les réglages (favoris, filtres, abonnements) sont synchronisés entre appareils côté serveur (D1) en plus des SharedPreferences locales ;
-le jeton FCM est rattaché au compte. La page reste utilisable sans connexion.
+Objectif : individualiser favoris et réglages par personne et les retrouver sur un autre téléphone. La page reste utilisable sans connexion ; sur le site web (hors appli) rien ne change.
+
+**Android** (`compte/ComptePlugin.kt`, logique pure `compte/LogiqueCompte.kt`, test `LogiqueCompteTest`) : Credential Manager (`androidx.credentials` 1.5.0 + `credentials-play-services-auth` + `googleid` 1.1.1, option « Se connecter avec Google » =
+`GetSignInWithGoogleOption`) avec `serverClientId` = client OAuth Web `138395357487-v2r73pucvv96dm7fd9ce63dk2stg3nv4.apps.googleusercontent.com` (public, ce n'est pas un secret), puis `FirebaseAuth.signInWithCredential` : session persistante dont le SDK rafraîchit le jeton d'identité.
+Plugin `Compte` : `etat`, `connecter`, `deconnecter` (délie l'appareil au mieux, `signOut`, efface l'état Credential Manager), `jeton({force})`, `lier`, `lireDonnees`, `ecrireDonnees({json})`, `supprimerDonnees`. La page ne voit JAMAIS le jeton ni l'adresse du serveur : le natif fait les requêtes
+(routes de `routeAutorisee` seulement), retente une fois avec un jeton renouvelé sur 401. Codes d'erreur : annule, aucun_compte, google, firebase, reseau, non_authentifie, non_connecte, non_enregistre, conflit, donnees_invalides, serveur_occupe, serveur. Liaison mémorisée dans `Stockage` (`compte_lie_uid` / `compte_lie_appareil`, SharedPreferences `notifs` exclues des sauvegardes).
+
+**Serveur** (`serveur-notifs/src/jeton_firebase.js`, `compte.js`, migration `0003_comptes.sql`) : vérification des jetons d'identité Firebase par WebCrypto (RS256) avec le JWKS de Google
+(`https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com`, en mémoire de l'isolat selon `Cache-Control: max-age`, relu au plus une fois par minute si un `kid` est inconnu) ; contrôles : `alg` RS256, signature, `iss` = `https://securetoken.google.com/<FCM_PROJECT_ID>`, `aud` = identifiant du projet, `exp`, `iat` (tolérance 60 s), `sub` non vide ;
+clés de Google injoignables = 503 `verification_indisponible` (jamais « jeton invalide »). Table `comptes` (`uid` = `sub`, `email` pour l'afficher, `donnees` JSON, `maj_client`, `maj_le`, `cree_le`) : RIEN d'autre du jeton n'est gardé. Routes :
+| Route | Authentification | Effet |
+|---|---|---|
+| `GET /compte/donnees` | `Authorization: Bearer <jeton>` | `{existe, email, maj, donnees}` |
+| `PUT /compte/donnees` | Bearer | remplace les données (validées, 128 Ko au plus) ; 409 `conflit` + état du compte si `maj` < `maj` stocké (dernier écrit gagne, horodatage de l'appareil, ramené à l'heure du serveur + 10 min au plus) ; les réglages v2 inclus sont écrits pour TOUS les appareils liés |
+| `POST /compte/lier` | `Authorization: Appareil …` ET `X-Jeton-Compte: Bearer <jeton>` | `appareils.compte_uid` = uid ; l'appareil prend les réglages du compte s'il y en a ; 10 appareils au plus par compte (les moins récemment actifs sont déliés, jamais de refus) |
+| `POST /compte/delier` | `Appareil` seul (déconnexion hors ligne : pas besoin d'un jeton valide) | `compte_uid` = NULL |
+| `DELETE /compte` | Bearer | supprime la ligne `comptes`, délie les appareils (ils gardent leurs réglages) |
+Données (`version: 1`) : `maj`, `favoris {competitions[], equipes[], joueurs[]}` (ordre conservé, doublons retirés ; joueurs = copies légères d'index, champs simples), `notifs` (préférences de la page : règles, exclus, silence ; 48 Ko au plus), `reglages` (document v2 de notification, validé par `reglages.js`, facultatif : absent = les appareils gardent les leurs), `affichage` (états des sections ouvertes, booléens). `COMPTES_MAX` (5 000) borne la table.
+
+**Page** (bloc `COMPTE GOOGLE` d'`index.html`, actif seulement dans l'appli, essai `tools/test_android_compte.js`) : bouton compte (personne / initiale de l'avatar) à côté de la cloche -> feuille « Compte » (mêmes composants que les autres feuilles) : non connecté = phrase d'explication + « Se connecter avec Google » ; connecté = adresse, état (« Synchronisé à hh:mm », « Modifications en attente d'envoi… », « Hors connexion… »),
+« Synchroniser maintenant », « Se déconnecter », « Supprimer mes données en ligne » (confirmation ; elle déconnecte aussi, sinon la modification suivante recréerait le compte). Synchronisation :
+- **Première connexion sur l'appareil** : compte vide -> les données locales partent ; appareil vide -> il prend celles du compte ; les deux ont des données -> question « Fusionner » (union : ordre du compte d'abord, puis éléments locaux absents ; règles de notification et silence du compte prioritaires) / « Garder celles du compte » (l'appareil reprend exactement le compte). Rien n'est écrit tant que la réponse manque (un redémarrage repose la question).
+- **Ensuite** : chaque modification des clés suivies (`favoris-*`, `notifs-prefs`, sections ouvertes) est envoyée ~2 s plus tard (`dirty` + `modif` dans `compte-sync`, jamais envoyé) ; l'ouverture de l'appli et le retour au premier plan relisent le compte (dernier écrit gagne par `maj`). Hors connexion : l'état local est la file d'attente, rejouée à l'événement `online` ou par reprise espacée (30 s, doublée jusqu'à 5 min).
+- **Notifications** : le document de réglages v2 est fourni par le bloc NOTIFICATIONS (`ntfDocReglages`, seulement si elles sont actives) ; un PUT sur le compte met à jour tous les appareils liés ; l'appareil est lié à la connexion, ou plus tard à l'activation des notifications (`compteApresNotifs`).
+Limites : les favoris joueurs dont un champ dépasse les bornes (photo > 1 000 caractères) sont envoyés sans ce champ ; un appareil non lié (notifications jamais activées) reçoit ses réglages de notification à l'activation, calculés depuis les préférences reprises du compte.
+
+**Actions requises côté consoles** (non faisables depuis le dépôt) :
+1. Firebase, Authentication, Sign-in method : activer le fournisseur **Google** (e-mail d'assistance du projet requis).
+2. Google Cloud (projet `fr-camelbaggy-football`), API et services, Écran de consentement OAuth : renseigner le nom de l'appli, l'e-mail d'assistance et les contacts ; publier l'appli (statut « En production ») ou, en test, ajouter les adresses des testeurs ; champs d'application de base seulement (`email`, `profile`, `openid`), aucun domaine à autoriser (la connexion passe par l'appli native, pas par un navigateur).
+3. Vérifier que le `google-services.json` du dépôt contient bien le client OAuth Android (type 1, SHA-1 de la clé de SIGNATURE de la release) ET le client Web (type 3) : après l'activation du fournisseur Google, retélécharger le fichier si le client Web manque, puis relancer `android.yml`. La clé de débogage a un autre SHA-1 : l'ajouter aussi pour essayer un APK de débogage.
+4. Déployer le serveur (`serveur_notifs.yml` applique la migration `0003`) AVANT de publier l'APK : sans lui, `/compte/*` répond 404 et la page affiche une erreur de serveur.
 
 ## Installer l'APK
 
