@@ -58,23 +58,52 @@ data class Ligne(
     val etat: EtatAffiche,
     val scoreDom: Int?,
     val scoreExt: Int?,
-    /** Libellé court : « 67' », « MT », « Terminé », « 21:00 », « ven. 21:00 »… */
+    /** Libellé court : « 67' », « MT », « Terminé », « 21:00 »… (le jour est donné par l'en-tête de jour) */
     val statut: String,
     val url: String,
 )
 
-data class VueCompetition(val jour: LocalDate?, val titreJour: String, val tour: String?, val lignes: List<Ligne>)
+/** Éléments d'un widget en liste : en-tête de jour, en-tête de compétition (avec son logo), ligne de match. */
+sealed interface ItemWidget {
+    /** Identifiant stable de l'élément dans la liste (Glance en exige un). */
+    val cle: String
+
+    data class Jour(val date: LocalDate, val titre: String, val url: String) : ItemWidget {
+        override val cle get() = "j$date"
+    }
+
+    data class Comp(val jour: LocalDate, val cleComp: String, val url: String) : ItemWidget {
+        override val cle get() = "c$jour|$cleComp"
+    }
+
+    data class Match(val ligne: Ligne) : ItemWidget {
+        override val cle get() = "m${ligne.match.id}"
+    }
+}
 
 object Selection {
     const val BASE = "https://camelbaggy.github.io/coupes-europe/"
     /** Un match « en cours » d'ESPN plus ancien que cela n'est plus affirmé (téléphone hors ligne, tâche suspendue). */
     val PEREMPTION_DIRECT: Duration = Duration.ofMinutes(20)
+    /** Nombre de jours montrés : aujourd'hui et les 6 suivants. */
+    const val JOURS_SEMAINE = 7
+    /** Garde-fou : une semaine de compétitions très chargées ne dépasse jamais cette taille de liste (limite de RemoteViews). */
+    const val MAX_ITEMS = 160
     private val JOURS = arrayOf("lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim.")
+    private val JOURS_LONGS = arrayOf("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
     private val MOIS = arrayOf("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")
 
     fun heure(i: Instant, zone: ZoneId): String = i.atZone(zone).let { "%02d:%02d".format(it.hour, it.minute) }
 
     fun jourCourt(d: LocalDate): String = "${JOURS[d.dayOfWeek.value - 1]} ${d.dayOfMonth} ${MOIS[d.monthValue - 1]}"
+
+    /** « Aujourd'hui », « Demain », puis « jeudi 17/12 ». */
+    fun titreJour(d: LocalDate, aujourdhui: LocalDate): String = when (d) {
+        aujourdhui -> "Aujourd'hui"
+        aujourdhui.plusDays(1) -> "Demain"
+        aujourdhui.minusDays(1) -> "Hier"
+        else -> "${JOURS_LONGS[d.dayOfWeek.value - 1]} %02d/%02d".format(d.dayOfMonth, d.monthValue)
+    }
 
     fun urlJour(d: LocalDate): String = "$BASE?j=$d"
     fun urlCompetition(k: String): String = "$BASE?c=$k"
@@ -103,8 +132,6 @@ object Selection {
      */
     fun ligne(m: MatchAgenda, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId, url: String): Ligne {
         val ev = directDe(m, directs)
-        val jourMatch = m.debut.atZone(zone).toLocalDate()
-        val aujourdhui = maintenant.atZone(zone).toLocalDate()
         if (m.statut == Statut.ANNULE) return Ligne(m, EtatAffiche.REPORTE, null, null, "Annulé", url)
         if (m.statut == Statut.REPORTE) return Ligne(m, EtatAffiche.REPORTE, null, null, "Reporté", url)
         if (m.statut == Statut.TERMINE) {
@@ -118,8 +145,7 @@ object Selection {
             // Résultat ESPN, provisoire tant que la collecte n'est pas passée (2 h après le coup d'envoi)
             return Ligne(m, EtatAffiche.TERMINE, ev.scoreDom, ev.scoreExt, "Terminé", url)
         }
-        val h = heure(m.debut, zone)
-        val texte = if (jourMatch == aujourdhui) h else "${JOURS[jourMatch.dayOfWeek.value - 1]} $h"
+        val texte = heure(m.debut, zone)
         // Coup d'envoi passé de plus de 3 h sans donnée : on ne devine rien
         val enRetard = Duration.between(m.debut, maintenant) > Duration.ofHours(3)
         return Ligne(m, EtatAffiche.A_VENIR, null, null, if (enRetard) "À confirmer" else texte, url)
@@ -128,57 +154,69 @@ object Selection {
     fun pertinent(m: MatchAgenda, f: Favoris): Boolean =
         m.cle in f.competitions || m.dom.ids.any { it in f.equipes || it in f.clubsJoueurs } || m.ext.ids.any { it in f.equipes || it in f.clubsJoueurs }
 
+    /** Équipe française mise en avant : l'agenda l'affirme (`fr`), jamais déduit du nom ou du drapeau. */
+    fun francais(m: MatchAgenda): Boolean = m.dom.francais || m.ext.francais
+
     /**
-     * « Mes matchs » : matchs des favoris (compétition, équipe, club d'un joueur). Ordre : en cours, du jour (heure), prochains (date), derniers
-     * résultats (du plus récent) ; les places restantes après ceux du jour sont partagées entre prochains et résultats.
+     * Liste d'un widget : matchs de `matchs` (annulés exclus) classés PAR JOUR (aujourd'hui puis les 6 suivants, heure de Paris), puis, si
+     * `parCompetition`, regroupés par compétition sous un en-tête (groupes avec une équipe française d'abord, puis par heure du premier match) ;
+     * dans un groupe, par heure. Un match en direct commencé la veille reste dans « Aujourd'hui ». `urlMatch` = page ouverte au toucher d'une ligne.
      */
+    fun semaine(
+        matchs: List<MatchAgenda>, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId,
+        parCompetition: Boolean, urlMatch: (MatchAgenda) -> String,
+    ): List<ItemWidget> {
+        val aujourdhui = maintenant.atZone(zone).toLocalDate()
+        val derniere = aujourdhui.plusDays((JOURS_SEMAINE - 1).toLong())
+        val lignes = matchs.filter { it.statut != Statut.ANNULE }
+            .map { ligne(it, directs, directsFrais, maintenant, zone, urlMatch(it)) }
+        fun jour(l: Ligne): LocalDate {
+            val j = l.match.debut.atZone(zone).toLocalDate()
+            return if (l.etat == EtatAffiche.DIRECT && j.isBefore(aujourdhui)) aujourdhui else j
+        }
+        val res = ArrayList<ItemWidget>()
+        for ((j, duJour) in lignes.groupBy(::jour).toSortedMap()) {
+            if (j.isBefore(aujourdhui) || j.isAfter(derniere)) continue
+            res.add(ItemWidget.Jour(j, titreJour(j, aujourdhui), urlJour(j)))
+            if (parCompetition) {
+                val groupes = duJour.groupBy { it.match.cle }.values
+                    .sortedWith(compareBy({ g -> if (g.any { francais(it.match) }) 0 else 1 }, { g -> g.minOf { it.match.debut } }))
+                for (g in groupes) {
+                    res.add(ItemWidget.Comp(j, g[0].match.cle, urlCompetition(g[0].match.cle)))
+                    g.sortedBy { it.match.debut }.forEach { res.add(ItemWidget.Match(it)) }
+                }
+            } else {
+                duJour.sortedBy { it.match.debut }.forEach { res.add(ItemWidget.Match(it)) }
+            }
+        }
+        return if (res.size > MAX_ITEMS) res.take(MAX_ITEMS) else res
+    }
+
+    /** « Mes matchs » : la semaine des matchs des favoris (compétition, équipe, club d'un joueur), groupés par compétition. */
     fun mesMatchs(
-        ag: Agenda, f: Favoris, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId, max: Int,
-    ): List<Ligne> {
-        if (f.vide || max <= 0) return emptyList()
-        val aujourdhui = maintenant.atZone(zone).toLocalDate()
-        val lignes = ag.matchs.filter { it.statut != Statut.ANNULE && pertinent(it, f) }.map {
-            ligne(it, directs, directsFrais, maintenant, zone, urlJour(it.debut.atZone(zone).toLocalDate()))
-        }
-        fun jour(l: Ligne) = l.match.debut.atZone(zone).toLocalDate()
-        val direct = lignes.filter { it.etat == EtatAffiche.DIRECT }.sortedBy { it.match.debut }
-        val duJour = lignes.filter { it.etat != EtatAffiche.DIRECT && jour(it) == aujourdhui }.sortedBy { it.match.debut }
-        val futurs = lignes.filter { it.etat != EtatAffiche.DIRECT && jour(it).isAfter(aujourdhui) }.sortedBy { it.match.debut }
-        val passes = lignes.filter { it.etat != EtatAffiche.DIRECT && jour(it).isBefore(aujourdhui) }.sortedByDescending { it.match.debut }
-        val tete = (direct + duJour).take(max)
-        val reste = max - tete.size
-        if (reste <= 0) return tete
-        var nF = minOf(futurs.size, (reste + 1) / 2)
-        val nP = minOf(passes.size, reste - nF)
-        nF = minOf(futurs.size, reste - nP)
-        return tete + futurs.take(nF) + passes.take(nP)
+        ag: Agenda, f: Favoris, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId,
+    ): List<ItemWidget> {
+        if (f.vide) return emptyList()
+        return semaine(ag.matchs.filter { pertinent(it, f) }, directs, directsFrais, maintenant, zone, true) { urlJour(it.debut.atZone(zone).toLocalDate()) }
     }
 
-    /** Jour montré par le widget d'une compétition : aujourd'hui s'il y a des matchs, sinon le prochain jour programmé, sinon le dernier joué. */
-    fun jourReference(matchs: List<MatchAgenda>, maintenant: Instant, zone: ZoneId): LocalDate? {
-        val aujourdhui = maintenant.atZone(zone).toLocalDate()
-        val jours = matchs.map { it.debut.atZone(zone).toLocalDate() }.toSortedSet()
-        if (aujourdhui in jours) return aujourdhui
-        return jours.firstOrNull { it.isAfter(aujourdhui) } ?: jours.lastOrNull { it.isBefore(aujourdhui) }
-    }
-
+    /**
+     * Widget d'une compétition : sa semaine, par jour (l'en-tête du widget la nomme). Sans match cette semaine : le dernier jour joué, à défaut rien
+     * (intersaison : le widget le dit).
+     */
     fun competition(
-        ag: Agenda, cle: String, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId, max: Int,
-    ): VueCompetition {
-        val matchs = ag.matchs.filter { it.cle == cle && it.statut != Statut.ANNULE }
-        val jour = jourReference(matchs, maintenant, zone) ?: return VueCompetition(null, "", null, emptyList())
-        val duJour = matchs.filter { it.debut.atZone(zone).toLocalDate() == jour }.sortedBy { it.debut }
-        val aujourdhui = maintenant.atZone(zone).toLocalDate()
-        val titre = when (jour) {
-            aujourdhui -> "Aujourd'hui"
-            aujourdhui.plusDays(1) -> "Demain"
-            aujourdhui.minusDays(1) -> "Hier"
-            else -> jourCourt(jour)
-        }
-        val tours = duJour.mapNotNull { it.tour }.toSet()
-        val tour = if (tours.size == 1 && duJour.all { it.tour != null }) tours.first() else null
+        ag: Agenda, cle: String, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId,
+    ): List<ItemWidget> {
+        val matchs = ag.matchs.filter { it.cle == cle }
         val url = urlCompetition(cle)
-        return VueCompetition(jour, titre, tour, duJour.map { ligne(it, directs, directsFrais, maintenant, zone, url) }.take(max))
+        val liste = semaine(matchs, directs, directsFrais, maintenant, zone, false) { url }
+        if (liste.isNotEmpty()) return liste
+        val aujourdhui = maintenant.atZone(zone).toLocalDate()
+        val dernier = matchs.filter { it.statut != Statut.ANNULE }.map { it.debut.atZone(zone).toLocalDate() }.filter { it.isBefore(aujourdhui) }.maxOrNull()
+            ?: return emptyList()
+        val duJour = matchs.filter { it.statut != Statut.ANNULE && it.debut.atZone(zone).toLocalDate() == dernier }.sortedBy { it.debut }
+        return listOf<ItemWidget>(ItemWidget.Jour(dernier, titreJour(dernier, aujourdhui), urlJour(dernier))) +
+            duJour.map { ItemWidget.Match(ligne(it, directs, directsFrais, maintenant, zone, url)) }
     }
 
     /**

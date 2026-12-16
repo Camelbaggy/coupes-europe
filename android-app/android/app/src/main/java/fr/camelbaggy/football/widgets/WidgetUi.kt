@@ -8,13 +8,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
+import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
-import androidx.glance.Image
+
 import androidx.glance.ImageProvider
-import androidx.glance.LocalSize
+import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.ActionCallback
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.lazy.items
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -33,21 +39,25 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import fr.camelbaggy.football.MainActivity
+import fr.camelbaggy.football.R
 import java.time.Instant
 
-/** Couleurs de la page (jetons de :root d'index.html). */
+/** Couleurs de la page (jetons de :root d'index.html) et accent de l'appli. */
 object Theme {
     val fond = ColorProvider(Color(0xFF0B0F17))
-    val carte = ColorProvider(Color(0xFF151C28))
     val texte = ColorProvider(Color(0xFFF1F5F9))
     val discret = ColorProvider(Color(0xFF94A3B8))
-    val accent = ColorProvider(Color(0xFF38BDF8))
-    val direct = ColorProvider(Color(0xFF34D399))
+    /** Doré de l'appli : équipes françaises, titre. */
+    val accent = ColorProvider(Color(0xFFF5B82E))
+    /** Score et minute d'un match EN DIRECT. */
+    val direct = ColorProvider(Color(0xFFEF4444))
+    /** Voile discret derrière une ligne qui compte une équipe française. */
+    val voileFrancais = ColorProvider(Color(0x1FF5B82E))
+    val entete = ColorProvider(Color(0xFF151C28))
 }
 
-const val MAX_LIGNES = 8
-private const val HAUTEUR_TITRE = 28
-private const val HAUTEUR_LIGNE = 40
+private const val HAUTEUR_TITRE = 30
+private const val HAUTEUR_LIGNE = 44
 
 /** Intent qui ouvre l'appli sur une page (adresse de la page, vérifiée par MainActivity). `data` distingue les PendingIntent. */
 fun intentOuvrir(c: Context, url: String): Intent =
@@ -57,92 +67,179 @@ fun intentOuvrir(c: Context, url: String): Intent =
 fun heureMaj(ms: Long): String =
     if (ms <= 0) "" else Selection.heure(Instant.ofEpochMilli(ms), MajWidgetsWorker.PARIS)
 
-/** Images à précharger pour des lignes : url -> bitmap (cache disque, sinon téléchargement court). */
-fun chargerImages(c: Context, lignes: List<Ligne>): Map<String, Bitmap> {
-    val res = HashMap<String, Bitmap>()
-    for (l in lignes) for (e in listOf(l.match.dom, l.match.ext)) {
-        val u = Images.urlEquipe(e) ?: continue
-        if (u in res) continue
-        Images.charger(c, u)?.let { res[u] = it }
+/** Images d'une liste : logos / drapeaux des équipes et logos des en-têtes de compétition, plus celle du titre ; cache disque, sinon téléchargement parallèle court. */
+fun chargerImages(c: Context, items: List<ItemWidget>, competitions: Map<String, CompAgenda>, titre: ImageRef?): Map<String, Bitmap> {
+    val refs = LinkedHashSet<ImageRef>()
+    titre?.let { refs.add(it) }
+    for (it in items) when (it) {
+        is ItemWidget.Match -> listOf(it.ligne.match.dom, it.ligne.match.ext).forEach { e -> Images.refEquipe(e)?.let(refs::add) }
+        is ItemWidget.Comp -> Images.refCompetition(competitions[it.cleComp])?.let(refs::add)
+        is ItemWidget.Jour -> Unit
     }
-    return res
+    return Images.chargerTout(c, refs)
+}
+
+/** Bouton « actualiser » : relève tout de suite l'agenda et le direct, puis redessine. */
+class ActualiserCallback : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        MajWidgetsWorker.maintenant(context)
+    }
 }
 
 @Composable
 fun ContenuWidget(
     contexte: Context,
     titre: String,
-    sousTitre: String?,
+    logoTitre: ImageRef?,
     urlTitre: String,
     maj: String,
     messageVide: String,
-    afficherCompetition: Boolean,
+    items: List<ItemWidget>,
     competitions: Map<String, CompAgenda>,
     images: Map<String, Bitmap>,
-    lignesPour: (Int) -> List<Ligne>,
 ) {
-    val hauteur = LocalSize.current.height.value
-    val n = ((hauteur - HAUTEUR_TITRE - 6) / HAUTEUR_LIGNE).toInt().coerceIn(1, MAX_LIGNES)
-    val lignes = lignesPour(n)
     Column(
         modifier = GlanceModifier.fillMaxSize().background(Theme.fond).cornerRadius(16.dp).padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth().height(HAUTEUR_TITRE.dp).clickable(actionStartActivity(intentOuvrir(contexte, urlTitre))),
-            verticalAlignment = Alignment.Vertical.CenterVertically,
-        ) {
-            Text(titre, style = TextStyle(color = Theme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
-            if (sousTitre != null) {
-                Text("  $sousTitre", style = TextStyle(color = Theme.discret, fontSize = 11.sp), maxLines = 1, modifier = GlanceModifier.defaultWeight())
-            } else {
-                Spacer(GlanceModifier.defaultWeight())
+        Row(modifier = GlanceModifier.fillMaxWidth().height(HAUTEUR_TITRE.dp), verticalAlignment = Alignment.Vertical.CenterVertically) {
+            Row(
+                modifier = GlanceModifier.defaultWeight().height(HAUTEUR_TITRE.dp).clickable(actionStartActivity(intentOuvrir(contexte, urlTitre))),
+                verticalAlignment = Alignment.Vertical.CenterVertically,
+            ) {
+                Football(16, Theme.accent)
+                logoTitre?.let { Vignette(images, it, 18) }
+                Text(
+                    titre, style = TextStyle(color = Theme.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1,
+                    modifier = GlanceModifier.padding(start = 6.dp),
+                )
             }
             if (maj.isNotEmpty()) Text(maj, style = TextStyle(color = Theme.discret, fontSize = 10.sp), maxLines = 1)
-        }
-        if (lignes.isEmpty()) {
             Box(
-                modifier = GlanceModifier.fillMaxSize().clickable(actionStartActivity(intentOuvrir(contexte, urlTitre))),
+                modifier = GlanceModifier.size(30.dp).clickable(actionRunCallback<ActualiserCallback>()),
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.glance.Image(
+                    ImageProvider(R.drawable.ic_actualiser), contentDescription = "Actualiser",
+                    colorFilter = ColorFilter.tint(Theme.discret), modifier = GlanceModifier.size(16.dp),
+                )
+            }
+        }
+        if (items.isEmpty()) {
+            Box(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight().clickable(actionStartActivity(intentOuvrir(contexte, urlTitre))),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(messageVide, style = TextStyle(color = Theme.discret, fontSize = 12.sp, textAlign = TextAlign.Center))
             }
         } else {
-            for (l in lignes) {
-                LigneMatch(contexte, l, afficherCompetition, competitions, images)
+            LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                items(items, itemId = { it.cle.hashCode().toLong() }) { item ->
+                    when (item) {
+                        is ItemWidget.Jour -> EnteteJour(contexte, item)
+                        is ItemWidget.Comp -> EnteteCompetition(contexte, item, competitions[item.cleComp], images)
+                        is ItemWidget.Match -> LigneMatch(contexte, item.ligne, images)
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun LigneMatch(contexte: Context, l: Ligne, afficherCompetition: Boolean, competitions: Map<String, CompAgenda>, images: Map<String, Bitmap>) {
-    val m = l.match
-    val score = if (l.scoreDom != null && l.scoreExt != null) "${l.scoreDom} - ${l.scoreExt}" else "–"
-    val comp = if (afficherCompetition) competitions[m.cle]?.court?.let { "$it · " } ?: "" else ""
-    val couleurStatut = if (l.etat == EtatAffiche.DIRECT) Theme.direct else Theme.discret
+private fun Football(taille: Int, couleur: ColorProvider) {
+    androidx.glance.Image(
+        ImageProvider(R.drawable.ic_football), contentDescription = "Football",
+        colorFilter = ColorFilter.tint(couleur), modifier = GlanceModifier.size(taille.dp),
+    )
+}
+
+@Composable
+private fun Vignette(images: Map<String, Bitmap>, ref: ImageRef?, taille: Int) {
+    val b = ref?.let { images[it.cle] }
+    if (b != null) androidx.glance.Image(ImageProvider(b), contentDescription = null, modifier = GlanceModifier.size(taille.dp))
+    else Spacer(GlanceModifier.size(taille.dp))
+}
+
+@Composable
+private fun EnteteJour(contexte: Context, j: ItemWidget.Jour) {
     Row(
-        modifier = GlanceModifier.fillMaxWidth().height(HAUTEUR_LIGNE.dp).padding(vertical = 2.dp)
-            .clickable(actionStartActivity(intentOuvrir(contexte, l.url))),
+        modifier = GlanceModifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp, start = 2.dp).clickable(actionStartActivity(intentOuvrir(contexte, j.url))),
         verticalAlignment = Alignment.Vertical.CenterVertically,
     ) {
-        Logo(images, m.dom)
-        Text(m.dom.nom, style = TextStyle(color = Theme.texte, fontSize = 12.sp), maxLines = 1, modifier = GlanceModifier.defaultWeight().padding(start = 4.dp))
-        Column(modifier = GlanceModifier.width(92.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
-            Text(score, style = TextStyle(color = Theme.texte, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center), maxLines = 1)
-            Text(
-                comp + l.statut,
-                style = TextStyle(color = couleurStatut, fontSize = 9.sp, textAlign = TextAlign.Center, fontWeight = if (l.etat == EtatAffiche.DIRECT) FontWeight.Bold else FontWeight.Normal),
-                maxLines = 1,
-            )
-        }
-        Text(m.ext.nom, style = TextStyle(color = Theme.texte, fontSize = 12.sp, textAlign = TextAlign.End), maxLines = 1, modifier = GlanceModifier.defaultWeight().padding(end = 4.dp))
-        Logo(images, m.ext)
+        Text(j.titre, style = TextStyle(color = Theme.texte, fontSize = 13.sp, fontWeight = FontWeight.Bold), maxLines = 1)
     }
 }
 
 @Composable
-private fun Logo(images: Map<String, Bitmap>, e: Equipe) {
-    val b = Images.urlEquipe(e)?.let { images[it] }
-    if (b != null) Image(ImageProvider(b), contentDescription = null, modifier = GlanceModifier.size(22.dp))
-    else Spacer(GlanceModifier.size(22.dp))
+private fun EnteteCompetition(contexte: Context, c: ItemWidget.Comp, comp: CompAgenda?, images: Map<String, Bitmap>) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().padding(vertical = 3.dp, horizontal = 4.dp).background(Theme.entete).cornerRadius(6.dp)
+            .clickable(actionStartActivity(intentOuvrir(contexte, c.url))),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+    ) {
+        Football(12, Theme.discret)
+        Spacer(GlanceModifier.width(5.dp))
+        Vignette(images, Images.refCompetition(comp), 16)
+        Text(
+            comp?.nom ?: c.cleComp.uppercase(), style = TextStyle(color = Theme.discret, fontSize = 11.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+            modifier = GlanceModifier.defaultWeight().padding(start = 5.dp),
+        )
+    }
+}
+
+@Composable
+private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>) {
+    val m = l.match
+    val direct = l.etat == EtatAffiche.DIRECT
+    val aScore = l.scoreDom != null && l.scoreExt != null
+    val principal = when {
+        aScore -> "${l.scoreDom} - ${l.scoreExt}"
+        l.etat == EtatAffiche.A_VENIR -> l.statut
+        else -> "–"
+    }
+    val secondaire = if (l.etat == EtatAffiche.A_VENIR && !aScore) null else l.statut
+    var fond = GlanceModifier.fillMaxWidth().height(HAUTEUR_LIGNE.dp).padding(vertical = 2.dp, horizontal = 4.dp)
+    if (Selection.francais(m)) fond = fond.background(Theme.voileFrancais).cornerRadius(6.dp)
+    Row(
+        modifier = fond.clickable(actionStartActivity(intentOuvrir(contexte, l.url))),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+    ) {
+        Vignette(images, Images.refEquipe(m.dom), 24)
+        NomEquipe(m.dom, TextAlign.Start, GlanceModifier.defaultWeight().padding(start = 6.dp, end = 2.dp))
+        Column(modifier = GlanceModifier.width(76.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
+            Text(
+                principal,
+                style = TextStyle(
+                    color = if (direct) Theme.direct else if (aScore) Theme.texte else Theme.discret,
+                    fontSize = if (aScore) 15.sp else 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                ),
+                maxLines = 1,
+            )
+            if (secondaire != null) {
+                Text(
+                    secondaire,
+                    style = TextStyle(
+                        color = if (direct) Theme.direct else Theme.discret, fontSize = 9.sp, textAlign = TextAlign.Center,
+                        fontWeight = if (direct) FontWeight.Bold else FontWeight.Normal,
+                    ),
+                    maxLines = 1,
+                )
+            }
+        }
+        NomEquipe(m.ext, TextAlign.End, GlanceModifier.defaultWeight().padding(start = 2.dp, end = 6.dp))
+        Vignette(images, Images.refEquipe(m.ext), 24)
+    }
+}
+
+/** Équipe française : nom en gras et doré (la mise en avant ne passe jamais par un drapeau). */
+@Composable
+private fun NomEquipe(e: Equipe, align: TextAlign, modifier: GlanceModifier) {
+    Text(
+        e.nom,
+        style = TextStyle(
+            color = if (e.francais) Theme.accent else Theme.texte, fontSize = 12.sp, textAlign = align,
+            fontWeight = if (e.francais) FontWeight.Bold else FontWeight.Normal,
+        ),
+        maxLines = 1, modifier = modifier,
+    )
 }

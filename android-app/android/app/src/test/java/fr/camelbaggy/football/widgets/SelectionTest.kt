@@ -42,7 +42,7 @@ class SelectionTest {
     fun favorisSansEquipeNiCompetitionDonnentUneListeVide() {
         val f = Favoris.lire(null, null, null)
         assertTrue(f.vide)
-        assertTrue(Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris, 8).isEmpty())
+        assertTrue(Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris).isEmpty())
     }
 
     @Test
@@ -57,54 +57,138 @@ class SelectionTest {
         assertFalse(Favoris.lire("pas du json", "[", null).let { !it.vide })
     }
 
+    private fun matchsDe(items: List<ItemWidget>) = items.filterIsInstance<ItemWidget.Match>().map { it.ligne }
+
     @Test
     fun equipeFavoriePrendSesMatchsParTousSesIdentifiants() {
         // Favori écrit avec l'id UEFA ; le match de championnat ne porte que l'id ESPN : l'agenda les relie par preuve
         val f = Favoris.lire(null, """["c:52748"]""", null)
-        val l = Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris, 8)
-        assertEquals(listOf("m3", "m1"), l.map { it.match.id })
+        val l = matchsDe(Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris))
+        assertEquals(listOf("m3"), l.map { it.match.id })   // m1 (hier) est hors de la semaine : aujourd'hui + 6 jours
     }
 
     @Test
-    fun ordreDirectPuisJourPuisProchainsPuisResultats() {
-        val f = Favoris.lire("""["fl1"]""", null, null)
-        val l = Selection.mesMatchs(agenda, f, listOf(direct), true, maintenant, paris, 8)
-        assertEquals(listOf("m2", "m3", "m4", "m1"), l.map { it.match.id })
-        assertEquals(EtatAffiche.DIRECT, l[0].etat)
-        assertEquals("67'", l[0].statut)
-        assertEquals(2, l[0].scoreDom)
-        assertEquals("20:45", l[1].statut)           // 19:45 UTC = 20:45 à Paris
+    fun semaineParJourPuisParCompetition() {
+        val f = Favoris.lire("""["fl1","pl"]""", null, null)
+        val items = Selection.mesMatchs(agenda, f, listOf(direct), true, maintenant, paris)
+        // Aujourd'hui : Ligue 1 (m2 direct, m3, groupe du club en direct d'abord par l'heure) puis Premier League (m5)
+        assertEquals(
+            listOf("jAujourd'hui", "cfl1", "m2", "m3", "cpl", "m5"),   // m4 (20/12) est le 8e jour : hors de la semaine
+            items.map {
+                when (it) {
+                    is ItemWidget.Jour -> "j" + (if (it.titre == "Aujourd'hui") it.titre else "%02d/%02d".format(it.date.dayOfMonth, it.date.monthValue))
+                    is ItemWidget.Comp -> "c" + it.cleComp
+                    is ItemWidget.Match -> it.ligne.match.id
+                }
+            },
+        )
+        val avecM4 = Selection.mesMatchs(agenda, f, listOf(direct), true, Instant.parse("2026-12-15T12:00:00Z"), paris)
+        assertEquals(listOf("Aujourd'hui"), items.filterIsInstance<ItemWidget.Jour>().map { it.titre })
+        assertTrue(matchsDe(avecM4).any { it.match.id == "m4" })           // le 20/12 entre dans la semaine du 15/12
+        assertEquals(EtatAffiche.DIRECT, matchsDe(items)[0].etat)
+        assertEquals("20:45", matchsDe(items)[1].statut)           // 19:45 UTC = 20:45 à Paris
     }
 
     @Test
-    fun placesLimiteesPartagentProchainsEtResultats() {
-        val f = Favoris.lire("""["fl1"]""", null, null)
-        val l = Selection.mesMatchs(agenda, f, listOf(direct), true, maintenant, paris, 3)
-        assertEquals(listOf("m2", "m3", "m4"), l.map { it.match.id })
-        val l4 = Selection.mesMatchs(agenda, f, listOf(direct), true, maintenant, paris, 1)
-        assertEquals(listOf("m2"), l4.map { it.match.id })
+    fun titresDeJour() {
+        val j = java.time.LocalDate.of(2026, 12, 15)
+        assertEquals("Aujourd'hui", Selection.titreJour(j, j))
+        assertEquals("Demain", Selection.titreJour(j.plusDays(1), j))
+        assertEquals("jeudi 17/12", Selection.titreJour(j.plusDays(2), j))
+    }
+
+    @Test
+    fun francaisPrioritairesDansLeJour() {
+        val fr = match("a", "pl", "2026-12-13T12:00Z", Statut.A_VENIR, eq("Arsenal", "c:espn-359"), eq("Chelsea", "c:espn-363"))
+        val frMatch = match("b", "fl1", "2026-12-13T18:00Z", Statut.A_VENIR, psg.copy(francais = true), lens)
+        val items = Selection.semaine(listOf(fr, frMatch), emptyList(), true, maintenant, paris, true) { "u" }
+        assertEquals(listOf("fl1", "pl"), items.filterIsInstance<ItemWidget.Comp>().map { it.cleComp })   // compétition avec un club français d'abord
+        assertTrue(Selection.francais(frMatch))
+        assertFalse(Selection.francais(fr))
+    }
+
+    @Test
+    fun directDeLaVeilleResteAujourdhuiEtLesAnciensSontHorsSemaine() {
+        val hier = match("h", "fl1", "2026-12-12T22:00Z", Statut.A_VENIR, psg, lens, espn = "900")
+        val items = Selection.semaine(listOf(hier, matchs[0]), listOf(direct), true, maintenant, paris, false) { "u" }
+        assertEquals(listOf("h"), matchsDe(items).map { it.match.id })
+        assertEquals("Aujourd'hui", (items[0] as ItemWidget.Jour).titre)
     }
 
     @Test
     fun joueurFavoriSuitLeClubDeSaFiche() {
         val f = Favoris.lire(null, null, """[{"n":"Joueur","c":"52747","p":"9"}]""")
-        val l = Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris, 8)
-        assertEquals(listOf("m2", "m4"), l.map { it.match.id })
+        val l = matchsDe(Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris))
+        assertEquals(listOf("m2"), l.map { it.match.id })
     }
 
     @Test
     fun matchAnnuleOuHorsFavorisAbsent() {
         val f = Favoris.lire("""["fl1"]""", null, null)
-        val ids = Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris, 8).map { it.match.id }
+        val ids = matchsDe(Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris)).map { it.match.id }
         assertFalse("m6" in ids)
         assertFalse("m5" in ids)
     }
 
     @Test
+    fun widgetCompetitionMontreLaSemaineSansEnteteDeCompetition() {
+        val v = Selection.competition(agenda, "fl1", emptyList(), true, maintenant, paris)
+        assertTrue(v.none { it is ItemWidget.Comp })
+        assertEquals(listOf("m2", "m3"), matchsDe(v).map { it.match.id })
+        assertEquals("https://camelbaggy.github.io/coupes-europe/?c=fl1", matchsDe(v)[0].url)
+        // Plus rien dans la semaine : dernier jour joué
+        val tard = Instant.parse("2026-12-30T12:00:00Z")
+        val v3 = Selection.competition(agenda, "fl1", emptyList(), true, tard, paris)
+        assertEquals(listOf("m4"), matchsDe(v3).map { it.match.id })
+        assertTrue(Selection.competition(agenda, "zzz", emptyList(), true, maintenant, paris).isEmpty())
+    }
+
+    @Test
+    fun logosDeClubJamaisDeDrapeauEtVariantes() {
+        val club = Equipe("PSG", "PSG", "https://a/160.png", "fr", null, emptySet(), variante = "inverse", francais = true)
+        assertEquals(ImageRef("https://a/160.png", "inverse"), Images.refEquipe(club))
+        assertNull(Images.refEquipe(club.copy(logo = null)))                       // un club sans logo n'a pas de drapeau
+        val nation = Equipe("France", null, "https://a/x.png", "fr", null, setOf("n:FRA"), selection = true)
+        assertEquals(ImageRef("https://flagcdn.com/w80/fr.png"), Images.refEquipe(nation))
+        assertNull(Images.refEquipe(nation.copy(drapeau = "h-urs", logo = null)))  // drapeau d'époque : rien plutôt qu'un faux drapeau
+        assertEquals(ImageRef("https://x/l.png", "detour"), Images.refCompetition(CompAgenda("Coupe", "CI", null, "clubs", "https://x/l.png", "detour")))
+        assertEquals(ImageRef("https://flagcdn.com/w80/gb-eng.png"), Images.refCompetition(CompAgenda("PL2", "PL2", null, "ligue", null, null, "gb-eng")))
+        assertNull(Images.refCompetition(CompAgenda("X", "X", null, "clubs")))
+    }
+
+    @Test
+    fun traitementsDePixels() {
+        // inverse : noir -> blanc, blanc -> noir, opacité gardée
+        assertEquals(0x80FFFFFF.toInt(), Pixels.inverser(0x80000000.toInt()))
+        assertEquals(0xFF000000.toInt(), Pixels.inverser(0xFFFFFFFF.toInt()))
+        // detour : blanc -> transparent, bleu marine -> clair, couleur vive inchangée
+        assertEquals(0, Pixels.detourer(0xFFFFFFFF.toInt()) ushr 24)
+        assertEquals(0xFFE2E8F0.toInt(), Pixels.detourer(0xFF1B2A4A.toInt()))
+        assertEquals(0xFFE30613.toInt(), Pixels.detourer(0xFFE30613.toInt()))
+    }
+
+    @Test
+    fun lectureAgendaV2() {
+        val json = """{"version":2,"competitions":{"ci":{"nom":"Coupe intercontinentale","court":"CI","famille":"clubs","logo":"https://api.fifa.com/x","lv":"detour"},
+          "fl1":{"nom":"Ligue 1","court":"L1","famille":"ligue","logo":"http://pas-https","f":"fr"}},
+          "matchs":[{"id":"1","k":"ci","d":"2026-12-16T16:00Z","s":"A","st":"knockout",
+            "h":{"n":"PSG","l":"https://a/160.png","lv":"inverse","fr":true,"i":["c:espn-160"]},"a":{"n":"Mamelodi","l":"https://a/7084.png","lv":"bizarre"}}]}"""
+        val a = AgendaJson.lire(json)!!
+        val m = a.matchs[0]
+        assertEquals("knockout", m.stage)
+        assertTrue(m.dom.francais)
+        assertEquals("inverse", m.dom.variante)
+        assertNull(m.ext.variante)             // traitement inconnu ignoré
+        assertFalse(m.ext.francais)
+        assertEquals("detour", a.competitions["ci"]?.variante)
+        assertNull(a.competitions["fl1"]?.logo)
+        assertEquals("fr", a.competitions["fl1"]?.drapeau)
+    }
+
+    @Test
     fun directPerimeNEstPasAffirme() {
         val f = Favoris.lire("""["fl1"]""", null, null)
-        val l = Selection.mesMatchs(agenda, f, listOf(direct), false, maintenant, paris, 8)
-        val m2 = l.first { it.match.id == "m2" }
+        val m2 = matchsDe(Selection.mesMatchs(agenda, f, listOf(direct), false, maintenant, paris)).first { it.match.id == "m2" }
         assertEquals(EtatAffiche.A_VENIR, m2.etat)
         assertEquals("12:00", m2.statut)
         assertNull(m2.scoreDom)
@@ -136,7 +220,7 @@ class SelectionTest {
         assertEquals("À confirmer", vieux.statut)
         assertNull(vieux.scoreDom)
         val autreJour = Selection.ligne(match("j", "fl1", "2026-12-18T20:00Z", Statut.A_VENIR, psg, lens), emptyList(), true, maintenant, paris, "u")
-        assertEquals("ven. 21:00", autreJour.statut)
+        assertEquals("21:00", autreJour.statut)   // le jour est dans l'en-tête de jour
     }
 
     @Test
@@ -161,23 +245,6 @@ class SelectionTest {
         val ev = Selection.directDe(m, listOf(direct.copy(espnId = "inconnu")))!!
         assertEquals(1, ev.scoreDom)   // Lens (domicile de l'agenda) = extérieur d'ESPN
         assertEquals(2, ev.scoreExt)
-    }
-
-    @Test
-    fun widgetCompetitionChoisitLeJour() {
-        val v = Selection.competition(agenda, "fl1", emptyList(), true, maintenant, paris, 8)
-        assertEquals("Aujourd'hui", v.titreJour)
-        assertEquals(listOf("m2", "m3"), v.lignes.map { it.match.id })
-        assertEquals("https://camelbaggy.github.io/coupes-europe/?c=fl1", v.lignes[0].url)
-        // Aucun match aujourd'hui : prochain jour programmé
-        val demain = Instant.parse("2026-12-15T12:00:00Z")
-        val v2 = Selection.competition(agenda, "fl1", emptyList(), true, demain, paris, 8)
-        assertEquals(listOf("m4"), v2.lignes.map { it.match.id })
-        // Plus rien à venir : dernier jour joué
-        val tard = Instant.parse("2026-12-30T12:00:00Z")
-        val v3 = Selection.competition(agenda, "fl1", emptyList(), true, tard, paris, 8)
-        assertEquals(listOf("m4"), v3.lignes.map { it.match.id })
-        assertTrue(Selection.competition(agenda, "zzz", emptyList(), true, maintenant, paris, 8).lignes.isEmpty())
     }
 
     @Test
@@ -236,7 +303,7 @@ class SelectionTest {
         assertNull(m.ext.score)
         assertEquals(setOf("c:espn-160", "c:52747"), m.dom.ids)
         assertEquals("fra.1", a.competitions["fl1"]?.slug)
-        assertNull(AgendaJson.lire("""{"version":2,"matchs":[]}"""))
+        assertNull(AgendaJson.lire("""{"version":3,"matchs":[]}"""))
         assertNull(AgendaJson.lire("<html>"))
         assertNull(AgendaJson.lire(null))
     }

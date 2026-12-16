@@ -14,8 +14,8 @@ import netutil  # noqa: E402
 D = "https://camelbaggy.github.io/donnees-football/"
 C = "https://camelbaggy.github.io/coupes-europe/"
 RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "agenda")
-EQ = ("id", "espn_id", "name", "short", "logo", "flag", "score", "country")
-MA = ("match_id", "date", "date_utc", "kickoff", "status", "finished", "penalties", "tab", "matchday_short", "phase", "groupe")
+EQ = ("id", "espn_id", "name", "short", "logo", "flag", "score", "country", "is_french")
+MA = ("match_id", "date", "date_utc", "kickoff", "status", "finished", "penalties", "tab", "matchday_short", "phase", "groupe", "stage")
 
 
 def lire(base, chemin):
@@ -74,7 +74,13 @@ def main():
     print("fl1 13", jour("donnees", D, "championnats/fl1/2026-27/2026-12-13.json", "fl1", {"Marseille"}))
     ecrire("donnees", "championnats/fl1/2026-27/programme.json", {"matchs": []})   # pause hivernale : aucun match de Ligue 1 du 14 au 23/12
     ci = lire(D, "championnats/clubs/index.json")["clubs"]
-    ecrire("donnees", "championnats/clubs/index.json", {"clubs": [{"id": c["id"], "uefa_id": c.get("uefa_id")} for c in ci if c["id"] in ("espn-176", "espn-160") and c.get("uefa_id")]})
+    ecrire("donnees", "championnats/clubs/index.json", {"clubs": [{k: c[k] for k in ("id", "uefa_id", "code_pays", "francais", "logos") if k in c}
+                                                                for c in ci if c["id"] in ("espn-176", "espn-160") and c.get("uefa_id")]})
+    # logos peu visibles sur fond sombre : seulement les clubs de ces fixtures (Marseille, PSG, Palmeiras, Mamelodi Sundowns)
+    ls = lire(D, "championnats/clubs/logos_sombres.json")
+    ids = {"176", "160", "2029", "7084"}
+    ecrire("donnees", "championnats/clubs/logos_sombres.json", {"regle": ls["regle"], "logos": {k: v for k, v in ls["logos"].items() if k.split(":")[1] in ids},
+                                                                 "espn_dark": [i for i in ls["espn_dark"] if i in ids]})
     # coupe de France : Marseille (20/12)
     ecrire("donnees", "coupes/index.json", {"cdf": {"nom": "Coupe de France", "editions": ["2026-27"], "defaut": "2026-27"}})
     ecrire("donnees", "coupes/cdf/2026-27/index.json", [])
@@ -87,10 +93,10 @@ def main():
     ecrire("donnees", "internationales/ci/2026/index.json", [{"date": l["date"], "fichier": l["fichier"]} for l in idx if l["date"] == "2026-12-12"])
     print("ci 12", jour("donnees", D, "internationales/ci/2026/2026-12-12.json", "ci", {"Palmeiras"}))
     print("ci prog", programme("donnees", D, "internationales/ci/2026/programme.json", {"Paris Saint-Germain"}, {"2026-12-16"}))
-    # clubs du monde : seule la correspondance du PSG (fiches de championnat et de coupe, identifiant FIFA de la liste de la Coupe intercontinentale)
-    corr = lire(D, "internationales/fiches/clubs/correspondances.json")["correspondances"]["espn-160"]
+    # clubs du monde : seules les correspondances du PSG et de Mamelodi Sundowns (fiches de championnat et de coupe, identifiant FIFA de la liste de la Coupe intercontinentale)
+    corr = lire(D, "internationales/fiches/clubs/correspondances.json")["correspondances"]
     ecrire("donnees", "internationales/fiches/clubs/correspondances.json",
-           {"correspondances": {"espn-160": {k: corr[k] for k in ("fiches", "fifa_id", "espn_id")}}})
+           {"correspondances": {c: {k: corr[c][k] for k in ("fiches", "fifa_id", "espn_id")} for c in ("espn-160", "espn-7084")}})
     ecrire("donnees", "internationales/fiches/clubs/index.json", {"clubs": []})
 
 
