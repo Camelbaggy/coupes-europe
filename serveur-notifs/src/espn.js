@@ -12,6 +12,11 @@ export function statutDe(type) {
   return 'annule';
 }
 
+// Phase finale d'après le `season.slug` de l'événement ESPN (table EXPLICITE : un slug inconnu ou absent = phase inconnue, jamais devinée). Les barrages
+// (« knockout-round-playoffs ») sont des tours préliminaires pour la page (`qualifying`) : ils n'y figurent pas. Le champ `st` de l'agenda prime sur cette lecture.
+const SLUGS_PHASE_FINALE = new Set(['round-of-16', 'quarterfinals', 'semifinals', 'final']);
+export const phaseDeSlug = (slug) => (typeof slug === 'string' && SLUGS_PHASE_FINALE.has(slug) ? 'knockout' : null);
+
 const entier = (x) => { const n = Number.parseInt(x, 10); return Number.isFinite(n) ? n : null; };
 
 function equipe(c) {
@@ -60,7 +65,7 @@ export function lireTableau(json) {
     const st = (e.status || comp.status || {});
     const m = {
       id: String(e.id), debut, statut, nom_statut: (st.type || {}).name || '', horloge: st.displayClock || '',
-      dom: equipe(dom), ext: equipe(ext), buts: [], rouges: [],
+      dom: equipe(dom), ext: equipe(ext), buts: [], rouges: [], phase: phaseDeSlug((e.season || {}).slug),
     };
     for (const d of comp.details || []) {
       if (d.shootout) continue;

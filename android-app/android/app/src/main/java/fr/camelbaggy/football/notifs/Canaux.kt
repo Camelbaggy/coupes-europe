@@ -5,9 +5,10 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 
-/** Canal de notification (un seul : le rappel 15 min avant arrive aussi sur `evenements_match`, le serveur n'en utilise pas d'autre). Créé au lancement de l'appli (sans effet visible, aucune permission) : le serveur envoie sur `evenements_match`. */
+/** Canaux de notification : `evenements_match` (détaillé : buts, coups d'envoi, résultats…, le rappel 15 min avant y arrive aussi) et `resumes_resultats` (résumé groupé, importance basse). Créés au lancement de l'appli (sans effet visible, aucune permission) : le serveur envoie sur `evenements_match`. */
 object Canaux {
     const val EVENEMENTS = "evenements_match"
+    const val RESUMES = "resumes_resultats"   // « Nouveaux résultats » groupés : priorité basse, distincts du canal détaillé
 
     fun creer(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -16,5 +17,9 @@ object Canaux {
             description = "Coups d'envoi, buts, mi-temps, résultats finaux, cartons rouges et compositions de vos équipes et compétitions suivies"
         }
         m.createNotificationChannel(evenements)
+        val resumes = NotificationChannel(RESUMES, "Résumés de résultats", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Une notification groupée « Nouveaux résultats » pour les compétitions suivies en résumé"
+        }
+        m.createNotificationChannel(resumes)
     }
 }

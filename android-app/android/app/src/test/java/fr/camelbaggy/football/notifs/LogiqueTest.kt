@@ -58,13 +58,13 @@ class LogiqueTest {
 
     @Test
     fun controleDesReglagesAvantEnvoi() {
-        assertNull(ApiNotifs.verifierReglages("""{"version":1,"competitions":["ucl"]}"""))
+        assertNull(ApiNotifs.verifierReglages("""{"version":2,"regles":[{"type":"competition","comp":"ucl","niveau":"resume"}]}"""))
         assertNotNull(ApiNotifs.verifierReglages(null))
         assertNotNull(ApiNotifs.verifierReglages("  "))
         assertNotNull(ApiNotifs.verifierReglages("[1]"))
-        assertNotNull(ApiNotifs.verifierReglages("""{"version":2}"""))
+        assertNotNull(ApiNotifs.verifierReglages("""{"version":1,"competitions":["ucl"]}"""))   // l'appli envoie la version 2 (le serveur migre encore la 1)
         assertNotNull(ApiNotifs.verifierReglages("""{"competitions":[]}"""))
-        val gros = """{"version":1,"x":"${"a".repeat(17 * 1024)}"}"""
+        val gros = """{"version":2,"x":"${"a".repeat(65 * 1024)}"}"""
         assertNotNull(ApiNotifs.verifierReglages(gros))
     }
 

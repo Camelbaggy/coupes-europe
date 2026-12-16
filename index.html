@@ -9064,11 +9064,12 @@
     })();
     // ===== APPLI ANDROID : fin =====
     // ===== NOTIFICATIONS APPLI : début =====
-    // Écran « Notifications » de l'appli Android (docs/application_android.md, étape 3b). SEULEMENT dans l'appli (window.Capacitor natif + plugin `Notifs`) :
+    // Écran « Notifications » de l'appli Android (docs/application_android.md, étapes 3b et réglages v2). SEULEMENT dans l'appli (window.Capacitor natif + plugin `Notifs`) :
     // dans un navigateur ce bloc ne fait rien (ni cloche, ni feuille, ni style, ni écouteur). La page n'appelle JAMAIS le serveur de notifications : le plugin natif
     // `Notifs` (etat, activer, desactiver, lireReglages, enregistrerReglages) fait les requêtes et garde le secret d'appareil. Les réglages envoyés suivent EXACTEMENT
-    // le modèle v1 de serveur-notifs/src/reglages.js ; rien n'est inventé : une équipe / un joueur dont les compétitions ou l'identifiant ESPN ne sont pas connus
-    // n'est pas envoyé et l'écran le dit.
+    // le modèle v2 de serveur-notifs/src/reglages.js : des RÈGLES = une cible + un niveau (Détaillé / Score final / Résumé / Aucune) ; rien n'est inventé : une équipe /
+    // un joueur dont les compétitions ou l'identifiant ESPN ne sont pas connus n'est pas envoyé et l'écran le dit. Priorité (serveur) : pour un match, le niveau le plus
+    // détaillé des règles qui le touchent l'emporte, et un match notifié plus en détail n'entre pas dans le résumé.
     (() => {
       let N = null;
       try {
@@ -9080,35 +9081,73 @@
       const CLE_PREFS = 'notifs-prefs', CLE_SEC = 'notifs-sections-ouvertes';
       const EVENEMENTS = [['coup_envoi', "Coup d'envoi"], ['but', 'Chaque but'], ['mi_temps', 'Mi-temps'], ['fin', 'Résultat final'],
         ['carton_rouge', 'Carton rouge'], ['compositions', 'Compositions'], ['rappel', 'Rappel 15 min avant']];
+      const EV_CLES = EVENEMENTS.map(([k]) => k);
+      const EV_JOUEUR = ['but', 'carton_rouge'];                                   // = EVENEMENTS_JOUEUR de reglages.js
+      const EV_DETAIL = ['coup_envoi', 'but', 'mi_temps', 'fin', 'carton_rouge'];  // événements d'une règle détaillée ajoutée ici (compositions et rappel : à cocher)
+      const NIVEAUX = [['detail', 'Détaillé'], ['score_final', 'Score final'], ['resume', 'Résumé'], ['aucune', 'Aucune']];
+      const NIV_JOUEUR = ['detail', 'aucune'];
       const SELECTIONS = new Set(['cdm', 'euro', 'ldn', 'can', 'copa', 'acup', 'gold', 'cnl']);   // = serveur-notifs/src/slugs.js SELECTIONS
       const LIMITES = { competitions: 60, equipes: 100, joueurs: 200, comps: 12 };                // = LIMITES de reglages.js
       const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+      const MAJEURS = ['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'];                                   // = ligues.PRINCIPAUX (big 5 + Ligue 2)
+      const GROUPES = { equipes: 'Mes équipes favorites', joueurs: 'Mes joueurs favoris', competitions: 'Mes compétitions favorites' };
 
-      const defPrefs = () => ({ exclus: [], francais: false, silence: null, resultat: false,
-        ev: { coup_envoi: false, but: true, mi_temps: false, fin: true, carton_rouge: false, compositions: false, rappel: false } });
+      // ---------- Préférences : règles (côté appli) ----------
+      // t = 'groupe' (g : equipes | joueurs | competitions = les favoris, développés à l'envoi : un nouveau favori est suivi tout de suite), 'francais', 'france',
+      // 'competition' (comp, ph), 'equipe' / 'joueur' (id, comps, nom) ; n = niveau ; ev = événements (niveau Détaillé seulement) ; ph = toutes | finale.
+      const defPrefs = () => ({ regles: [], exclus: [], silence: null });
+      const cleRegle = (r) => r.t === 'groupe' ? 'g:' + r.g : r.t === 'competition' ? 'k:' + r.comp : (r.t === 'equipe' || r.t === 'joueur') ? r.t[0] + ':' + r.id : r.t;
+      const evDefaut = (r) => (r.t === 'joueur' || (r.t === 'groupe' && r.g === 'joueurs')) ? [...EV_JOUEUR] : [...EV_DETAIL];
+      const estJoueur = (r) => r.t === 'joueur' || (r.t === 'groupe' && r.g === 'joueurs');
+      function regleValide(x) {
+        if (!x || typeof x !== 'object' || !NIVEAUX.some(([k]) => k === x.n)) return null;
+        const r = { t: x.t, n: x.n };
+        if (x.t === 'groupe') { if (!GROUPES[x.g]) return null; r.g = x.g; }
+        else if (x.t === 'competition') { if (typeof x.comp !== 'string' || !SLUG_ESPN[x.comp]) return null; r.comp = x.comp; }
+        else if (x.t === 'equipe' || x.t === 'joueur') {
+          if (typeof x.id !== 'string' || !x.id) return null;
+          r.id = x.id; r.nom = typeof x.nom === 'string' ? x.nom.slice(0, 80) : x.id;
+          r.comps = Array.isArray(x.comps) ? x.comps.filter(k => typeof k === 'string' && SLUG_ESPN[k]).slice(0, LIMITES.comps) : [];
+        } else if (x.t !== 'francais' && x.t !== 'france') return null;
+        if (x.t === 'competition' || x.t === 'groupe') r.ph = x.ph === 'finale' ? 'finale' : 'toutes';
+        if (estJoueur(r) && r.n !== 'detail' && r.n !== 'aucune') r.n = 'aucune';
+        const permis = estJoueur(r) ? EV_JOUEUR : EV_CLES;
+        r.ev = Array.isArray(x.ev) ? x.ev.filter(k => permis.includes(k)) : evDefaut(r);
+        return r;
+      }
       function lirePrefs() {
         const p = defPrefs();
         try {
           const v = JSON.parse(localStorage.getItem(CLE_PREFS));
           if (v && typeof v === 'object') {
             if (Array.isArray(v.exclus)) p.exclus = v.exclus.filter(x => typeof x === 'string').slice(0, 500);
-            if (typeof v.francais === 'boolean') p.francais = v.francais;
-            if (typeof v.resultat === 'boolean') p.resultat = v.resultat;
             if (v.silence && HM.test(v.silence.debut) && HM.test(v.silence.fin) && v.silence.debut !== v.silence.fin) p.silence = { debut: v.silence.debut, fin: v.silence.fin };
-            if (v.ev && typeof v.ev === 'object') EVENEMENTS.forEach(([k]) => { if (typeof v.ev[k] === 'boolean') p.ev[k] = v.ev[k]; });
+            if (Array.isArray(v.regles)) {
+              const vus = new Set();
+              for (const x of v.regles) { const r = regleValide(x); if (r && !vus.has(cleRegle(r))) { vus.add(cleRegle(r)); p.regles.push(r); } }
+            } else {   // préférences de la première version : favoris suivis, mêmes événements pour tous, « option française », « résultat seulement »
+              const ev = v.ev && typeof v.ev === 'object' ? EV_CLES.filter(k => v.ev[k] === true) : ['but', 'fin'];
+              const n = v.resultat === true ? 'score_final' : ev.length ? 'detail' : 'aucune';
+              const evJ = ev.filter(k => EV_JOUEUR.includes(k));
+              const mk = (x) => regleValide(x);
+              [mk({ t: 'groupe', g: 'competitions', n, ev }), mk({ t: 'groupe', g: 'equipes', n, ev }),
+                mk({ t: 'groupe', g: 'joueurs', n: v.resultat === true || !evJ.length ? 'aucune' : 'detail', ev: evJ }),
+                ...(v.francais === true ? [mk({ t: 'francais', n, ev }), mk({ t: 'france', n, ev })] : [])].forEach(r => { if (r) p.regles.push(r); });
+            }
           }
         } catch (e) { /* préférences illisibles : défauts */ }
         return p;
       }
       let prefs = lirePrefs();
-      const ecrirePrefs = () => { try { localStorage.setItem(CLE_PREFS, JSON.stringify(prefs)); } catch (e) { /* stockage indisponible : copie en mémoire */ } };
+      const ecrirePrefs = () => { try { localStorage.setItem(CLE_PREFS, JSON.stringify({ v: 2, ...prefs })); } catch (e) { /* stockage indisponible : copie en mémoire */ } };
       const aDesPrefs = () => { try { return localStorage.getItem(CLE_PREFS) != null; } catch (e) { return false; } };
       const lsTab = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
       const secOuvertes = () => { try { const v = JSON.parse(localStorage.getItem(CLE_SEC)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } };
 
-      // ---------- Cibles : favoris -> identifiants et compétitions du modèle v1 (jamais deviné) ----------
+      // ---------- Cibles : favoris -> identifiants et compétitions du modèle (jamais deviné) ----------
       const base = (k) => String(k).split('-')[0];
       const cleJoueur = (e) => e && (e.i ? 'i:' + e.i : 'c:' + e.c + ':' + e.p);
+      const nomComp = (k) => { try { return nomCompetition(k) || COMP_FULL[k] || String(k); } catch (e) { return String(k); } };
       function ajouterComps(set, liste, selection) {
         for (const k of liste || []) { const b = base(k); if (SLUG_ESPN[b] && SELECTIONS.has(b) === !!selection) set.add(b); }
       }
@@ -9143,13 +9182,13 @@
         return { id: String(id), comps: c.comps, nom: e.n || String(id) };
       }
 
-      // Liste de TOUS les favoris avec leur état (cochés, suivables) et document de réglages v1.
+      // Liste de TOUS les favoris avec leur état (cochés, suivables).
       function etatFavoris() {
         const exclu = new Set(prefs.exclus);
         const out = { competitions: [], equipes: [], joueurs: [] };
         for (const k of [...new Set(lsTab('favoris-competitions'))]) {
           const ok = typeof k === 'string' && !!SLUG_ESPN[k];
-          out.competitions.push({ cle: 'k:' + k, nom: (() => { try { return nomCompetition(k) || COMP_FULL[k] || String(k); } catch (e) { return String(k); } })(), suivable: ok, raison: ok ? '' : 'pas de relevé en direct pour cette compétition', coche: !exclu.has('k:' + k), valeur: k });
+          out.competitions.push({ cle: 'k:' + k, nom: nomComp(k), suivable: ok, raison: ok ? '' : 'pas de relevé en direct pour cette compétition', coche: !exclu.has('k:' + k), valeur: k });
         }
         for (const k of [...new Set(lsTab('favoris-equipes'))]) {
           if (typeof k !== 'string') continue;
@@ -9164,26 +9203,82 @@
         }
         return out;
       }
+
+      // Règles côté appli -> document v2 du serveur. Les règles individuelles passent avant les groupes ; une même cible n'est écrite qu'une fois (la première gagne).
       function construire() {
         const f = etatFavoris();
-        const doc = { version: 1, competitions: [], equipes: [], joueurs: [], francais_continental: !!prefs.francais,
-          evenements: { ...prefs.ev }, resultat_seulement: !!prefs.resultat };
-        if (prefs.silence) doc.silence = { debut: prefs.silence.debut, fin: prefs.silence.fin };
-        const plein = (type, lim, l) => { const n = doc[type].length; if (n >= lim) { l.suivable = false; l.raison = `limite de ${lim} atteinte`; return true; } return false; };
-        f.competitions.forEach(l => { if (l.suivable && l.coche && !plein('competitions', LIMITES.competitions, l)) doc.competitions.push(l.valeur); });
-        const vus = { equipes: new Set(), joueurs: new Set() };
-        for (const t of ['equipes', 'joueurs']) {
-          f[t].forEach(l => {
-            if (!l.suivable || !l.coche || vus[t].has(l.valeur.id)) return;
-            if (plein(t, LIMITES[t], l)) return;
-            vus[t].add(l.valeur.id); doc[t].push({ id: l.valeur.id, comps: l.valeur.comps });
-          });
+        const regles = [], vus = new Set(), nb = { equipe: 0, joueur: 0, competition: 0 };
+        const lim = { equipe: LIMITES.equipes, joueur: LIMITES.joueurs, competition: LIMITES.competitions };
+        const pleins = new Set();
+        const pousser = (g, r, ev) => {
+          const niveau = g.type === 'joueur' && r.n !== 'detail' ? 'aucune' : r.n;
+          const cle = g.type + ':' + (g.id || g.comp || '');
+          if (vus.has(cle)) return;
+          if (lim[g.type] !== undefined && nb[g.type] >= lim[g.type]) { pleins.add(g.type); return; }
+          vus.add(cle); if (nb[g.type] !== undefined) nb[g.type]++;
+          g.niveau = niveau;
+          if (niveau === 'detail') { const permis = g.type === 'joueur' ? EV_JOUEUR : EV_CLES; g.evenements = EV_CLES.filter(k => permis.includes(k) && ev.includes(k)); }
+          regles.push(g);
+        };
+        const ordre = [...prefs.regles.filter(r => r.t !== 'groupe'), ...prefs.regles.filter(r => r.t === 'groupe')];
+        for (const r of ordre) {
+          if (r.t === 'competition') pousser({ type: 'competition', comp: r.comp, phase: r.ph || 'toutes' }, r, r.ev);
+          else if (r.t === 'equipe') pousser({ type: 'equipe', id: r.id, comps: r.comps }, r, r.ev);
+          else if (r.t === 'joueur') pousser({ type: 'joueur', id: r.id, comps: r.comps }, r, r.ev);
+          else if (r.t === 'francais') pousser({ type: 'francais_continental' }, r, r.ev);
+          else if (r.t === 'france') pousser({ type: 'equipe_france' }, r, r.ev);
+          else if (r.t === 'groupe') {
+            if (r.g === 'competitions') f.competitions.forEach(l => { if (l.suivable && l.coche) pousser({ type: 'competition', comp: l.valeur, phase: r.ph || 'toutes' }, r, r.ev); });
+            else { const t = r.g === 'equipes' ? 'equipe' : 'joueur'; f[r.g].forEach(l => { if (l.suivable && l.coche) pousser({ type: t, id: l.valeur.id, comps: l.valeur.comps }, r, r.ev); }); }
+          }
         }
-        return { doc, f };
+        const doc = { version: 2, regles };
+        if (prefs.silence) doc.silence = { debut: prefs.silence.debut, fin: prefs.silence.fin };
+        return { doc, f, pleins };
+      }
+
+      // Règles du serveur (version 2) -> règles de l'appli, pour une appli réinstallée : les cibles individuelles sont reprises telles quelles.
+      function nomCible(id) {
+        try { const e = clubIndex && clubIndex.get(String(id)); if (e && e.nom) return e.nom; const n = nationIdx && nationIdx.get(String(id)); if (n && n.nom) return n.nom; } catch (e) { /* nom inconnu */ }
+        return String(id);
+      }
+      function reglesDepuisServeur(doc) {
+        const res = [];
+        for (const g of (doc && doc.regles) || []) {
+          const c = { n: g.niveau, ev: Array.isArray(g.evenements) ? g.evenements : undefined };
+          if (g.type === 'competition') c.t = 'competition', c.comp = g.comp, c.ph = g.phase;
+          else if (g.type === 'equipe' || g.type === 'joueur') c.t = g.type, c.id = g.id, c.comps = g.comps || [], c.nom = nomCible(g.id);
+          else if (g.type === 'francais_continental') c.t = 'francais';
+          else if (g.type === 'equipe_france') c.t = 'france';
+          else continue;
+          const r = regleValide(c);
+          if (r && !res.some(x => cleRegle(x) === cleRegle(r))) res.push(r);
+        }
+        return res;
+      }
+
+      // ---------- Suggestions en un toucher (exemple du propriétaire) ----------
+      const SUGGESTIONS = [
+        { id: 'eq', titre: 'Mes équipes favorites', sous: 'Détaillé : coup d\'envoi, buts, mi-temps, résultat, cartons rouges', n: 'detail', regles: [{ t: 'groupe', g: 'equipes' }] },
+        { id: 'fr', titre: "Clubs français en coupe d'Europe", sous: 'Détaillé : Ligue des champions, Ligue Europa, Ligue Conférence, Coupe du monde des clubs', n: 'detail', regles: [{ t: 'francais' }] },
+        { id: 'maj', titre: 'Championnats majeurs', sous: 'Résumé : Ligue 1, Ligue 2, Premier League, Liga, Serie A, Bundesliga', n: 'resume', regles: MAJEURS.map(comp => ({ t: 'competition', comp, ph: 'toutes' })) },
+        { id: 'ldc', titre: 'Ligue des champions', sous: 'Résumé (les matchs des clubs français restent détaillés si vous les avez choisis plus haut)', n: 'resume', regles: [{ t: 'competition', comp: 'ucl', ph: 'toutes' }] },
+        { id: 'eur', titre: 'Ligue Europa et Ligue Conférence, à partir de la phase finale', sous: 'Résumé : matchs à élimination directe seulement', n: 'resume',
+          regles: [{ t: 'competition', comp: 'uel', ph: 'finale' }, { t: 'competition', comp: 'uecl', ph: 'finale' }] },
+      ];
+      const specVersRegle = (spec, n) => regleValide({ ...spec, n, ev: spec.ev || (n === 'detail' ? evDefaut(spec) : undefined) });
+      const suggestionFaite = (s) => s.regles.every(x => { const r = prefs.regles.find(y => cleRegle(y) === cleRegle(x)); return r && r.n === s.n && (!x.ph || r.ph === x.ph); });
+      function appliquerSuggestion(s) {
+        for (const x of s.regles) {
+          const r = specVersRegle(x, s.n); if (!r) continue;
+          const i = prefs.regles.findIndex(y => cleRegle(y) === cleRegle(r));
+          if (i >= 0) { prefs.regles[i].n = r.n; if (r.ph) prefs.regles[i].ph = r.ph; if (r.n === 'detail' && !(prefs.regles[i].ev || []).length) prefs.regles[i].ev = r.ev; } else prefs.regles.push(r);
+        }
       }
 
       // ---------- État et appels natifs ----------
       let etat = { actif: false, permission: 'a_demander' }, erreur = '', occupe = false, suivies = null, ouvert = false, hydrate = false;
+      let depliees = new Set(), ajoutOuvert = false, rechTexte = '', cands = [], candsRech = [];
       const MESSAGES = {
         reseau: 'Serveur injoignable. Vérifiez votre connexion puis réessayez.',
         permission_refusee: "Notifications refusées. Autorisez-les pour OmniScore dans les réglages d'Android (Applications, OmniScore, Notifications).",
@@ -9233,7 +9328,7 @@
         } catch (e) { erreur = messageErreur(e); await rafraichirEtat(); }
         occupe = false; majCloche(); rendre();
       }
-      // Premier affichage avec des préférences vides (appli réinstallée) : événements, silence, option « français » repris du serveur.
+      // Premier affichage avec des préférences vides (appli réinstallée) : règles et silence repris du serveur (réglages v2 ; le serveur migre l'ancien format).
       async function hydraterDepuisServeur() {
         if (hydrate || !etat.actif) return;
         hydrate = true;
@@ -9241,9 +9336,8 @@
           const r = await N.lireReglages();
           if (Array.isArray(r && r.competitions_suivies)) suivies = r.competitions_suivies;
           const s = r && r.reglages;
-          if (s && !aDesPrefs()) {
-            prefs.francais = !!s.francais_continental; prefs.resultat = !!s.resultat_seulement;
-            if (s.evenements) EVENEMENTS.forEach(([k]) => { if (typeof s.evenements[k] === 'boolean') prefs.ev[k] = s.evenements[k]; });
+          if (s && s.version === 2 && !aDesPrefs()) {
+            prefs.regles = reglesDepuisServeur(s);
             prefs.silence = s.silence && HM.test(s.silence.debut) && HM.test(s.silence.fin) ? { debut: s.silence.debut, fin: s.silence.fin } : null;
             ecrirePrefs();
           }
@@ -9257,12 +9351,12 @@
         .ntf-cloche { flex: none; position: relative; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: none; border: 1px solid var(--border); border-radius: 99px; color: var(--text-main); cursor: pointer; }
         .ntf-cloche svg { width: 20px; height: 20px; }
         .ntf-cloche.on::after { content: ''; position: absolute; top: 6px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: #F5B82E; }
-        .ntf-cloche:focus-visible, .ntf-sec .comp-sec-h:focus-visible, .ntf-btn:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
+        .ntf-cloche:focus-visible, .ntf-sec .comp-sec-h:focus-visible, .ntf-btn:focus-visible, .ntf-seg button:focus-visible, .ntf-r-nom:focus-visible, .ntf-r-x:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
         .ntf-sec .comp-sec-c { border-top: 1px solid var(--border); }
         .ntf-row { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 14px; border-top: 1px solid var(--border); }
         .ntf-sec .comp-sec-c > .ntf-row:first-child { border-top: none; }
         .ntf-row label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; font-size: 0.9rem; overflow-wrap: anywhere; }
-        .ntf-row small { color: var(--text-muted); font-size: 0.74rem; font-weight: 500; }
+        .ntf-row small, .ntf-r-nom small { color: var(--text-muted); font-size: 0.74rem; font-weight: 500; }
         .ntf-row input[type=checkbox]:not([role=switch]) { width: 22px; height: 22px; accent-color: #F5B82E; flex: none; }
         .ntf-row input[role=switch] { -webkit-appearance: none; appearance: none; flex: none; width: 48px; height: 28px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-main); position: relative; cursor: pointer; transition: background 0.15s; }
         .ntf-row input[role=switch]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text-muted); transition: transform 0.15s, background 0.15s; }
@@ -9278,6 +9372,28 @@
         .ntf-err { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.12); font-size: 0.85rem; }
         .ntf-etat { margin: 0 0 12px; font-size: 0.8rem; color: var(--text-muted); }
         .ntf-btn { margin: 0 14px 12px; min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; cursor: pointer; }
+        .ntf-btn.pl { margin: 0; flex: none; min-height: 36px; padding: 4px 12px; font-size: 0.82rem; }
+        .ntf-btn[disabled] { opacity: 0.55; cursor: default; }
+        .ntf-btn.fait { color: #F5B82E; border-color: rgba(245, 184, 46, 0.5); }
+        .ntf-sug { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 14px; border-top: 1px solid var(--border); }
+        .ntf-sug > div { flex: 1; min-width: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+        .ntf-sug small { display: block; color: var(--text-muted); font-size: 0.74rem; font-weight: 500; margin-top: 2px; }
+        .ntf-regle { border-top: 1px solid var(--border); padding: 4px 0 10px; }
+        .ntf-r-tete { display: flex; align-items: center; gap: 4px; padding: 0 6px 0 14px; }
+        .ntf-r-nom { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 48px; justify-content: center; padding: 4px 0; background: none; border: none; color: var(--text-main); font: inherit; font-size: 0.9rem; cursor: pointer; overflow-wrap: anywhere; }
+        .ntf-r-nom b { font-weight: 600; }
+        .ntf-r-nom .chev { display: inline-block; transition: transform 0.15s; margin-right: 4px; color: var(--text-muted); }
+        .ntf-r-nom[aria-expanded=true] .chev { transform: rotate(90deg); }
+        .ntf-r-x { flex: none; width: 44px; height: 44px; background: none; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; border-radius: 99px; }
+        .ntf-seg { display: grid; gap: 4px; padding: 0 14px; }
+        .ntf-seg button { min-height: 40px; padding: 4px 2px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-main); color: var(--text-muted); font: inherit; font-size: 0.78rem; cursor: pointer; }
+        .ntf-seg button[aria-checked=true] { background: rgba(245, 184, 46, 0.2); border-color: #F5B82E; color: var(--text-main); font-weight: 600; }
+        .ntf-r-det { margin-top: 6px; border-top: 1px dashed var(--border); }
+        .ntf-r-det .ntf-row { border-top: none; min-height: 44px; }
+        .ntf-r-det select, .ntf-rech { background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font: inherit; min-height: 40px; max-width: 100%; }
+        .ntf-rech { width: calc(100% - 28px); margin: 6px 14px; box-sizing: border-box; }
+        .ntf-note { padding: 6px 14px; font-size: 0.78rem; color: var(--text-muted); }
+        .ntf-ajout { padding: 8px 0 0; border-top: 1px solid var(--border); }
       `;
       document.head.appendChild(style);
 
@@ -9322,55 +9438,154 @@
         return `<section class="comp-sec ntf-sec" data-sec="${cle}"><div class="comp-sec-head"><button type="button" class="comp-sec-h" aria-expanded="${ouv}" aria-controls="ntf-c-${cle}"><span class="chev" aria-hidden="true">›</span><span>${esc(titre)}</span></button>${info ? infoBtn(info, 'Aide : ' + titre) : ''}</div>`
           + `<div class="comp-sec-c" id="ntf-c-${cle}"${ouv ? '' : ' hidden'}>${corps}</div></section>`;
       }
-      const INFO_SUIVRE = "<p>Vos favoris (étoiles des pages Compétitions, Équipes et Joueurs) sont cochés par défaut ; décochez ceux que vous ne voulez pas suivre. Un nouveau favori est suivi automatiquement.</p>"
-        + "<p>Une équipe ou un joueur n'est suivi que si l'application connaît sans ambiguïté son identifiant ESPN et ses compétitions : sinon la ligne est grisée avec la raison, et vous pouvez suivre la compétition entière. Un joueur déclenche ses buts et ses cartons rouges.</p>";
-      const INFO_EV = "<p>Choisissez les événements notifiés pour tout ce que vous suivez. « Résultat seulement » ne garde que la fin du match.</p>";
-      const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement survenu pendant le silence n'est ni envoyé ni reporté.</p>";
+      const INFO_NIVEAUX = "<p>Chaque règle associe une cible (équipe, joueur, compétition, clubs français, équipe de France) à un niveau :</p>"
+        + "<p><b>Détaillé</b> : les événements que vous cochez (coup d'envoi, buts, mi-temps, résultat, cartons rouges, compositions, rappel). <b>Score final</b> : une notification au coup de sifflet final. <b>Résumé</b> : une seule notification groupée « Nouveaux résultats » quand les matchs sont finis (au calme : pas pendant un autre de vos matchs en résumé). <b>Aucune</b> : la règle est gardée mais ne fait rien.</p>"
+        + "<p>Quand plusieurs règles touchent un même match, le niveau le plus détaillé l'emporte, et un match déjà notifié en détail n'est pas repris dans le résumé. Exemple : « Ligue des champions en Résumé » + « Clubs français en Détaillé » = les matchs des clubs français en détail, tous les autres en résumé.</p>";
+      const INFO_REGLES = "<p>Les favoris (étoiles des pages Compétitions, Équipes et Joueurs) se suivent par groupes : « Mes équipes favorites » suit tout de suite un nouveau favori. Une équipe ou un joueur n'est suivi que si l'application connaît sans ambiguïté son identifiant ESPN et ses compétitions : sinon la ligne est grisée avec la raison, et vous pouvez suivre la compétition entière. Un joueur déclenche ses buts et ses cartons rouges.</p>";
+      const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement détaillé survenu pendant le silence n'est ni envoyé ni reporté ; un résumé retenu part à la fin du silence.</p>";
+
+      const sousNiveau = (r) => r.n === 'detail' ? ((r.ev || []).length ? (r.ev.length + ' événement' + (r.ev.length > 1 ? 's' : '')) : 'aucun événement coché')
+        : r.n === 'score_final' ? 'Une notification à la fin du match' : r.n === 'resume' ? 'Notification groupée « Nouveaux résultats »' : 'Désactivée';
+      function nomRegle(r, f) {
+        if (r.t === 'groupe') { const nb = f[r.g].filter(l => l.suivable && l.coche).length; return [GROUPES[r.g], nb + (r.g === 'competitions' ? ' compétition' : r.g === 'equipes' ? ' équipe' : ' joueur') + (nb > 1 ? 's' : '') + ' suivie' + (nb > 1 ? 's' : '') + (r.ph === 'finale' ? ' · à partir de la phase finale' : '')]; }
+        if (r.t === 'francais') return ["Clubs français en coupe d'Europe", 'Ligue des champions, Europa, Conférence, Coupe du monde des clubs'];
+        if (r.t === 'france') return ['Équipe de France', 'Coupe du monde, Euro, Ligue des nations'];
+        if (r.t === 'competition') return [nomComp(r.comp), r.ph === 'finale' ? 'À partir de la phase finale' : 'Toutes les phases'];
+        return [r.nom || r.id, r.t === 'joueur' ? 'Joueur' : 'Équipe'];
+      }
+      function ligneRegle(r, f) {
+        const cle = cleRegle(r), [nom, sous] = nomRegle(r, f), ouv = depliees.has(cle), idc = 'ntf-r-' + cle.replace(/[^\w-]/g, '_');
+        const niveaux = estJoueur(r) ? NIVEAUX.filter(([k]) => NIV_JOUEUR.includes(k)) : NIVEAUX;
+        const seg = niveaux.map(([k, t]) => `<button type="button" role="radio" aria-checked="${r.n === k}" data-act="niveau" data-n="${k}" tabindex="${r.n === k ? 0 : -1}">${esc(t)}</button>`).join('');
+        let det = '';
+        if (ouv) {
+          if (r.t === 'competition' || r.t === 'groupe' && r.g === 'competitions') {
+            det += `<div class="ntf-row"><label for="${idc}-ph">Phase<small>« Phase finale » : matchs à élimination directe (tableau final)</small></label><select id="${idc}-ph" data-act="phase"><option value="toutes"${r.ph !== 'finale' ? ' selected' : ''}>Toutes les phases</option><option value="finale"${r.ph === 'finale' ? ' selected' : ''}>À partir de la phase finale</option></select></div>`;
+          }
+          if (r.n === 'detail') {
+            const permis = estJoueur(r) ? EVENEMENTS.filter(([k]) => EV_JOUEUR.includes(k)) : EVENEMENTS;
+            det += `<div class="ntf-grp">Événements</div>` + permis.map(([k, t]) => caseEv(`${idc}-ev-${k}`, (r.ev || []).includes(k), t, '', false, ` data-ev="${k}"`)).join('');
+          } else if (r.n === 'aucune') det += '<div class="ntf-note">Règle désactivée : aucune notification, aucun relevé pour elle.</div>';
+          else det += `<div class="ntf-note">${esc(sousNiveau(r))}.</div>`;
+          if (r.t === 'groupe') {
+            const liste = f[r.g];
+            det += `<div class="ntf-grp">Favoris concernés</div>` + (liste.length ? liste.map(l => caseEv('ntf-f-' + l.cle.replace(/[^\w-]/g, '_'), l.suivable && l.coche, l.nom, l.suivable ? '' : l.raison, !l.suivable, ` data-cle="${esc(l.cle)}"`)).join('')
+              : '<div class="ntf-vide">Aucun favori pour le moment : touchez l\'étoile d\'une compétition, d\'une équipe ou d\'un joueur.</div>');
+          }
+        }
+        return `<div class="ntf-regle" data-r="${esc(cle)}"><div class="ntf-r-tete"><button type="button" class="ntf-r-nom" data-act="deplier" aria-expanded="${ouv}"><b><span class="chev" aria-hidden="true">›</span>${esc(nom)}</b><small>${esc(sous)} · ${esc(sousNiveau(r))}</small></button>`
+          + `<button type="button" class="ntf-r-x" data-act="retirer" aria-label="${esc('Retirer la règle ' + nom)}">✕</button></div>`
+          + `<div class="ntf-seg" role="radiogroup" aria-label="${esc('Niveau : ' + nom)}" style="grid-template-columns: repeat(${niveaux.length}, 1fr)">${seg}</div>${det ? `<div class="ntf-r-det">${det}</div>` : ''}</div>`;
+      }
+
+      // Candidats de l'ajout : cibles spéciales, favoris, puis recherche de compétition.
+      const aDeja = (spec) => prefs.regles.some(r => cleRegle(r) === cleRegle(spec));
+      function candidats(f) {
+        const res = [];
+        const spe = [[{ t: 'francais' }, "Clubs français en coupe d'Europe", 'Ligue des champions, Europa, Conférence, Coupe du monde des clubs'], [{ t: 'france' }, 'Équipe de France', 'Coupe du monde, Euro, Ligue des nations'],
+          [{ t: 'groupe', g: 'equipes' }, GROUPES.equipes, 'Tous vos favoris, y compris les prochains'], [{ t: 'groupe', g: 'joueurs' }, GROUPES.joueurs, 'Buts et cartons rouges'], [{ t: 'groupe', g: 'competitions' }, GROUPES.competitions, 'Toutes vos compétitions étoilées']];
+        for (const [spec, titre, sous] of spe) if (!aDeja(spec)) res.push({ grp: 'Cibles spéciales', titre, sous, spec });
+        for (const l of f.equipes) { const spec = l.suivable ? { t: l.valeur.id && /^[A-Z]{3}$/.test(l.valeur.id) || String(l.cle).startsWith('n:') ? 'equipe' : 'equipe', id: l.valeur.id, comps: l.valeur.comps, nom: l.nom } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes équipes', titre: l.nom, sous: l.suivable ? '' : l.raison, off: !l.suivable, spec }); }
+        for (const l of f.joueurs) { const spec = l.suivable ? { t: 'joueur', id: l.valeur.id, comps: l.valeur.comps, nom: l.nom } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes joueurs', titre: l.nom, sous: l.suivable ? '' : l.raison, off: !l.suivable, spec }); }
+        for (const l of f.competitions) { const spec = l.suivable ? { t: 'competition', comp: l.valeur, ph: 'toutes' } : null; if (!spec || !aDeja(spec)) res.push({ grp: 'Mes compétitions', titre: l.nom, sous: l.suivable ? '' : l.raison, off: !l.suivable, spec }); }
+        return res;
+      }
+      const candHtml = (c, i, src) => `<div class="ntf-sug"><div>${esc(c.titre)}${c.sous ? `<small>${esc(c.sous)}</small>` : ''}</div>`
+        + `<button type="button" class="ntf-btn pl" data-act="ajout" data-src="${src}" data-i="${i}"${c.off ? ' disabled' : ''} aria-label="${esc('Ajouter : ' + c.titre)}">Ajouter</button></div>`;
+      function listeCands(arr, src) {
+        let g = '', h = '';
+        arr.forEach((c, i) => { if (c.grp && c.grp !== g) { g = c.grp; h += `<div class="ntf-grp">${esc(g)}</div>`; } h += candHtml(c, i, src); });
+        return h;
+      }
+      function resultatsRecherche() {
+        const q = rechTexte;
+        candsRech = !normRech(q) ? [] : Object.keys(SLUG_ESPN).filter(k => !aDeja({ t: 'competition', comp: k }) && compCorrespond(k, q)).slice(0, 12)
+          .map(k => ({ titre: nomComp(k), sous: '', spec: { t: 'competition', comp: k, ph: 'toutes' } }));
+        return !normRech(q) ? '<div class="ntf-vide">Tapez le nom d\'une compétition (Ligue 1, Europa, Coupe du monde…).</div>' : candsRech.length ? listeCands(candsRech, 'rech') : '<div class="ntf-vide">Aucune compétition suivable ne correspond.</div>';
+      }
+      function ajouterCand(c) {
+        if (!c || !c.spec || c.off) return;
+        const r = specVersRegle(c.spec, c.spec.t === 'competition' ? 'resume' : 'detail');
+        if (!r || aDeja(r)) return;
+        prefs.regles.push(r); depliees.add(cleRegle(r)); ajoutOuvert = false; rechTexte = '';
+        ecrirePrefs(); planifierSync();
+      }
 
       function rendre() {
         const corps = document.getElementById('notif-body');
         if (!corps) return;
         const haut = corps.scrollTop;
-        const { f } = construire();
+        const { f, pleins } = construire();
         const actif = !!etat.actif, perm = etat.permission;
         const sousGen = actif ? 'Activées sur cet appareil' : perm === 'refusee' ? "Permission refusée dans Android" : 'Désactivées';
-        const ligneFav = (l) => caseEv('ntf-f-' + l.cle.replace(/[^\w-]/g, '_'), l.suivable && l.coche, l.nom, l.suivable ? '' : l.raison, !l.suivable, ` data-cle="${esc(l.cle)}"`);
-        const groupe = (titre, liste) => liste.length ? `<div class="ntf-grp">${esc(titre)}</div>${liste.map(ligneFav).join('')}` : '';
-        const nbFav = f.competitions.length + f.equipes.length + f.joueurs.length;
-        const favoris = nbFav ? groupe('Compétitions', f.competitions) + groupe('Équipes', f.equipes) + groupe('Joueurs', f.joueurs)
-          : '<div class="ntf-vide">Aucun favori pour le moment : touchez l\'étoile d\'une compétition, d\'une équipe ou d\'un joueur pour le suivre ici.</div>';
-        const evOff = !!prefs.resultat;
         const sil = prefs.silence;
+        const faites = SUGGESTIONS.filter(suggestionFaite).length;
+        const sugg = (faites < SUGGESTIONS.length ? `<div class="ntf-row"><button type="button" class="ntf-btn pl" data-act="sugg-tout">Tout ajouter</button><label>Les 5 suggestions<small>Le réglage de l'exemple : détail pour vos équipes et les clubs français, résumé pour le reste</small></label></div>` : '')
+          + SUGGESTIONS.map(s => { const ok = suggestionFaite(s); return `<div class="ntf-sug"><div>${esc(s.titre)}<small>${esc(s.sous)}</small></div>`
+            + `<button type="button" class="ntf-btn pl${ok ? ' fait' : ''}" data-act="sugg" data-s="${s.id}"${ok ? ' disabled' : ''} aria-label="${esc((ok ? 'Déjà ajoutée : ' : 'Ajouter : ') + s.titre)}">${ok ? '✓ Ajoutée' : 'Ajouter'}</button></div>`; }).join('');
+        cands = ajoutOuvert ? candidats(f) : [];
+        const picker = ajoutOuvert ? `<div class="ntf-ajout" id="ntf-ajout">${cands.length ? listeCands(cands, 'cand') : ''}<div class="ntf-grp">Rechercher une compétition</div>`
+          + `<input type="search" class="ntf-rech" id="ntf-rech" placeholder="Ligue 1, Europa, Coupe du monde…" aria-label="Rechercher une compétition" value="${esc(rechTexte)}" autocomplete="off"><div id="ntf-res">${resultatsRecherche()}</div></div>` : '';
+        const regles = (prefs.regles.length ? prefs.regles.map(r => ligneRegle(r, f)).join('') : '<div class="ntf-vide">Aucune règle : choisissez une suggestion ci-dessus ou ajoutez une cible.</div>')
+          + (pleins.size ? `<div class="ntf-note">Limite atteinte : certaines cibles ne sont pas envoyées au serveur.</div>` : '')
+          + `<div class="ntf-row"><button type="button" class="ntf-btn pl" data-act="ajout-ouvrir" aria-expanded="${ajoutOuvert}">${ajoutOuvert ? 'Fermer' : 'Ajouter une règle'}</button></div>` + picker;
         corps.innerHTML = (erreur ? `<p class="ntf-err" role="alert">${esc(erreur)}</p>` : '')
           + `<section class="comp-sec ntf-sec"><div class="comp-sec-c">${sw('ntf-general', actif, 'Recevoir des notifications', sousGen, occupe)}</div></section>`
-          + (actif && suivies ? `<p class="ntf-etat">Le serveur relève ${suivies.length} compétition${suivies.length > 1 ? 's' : ''} pour vous.</p>` : '<p class="ntf-etat">Les réglages ci-dessous sont envoyés au serveur dès que les notifications sont activées.</p>')
-          + section('suivre', 'Que suivre ?', `<div class="ntf-grp" style="border-top:none">Mes favoris</div>` + favoris
-            + caseEv('ntf-fr', prefs.francais, 'Seulement les équipes françaises en compétition continentale', 'Clubs français en coupes d\'Europe, Coupe du monde des clubs et Coupe intercontinentale ; équipe de France en Coupe du monde, Euro et Ligue des nations', false), INFO_SUIVRE)
-          + section('evenements', 'Quels événements ?', sw('ntf-resultat', prefs.resultat, 'Résultat seulement', 'Une seule notification par match, à la fin')
-            + EVENEMENTS.map(([k, t]) => caseEv('ntf-ev-' + k, prefs.ev[k] && !evOff, t, '', evOff, ` data-ev="${k}"`)).join(''), INFO_EV)
+          + (actif && suivies ? `<p class="ntf-etat">Le serveur relève ${suivies.length} compétition${suivies.length > 1 ? 's' : ''} pour vous.</p>` : '<p class="ntf-etat">Les règles ci-dessous sont envoyées au serveur dès que les notifications sont activées.</p>')
+          + section('sugg', 'Suggestions', sugg, INFO_NIVEAUX)
+          + section('regles', 'Mes règles', regles, INFO_REGLES)
           + section('silence', 'Heures de silence', sw('ntf-silence', !!sil, 'Ne pas déranger', 'Heure de Paris') + (sil ? `<div class="ntf-heures"><label for="ntf-sd">De</label><input type="time" id="ntf-sd" value="${esc(sil.debut)}"><label for="ntf-sf">à</label><input type="time" id="ntf-sf" value="${esc(sil.fin)}"></div>` : ''), INFO_SIL);
         corps.scrollTop = haut;
       }
 
       // Délégation : une seule écoute pour tout l'écran
       const corpsEl = modal.querySelector('#notif-body');
+      const regleDe = (el) => { const d = el.closest('.ntf-regle'); return d ? prefs.regles.find(r => cleRegle(r) === d.dataset.r) : null; };
       corpsEl.addEventListener('click', (e) => {
         const h = e.target.closest('.comp-sec-h');
-        if (!h) return;
-        const sec = h.closest('.ntf-sec'), c = sec.querySelector('.comp-sec-c'), ouv = h.getAttribute('aria-expanded') !== 'true';
-        h.setAttribute('aria-expanded', String(ouv)); c.hidden = !ouv;
-        try { const o = secOuvertes(); o[sec.dataset.sec] = ouv; localStorage.setItem(CLE_SEC, JSON.stringify(o)); } catch (x) { /* stockage indisponible */ }
+        if (h) {
+          const sec = h.closest('.ntf-sec'), c = sec.querySelector('.comp-sec-c'), ouv = h.getAttribute('aria-expanded') !== 'true';
+          h.setAttribute('aria-expanded', String(ouv)); c.hidden = !ouv;
+          try { const o = secOuvertes(); o[sec.dataset.sec] = ouv; localStorage.setItem(CLE_SEC, JSON.stringify(o)); } catch (x) { /* stockage indisponible */ }
+          return;
+        }
+        const b = e.target.closest('[data-act]');
+        if (!b || b.disabled) return;
+        const act = b.dataset.act, r = regleDe(b);
+        if (act === 'deplier' && r) { const k = cleRegle(r); if (depliees.has(k)) depliees.delete(k); else depliees.add(k); rendre(); }
+        else if (act === 'retirer' && r) { prefs.regles = prefs.regles.filter(x => x !== r); depliees.delete(cleRegle(r)); ecrirePrefs(); planifierSync(); }
+        else if (act === 'niveau' && r) {
+          r.n = b.dataset.n;
+          if (r.n === 'detail' && !(r.ev || []).length) r.ev = evDefaut(r);
+          ecrirePrefs(); planifierSync();
+        } else if (act === 'sugg') { const s = SUGGESTIONS.find(x => x.id === b.dataset.s); if (s) { appliquerSuggestion(s); ecrirePrefs(); planifierSync(); } }
+        else if (act === 'sugg-tout') { SUGGESTIONS.forEach(appliquerSuggestion); ecrirePrefs(); planifierSync(); }
+        else if (act === 'ajout-ouvrir') { ajoutOuvert = !ajoutOuvert; rendre(); if (ajoutOuvert) { const i = document.getElementById('ntf-rech'); if (i) i.scrollIntoView({ block: 'nearest' }); } }
+        else if (act === 'ajout') ajouterCand((b.dataset.src === 'rech' ? candsRech : cands)[Number(b.dataset.i)]);
+      });
+      corpsEl.addEventListener('input', (e) => {
+        if (e.target.id !== 'ntf-rech') return;
+        rechTexte = e.target.value;
+        const res = document.getElementById('ntf-res'); if (res) res.innerHTML = resultatsRecherche();   // seule la liste change : le champ garde le focus
+      });
+      corpsEl.addEventListener('keydown', (e) => {   // sélecteur de niveau : flèches gauche / droite comme un groupe de boutons radio
+        const b = e.target.closest('.ntf-seg button'); if (!b || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+        const l = [...b.parentNode.children], i = l.indexOf(b), s = l[(i + (e.key === 'ArrowRight' ? 1 : l.length - 1)) % l.length];
+        e.preventDefault(); s.click();
+        const k = regleDe(s) && cleRegle(regleDe(s)); setTimeout(() => { const n = document.querySelector(`.ntf-regle[data-r="${CSS.escape(k || '')}"] .ntf-seg button[aria-checked=true]`); if (n) n.focus(); }, 0);
       });
       corpsEl.addEventListener('change', (e) => {
         const t = e.target, id = t.id || '';
         if (id === 'ntf-general') { basculerGeneral(t.checked); return; }
+        const r = regleDe(t);
         if (t.dataset.cle) {
           const s = new Set(prefs.exclus);
           if (t.checked) s.delete(t.dataset.cle); else s.add(t.dataset.cle);
           prefs.exclus = [...s];
-        } else if (id === 'ntf-fr') prefs.francais = t.checked;
-        else if (id === 'ntf-resultat') prefs.resultat = t.checked;
-        else if (t.dataset.ev) prefs.ev[t.dataset.ev] = t.checked;
+        } else if (t.dataset.ev && r) {
+          const s = new Set(r.ev || []); if (t.checked) s.add(t.dataset.ev); else s.delete(t.dataset.ev);
+          r.ev = EV_CLES.filter(k => s.has(k));
+        } else if (t.dataset.act === 'phase' && r) r.ph = t.value === 'finale' ? 'finale' : 'toutes';
         else if (id === 'ntf-silence') prefs.silence = t.checked ? { debut: '23:00', fin: '07:00' } : null;
         else if (id === 'ntf-sd' || id === 'ntf-sf') {
           const d = document.getElementById('ntf-sd').value, f = document.getElementById('ntf-sf').value;

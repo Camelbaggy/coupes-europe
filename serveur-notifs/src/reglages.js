@@ -1,36 +1,42 @@
-// Modèle de réglages de notification, VERSION 1 (documenté dans docs/application_android.md). Validation stricte : un champ inconnu, un type
+// Modèle de réglages de notification, VERSION 2 (documenté dans docs/application_android.md). Validation stricte : un champ inconnu, un type
 // faux ou une taille hors limite refuse tout le document (aucune correction silencieuse).
 //
 // {
-//   "version": 1,
-//   "competitions": ["ucl", "fl1"],                      // clés de la page : tous les matchs de ces compétitions
-//   "equipes": [ "espn-166", { "id": "50124", "comps": ["liga", "ucl"] } ],   // ids de fiche ; `comps` = où relever cette équipe
-//   "joueurs": [ { "id": "espn-231828", "comps": ["liga"] } ],               // ids de fiche ; buts et cartons rouges seulement
-//   "francais_continental": false,                        // clubs français en coupes continentales + équipe de France
-//   "evenements": { "coup_envoi": false, "but": true, "mi_temps": false, "fin": true, "carton_rouge": false, "compositions": false, "rappel": false },
-//   "resultat_seulement": false,                          // vrai : seule la fin du match notifie (prime sur `evenements`)
-//   "silence": { "debut": "23:00", "fin": "07:00" }       // facultatif, heure de Paris ; absent = jamais de silence
+//   "version": 2,
+//   "regles": [                                         // une règle = une CIBLE + un NIVEAU
+//     { "type": "equipe", "id": "espn-166", "comps": ["liga", "ucl"], "niveau": "detail", "evenements": ["but", "fin"] },   // id de fiche ; `comps` = où relever l'équipe
+//     { "type": "joueur", "id": "espn-231828", "comps": ["liga"], "niveau": "detail", "evenements": ["but"] },              // buts et cartons rouges seulement
+//     { "type": "competition", "comp": "ucl", "phase": "toutes", "niveau": "resume" },                                     // phase : "toutes" | "finale" (matchs à élimination directe)
+//     { "type": "francais_continental", "niveau": "detail", "evenements": ["but", "fin"] },                                // clubs français en coupes continentales
+//     { "type": "equipe_france", "niveau": "score_final" }                                                                 // équipe de France (Coupe du monde, Euro, Ligue des nations)
+//   ],
+//   "silence": { "debut": "23:00", "fin": "07:00" }                                                                        // facultatif, heure de Paris
 // }
+// Niveaux : `detail` (événements choisis PAR RÈGLE parmi EVENEMENTS), `score_final` (une notification au coup de sifflet final), `resume` (notification
+// groupée « nouveaux résultats »), `aucune` (règle gardée mais sans effet). `evenements` n'existe que pour `detail`.
+// Un document de version 1 (réglages antérieurs : competitions / equipes / joueurs / francais_continental / evenements / resultat_seulement)
+// est accepté et MIGRÉ automatiquement (`migrerV1`) : le serveur ne renvoie et ne conserve que la version 2.
 import { SLUG_ESPN, compConnue, CONTINENTALES_CLUBS_FR, CONTINENTALES_SELECTION_FR } from './slugs.js';
 import { hmEnMinutes } from './temps.js';
 
-export const VERSION_REGLAGES = 1;
-export const TAILLE_MAX = 16 * 1024;
-export const LIMITES = { competitions: 60, equipes: 100, joueurs: 200, comps_par_cible: 12 };
+export const VERSION_REGLAGES = 2;
+export const TAILLE_MAX = 64 * 1024;
+export const LIMITES = { competitions: 60, equipes: 100, joueurs: 200, comps_par_cible: 12, regles: 400 };
 export const EVENEMENTS = ['coup_envoi', 'but', 'mi_temps', 'fin', 'carton_rouge', 'compositions', 'rappel'];
+export const EVENEMENTS_JOUEUR = ['but', 'carton_rouge'];
+export const NIVEAUX = ['detail', 'score_final', 'resume', 'aucune'];
+export const TYPES_REGLE = ['equipe', 'joueur', 'competition', 'francais_continental', 'equipe_france'];
+export const PHASES = ['toutes', 'finale'];
+// Événements d'une règle détaillée écrite sans `evenements` (but et résultat final ; les joueurs : leurs buts).
+export const EVENEMENTS_PAR_DEFAUT = ['but', 'fin'];
+export const EVENEMENTS_JOUEUR_PAR_DEFAUT = ['but'];
 // Coupes relevées par défaut pour une équipe ou un joueur sans indication `comps` (les ids UEFA sont ceux des clubs de coupes d'Europe).
 export const COMPS_PAR_DEFAUT = ['ucl', 'uel', 'uecl'];
 
 const ID_EQUIPE = /^(espn-\d{1,9}|fm-\d{1,9}|\d{1,9}|[A-Z]{3})$/;
 const ID_JOUEUR = /^(espn-\d{1,9}|fm-\d{1,9}|\d{1,9})$/;
 
-export function reglagesParDefaut() {
-  return {
-    version: VERSION_REGLAGES, competitions: [], equipes: [], joueurs: [], francais_continental: false,
-    evenements: { coup_envoi: false, but: true, mi_temps: false, fin: true, carton_rouge: false, compositions: false, rappel: false },
-    resultat_seulement: false, silence: null,
-  };
-}
+export function reglagesParDefaut() { return { version: VERSION_REGLAGES, regles: [], silence: null }; }
 
 const estObjet = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
@@ -45,7 +51,90 @@ function listeComps(x, chemin, erreurs, max) {
   return vus;
 }
 
-function cibles(x, chemin, regId, max, erreurs) {
+function silenceValide(s, erreurs) {
+  if (!estObjet(s) || Object.keys(s).some((k) => k !== 'debut' && k !== 'fin')) { erreurs.push('silence : { debut, fin } attendu'); return null; }
+  if (hmEnMinutes(s.debut) === null || hmEnMinutes(s.fin) === null) { erreurs.push('silence : heures au format HH:MM'); return null; }
+  if (s.debut === s.fin) { erreurs.push('silence : début et fin identiques'); return null; }
+  return { debut: s.debut, fin: s.fin };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Version 2
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+const CHAMPS_REGLE = {
+  equipe: ['type', 'id', 'comps', 'niveau', 'evenements'], joueur: ['type', 'id', 'comps', 'niveau', 'evenements'],
+  competition: ['type', 'comp', 'phase', 'niveau', 'evenements'], francais_continental: ['type', 'niveau', 'evenements'], equipe_france: ['type', 'niveau', 'evenements'],
+};
+
+function evenementsRegle(g, ch, type, erreurs) {
+  if (g.niveau !== 'detail') { if (g.evenements !== undefined) erreurs.push(`${ch}.evenements : réservé au niveau « detail »`); return undefined; }
+  const permis = type === 'joueur' ? EVENEMENTS_JOUEUR : EVENEMENTS;
+  const defaut = type === 'joueur' ? EVENEMENTS_JOUEUR_PAR_DEFAUT : EVENEMENTS_PAR_DEFAUT;
+  if (g.evenements === undefined) return [...defaut];
+  if (!Array.isArray(g.evenements)) { erreurs.push(`${ch}.evenements : tableau attendu`); return [...defaut]; }
+  const vus = new Set();
+  for (const k of g.evenements) {
+    if (typeof k !== 'string' || !permis.includes(k)) erreurs.push(`${ch}.evenements : événement inconnu${type === 'joueur' ? ' pour un joueur' : ''} (${typeof k === 'string' ? k.slice(0, 24) : typeof k})`);
+    else vus.add(k);
+  }
+  return permis.filter((k) => vus.has(k));   // ordre canonique
+}
+
+function regleValide(g, i, erreurs) {
+  const ch = `regles[${i}]`;
+  if (!estObjet(g)) { erreurs.push(`${ch} : objet attendu`); return null; }
+  if (typeof g.type !== 'string' || !TYPES_REGLE.includes(g.type)) { erreurs.push(`${ch}.type : type inconnu`); return null; }
+  const inconnus = Object.keys(g).filter((k) => !CHAMPS_REGLE[g.type].includes(k));
+  if (inconnus.length) erreurs.push(`${ch} : champ inconnu « ${inconnus[0].slice(0, 24)} »`);
+  if (typeof g.niveau !== 'string' || !NIVEAUX.includes(g.niveau)) { erreurs.push(`${ch}.niveau : detail, score_final, resume ou aucune`); return null; }
+  if (g.type === 'joueur' && g.niveau !== 'detail' && g.niveau !== 'aucune') { erreurs.push(`${ch}.niveau : un joueur est « detail » ou « aucune »`); return null; }
+  const r = { type: g.type };
+  if (g.type === 'equipe' || g.type === 'joueur') {
+    const regId = g.type === 'equipe' ? ID_EQUIPE : ID_JOUEUR;
+    if (typeof g.id !== 'string' || !regId.test(g.id)) { erreurs.push(`${ch}.id : identifiant invalide`); return null; }
+    r.id = g.id;
+    r.comps = g.comps === undefined ? [] : listeComps(g.comps, `${ch}.comps`, erreurs, LIMITES.comps_par_cible);
+  } else if (g.type === 'competition') {
+    if (typeof g.comp !== 'string' || !compConnue(g.comp)) { erreurs.push(`${ch}.comp : compétition inconnue`); return null; }
+    r.comp = g.comp;
+    if (g.phase !== undefined && !PHASES.includes(g.phase)) { erreurs.push(`${ch}.phase : toutes ou finale`); return null; }
+    r.phase = g.phase || 'toutes';
+  }
+  r.niveau = g.niveau;
+  const ev = evenementsRegle(g, ch, g.type, erreurs);
+  if (ev) r.evenements = ev;
+  return r;
+}
+
+const cleRegle = (r) => `${r.type}:${r.id || r.comp || ''}`;
+
+function validerV2(brut) {
+  const erreurs = [];
+  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
+  const r = reglagesParDefaut();
+  if (brut.regles !== undefined) {
+    if (!Array.isArray(brut.regles)) erreurs.push('regles : tableau attendu');
+    else if (brut.regles.length > LIMITES.regles) erreurs.push(`regles : ${LIMITES.regles} règles au plus`);
+    else {
+      const vues = new Set(), nb = { equipe: 0, joueur: 0, competition: 0 };
+      brut.regles.forEach((g, i) => {
+        const v = regleValide(g, i, erreurs);
+        if (!v) return;
+        if (vues.has(cleRegle(v))) { erreurs.push(`regles[${i}] : cible en double`); return; }
+        vues.add(cleRegle(v));
+        if (nb[v.type] !== undefined && ++nb[v.type] > LIMITES[v.type === 'equipe' ? 'equipes' : v.type === 'joueur' ? 'joueurs' : 'competitions']) { erreurs.push(`regles : trop de règles de type « ${v.type} »`); return; }
+        r.regles.push(v);
+      });
+    }
+  }
+  if (brut.silence !== undefined && brut.silence !== null) r.silence = silenceValide(brut.silence, erreurs);
+  return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Version 1 (lue seulement, puis migrée)
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+function ciblesV1(x, chemin, regId, max, erreurs) {
   if (!Array.isArray(x)) { erreurs.push(`${chemin} : tableau attendu`); return []; }
   if (x.length > max) { erreurs.push(`${chemin} : ${max} éléments au plus`); return []; }
   const res = [];
@@ -64,17 +153,17 @@ function cibles(x, chemin, regId, max, erreurs) {
   return res;
 }
 
-/** Valide un document de réglages. Renvoie { ok: true, reglages } (forme canonique) ou { ok: false, erreurs: [...] }. */
-export function validerReglages(brut) {
+function validerV1(brut) {
   const erreurs = [];
-  if (!estObjet(brut)) return { ok: false, erreurs: ['le document doit être un objet JSON'] };
   const permis = ['version', 'competitions', 'equipes', 'joueurs', 'francais_continental', 'evenements', 'resultat_seulement', 'silence'];
   for (const k of Object.keys(brut)) if (!permis.includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
-  if (brut.version !== VERSION_REGLAGES) erreurs.push(`version : ${VERSION_REGLAGES} attendue`);
-  const r = reglagesParDefaut();
+  const r = {
+    competitions: [], equipes: [], joueurs: [], francais_continental: false,
+    evenements: { coup_envoi: false, but: true, mi_temps: false, fin: true, carton_rouge: false, compositions: false, rappel: false }, resultat_seulement: false, silence: null,
+  };
   if (brut.competitions !== undefined) r.competitions = listeComps(brut.competitions, 'competitions', erreurs, LIMITES.competitions);
-  if (brut.equipes !== undefined) r.equipes = cibles(brut.equipes, 'equipes', ID_EQUIPE, LIMITES.equipes, erreurs);
-  if (brut.joueurs !== undefined) r.joueurs = cibles(brut.joueurs, 'joueurs', ID_JOUEUR, LIMITES.joueurs, erreurs);
+  if (brut.equipes !== undefined) r.equipes = ciblesV1(brut.equipes, 'equipes', ID_EQUIPE, LIMITES.equipes, erreurs);
+  if (brut.joueurs !== undefined) r.joueurs = ciblesV1(brut.joueurs, 'joueurs', ID_JOUEUR, LIMITES.joueurs, erreurs);
   for (const k of ['francais_continental', 'resultat_seulement']) {
     if (brut[k] !== undefined) { if (typeof brut[k] !== 'boolean') erreurs.push(`${k} : booléen attendu`); else r[k] = brut[k]; }
   }
@@ -88,23 +177,70 @@ export function validerReglages(brut) {
       }
     }
   }
-  if (brut.silence !== undefined && brut.silence !== null) {
-    const s = brut.silence;
-    if (!estObjet(s) || Object.keys(s).some((k) => k !== 'debut' && k !== 'fin')) erreurs.push('silence : { debut, fin } attendu');
-    else if (hmEnMinutes(s.debut) === null || hmEnMinutes(s.fin) === null) erreurs.push('silence : heures au format HH:MM');
-    else if (s.debut === s.fin) erreurs.push('silence : début et fin identiques');
-    else r.silence = { debut: s.debut, fin: s.fin };
-  }
+  if (brut.silence !== undefined && brut.silence !== null) r.silence = silenceValide(brut.silence, erreurs);
   return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r };
 }
 
-/** Compétitions à relever pour un appareil (toujours des clés connues de SLUG_ESPN, triées). */
-export function competitionsAbonnees(r) {
-  const s = new Set(r.competitions);
-  for (const c of [...r.equipes, ...r.joueurs]) for (const k of (c.comps.length ? c.comps : COMPS_PAR_DEFAUT)) s.add(k);
-  if (r.francais_continental) for (const k of [...CONTINENTALES_CLUBS_FR, ...CONTINENTALES_SELECTION_FR]) s.add(k);
-  return [...s].filter((k) => SLUG_ESPN[k]).sort();
+/**
+ * Migration v1 -> v2 (réglages v1 DÉJÀ validés). Même comportement qu'avant : toutes les cibles au même niveau, « résultat seulement » = `score_final`,
+ * événements décochés partout = `aucune` ; un joueur ne notifie que ses buts et rouges (donc rien en « résultat seulement ») ; l'option française
+ * devient deux règles (clubs français + équipe de France).
+ */
+export function migrerV1(r1) {
+  const evs = EVENEMENTS.filter((k) => r1.evenements[k]);
+  const niveau = r1.resultat_seulement ? 'score_final' : evs.length ? 'detail' : 'aucune';
+  const avec = (g, n, ev) => { const o = { ...g, niveau: n }; if (n === 'detail') o.evenements = ev; return o; };
+  const regles = [];
+  for (const k of r1.competitions) regles.push(avec({ type: 'competition', comp: k, phase: 'toutes' }, niveau, evs));
+  for (const t of r1.equipes) regles.push(avec({ type: 'equipe', id: t.id, comps: t.comps }, niveau, evs));
+  const evJ = EVENEMENTS_JOUEUR.filter((k) => r1.evenements[k]);
+  const nivJ = r1.resultat_seulement || !evJ.length ? 'aucune' : 'detail';
+  for (const t of r1.joueurs) regles.push(avec({ type: 'joueur', id: t.id, comps: t.comps }, nivJ, evJ));
+  if (r1.francais_continental) { regles.push(avec({ type: 'francais_continental' }, niveau, evs)); regles.push(avec({ type: 'equipe_france' }, niveau, evs)); }
+  return { version: VERSION_REGLAGES, regles, silence: r1.silence };
 }
 
-/** Vrai si l'appareil n'a rien à recevoir (aucune cible) : il n'ajoute alors aucune compétition à relever. */
-export const sansCible = (r) => !r.competitions.length && !r.equipes.length && !r.joueurs.length && !r.francais_continental;
+/**
+ * Valide un document de réglages (version 2, ou version 1 migrée). Renvoie { ok: true, reglages (toujours en version 2), migre? } ou { ok: false, erreurs: [...] }.
+ */
+export function validerReglages(brut) {
+  if (!estObjet(brut)) return { ok: false, erreurs: ['le document doit être un objet JSON'] };
+  if (brut.version === 1) {
+    const v1 = validerV1(brut);
+    if (!v1.ok) return v1;
+    const v2 = validerV2(migrerV1(v1.reglages));
+    return v2.ok ? { ...v2, migre: true } : v2;
+  }
+  if (brut.version !== VERSION_REGLAGES) return { ok: false, erreurs: [`version : ${VERSION_REGLAGES} attendue (la version 1 est migrée)`] };
+  return validerV2(brut);
+}
+
+/** Compétitions à relever pour une règle (toujours des clés connues de SLUG_ESPN). */
+export function competitionsRegle(g) {
+  if (g.niveau === 'aucune') return [];
+  let l;
+  if (g.type === 'competition') l = [g.comp];
+  else if (g.type === 'equipe' || g.type === 'joueur') l = g.comps.length ? g.comps : COMPS_PAR_DEFAUT;
+  else if (g.type === 'francais_continental') l = CONTINENTALES_CLUBS_FR;
+  else l = CONTINENTALES_SELECTION_FR;
+  return l.filter((k) => SLUG_ESPN[k]);
+}
+
+/** Compétitions à relever pour un appareil (triées). */
+export function competitionsAbonnees(r) {
+  const s = new Set();
+  for (const g of r.regles) for (const k of competitionsRegle(g)) s.add(k);
+  return [...s].sort();
+}
+
+export const ORDRE_NIVEAU = { aucune: 0, resume: 1, score_final: 2, detail: 3 };
+
+/** Niveau le plus détaillé demandé pour chaque compétition relevée : Map<comp, niveau> (sert à la cadence de relevé). */
+export function niveauxParCompetition(r) {
+  const m = new Map();
+  for (const g of r.regles) for (const k of competitionsRegle(g)) if (!m.has(k) || ORDRE_NIVEAU[g.niveau] > ORDRE_NIVEAU[m.get(k)]) m.set(k, g.niveau);
+  return m;
+}
+
+/** Vrai si l'appareil n'a rien à recevoir (aucune règle active) : il n'ajoute alors aucune compétition à relever. */
+export const sansCible = (r) => !r.regles.some((g) => g.niveau !== 'aucune');

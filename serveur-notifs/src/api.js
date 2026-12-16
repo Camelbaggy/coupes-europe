@@ -6,6 +6,8 @@
 //   GET    /reglages                    réglages de l'appareil (Authorization requis)
 //   PUT    /reglages                    remplace les réglages (Authorization requis)
 //
+// Réglages : version 2 (règles = cible + niveau, voir reglages.js) ; un document de version 1 est accepté (PUT) et migré, et un ancien enregistrement est
+// migré à la lecture (GET). Le serveur ne renvoie que la version 2.
 // Authorization : `Appareil <appareil_id>.<secret>` (le secret n'est renvoyé qu'à l'enregistrement ; seule son empreinte SHA-256 est stockée).
 // L'étape 4 acceptera en plus un jeton Firebase Auth (`Bearer <jeton>`), sans changer ces routes.
 import { validerReglages, reglagesParDefaut, competitionsAbonnees, TAILLE_MAX, VERSION_REGLAGES } from './reglages.js';
@@ -94,7 +96,7 @@ export async function gererRequete(req, env, deps = {}) {
       if (req.method === 'GET') {
         const l = await db.prepare('SELECT json, maj_le FROM reglages WHERE appareil_id = ?').bind(a.id).first();
         let r = reglagesParDefaut(), enregistre = false;
-        if (l) { try { r = JSON.parse(l.json); enregistre = true; } catch { /* repli sur le défaut */ } }
+        if (l) { try { const v = validerReglages(JSON.parse(l.json)); if (v.ok) { r = v.reglages; enregistre = true; } } catch { /* repli sur le défaut */ } }   // ancien document v1 : migré à la lecture
         return reponse({ enregistre, maj_le: l ? l.maj_le : null, reglages: r, competitions_suivies: competitionsAbonnees(r) }, 200, cors);
       }
       const c = await lireCorps(req, TAILLE_MAX);
