@@ -16,7 +16,7 @@ import fr.camelbaggy.football.R
 import java.util.concurrent.Executors
 
 /**
- * Réception FCM. Appli fermée ou en arrière-plan, le SYSTÈME affiche le message `notification` du serveur (canal `evenements_match`, icône et couleur par défaut
+ * Réception FCM. Appli fermée ou en arrière-plan, le SYSTÈME affiche le message `notification` du serveur (canal `evenements_match` ou `resumes_resultats` selon `channel_id` du message, icône et couleur par défaut
  * déclarées dans le manifeste) et un toucher lance MainActivity avec les clés de `data` en extras (`lien`). Appli au premier plan, FCM n'affiche rien : on
  * construit ici la même notification. Jeton rafraîchi : renvoyé au serveur (appareil déjà enregistré seulement).
  */
@@ -49,14 +49,15 @@ class ServiceMessages : FirebaseMessagingService() {
             }
             val id = ((matchId ?: "") + (type ?: "") + titre).hashCode()
             val pi = PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val notif = NotificationCompat.Builder(ctx, Canaux.EVENEMENTS)
+            val resume = type == "resume"
+            val notif = NotificationCompat.Builder(ctx, if (resume) Canaux.RESUMES else Canaux.EVENEMENTS)
                 .setSmallIcon(R.drawable.ic_stat_omniscore)
                 .setColor(ContextCompat.getColor(ctx, R.color.accent_notification))
                 .setContentTitle(titre)
                 .setContentText(corps)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(corps))
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_EVENT)
+                .setPriority(if (resume) NotificationCompat.PRIORITY_LOW else NotificationCompat.PRIORITY_HIGH)
+                .setCategory(if (resume) NotificationCompat.CATEGORY_STATUS else NotificationCompat.CATEGORY_EVENT)
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .build()

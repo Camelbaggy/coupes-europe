@@ -27,8 +27,8 @@ object Liens {
 
 object ApiNotifs {
     const val BASE = "https://football-notifs.omniscore.workers.dev"
-    const val TAILLE_REGLAGES_MAX = 16 * 1024   // = TAILLE_MAX de serveur-notifs/src/reglages.js
-    const val VERSION_REGLAGES = 1
+    const val TAILLE_REGLAGES_MAX = 64 * 1024   // = TAILLE_MAX de serveur-notifs/src/reglages.js
+    const val VERSION_REGLAGES = 2
 
     fun enteteAppareil(id: String, secret: String) = "Appareil $id.$secret"
 
@@ -53,7 +53,7 @@ object ApiNotifs {
     /** Contrôle léger avant envoi : objet JSON, version 1, taille bornée. Renvoie un message d'erreur ou null. */
     fun verifierReglages(json: String?): String? {
         if (json.isNullOrBlank()) return "réglages absents"
-        if (json.toByteArray(Charsets.UTF_8).size > TAILLE_REGLAGES_MAX) return "réglages trop volumineux (16 Ko au plus)"
+        if (json.toByteArray(Charsets.UTF_8).size > TAILLE_REGLAGES_MAX) return "réglages trop volumineux (64 Ko au plus)"
         return try {
             val o = JSONObject(json)
             if (o.optInt("version", -1) != VERSION_REGLAGES) "version $VERSION_REGLAGES attendue" else null

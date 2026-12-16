@@ -14,6 +14,8 @@ export const PERIME_APRES = 4 * 3600_000;
 
 const PRIO = { but: 0, but_gen: 0, fin: 0, rappel: 1, ko: 1, mt: 1, rouge: 1, compo: 1 };
 
+const boolEnt = (v, repli) => (v === true ? 1 : v === false ? 0 : repli ?? null);
+
 export function ligneVide(obs) {
   return { notifies: [], buts: [], rouges: [], buts_generiques: 0, attente_depuis: null, compo_essai: null, score_dom: 0, score_ext: 0, statut: obs.statut };
 }
@@ -26,6 +28,9 @@ export function comparer(prec, obs, maintenant) {
     score_dom: obs.dom.score, score_ext: obs.ext.score, tab_dom: obs.dom.tab, tab_ext: obs.ext.tab,
     notifies: [...p.notifies], buts: [...p.buts], rouges: [...p.rouges], buts_generiques: p.buts_generiques || 0,
     attente_depuis: p.attente_depuis ?? null, compo_essai: p.compo_essai ?? null, maj_le: maintenant,
+    // Phase et indications françaises (agenda version 2 / ESPN) : gardées d'un relevé à l'autre si le relevé courant ne les connaît pas.
+    phase: obs.phase ?? (prec && prec.phase) ?? null, dom_fr: boolEnt(obs.dom.fr, prec && prec.dom_fr), ext_fr: boolEnt(obs.ext.fr, prec && prec.ext_fr),
+    sel: boolEnt(obs.dom.sel === true || obs.ext.sel === true ? true : obs.dom.sel === false && obs.ext.sel === false ? false : undefined, prec && prec.sel),
   };
   const evenements = [];
   if (obs.statut === 'annule') return { etat, evenements };
@@ -88,12 +93,13 @@ export function comparer(prec, obs, maintenant) {
 export const termine = (statut) => statut === 'post' || statut === 'annule';
 
 /**
- * Prochain relevé d'une compétition d'après ses matchs du jour (liste compacte) : chaque minute pendant un match (ou à partir de son coup d'envoi),
- * toutes les 5 min dans les 90 min avant un coup d'envoi (compositions), au plus tard 14 min avant (rappel de 15 min), sinon toutes les 30 min
- * (60 min sans aucun match aujourd'hui).
+ * Prochain relevé d'une compétition d'après ses matchs du jour (liste compacte). `pas` = minutes entre deux relevés pendant un match : 1 quand un
+ * appareil veut le détail (buts, rouges…), 2 pour le « score final », 5 quand seuls des résumés sont demandés (le résumé n'a pas besoin de la minute).
+ * Pas de 1 : chaque minute pendant un match (ou à partir de son coup d'envoi), toutes les 5 min dans les 90 min avant un coup d'envoi (compositions),
+ * au plus tard 14 min avant (rappel de 15 min). Sinon toutes les 30 min (60 min sans aucun match aujourd'hui).
  */
-export function prochainReleve(matchs, maintenant) {
-  const MIN = 60_000;
+export function prochainReleve(matchs, maintenant, pas = 1) {
+  const MIN = 60_000, P = pas * MIN;
   let prochain = maintenant + (matchs.length ? 30 : 60) * MIN;
   let direct = false;
   for (const m of matchs) {
@@ -103,17 +109,17 @@ export function prochainReleve(matchs, maintenant) {
     let cand;
     if (avant > 90 * MIN) cand = m.debut - 90 * MIN;
     else {
-      cand = maintenant + 5 * MIN;
-      if (avant > 14 * MIN) cand = Math.min(cand, m.debut - 14 * MIN + 1);   // premier relevé sous 15 min : rappel
-      if (avant > MIN) cand = Math.min(cand, m.debut - MIN);                 // puis chaque minute à partir du coup d'envoi
+      cand = maintenant + Math.max(5, pas) * MIN;
+      if (pas === 1 && avant > 14 * MIN) cand = Math.min(cand, m.debut - 14 * MIN + 1);   // premier relevé sous 15 min : rappel
+      if (avant > MIN) cand = Math.min(cand, m.debut - MIN);                                 // puis un relevé à la minute du coup d'envoi
       cand = Math.max(cand, maintenant + MIN);
     }
     prochain = Math.min(prochain, cand);
   }
-  return { prochain: direct ? maintenant + MIN : prochain, direct };
+  return { prochain: direct ? maintenant + P : prochain, direct };
 }
 
-const CHAMPS = ['debut', 'statut', 'nom_statut', 'score_dom', 'score_ext', 'tab_dom', 'tab_ext', 'buts_generiques', 'attente_depuis', 'compo_essai', 'dom_nom', 'ext_nom'];
+const CHAMPS = ['debut', 'statut', 'nom_statut', 'score_dom', 'score_ext', 'tab_dom', 'tab_ext', 'buts_generiques', 'attente_depuis', 'compo_essai', 'dom_nom', 'ext_nom', 'phase', 'dom_fr', 'ext_fr', 'sel'];
 /** Vrai si la nouvelle ligne n'apporte rien par rapport à l'ancienne (aucune écriture D1 nécessaire). */
 export function identique(prec, etat) {
   if (!prec) return false;

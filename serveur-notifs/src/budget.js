@@ -23,3 +23,4 @@ export class Budget {
 // Tailles typiques (mesurées le 15/12/2026) servant à décider AVANT de lire.
 export const TAILLE_TABLEAU = 100_000;
 export const TAILLE_RESUME = 500_000;
+export const TAILLE_AGENDA = 200_000;

@@ -38,3 +38,32 @@ export function composerMessage(evt, comp, m, lienPage) {
   const data = { type: evt.type === 'but_gen' ? 'but' : evt.type, comp, match_id: `espn-${m.id}`, lien: `${lienPage}?c=${comp}`, domicile: m.dom_nom, exterieur: m.ext_nom, score: score(m) };
   return { titre: titre.slice(0, 120), corps: corps.slice(0, 300), data };
 }
+
+/**
+ * Notification groupée « nouveaux résultats ». `lignes` = matchs retenus { comp, dom_nom, ext_nom, score_dom, score_ext, tab_dom, tab_ext, fin_le }.
+ * Titre : compétitions par nombre de résultats décroissant (un seul résultat = pas de nombre) ; corps : les scores, autant que la place le permet.
+ * Toucher : la compétition s'il n'y en a qu'une, sinon l'accueil.
+ */
+export function composerResume(lignes, lienPage) {
+  const parComp = new Map();
+  for (const l of lignes) { if (!parComp.has(l.comp)) parComp.set(l.comp, []); parComp.get(l.comp).push(l); }
+  const groupes = [...parComp.entries()].sort((a, b) => b[1].length - a[1].length || nomComp(a[0]).localeCompare(nomComp(b[0]), 'fr'));
+  const total = lignes.length;
+  let liste = groupes.map(([c, l]) => (l.length > 1 ? `${nomComp(c)} (${l.length})` : nomComp(c))).join(', ');
+  const racine = total > 1 ? 'Nouveaux résultats' : 'Nouveau résultat';
+  if (racine.length + 3 + liste.length > 118) liste = `${liste.slice(0, Math.max(0, 114 - racine.length)).replace(/[,\s]+\S*$/, '')} …`;
+  const titre = `${racine} · ${liste}`;
+  const lignesScores = groupes.flatMap(([, l]) => [...l].sort((x, y) => x.fin_le - y.fin_le)).map((l) => `${l.dom_nom} ${score(l)} ${l.ext_nom}${tab(l)}`);
+  let corps = '', n = 0;
+  for (const t of lignesScores) {
+    const suite = corps ? `${corps} · ${t}` : t;
+    const reste = lignesScores.length - n - 1;
+    if (suite.length + (reste > 0 ? 12 : 0) > 280) break;
+    corps = suite; n++;
+  }
+  if (n < lignesScores.length) corps += `${corps ? ' · ' : ''}+ ${lignesScores.length - n} autre${lignesScores.length - n > 1 ? 's' : ''}`;
+  const unique = groupes.length === 1 ? groupes[0][0] : null;
+  const data = { type: 'resume', nb: String(total), lien: unique ? `${lienPage}?c=${unique}` : lienPage };
+  if (unique) data.comp = unique;
+  return { titre: titre.slice(0, 120), corps: corps.slice(0, 300), data };
+}

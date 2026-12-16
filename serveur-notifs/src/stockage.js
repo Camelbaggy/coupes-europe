@@ -40,12 +40,12 @@ export async function matchsNonTerminesDuJour(db, comp, jour) {
 
 export function requeteUpsertMatch(db, comp, jour, e) {
   return db.prepare(
-    `INSERT INTO matchs_suivis (comp, id, jour, debut, statut, nom_statut, dom_id, ext_id, dom_nom, ext_nom, dom_abbr, ext_abbr, score_dom, score_ext, tab_dom, tab_ext, notifies, buts, rouges, buts_generiques, attente_depuis, compo_essai, maj_le)
-     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23)
+    `INSERT INTO matchs_suivis (comp, id, jour, debut, statut, nom_statut, dom_id, ext_id, dom_nom, ext_nom, dom_abbr, ext_abbr, score_dom, score_ext, tab_dom, tab_ext, notifies, buts, rouges, buts_generiques, attente_depuis, compo_essai, maj_le, phase, dom_fr, ext_fr, sel)
+     VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21,?22,?23,?24,?25,?26,?27)
      ON CONFLICT(comp, id) DO UPDATE SET jour=?3, debut=?4, statut=?5, nom_statut=?6, dom_id=?7, ext_id=?8, dom_nom=?9, ext_nom=?10, dom_abbr=?11, ext_abbr=?12, score_dom=?13, score_ext=?14, tab_dom=?15, tab_ext=?16,
-       notifies=?17, buts=?18, rouges=?19, buts_generiques=?20, attente_depuis=?21, compo_essai=?22, maj_le=?23`)
+       notifies=?17, buts=?18, rouges=?19, buts_generiques=?20, attente_depuis=?21, compo_essai=?22, maj_le=?23, phase=?24, dom_fr=?25, ext_fr=?26, sel=?27`)
     .bind(comp, e.id, jour, e.debut, e.statut, e.nom_statut || '', e.dom_id, e.ext_id, e.dom_nom, e.ext_nom, e.dom_abbr, e.ext_abbr, e.score_dom, e.score_ext, e.tab_dom ?? null, e.tab_ext ?? null,
-      JSON.stringify(e.notifies), JSON.stringify(e.buts), JSON.stringify(e.rouges), e.buts_generiques, e.attente_depuis ?? null, e.compo_essai ?? null, e.maj_le);
+      JSON.stringify(e.notifies), JSON.stringify(e.buts), JSON.stringify(e.rouges), e.buts_generiques, e.attente_depuis ?? null, e.compo_essai ?? null, e.maj_le, e.phase ?? null, e.dom_fr ?? null, e.ext_fr ?? null, e.sel ?? null);
 }
 
 export const requeteEtatComp = (db, comp, prochain, maintenant, direct, erreurs) =>
@@ -68,18 +68,38 @@ export async function compterEnvoisEnAttente(db) { const r = await db.prepare("S
 export const requeteEnvoiFait = (db, id, maintenant) => db.prepare("UPDATE envois SET etat = 'envoye', fini_le = ? WHERE id = ?").bind(maintenant, id);
 export const requeteEnvoiEssai = (db, id) => db.prepare('UPDATE envois SET essais = essais + 1 WHERE id = ?').bind(id);
 export const requeteSupprimerAppareil = (db, id) => [
-  db.prepare('DELETE FROM envois WHERE appareil_id = ?').bind(id), db.prepare('DELETE FROM abonnements_comp WHERE appareil_id = ?').bind(id),
+  db.prepare('DELETE FROM envois WHERE appareil_id = ?').bind(id), db.prepare('DELETE FROM resume_attente WHERE appareil_id = ?').bind(id), db.prepare('DELETE FROM abonnements_comp WHERE appareil_id = ?').bind(id),
   db.prepare('DELETE FROM reglages WHERE appareil_id = ?').bind(id), db.prepare('DELETE FROM appareils WHERE id = ?').bind(id)];
 
 export const requeteJournal = (db, t, niveau, msg) => db.prepare('INSERT INTO journal (t, niveau, msg) VALUES (?,?,?)').bind(t, niveau, String(msg).slice(0, 400));
 
-/** Nettoyage (au plus une fois par heure) : journal et envois de plus de 3 jours, matchs de plus de 3 jours, matchs jamais terminés depuis 8 h. */
+/** Nettoyage (au plus une fois par heure) : journal et envois de plus de 3 jours, résumés envoyés depuis plus de 3 jours ou jamais envoyés depuis 24 h, matchs de plus de 3 jours, matchs jamais terminés depuis 8 h. */
 export async function purger(db, maintenant) {
   const J3 = maintenant - 3 * 86_400_000;
   await db.batch([
     db.prepare('DELETE FROM journal WHERE t < ?').bind(J3),
     db.prepare("DELETE FROM envois WHERE etat != 'attente' AND cree_le < ?").bind(J3),
     db.prepare('DELETE FROM matchs_suivis WHERE debut < ?').bind(J3),
+    db.prepare('DELETE FROM resume_attente WHERE (envoye_le IS NOT NULL AND envoye_le < ?1) OR (envoye_le IS NULL AND fin_le < ?2)').bind(J3, maintenant - 86_400_000),
     db.prepare("UPDATE matchs_suivis SET statut = 'post' WHERE statut IN ('pre','in') AND debut < ?").bind(maintenant - 8 * 3600_000),
   ]);
+}
+
+// ---- Résumé groupé « nouveaux résultats » ----
+/** Retient la fin d'un match pour le résumé d'un appareil (INSERT OR IGNORE : un match n'entre qu'une fois). `e` = ligne d'état du match. */
+export const requeteResumeAjout = (db, appareilId, comp, e, maintenant) =>
+  db.prepare('INSERT OR IGNORE INTO resume_attente (appareil_id, comp, match_id, dom_nom, ext_nom, score_dom, score_ext, tab_dom, tab_ext, fin_le) VALUES (?,?,?,?,?,?,?,?,?,?)')
+    .bind(appareilId, comp, e.id, e.dom_nom, e.ext_nom, e.score_dom, e.score_ext, e.tab_dom ?? null, e.tab_ext ?? null, maintenant);
+export async function lireResumesEnAttente(db) {
+  const { results } = await db.prepare('SELECT * FROM resume_attente WHERE envoye_le IS NULL ORDER BY fin_le LIMIT 2000').all();
+  return results || [];
+}
+export const requeteResumesEnvoyes = (db, appareilId, lignes, maintenant) => lignes.map((l) =>
+  db.prepare('UPDATE resume_attente SET envoye_le = ? WHERE appareil_id = ? AND comp = ? AND match_id = ?').bind(maintenant, appareilId, l.comp, l.match_id));
+/** Matchs en cours, ou qui commencent dans `avantMs` (ou ont commencé il y a moins de 3 h sans être vus « en cours »), pour savoir si un résumé doit attendre. */
+export async function lireMatchsActifs(db, maintenant, avantMs) {
+  const { results } = await db.prepare(
+    "SELECT comp, id, debut, statut, dom_id, ext_id, dom_abbr, ext_abbr, phase, dom_fr, ext_fr, sel FROM matchs_suivis WHERE (statut = 'in' AND debut > ?1) OR (statut = 'pre' AND debut <= ?2 AND debut > ?3)")
+    .bind(maintenant - 8 * 3600_000, maintenant + avantMs, maintenant - 3 * 3600_000).all();
+  return results || [];
 }

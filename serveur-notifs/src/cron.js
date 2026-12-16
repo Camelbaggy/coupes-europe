@@ -1,20 +1,26 @@
 // Exécution planifiée (chaque minute). Ordre de priorité du budget de 50 sous-requêtes : (1) tableaux ESPN des compétitions qui ont un abonné et un
-// match en cours / imminent, (2) référence publiée (rare), compositions (au plus un résumé par exécution : ~500 Ko), (3) envois FCM (+ jeton OAuth,
+// match en cours / imminent, (2) référence publiée et agenda (rares), compositions (au plus un résumé par exécution : ~500 Ko), (3) envois FCM (+ jeton OAuth,
 // rare). Une part du budget est réservée aux envois en attente ; ce qui n'a pas été fait reste en base (relevés dus, envois en attente) et reprend
-// à la minute suivante.
+// à la minute suivante. Cadence d'une compétition selon le niveau le plus détaillé demandé par ses abonnés : 1 min (détail), 2 min (score final),
+// 5 min (résumé seulement : le résumé groupé n'a pas besoin de la minute). Le résumé groupé d'un appareil part quand plus aucun de ses matchs
+// « résumé » n'est en cours ni ne commence dans les 20 minutes (ou 3 h après le premier résultat retenu), hors heures de silence.
 import { Budget, TAILLE_TABLEAU, TAILLE_RESUME } from './budget.js';
 import { SLUG_ESPN, compConnue } from './slugs.js';
 import { lireTableau, compositionsPubliees } from './espn.js';
 import { comparer, prochainReleve, termine, identique } from './suivi.js';
-import { doitNotifier, raisonMatch } from './decision.js';
-import { composerMessage } from './messages.js';
+import { decider, evaluerMatch, enSilence } from './decision.js';
+import { composerMessage, composerResume } from './messages.js';
+import { chargerAgenda, appliquerAgenda } from './agenda.js';
 import { chargerReference } from './reference.js';
 import { lireCompteService, jetonAcces, envoyerMessage, oublierJeton } from './fcm.js';
-import { validerReglages } from './reglages.js';
+import { validerReglages, niveauxParCompetition } from './reglages.js';
 import { jourParis, jourCompact, heureParis, minutesParis, veilleDe } from './temps.js';
 import * as S from './stockage.js';
 
 export const PERIME_ENVOI_MS = 10 * 60_000;
+export const RESUME_AVANT_MS = 20 * 60_000;          // un résumé attend si un match « résumé » commence dans les 20 minutes
+export const RESUME_ATTENTE_MAX_MS = 3 * 3600_000;   // ... et au plus 3 h après le premier résultat retenu
+export const PAS_RELEVE = { detail: 1, score_final: 2, resume: 5 };   // minutes entre deux relevés pendant un match, selon le niveau le plus détaillé
 const PARALLELE = 8;
 
 export function analyserReglages(json) {
@@ -52,16 +58,39 @@ export function planifierReleves({ abonnes, etats, maintenant, matchsOuverts, bu
   return plan;
 }
 
-/** Appareils à notifier pour un événement, déjà filtrés par `doitNotifier`. */
+/** Appareils à notifier tout de suite pour un événement (hors résumé groupé), selon leurs règles. */
 export function destinataires(devices, comp, obs, evt, ref, minutes) {
-  return devices.filter((d) => doitNotifier(d.reglages, comp, obs, evt, ref, minutes));
+  return devices.filter((d) => decider(d.reglages, comp, obs, evt, ref, minutes) === 'envoyer');
+}
+
+/** Minutes entre deux relevés d'une compétition pendant un match : celle du niveau le plus détaillé demandé par un de ses abonnés. */
+export function pasReleve(devices, comp) {
+  let pas = PAS_RELEVE.resume;
+  for (const d of devices) { const n = d.niveaux && d.niveaux.get(comp); if (n && PAS_RELEVE[n] < pas) pas = PAS_RELEVE[n]; }
+  return pas;
+}
+
+/**
+ * Le résumé groupé de cet appareil doit-il partir maintenant ? `lignes` = résultats retenus (resume_attente), `actifs` = matchs en cours ou qui commencent
+ * bientôt (matchs_suivis). Non pendant les heures de silence ; oui dès 3 h après le premier résultat retenu ; sinon seulement si aucun match dont le
+ * niveau effectif est « résumé » n'est en cours ou imminent.
+ */
+export function resumeAEnvoyer({ lignes, reglages, actifs, ref, maintenant, minutes }) {
+  if (!lignes.length || enSilence(reglages.silence, minutes)) return false;
+  if (maintenant - Math.min(...lignes.map((l) => l.fin_le)) >= RESUME_ATTENTE_MAX_MS) return true;
+  for (const a of actifs) {
+    const m = { dom: { id: a.dom_id, abbr: a.dom_abbr, fr: a.dom_fr === 1 ? true : a.dom_fr === 0 ? false : undefined, sel: a.sel === 1 ? true : undefined },
+      ext: { id: a.ext_id, abbr: a.ext_abbr, fr: a.ext_fr === 1 ? true : a.ext_fr === 0 ? false : undefined, sel: a.sel === 1 ? true : undefined }, phase: a.phase || null };
+    if (evaluerMatch(reglages, a.comp, m, ref).niveau === 'resume') return false;
+  }
+  return true;
 }
 
 export async function executerCron(env, deps = {}) {
   const maintenant = deps.maintenant ?? Date.now();
   const fetchFn = deps.fetch ?? fetch;
   const db = env.DB, budget = new Budget(), stock = S.stockageCache(db);
-  const bilan = { t: maintenant, releves: 0, matchs: 0, evenements: 0, envoyes: 0, echecs: 0, erreurs: [] };
+  const bilan = { t: maintenant, releves: 0, matchs: 0, evenements: 0, resumes: 0, envoyes: 0, echecs: 0, erreurs: [] };
   const compte = lireCompteService(env.FIREBASE_COMPTE_SERVICE);
   if (!compte) { bilan.inactif = 'FIREBASE_COMPTE_SERVICE absent ou illisible : aucun relevé, aucun envoi'; await stock.ecrire('derniere_exec', bilan); return bilan; }
   if (new Date(maintenant).getUTCMinutes() === 7) await S.purger(db, maintenant);
@@ -71,6 +100,14 @@ export async function executerCron(env, deps = {}) {
   if (!abonnes.size && !attente) { await stock.ecrire('derniere_exec', bilan); return bilan; }
 
   const { ref } = await chargerReference(stock, fetchFn, env.DONNEES_URL, budget, maintenant);
+  const appareils = new Map();
+  for (const l of abonnes.values()) for (const d of l) {
+    if (!appareils.has(d.id)) appareils.set(d.id, { ...d, niveaux: niveauxParCompetition(d.reglages) });
+    d.niveaux = appareils.get(d.id).niveaux;
+  }
+  // L'agenda (phase, équipes françaises prouvées) n'est lu que si une règle en a besoin.
+  const besoinAgenda = [...appareils.values()].some((d) => d.reglages.regles.some((g) => g.niveau !== 'aucune' && (g.phase === 'finale' || g.type === 'francais_continental' || g.type === 'equipe_france')));
+  const { matchs: agenda } = await chargerAgenda(stock, fetchFn, env.DONNEES_URL, budget, maintenant, besoinAgenda);
   const etats = await S.lireEtatsComp(db);
   const jour = jourParis(maintenant), veille = veilleDe(jour), demain = jourParis(maintenant + 86_400_000);
   const minutes = minutesParis(maintenant);
@@ -100,7 +137,7 @@ export async function executerCron(env, deps = {}) {
     }
     const obsParId = new Map();
     for (const r of reps) if (r.json) for (const m of lireTableau(r.json)) obsParId.set(m.id, m);
-    const obs = [...obsParId.values()];
+    const obs = [...obsParId.values()].map((m) => appliquerAgenda(m, comp, agenda));
     const precedents = await S.lireMatchs(db, comp, [veille, jour, demain]); budget.noterD1();
     const devices = abonnes.get(comp) || [];
     for (const m of obs) {
@@ -111,16 +148,19 @@ export async function executerCron(env, deps = {}) {
       for (const evt of evenements) {
         bilan.evenements++;
         let msg = null;
-        for (const d of destinataires(devices, comp, m, evt, ref, minutes)) {
-          msg = msg || composerMessage(evt, comp, etat, env.LIEN_PAGE);
-          ecritures.push(S.requeteEnvoi(db, d.id, `${comp}:${m.id}:${evt.cle}`, evt.prio, msg, maintenant));
+        for (const d of devices) {
+          const decision = decider(d.reglages, comp, m, evt, ref, minutes);
+          if (decision === 'envoyer') {
+            msg = msg || composerMessage(evt, comp, etat, env.LIEN_PAGE);
+            ecritures.push(S.requeteEnvoi(db, d.id, `${comp}:${m.id}:${evt.cle}`, evt.prio, msg, maintenant));
+          } else if (decision === 'resume') { ecritures.push(S.requeteResumeAjout(db, d.id, comp, etat, maintenant)); bilan.resumes++; }
         }
       }
       if (!identique(prec, etat)) ecritures.push(S.requeteUpsertMatch(db, comp, jourParis(m.debut), etat));
       if (m.statut === 'pre' && m.debut - maintenant <= 90 * 60_000 && !etat.notifies.includes('compo') && (!etat.compo_essai || maintenant - etat.compo_essai >= 5 * 60_000)
-          && devices.some((d) => d.reglages.evenements.compositions && !d.reglages.resultat_seulement && raisonMatch(d.reglages, comp, m, ref))) candidatsCompo.push({ comp, obs: m, etat, devices });
+          && devices.some((d) => evaluerMatch(d.reglages, comp, m, ref).evenements.has('compositions'))) candidatsCompo.push({ comp, obs: m, etat, devices });
     }
-    const { prochain, direct } = prochainReleve(obs.filter((m) => m.statut === 'pre' || m.statut === 'in'), maintenant);
+    const { prochain, direct } = prochainReleve(obs.filter((m) => m.statut === 'pre' || m.statut === 'in'), maintenant, pasReleve(devices, comp));
     const aujourdhui = obs.filter((m) => jourParis(m.debut) === jour);
     const suiv = obs.some((m) => !termine(m.statut)) || aujourdhui.length ? prochain : maintenant + 60 * 60_000;
     ecritures.push(S.requeteEtatComp(db, comp, suiv, maintenant, direct, 0));
@@ -147,10 +187,28 @@ export async function executerCron(env, deps = {}) {
     await db.batch(ecritures);
   }
 
-  // 3. Envois FCM.
+  // 3. Résumés groupés « nouveaux résultats » : un envoi par appareil dont plus aucun match « résumé » n'est en cours ni imminent.
+  if (appareils.size) await traiterResumes({ env, db, appareils, ref, maintenant, minutes, bilan, budget });
+
+  // 4. Envois FCM.
   if (budget.fetchRestants > 0) await envoyer({ env, db, stock, compte, fetchFn, budget, maintenant, bilan });
   await stock.ecrire('derniere_exec', { ...bilan, budget: budget.resume() });
   return bilan;
+}
+
+export async function traiterResumes({ env, db, appareils, ref, maintenant, minutes, bilan, budget }) {
+  const attentes = await S.lireResumesEnAttente(db); budget.noterD1();
+  const parAppareil = new Map();
+  for (const l of attentes) { if (!appareils.has(l.appareil_id)) continue; if (!parAppareil.has(l.appareil_id)) parAppareil.set(l.appareil_id, []); parAppareil.get(l.appareil_id).push(l); }
+  if (!parAppareil.size) return;
+  const actifs = await S.lireMatchsActifs(db, maintenant, RESUME_AVANT_MS); budget.noterD1();
+  for (const [id, lignes] of parAppareil) {
+    if (!resumeAEnvoyer({ lignes, reglages: appareils.get(id).reglages, actifs, ref, maintenant, minutes })) continue;
+    const msg = composerResume(lignes, env.LIEN_PAGE);
+    const premier = Math.min(...lignes.map((l) => l.fin_le));
+    await db.batch([S.requeteEnvoi(db, id, `resume:${premier}`, 2, msg, maintenant), ...S.requeteResumesEnvoyes(db, id, lignes, maintenant)]);
+    bilan.resumes_envoyes = (bilan.resumes_envoyes || 0) + 1;
+  }
 }
 
 export async function envoyer({ env, db, stock, compte, fetchFn, budget, maintenant, bilan }) {
@@ -164,7 +222,9 @@ export async function envoyer({ env, db, stock, compte, fetchFn, budget, mainten
   const projet = compte.project_id || env.FCM_PROJECT_ID;
   const resultats = await enLots(aEnvoyer, 10, async (e) => {
     let data; try { data = JSON.parse(e.data); } catch { data = {}; }
-    return { e, r: await envoyerMessage(fetchFn, projet, acces, e.jeton, { titre: e.titre, corps: e.corps, data: Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string')) }) };
+    const resume = data.type === 'resume';   // canal distinct, priorité normale
+    return { e, r: await envoyerMessage(fetchFn, projet, acces, e.jeton, { titre: e.titre, corps: e.corps, data: Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string')),
+      ...(resume ? { canal: 'resumes_resultats', priorite: 'NORMAL' } : {}) }) };
   });
   const ecritures = [];
   for (const { e, r } of resultats) {

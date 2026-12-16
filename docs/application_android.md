@@ -269,6 +269,12 @@ faux `Notifs`, JSON validé par `serveur-notifs/src/reglages.js`, refus de permi
 (constaté `false` le 15/12/2026 : le secret `FIREBASE_COMPTE_SERVICE` n'était pas encore pris en compte par le Worker déployé).
 Points ouverts : codes de sélection envoyés tels que l'index des nations les donne (à confirmer face aux codes ESPN du serveur) ; coupes nationales non déduites pour les équipes ; dépend de Google Play Services.
 
+### Notifications v2 : règles et niveaux (16/12/2026)
+
+Réglages `version: 2` : liste de règles (cible + niveau Détaillé / Score final / Résumé / Aucune, événements par règle détaillée, phase « finale » pour une compétition) ; la v1 est migrée par le serveur (`resultat_seulement` -> Score final, option française -> règles `francais_continental` + `equipe_france`). Le niveau le plus détaillé des règles qui touchent un match l'emporte ; un match notifié en détail n'entre pas dans le résumé groupé.
+Résumé : table D1 `resume_attente` (migration `0002`), envoi quand plus aucun match « Résumé » de l'appareil n'est en cours ni proche (20 min, 3 h au plus, heures calmes respectées), canal Android `resumes_resultats` (importance basse). Cadence de relevé : 1 / 2 / 5 min selon le niveau le plus fin des abonnés. Agenda `version: 2` (`st`, `fr`, `sel`) lu seulement si une règle en a besoin, jamais pour rapprocher par nom.
+Écran : suggestions en un toucher, règles avec sélecteur de niveau, ajout (favoris, recherche de compétition, cibles spéciales). Vérifié : `npm test` (75), `wrangler deploy --dry-run`, migrations D1 locales, `./gradlew assembleDebug testDebugUnitTest`, `tools/test_android_notifs.js`. Non vérifié : réception réelle sur appareil.
+
 ### Étape 4 : connexion et synchronisation (à faire)
 
 **Firebase Auth** avec connexion Google ; les réglages (favoris, filtres, abonnements) sont synchronisés entre appareils côté serveur (D1) en plus des SharedPreferences locales ;

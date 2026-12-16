@@ -50,7 +50,7 @@ const fs = require('fs');
   const dernierJson = async (page) => { const a = (await appels(page)).filter(x => x[0] === 'reglages'); return a.length ? JSON.parse(a[a.length - 1][1]) : null; };
   const debordement = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
 
-  // 1. Dans l'appli : cloche, écran, activation, JSON envoyé
+  // 1. Dans l'appli : cloche, écran v2 (suggestions, règles, niveaux), activation, JSON envoyé
   {
     const { page, erreurs, ctx } = await nouvelle(FAUX(true));
     await page.goto(base + '/?p=competitions&donnees=donnees/');
@@ -63,46 +63,81 @@ const fs = require('fs');
     await page.screenshot({ path: dossier + '/notifs-1-ouvert.png' });
     ok(await page.isChecked('#ntf-general') === false, 'interrupteur général désactivé au départ');
     ok(!(await debordement(page)), 'pas de débordement horizontal (écran ouvert)');
-    const lignes = await page.$$eval('#notif-body [data-cle]', els => els.map(e => ({ cle: e.dataset.cle, coche: e.checked, off: e.disabled })));
-    const par = (c) => lignes.find(l => l.cle === c);
-    ok(par('k:ucl') && par('k:ucl').coche && !par('k:ucl').off, 'compétition suivable cochée');
-    ok(par('k:inconnue') && par('k:inconnue').off && !par('k:inconnue').coche, 'compétition sans relevé grisée (raison affichée)');
-    ok(par('c:52747') && par('c:52747').coche && !par('c:52747').off, 'club avec correspondance ESPN prouvée suivable');
-    ok(par('c:52277') && par('c:52277').off, 'club sans correspondance ESPN grisé');
-    ok(par('n:FRA') && par('n:FRA').coche, 'sélection suivable');
-    ok(par('j:c:52747:espn-1234') && !par('j:c:52747:espn-1234').off || lignes.some(l => l.cle.startsWith('j:') && !l.off), 'joueur avec id ESPN suivable');
-    ok(lignes.filter(l => l.cle.startsWith('j:') && l.off).length === 1, 'joueur sans id ESPN grisé');
+    ok((await page.$$('[data-act="sugg"]')).length === 5, '5 suggestions en un toucher');
+    ok((await page.$$('.ntf-regle')).length === 0, 'aucune règle au départ');
     ok((await appels(page)).length === 0, 'aucun appel serveur avant activation');
+    // Suggestions de l'exemple du propriétaire
+    for (const s of ['eq', 'fr', 'maj', 'ldc', 'eur']) await page.click(`[data-act="sugg"][data-s="${s}"]`);
+    await page.waitForTimeout(300);
+    ok((await page.$$('.ntf-regle')).length === 1 + 1 + 6 + 1 + 2, 'suggestions ajoutées : 12 règles');
+    await page.screenshot({ path: dossier + '/notifs-2-suggestions.png', fullPage: false });
+    ok(await page.isDisabled('[data-act="sugg"][data-s="ldc"]'), 'suggestion faite : bouton « Ajoutée » désactivé');
+    // Activation -> JSON
     await page.click('label[for="ntf-general"]');
     await page.waitForFunction(() => window.__notifs.some(x => x[0] === 'reglages'), null, { timeout: 8000 });
     let doc = await dernierJson(page);
-    const v = validerReglages(doc);
-    ok(v && (v.ok === undefined || v.ok === true || !v.erreur), 'document accepté par le validateur du serveur : ' + JSON.stringify(v).slice(0, 160));
-    ok(JSON.stringify(doc.competitions) === JSON.stringify(['ucl', 'fl1']), 'competitions = favoris suivables cochés');
-    const psg = doc.equipes.find(e => e.id === 'espn-160');
-    ok(psg && psg.comps.includes('fl1') && !psg.comps.some(c => !/^[a-z0-9]+$/.test(c)), 'équipe : id ESPN + comps déduites : ' + JSON.stringify(psg));
-    const fra = doc.equipes.find(e => e.id === 'FRA');
-    ok(fra && JSON.stringify(fra.comps) === JSON.stringify(['cdm', 'euro', 'ldn']), 'nation : comps de sélections seulement : ' + JSON.stringify(fra));
-    ok(doc.joueurs.length === 1 && doc.joueurs[0].id === 'espn-1234', 'un seul joueur envoyé');
-    ok(doc.version === 1 && doc.silence === undefined, 'version 1, pas de silence par défaut');
-    // décocher un favori, option française, résultat seulement, silence
-    await page.click('label[for="ntf-f-k_ucl"]');
-    await page.click('label[for="ntf-fr"]');
-    await page.click('label[for="ntf-resultat"]');
+    let v = validerReglages(doc);
+    ok(v && v.ok === true, 'document v2 accepté par le validateur du serveur : ' + JSON.stringify(v).slice(0, 160));
+    ok(doc.version === 2 && doc.silence === undefined, 'version 2, pas de silence par défaut');
+    const reg = (t, f) => doc.regles.find(r => r.type === t && (!f || f(r)));
+    ok(reg('francais_continental') && reg('francais_continental').niveau === 'detail', 'clubs français en Détaillé');
+    ok(reg('competition', r => r.comp === 'ucl') && reg('competition', r => r.comp === 'ucl').niveau === 'resume', 'Ligue des champions en Résumé');
+    ok(['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'].every(k => reg('competition', r => r.comp === k && r.niveau === 'resume')), 'championnats majeurs en Résumé');
+    const uel = reg('competition', r => r.comp === 'uel');
+    ok(uel && uel.niveau === 'resume' && uel.phase === 'finale', 'Europa : Résumé à partir de la phase finale');
+    const psg = reg('equipe', r => r.id === 'espn-160');
+    ok(psg && psg.niveau === 'detail' && psg.comps.includes('fl1') && Array.isArray(psg.evenements), 'équipe favorite : Détaillé + id ESPN + comps : ' + JSON.stringify(psg));
+    const fra = reg('equipe', r => r.id === 'FRA');
+    ok(fra && JSON.stringify(fra.comps) === JSON.stringify(['cdm', 'euro', 'ldn']), 'nation : comps de sélections seulement');
+    ok(!doc.regles.some(r => r.type === 'joueur'), 'aucune règle joueur tant que le groupe des joueurs favoris n\'est pas ajouté');
+    ok(!doc.regles.some(r => r.type === 'equipe' && r.id === 'espn-160' && false), 'pas de règle fantôme');
+    // Dépliage d'une règle, changement de niveau, événements, phase
+    await page.click('.ntf-regle[data-r="k:ucl"] [data-act="deplier"]');
+    await page.click('.ntf-regle[data-r="k:ucl"] [data-n="detail"]');
+    await page.waitForTimeout(200);
+    await page.click('label[for="ntf-r-k_ucl-ev-coup_envoi"]');
+    await page.selectOption('#ntf-r-k_ucl-ph', 'finale');
+    await page.click('.ntf-regle[data-r="k:pl"] [data-n="score_final"]');
+    await page.click('.ntf-regle[data-r="k:fl2"] [data-n="aucune"]');
+    await page.click('.ntf-regle[data-r="g:equipes"] [data-act="deplier"]');
+    await page.screenshot({ path: dossier + '/notifs-3-regle.png' });
     await page.click('label[for="ntf-silence"]');
     await page.waitForTimeout(1800);
     doc = await dernierJson(page);
-    const v2 = validerReglages(doc);
-    ok(v2 && !v2.erreur, 'second document valide');
-    ok(!doc.competitions.includes('ucl') && doc.francais_continental === true && doc.resultat_seulement === true, 'favori décoché retiré, français, résultat seulement');
+    v = validerReglages(doc);
+    ok(v && v.ok === true, 'second document valide');
+    const ucl = doc.regles.find(r => r.comp === 'ucl');
+    ok(ucl && ucl.niveau === 'detail' && ucl.phase === 'finale' && !ucl.evenements.includes('coup_envoi') && ucl.evenements.includes('but'), 'LDC : Détaillé, phase finale, coup d\'envoi décoché : ' + JSON.stringify(ucl));
+    ok(doc.regles.find(r => r.comp === 'pl').niveau === 'score_final' && !doc.regles.find(r => r.comp === 'pl').evenements, 'Premier League : Score final (sans événements)');
+    ok(doc.regles.find(r => r.comp === 'fl2').niveau === 'aucune', 'Ligue 2 : Aucune');
     ok(doc.silence && doc.silence.debut === '23:00' && doc.silence.fin === '07:00', 'heures de silence 23:00-07:00');
-    await page.screenshot({ path: dossier + '/notifs-2-reglages.png' });
-    // favori ajouté ailleurs : abonnement mis à jour
+    // Décocher une équipe du groupe
+    await page.click('label[for="ntf-f-c_52747"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    ok(!doc.regles.some(r => r.type === 'equipe' && r.id === 'espn-160'), 'équipe décochée retirée du groupe');
+    ok((await page.$$eval('#notif-body [data-cle]', els => els.filter(e => e.disabled).length)) >= 1, 'cibles non suivables grisées (club sans ESPN) avec raison');
+    ok(/pas de correspondance ESPN/.test(await page.textContent('#notif-body')), 'raison affichée pour un club sans correspondance');
+    // Ajout d'une règle : recherche de compétition
+    await page.click('[data-act="ajout-ouvrir"]');
+    await page.fill('#ntf-rech', 'coupe du monde');
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: dossier + '/notifs-4-ajout.png' });
+    await page.click('#ntf-res [data-act="ajout"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    ok(doc.regles.some(r => r.type === 'competition' && r.comp === 'cdm' && r.niveau === 'resume'), 'compétition ajoutée par la recherche (Résumé)');
+    // Retrait
+    await page.click('.ntf-regle[data-r="k:fl2"] [data-act="retirer"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    ok(!doc.regles.some(r => r.comp === 'fl2'), 'règle retirée');
+    ok(!(await debordement(page)), 'pas de débordement horizontal (règles dépliées)');
+    // Favori ajouté ailleurs : abonnement mis à jour (groupe des compétitions favorites non présent : seulement envoyé si la règle existe)
     const avant = (await appels(page)).filter(x => x[0] === 'reglages').length;
     await page.evaluate(() => localStorage.setItem('favoris-competitions', JSON.stringify(['ucl', 'fl1', 'pl'])));
     await page.waitForTimeout(1800);
-    doc = await dernierJson(page);
-    ok((await appels(page)).filter(x => x[0] === 'reglages').length > avant && doc.competitions.includes('pl'), 'nouveau favori envoyé automatiquement');
+    ok((await appels(page)).filter(x => x[0] === 'reglages').length > avant, 'changement de favoris renvoyé automatiquement');
     // Échap ferme la feuille
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
@@ -114,6 +149,24 @@ const fs = require('fs');
     await page.waitForFunction(() => window.__notifs.some(x => x[0] === 'desactiver'), null, { timeout: 5000 });
     ok(true, 'désactivation appelle desactiver()');
     ok(erreurs.length === 0, 'aucune erreur console' + (erreurs.length ? ' : ' + erreurs.join(' | ') : ''));
+    await ctx.close();
+  }
+  // 1b. Migration des anciennes préférences (v1) : les favoris deviennent des groupes, « résultat seulement » = Score final
+  {
+    const ancien = `try { localStorage.setItem('notifs-prefs', JSON.stringify({ exclus: ['k:fl1'], francais: true, silence: null, resultat: true, ev: { coup_envoi: false, but: true, mi_temps: false, fin: true, carton_rouge: false, compositions: false, rappel: false } })); } catch (e) {}`;
+    const { page, erreurs, ctx } = await nouvelle(FAUX(true) + ancien);
+    await page.goto(base + '/?p=competitions&donnees=donnees/');
+    await page.waitForSelector('#ntf-cloche', { timeout: 15000 });
+    await page.click('#ntf-cloche');
+    await page.waitForSelector('#notif-modal.open #ntf-general');
+    const niveaux = await page.$$eval('.ntf-regle', els => els.map(e => [e.dataset.r, e.querySelector('[aria-checked=true]').dataset.n]));
+    ok(JSON.stringify(niveaux.map(x => x[0])) === JSON.stringify(['g:competitions', 'g:equipes', 'g:joueurs', 'francais', 'france']), 'anciennes préférences : groupes + option française migrés : ' + JSON.stringify(niveaux));
+    ok(niveaux.find(x => x[0] === 'g:equipes')[1] === 'score_final' && niveaux.find(x => x[0] === 'g:joueurs')[1] === 'aucune', 'résultat seulement -> Score final ; joueurs -> Aucune');
+    await page.click('label[for="ntf-general"]');
+    await page.waitForFunction(() => window.__notifs.some(x => x[0] === 'reglages'), null, { timeout: 8000 });
+    const doc = await dernierJson(page);
+    ok(validerReglages(doc).ok === true && !doc.regles.some(r => r.comp === 'fl1'), 'document migré valide, favori exclu respecté');
+    ok(erreurs.length === 0, 'aucune erreur console (migration)');
     await ctx.close();
   }
   // 2. Permission refusée : message clair

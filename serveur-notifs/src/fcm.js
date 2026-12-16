@@ -72,7 +72,7 @@ export function corpsMessage(jetonAppareil, msg) {
       token: jetonAppareil,
       notification: { title: msg.titre, body: msg.corps },
       data: msg.data,
-      android: { priority: 'HIGH', ttl: '600s', notification: { channel_id: 'evenements_match', tag: msg.tag || undefined } },
+      android: { priority: msg.priorite || 'HIGH', ttl: '600s', notification: { channel_id: msg.canal || 'evenements_match', tag: msg.tag || undefined } },
     },
   };
 }
