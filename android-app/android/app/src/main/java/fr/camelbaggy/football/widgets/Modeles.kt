@@ -13,7 +13,11 @@ import java.time.ZoneOffset
 
 enum class Statut { A_VENIR, TERMINE, REPORTE, ANNULE }
 
-/** Équipe d'un match : `ids` = tous les identifiants PROUVÉS de la page (`c:<fiche>`, `n:<code>`). */
+/**
+ * Équipe d'un match : `ids` = tous les identifiants PROUVÉS de la page (`c:<fiche>`, `n:<code>`). Agenda v2 : un club n'a qu'un LOGO (`logo`, déjà
+ * la variante pour fond sombre ; `variante` = traitement à appliquer en plus : « inverse » / « halo »), le DRAPEAU ne sert que pour une sélection
+ * (`selection`) ; `francais` = équipe française prouvée par l'agenda (jamais déduite ici).
+ */
 data class Equipe(
     val nom: String,
     val sigle: String?,
@@ -21,6 +25,9 @@ data class Equipe(
     val drapeau: String?,
     val score: Int?,
     val ids: Set<String>,
+    val variante: String? = null,
+    val francais: Boolean = false,
+    val selection: Boolean = false,
 )
 
 data class MatchAgenda(
@@ -33,9 +40,20 @@ data class MatchAgenda(
     val tab: Pair<Int, Int>?,
     val dom: Equipe,
     val ext: Equipe,
+    /** `league` / `qualifying` / `knockout` quand la source le donne (agenda v2). */
+    val stage: String? = null,
 )
 
-data class CompAgenda(val nom: String, val court: String, val slug: String?, val famille: String)
+/** `logo` : adresse absolue publiée (celle de la page) ; `variante` = « detour » (image FIFA sur fond blanc) ; `drapeau` : pays d'une compétition nationale. */
+data class CompAgenda(
+    val nom: String,
+    val court: String,
+    val slug: String?,
+    val famille: String,
+    val logo: String? = null,
+    val variante: String? = null,
+    val drapeau: String? = null,
+)
 
 data class Agenda(val maj: String?, val competitions: Map<String, CompAgenda>, val matchs: List<MatchAgenda>)
 
@@ -59,20 +77,27 @@ object AgendaJson {
         val ids = HashSet<String>()
         val liste = o.optJSONArray("i")
         if (liste != null) for (j in 0 until liste.length()) liste.optString(j).takeIf { it.isNotEmpty() }?.let { ids.add(it) }
-        return Equipe(nom, texte(o, "c"), texte(o, "l"), texte(o, "f"), entier(o, "s"), ids)
+        return Equipe(
+            nom, texte(o, "c"), texte(o, "l"), texte(o, "f"), entier(o, "s"), ids,
+            variante = texte(o, "lv")?.takeIf { it == "inverse" || it == "halo" },
+            francais = o.optBoolean("fr", false), selection = o.optBoolean("sel", false),
+        )
     }
 
-    /** Agenda lu ; null si le document n'est pas un agenda de version 1. Un match illisible est ignoré (jamais deviné). */
+    /** Agenda lu ; null si le document n'est pas un agenda de version 1 ou 2 (la 2 ajoute des champs, rien n'est retiré de ceux que lit ce code). Un match illisible est ignoré (jamais deviné). */
     fun lire(json: String?): Agenda? {
         if (json.isNullOrBlank()) return null
         return try {
             val racine = JSONObject(json)
-            if (racine.optInt("version", 0) != 1) return null
+            if (racine.optInt("version", 0) !in 1..2) return null
             val comps = LinkedHashMap<String, CompAgenda>()
             racine.optJSONObject("competitions")?.let { c ->
                 for (k in c.keys()) {
                     val o = c.optJSONObject(k) ?: continue
-                    comps[k] = CompAgenda(texte(o, "nom") ?: k, texte(o, "court") ?: k.uppercase(), texte(o, "slug"), texte(o, "famille") ?: "")
+                    comps[k] = CompAgenda(
+                        texte(o, "nom") ?: k, texte(o, "court") ?: k.uppercase(), texte(o, "slug"), texte(o, "famille") ?: "",
+                        texte(o, "logo")?.takeIf { it.startsWith("https://") }, texte(o, "lv")?.takeIf { it == "detour" }, texte(o, "f"),
+                    )
                 }
             }
             val matchs = ArrayList<MatchAgenda>()
@@ -90,7 +115,10 @@ object AgendaJson {
                 }
                 val tab = o.optJSONArray("tab")?.let { if (it.length() == 2) Pair(it.optInt(0), it.optInt(1)) else null }
                 matchs.add(
-                    MatchAgenda(texte(o, "id") ?: continue, texte(o, "k") ?: continue, debut, statut, texte(o, "t"), texte(o, "e"), tab, dom, ext)
+                    MatchAgenda(
+                        texte(o, "id") ?: continue, texte(o, "k") ?: continue, debut, statut, texte(o, "t"), texte(o, "e"), tab, dom, ext,
+                        texte(o, "st"),
+                    )
                 )
             }
             Agenda(texte(racine, "maj"), comps, matchs)

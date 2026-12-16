@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
 
-/** Widget « Mes matchs » : matchs des favoris (compétitions, équipes, clubs des joueurs). */
+/** Widget « Mes matchs » : la semaine des matchs des favoris (compétitions, équipes, clubs des joueurs), par jour puis par compétition. */
 class MesMatchsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -23,21 +23,18 @@ class MesMatchsWidget : GlanceAppWidget() {
         val directs = Donnees.directs(context)
         val frais = Donnees.directsFrais(context)
         val maintenant = Instant.now()
-        val zone = MajWidgetsWorker.PARIS
-        // Lignes possibles pour toutes les hauteurs (1 à MAX_LIGNES) : les images de leur union sont préchargées
-        val candidats = if (ag == null) emptyList() else (1..MAX_LIGNES).flatMap { Selection.mesMatchs(ag, fav, directs, frais, maintenant, zone, it) }.distinctBy { it.match.id }
-        val images = withContext(Dispatchers.IO) { chargerImages(context, candidats) }
+        val items = if (ag == null) emptyList() else Selection.mesMatchs(ag, fav, directs, frais, maintenant, MajWidgetsWorker.PARIS)
+        val comps = ag?.competitions ?: emptyMap()
+        val images = withContext(Dispatchers.IO) { chargerImages(context, items, comps, null) }
         val message = when {
             fav.vide -> "Ajoute des favoris dans l'appli"
             ag == null -> "Agenda indisponible pour l'instant"
-            else -> "Aucun match à venir pour tes favoris"
+            else -> "Aucun match cette semaine pour tes favoris"
         }
         provideContent {
             ContenuWidget(
-                contexte = context, titre = "Mes matchs", sousTitre = null, urlTitre = Selection.BASE,
-                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, afficherCompetition = true,
-                competitions = ag?.competitions ?: emptyMap(), images = images,
-                lignesPour = { n -> if (ag == null) emptyList() else Selection.mesMatchs(ag, fav, directs, frais, maintenant, zone, n) },
+                contexte = context, titre = "Mes matchs", logoTitre = null, urlTitre = Selection.BASE,
+                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images,
             )
         }
     }
@@ -52,7 +49,7 @@ class MesMatchsReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-/** Widget « Compétition » : matchs du jour (ou du prochain / dernier jour joué) de la compétition choisie à la pose. */
+/** Widget « Compétition » : la semaine de la compétition choisie à la pose, par jour (à défaut le dernier jour joué). */
 class CompetitionWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -64,13 +61,12 @@ class CompetitionWidget : GlanceAppWidget() {
         val directs = Donnees.directs(context)
         val frais = Donnees.directsFrais(context)
         val maintenant = Instant.now()
-        val zone = MajWidgetsWorker.PARIS
-        val vue = if (ag == null || cle == null) VueCompetition(null, "", null, emptyList())
-        else Selection.competition(ag, cle, directs, frais, maintenant, zone, MAX_LIGNES)
-        val images = withContext(Dispatchers.IO) { chargerImages(context, vue.lignes) }
-        val comp = cle?.let { ag?.competitions?.get(it) }
-        val titre = comp?.court ?: cle?.uppercase() ?: "Compétition"
-        val sous = listOfNotNull(vue.titreJour.takeIf { it.isNotEmpty() }, vue.tour).joinToString(" · ").ifEmpty { null }
+        val items = if (ag == null || cle == null) emptyList() else Selection.competition(ag, cle, directs, frais, maintenant, MajWidgetsWorker.PARIS)
+        val comps = ag?.competitions ?: emptyMap()
+        val comp = cle?.let { comps[it] }
+        val logoTitre = Images.refCompetition(comp)
+        val images = withContext(Dispatchers.IO) { chargerImages(context, items, comps, logoTitre) }
+        val titre = comp?.nom ?: cle?.uppercase() ?: "Compétition"
         val message = when {
             cle == null -> "Touche pour choisir une compétition"
             ag == null -> "Agenda indisponible pour l'instant"
@@ -78,10 +74,9 @@ class CompetitionWidget : GlanceAppWidget() {
         }
         provideContent {
             ContenuWidget(
-                contexte = context, titre = titre, sousTitre = sous, urlTitre = if (cle != null) Selection.urlCompetition(cle) else Selection.BASE,
-                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, afficherCompetition = false,
-                competitions = ag?.competitions ?: emptyMap(), images = images,
-                lignesPour = { n -> vue.lignes.take(n) },
+                contexte = context, titre = titre, logoTitre = logoTitre,
+                urlTitre = if (cle != null) Selection.urlCompetition(cle) else Selection.BASE,
+                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images,
             )
         }
     }

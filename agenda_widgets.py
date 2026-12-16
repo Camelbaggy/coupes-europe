@@ -6,11 +6,22 @@ matchs concernent quelle équipe (identifiants différents selon la source : id 
 lit les fichiers DÉJÀ publiés (aucune donnée nouvelle, aucune requête vers UEFA / ESPN / FIFA) et publie, dans donnees-football,
 `agenda/agenda.json` :
 
-    {"version": 1, "maj", "du", "au",
-     "competitions": {clé: {"nom", "court", "slug"?, "famille": "clubs|selections|ligue|coupe"}},
+    {"version": 2, "maj", "du", "au",
+     "competitions": {clé: {"nom", "court", "slug"?, "famille": "clubs|selections|ligue|coupe",
+                            "logo"?: URL absolue (celle de la page : LOGO_COMP / LOGO_NAT d'index.html), "lv"?: "detour" (logo FIFA sur fond blanc),
+                            "f"?: code drapeau du pays d'une compétition nationale}},
      "matchs": [{"id", "k", "d": coup d'envoi UTC « AAAA-MM-JJTHH:MMZ », "s": "A" à venir | "F" terminé | "R" reporté | "X" annulé,
+                 "st"?: "league" | "qualifying" | "knockout" (stage de la source, absent si inconnu),
                  "t": tour / journée, "e": id d'événement ESPN si connu, "tab": [x, y] tirs au but,
-                 "h" / "a": {"n": nom, "c": sigle, "l": logo, "f": code drapeau, "s": score, "i": [identifiants]}}]}
+                 "h" / "a": {"n": nom, "c": sigle, "l": logo de CLUB (jamais pour une sélection : voir `f`), "lv"?: "inverse" | "halo",
+                             "f": code drapeau (SÉLECTION seulement), "sel"?: true (sélection nationale), "fr"?: true (équipe française prouvée),
+                             "s": score, "i": [identifiants]}}]}
+
+Version 2 (15/12/2026) : un club a TOUJOURS son logo (même en Coupe du monde des clubs / Coupe intercontinentale : le logo de la fiche ou de
+l'identifiant ESPN prouvé), jamais un drapeau ; le drapeau `f` ne sert que pour une sélection (`sel`). `l` est DÉJÀ la variante pour fond sombre
+quand la page en utilise une (ESPN `500-dark`, `espn_dark` de `championnats/clubs/logos_sombres.json`) ; `lv` = traitement que la page applique
+en plus (« inverse » : luminosité inversée, teinte gardée ; « halo » : liseré clair), même règle que le bloc LOGOS SOMBRES d'index.html.
+`fr` : club de code pays FRA (fichier du match, ou fiche liée par identifiant prouvé) ou sélection FRA ; absent sinon (jamais deviné).
 
 Identifiants d'une équipe (`i`), tels qu'un favori de la page les écrit dans localStorage : `c:<id de fiche>` (club : id UEFA, `espn-…`, `fm-…`,
 `concacaf-…`…) et `n:<code>` (sélection nationale : seulement dans une compétition de sélections). Un club peut avoir plusieurs
@@ -33,6 +44,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -44,7 +56,7 @@ try:
 except Exception:   # pragma: no cover : environnement sans base de fuseaux
     PARIS = None
 
-VERSION = 1
+VERSION = 2
 FENETRE_AVANT = 3          # jours avant aujourd'hui (heure de Paris)
 FENETRE_APRES = 7          # jours après
 URL_DONNEES = "https://camelbaggy.github.io/donnees-football/"
@@ -60,6 +72,9 @@ ACTIF_APRES_H = 5
 ACTIF_MIN = 20
 REPOS_MIN = 180
 REFERENCE = {"min": 0}
+STAGES = ("league", "qualifying", "knockout")
+ESPN_LOGO_CLUB = "https://a.espncdn.com/i/teamlogos/soccer/500/{}.png"
+FIFA_HOTE = "api.fifa.com"
 
 
 # ------------------------------------------------------------------------------
@@ -246,10 +261,10 @@ def _tour(m: Dict[str, Any]) -> str:
 def _equipe(t: Any, selection: bool, classes: Classes) -> Dict[str, Any]:
     t = t if isinstance(t, dict) else {}
     ids: Set[str] = set()
+    pays = str(t.get("country") or "").strip().upper()
     if selection:
-        code = str(t.get("country") or "").strip().upper()
-        if code:
-            ids.add("n:" + code)
+        if pays:
+            ids.add("n:" + pays)
     else:
         propres = {str(x) for x in (t.get("id"), ("espn-" + str(t["espn_id"])) if t.get("espn_id") else None) if x}
         for x in propres:
@@ -259,8 +274,13 @@ def _equipe(t: Any, selection: bool, classes: Classes) -> Dict[str, Any]:
         e["c"] = str(t["short"])
     if str(t.get("logo") or "").startswith("http"):
         e["l"] = t["logo"]
-    if t.get("flag"):
-        e["f"] = str(t["flag"])
+    # drapeau = sélection seulement ; un club est reconnu à son logo (le drapeau du fichier n'est que le pays du club)
+    if selection:
+        e["sel"] = True
+        if t.get("flag"):
+            e["f"] = str(t["flag"])
+    if pays == "FRA" or (not selection and t.get("is_french") is True):
+        e["fr"] = True
     s = _entier(t.get("score"))
     if s is not None:
         e["s"] = s
@@ -294,12 +314,128 @@ def normaliser(k: str, m: Dict[str, Any], fichier: bool, selection: bool, classe
     t = _tour(m)
     if t:
         out["t"] = t
+    if m.get("stage") in STAGES:
+        out["st"] = m["stage"]
     espn = str(m.get("espn_id") or "") or (str(mid)[5:] if str(mid).startswith("espn-") else "")
     if espn:
         out["e"] = espn
     if s == "F" and _tab(m):
         out["tab"] = _tab(m)
     return out
+
+
+# ------------------------------------------------------------------------------
+# Habillage (version 2) : logos de club, variantes sombres, équipes françaises, logos de compétition
+# ------------------------------------------------------------------------------
+class Habillage:
+    """Données publiées qui complètent une équipe : variante sombre des logos (`logos_sombres.json`) et fiches de club (pays) reliées par
+    identifiant. Un fichier illisible = rien n'est ajouté (jamais de valeur devinée)."""
+
+    def __init__(self, sombres: Any = None, fiches: Iterable[Any] = ()) -> None:
+        sombres = sombres if isinstance(sombres, dict) else {}
+        self.logos: Dict[str, str] = {k: v for k, v in (sombres.get("logos") or {}).items() if v in ("inverse", "halo")}
+        self.espn_dark: Set[str] = {str(x) for x in sombres.get("espn_dark") or []}
+        self.francais: Set[str] = set()   # identifiants de fiche (sans préfixe) de clubs français prouvés
+        for idx in fiches:
+            for c in (idx or {}).get("clubs", []) if isinstance(idx, dict) else []:
+                if isinstance(c, dict) and (c.get("francais") is True or str(c.get("code_pays") or "").upper() == "FRA"):
+                    for k in ("id", "uefa_id"):
+                        if c.get(k):
+                            self.francais.add(str(c[k]))
+
+
+def logo_sombre(url: str, hab: Habillage) -> Tuple[str, Optional[str]]:
+    """(adresse à afficher, traitement) d'un logo de club sur fond sombre : même règle que `logoTraiter` d'index.html."""
+    import logos_sombres
+    cle = logos_sombres.cle_logo(url)
+    if not cle:
+        return url, None
+    if cle.startswith("espn:") and cle[5:] in hab.espn_dark and not re.search(r"500-dark|500%2Fdark", url):
+        url = re.sub(r"(teamlogos(?:/|%2F)soccer(?:/|%2F))500((?:/|%2F)\d+\.png)", r"\g<1>500-dark\2", url, flags=re.I)
+    return url, hab.logos.get(cle)
+
+
+def habiller(matchs: Iterable[Dict[str, Any]], hab: Habillage, logo_espn: bool = True) -> None:
+    """Complète les équipes de CLUB des matchs (en place) : logo de l'identifiant ESPN prouvé quand le fichier n'en a pas (`logo_espn` : programme de
+    la Coupe du monde des clubs / Coupe intercontinentale, compétitions internationales de clubs ; jamais pour les coupes nationales où ESPN n'a
+    pas de logo pour les clubs amateurs), variante sombre, `fr` d'après la fiche liée."""
+    for x in matchs:
+        for cote in ("h", "a"):
+            e = x.get(cote)
+            if not isinstance(e, dict) or e.get("sel"):
+                continue
+            ids = [i[2:] for i in e.get("i", []) if i.startswith("c:")]
+            if not e.get("l") and logo_espn:
+                espn = sorted(i[5:] for i in ids if re.fullmatch(r"espn-\d+", i))
+                if espn:
+                    e["l"] = ESPN_LOGO_CLUB.format(espn[0])
+            if e.get("l"):
+                e["l"], lv = logo_sombre(e["l"], hab)
+                if lv:
+                    e["lv"] = lv
+                else:
+                    e.pop("lv", None)
+            if not e.get("fr") and any(i in hab.francais for i in ids):
+                e["fr"] = True
+
+
+def _evaluer_logo(expr: str, relatif: str) -> Optional[str]:
+    """Valeur d'une entrée de LOGO_COMP / LOGO_NAT d'index.html (ESPN_LOGO(n), ESPN_LOGO_CLAIR(n), WIKI_LOGO(w, h, f), chaîne)."""
+    m = re.fullmatch(r"ESPN_LOGO\((\d+)\)", expr)
+    if m:
+        return f"https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/{m.group(1)}.png&w=64&h=64"
+    m = re.fullmatch(r"ESPN_LOGO_CLAIR\((\d+)\)", expr)
+    if m:
+        return f"https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500/{m.group(1)}.png&w=64&h=64"
+    m = re.fullmatch(r"WIKI_LOGO\('([^']*)', '([^']*)', '([^']*)'\)", expr)
+    if m:
+        w, h, f = m.groups()
+        return f"https://upload.wikimedia.org/wikipedia/{w}/thumb/{h}/{f}/120px-{f}{'.png' if f.endswith('.svg') else ''}"
+    m = re.fullmatch(r"'([^']*)'", expr)
+    if m:
+        v = m.group(1)
+        return v if v.startswith("https://") else (relatif + v if re.match(r"^[\w./-]+$", v) else None)
+    return None
+
+
+def logos_de_la_page(chemin_html: str) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """({clé: URL absolue du logo}, {clé: code drapeau du pays}) lus dans index.html (LOGO_COMP, LOGO_NAT, DRAPEAU_LIGUE) : la page reste
+    la source unique de ces tables. Page absente ou bloc introuvable : rien (les widgets n'affichent alors pas de logo)."""
+    try:
+        with open(chemin_html, encoding="utf-8") as f:
+            texte = f.read()
+    except OSError:
+        return {}, {}
+
+    def bloc(nom: str) -> str:
+        i = texte.find(f"const {nom} = {{")
+        if i < 0:
+            return ""
+        j = texte.find("};", i)
+        corps = texte[i:j] if j > 0 else ""
+        return re.sub(r"(?<=\s)//[^\n]*", "", corps)
+
+    logos: Dict[str, str] = {}
+    for nom in ("LOGO_NAT", "LOGO_COMP"):   # LOGO_COMP l'emporte (compétition internationale)
+        for k, expr in re.findall(r"(\w+): (ESPN_LOGO_CLAIR\(\d+\)|ESPN_LOGO\(\d+\)|WIKI_LOGO\('[^']*', '[^']*', '[^']*'\)|'[^']*')", bloc(nom)):
+            v = _evaluer_logo(expr, URL_COUPES)
+            if v:
+                logos[k] = v
+    drapeaux = dict(re.findall(r"(\w+): \['([a-z-]+)', '[^']*'\]", bloc("DRAPEAU_LIGUE")))
+    return logos, drapeaux
+
+
+def habiller_competitions(connues: Dict[str, Dict[str, Any]], chemin_html: str) -> None:
+    """`logo` (URL absolue de la page), `lv: "detour"` (image FIFA sur fond blanc, détourée par la page puis par le widget) et `f` (drapeau du
+    pays d'une compétition nationale) des compétitions (en place)."""
+    logos, drapeaux = logos_de_la_page(chemin_html)
+    for k, c in connues.items():
+        if k in logos:
+            c["logo"] = logos[k]
+            if FIFA_HOTE in logos[k]:
+                c["lv"] = "detour"
+        if k in drapeaux and c.get("famille") in ("ligue", "coupe"):
+            c["f"] = drapeaux[k]
 
 
 # ------------------------------------------------------------------------------
@@ -311,6 +447,17 @@ def _lignes(idx: Any) -> List[Dict[str, Any]]:
 
 def _matchs_du_jour(day: Any, k: str) -> List[Dict[str, Any]]:
     return [m for m in (((day or {}).get("competitions") or {}).get(k) or {}).get("matches") or [] if isinstance(m, dict)]
+
+
+def _deja_collecte(n: Dict[str, Any], collectes: Iterable[Dict[str, Any]]) -> bool:
+    """Un match du programme (identifiant de la liste FIFA, `fifa-…`) est déjà dans un fichier de jour (identifiant ESPN) : même coup d'envoi
+    et une équipe reconnue par un identifiant commun prouvé de chaque côté (ou inversée)."""
+    def commun(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
+        return bool(set(a.get("i", [])) & set(b.get("i", [])))
+    for o in collectes:
+        if o["d"] == n["d"] and ((commun(o["h"], n["h"]) and commun(o["a"], n["a"])) or (commun(o["h"], n["a"]) and commun(o["a"], n["h"]))):
+            return True
+    return False
 
 
 def collecter_dossier(depot: Depot, base: str, k: str, du: str, au: str, selection: bool, classes: Classes) -> Tuple[List[Dict[str, Any]], bool]:
@@ -332,7 +479,7 @@ def collecter_dossier(depot: Depot, base: str, k: str, du: str, au: str, selecti
     panne |= st == "erreur"
     for m in (prog or {}).get("matchs", []) if isinstance(prog, dict) else []:
         n = normaliser(k, m, False, selection, classes) if isinstance(m, dict) else None
-        if n and n["id"] not in out:
+        if n and n["id"] not in out and not _deja_collecte(n, out.values()):
             out[n["id"]] = n
     return list(out.values()), panne
 
@@ -366,7 +513,8 @@ def collecter_coupes_europe(coupes: Depot, du: str, au: str, classes: Classes) -
     return {k: list(v.values()) for k, v in res.items()}, pannes
 
 
-def construire(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def construire(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent: Optional[Dict[str, Any]] = None,
+               page: Optional[str] = None) -> Dict[str, Any]:
     """Agenda complet. Une compétition dont une lecture est en PANNE garde ses matchs de l'agenda précédent (jamais une liste tronquée)."""
     auj = jour_paris(maintenant)
     du = (dt.date.fromisoformat(auj) - dt.timedelta(days=FENETRE_AVANT)).isoformat()
@@ -376,6 +524,9 @@ def construire(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent
     corr, _ = donnees.lire("internationales/fiches/clubs/correspondances.json")
     intl_idx, _ = donnees.lire("internationales/fiches/clubs/index.json")
     classes = classes_depuis_index(ligues_idx, corr, intl_idx)
+    sombres, _ = donnees.lire("championnats/clubs/logos_sombres.json")
+    coupes_idx_clubs, _ = coupes.lire("clubs/index.json")
+    hab = Habillage(sombres, (ligues_idx, intl_idx, coupes_idx_clubs))
     matchs: Dict[str, List[Dict[str, Any]]] = {}
     pannes: Set[str] = set()
 
@@ -419,6 +570,10 @@ def construire(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent
             if panne:
                 pannes.add(k)
         matchs[k] = res
+
+    for k, ms in matchs.items():
+        habiller(ms, hab, logo_espn=connues.get(k, {}).get("famille") == "clubs")
+    habiller_competitions(connues, page if page is not None else os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html"))
 
     # panne : matchs de l'agenda précédent pour cette compétition ; sinon rien (jamais de donnée inventée)
     avant: Dict[str, List[Dict[str, Any]]] = {}
@@ -520,7 +675,7 @@ def _test() -> None:
     maintenant = dt.datetime(2026, 12, 13, 12, 0, tzinfo=u)
     d, cp = Depot(os.path.join(fx, "donnees")), Depot(os.path.join(fx, "coupes"))
     ag = construire(d, cp, maintenant)
-    assert ag["version"] == 1 and ag["du"] == "2026-12-10" and ag["au"] == "2026-12-20", (ag["du"], ag["au"])
+    assert ag["version"] == 2 and ag["du"] == "2026-12-10" and ag["au"] == "2026-12-20", (ag["du"], ag["au"])
     par = {}
     for x in ag["matchs"]:
         par.setdefault(x["k"], []).append(x)
@@ -537,6 +692,21 @@ def _test() -> None:
     psg = [x["h"] for x in par["ci"] if x["s"] == "A"]
     assert psg and {"c:fifa-1956449", "c:espn-160", "c:52747"} <= set(psg[0]["i"]), psg
     assert [x["tab"] for x in par["ci"] if x["s"] == "F"] == [[4, 5]]
+    # version 2 : PSG - Mamelodi Sundowns (Coupe intercontinentale) = DEUX logos de club (jamais de drapeau), variante sombre ESPN, PSG français
+    sun = [x for x in par["ci"] if x["s"] == "A"][0]
+    assert sun["h"]["l"] == "https://a.espncdn.com/i/teamlogos/soccer/500-dark/160.png" and sun["a"]["l"].endswith("/500-dark/7084.png"), sun
+    assert sun["h"].get("fr") is True and "fr" not in sun["a"] and all("f" not in e and "sel" not in e for e in (sun["h"], sun["a"])), sun
+    assert [x["st"] for x in par["ci"] if x["s"] == "F"] == ["knockout"] and "st" not in sun        # stage connu seulement quand la source le donne
+    assert all(x["st"] == "league" for x in par["uel"] if x["s"] == "F")
+    assert all(bool(t.get("fr")) == (t["n"] in ("Marseille", "Rennes")) for x in par["uel"] for t in (x["h"], x["a"]))   # adversaires étrangers : pas de `fr`
+    assert all(t.get("fr") is True for x in par["fl1"] for t in (x["h"], x["a"])) and all("f" not in t for x in par["fl1"] for t in (x["h"], x["a"]))
+    assert ag["competitions"]["fl1"]["logo"] == "https://camelbaggy.github.io/coupes-europe/img/logos/fl1.png" and ag["competitions"]["fl1"]["f"] == "fr"
+    assert ag["competitions"]["ci"]["lv"] == "detour" and ag["competitions"]["ci"]["logo"].startswith("https://api.fifa.com/") and "lv" not in ag["competitions"]["ucl"]
+    assert ag["competitions"]["ucl"]["logo"].startswith("https://a.espncdn.com/combiner/i?img=/i/leaguelogos/soccer/500-dark/2.png")
+    # un match du programme déjà présent dans un fichier de jour (identifiant FIFA / ESPN) n'est pas listé deux fois
+    ancien = {"id": "espn-1", "d": "2026-12-16T16:00Z", "h": {"i": ["c:espn-160"]}, "a": {"i": ["c:espn-7084"]}}
+    assert _deja_collecte({"id": "fifa-2", "d": "2026-12-16T16:00Z", "h": {"i": ["c:espn-160", "c:fifa-1"]}, "a": {"i": ["c:espn-7084"]}}, [ancien])
+    assert not _deja_collecte({"id": "fifa-2", "d": "2026-12-16T19:00Z", "h": {"i": ["c:espn-160"]}, "a": {"i": ["c:espn-7084"]}}, [ancien])
     assert ag["competitions"]["ucl"]["slug"] == "uefa.champions" and ag["competitions"]["fl1"]["slug"] == "fra.1"
     # panne de lecture : la compétition garde l'agenda précédent, jamais une liste tronquée
     casse = Depot(os.path.join(fx, "donnees"))
@@ -561,6 +731,35 @@ def _test() -> None:
     assert fenetre_active({"matchs": [{"d": "2026-12-15T20:00Z", "s": "R"}]}, dt.datetime(2026, 12, 15, 20, 30, tzinfo=u)) is False   # reporté
     assert delai_min(mini, dt.datetime(2026, 12, 15, 20, 30, tzinfo=u)) == ACTIF_MIN and delai_min(mini, dt.datetime(2026, 12, 14, 8, tzinfo=u)) == REPOS_MIN
     assert delai_min(None, maintenant) == ACTIF_MIN
+    # habillage : variante sombre ESPN, traitement « inverse » / « halo », fiche liée, sélection (drapeau, pas de logo de club)
+    hab = Habillage({"logos": {"espn:111": "inverse", "espn:177": "halo", "espn:9": "autre"}, "espn_dark": ["111", "367"]},
+                    [{"clubs": [{"id": "espn-9", "uefa_id": "999", "francais": True}, {"id": "espn-8", "code_pays": "ITA"}]}])
+    assert hab.logos == {"espn:111": "inverse", "espn:177": "halo"}
+    juv = "https://a.espncdn.com/i/teamlogos/soccer/500/111.png"
+    assert logo_sombre(juv, hab) == (juv.replace("/500/", "/500-dark/"), "inverse")
+    assert logo_sombre(juv.replace("/500/", "/500-dark/"), hab) == (juv.replace("/500/", "/500-dark/"), "inverse")     # idempotent
+    assert logo_sombre("https://a.espncdn.com/i/teamlogos/soccer/500/177.png", hab) == ("https://a.espncdn.com/i/teamlogos/soccer/500/177.png", "halo")
+    assert logo_sombre("https://exemple.org/x.png", hab) == ("https://exemple.org/x.png", None)
+    e = [{"k": "ucl", "h": {"n": "Juve", "l": juv, "i": ["c:50139", "c:espn-111"]}, "a": {"n": "Fiche", "i": ["c:999", "c:espn-9"]}},
+         {"k": "cdm", "h": {"n": "France", "sel": True, "f": "fr", "fr": True, "i": ["n:FRA"]}, "a": {"n": "Brésil", "sel": True, "f": "br", "i": ["n:BRA"]}}]
+    habiller(e, hab)
+    assert e[0]["h"]["lv"] == "inverse" and "/500-dark/" in e[0]["h"]["l"] and "fr" not in e[0]["h"]
+    assert e[0]["a"]["fr"] is True and e[0]["a"]["l"] == "https://a.espncdn.com/i/teamlogos/soccer/500/9.png"      # fiche : français prouvé ; logo de l'identifiant ESPN
+    assert "l" not in e[1]["h"] and "l" not in e[1]["a"] and e[1]["h"]["fr"] is True                                  # une sélection n'a jamais de logo de club
+    n_sel = normaliser("euro", {"id": "1", "debut": "2026-12-16T19:00:00Z", "stage": "knockout", "home_team": {"country": "FRA", "name": "France", "flag": "fr"},
+                                "away_team": {"country": "BRA", "name": "Brésil", "flag": "br"}}, False, True, c)
+    assert n_sel["st"] == "knockout" and n_sel["h"] == {"n": "France", "sel": True, "f": "fr", "fr": True, "i": ["n:FRA"]} and "fr" not in n_sel["a"], n_sel
+    n_club = normaliser("fl1", dict(m, home_team={"id": "espn-176", "name": "Marseille", "country": "FRA", "flag": "fr", "logo": "https://x/y.png"},
+                                    away_team={"id": "espn-1", "name": "Etranger", "country": "ITA", "flag": "it", "is_french": False}), True, False, c)
+    assert n_club["h"]["fr"] is True and n_club["h"]["l"] == "https://x/y.png" and "f" not in n_club["h"] and "fr" not in n_club["a"] and "st" not in n_club
+    # logos de la page : LOGO_COMP / LOGO_NAT / DRAPEAU_LIGUE lus dans index.html (source unique), relatifs rendus absolus
+    if os.path.exists(os.path.join(ici, "index.html")):
+        lg, dr = logos_de_la_page(os.path.join(ici, "index.html"))
+        assert lg["fl1"] == URL_COUPES + "img/logos/fl1.png" and lg["tdc"].endswith("120px-Logo_Troph%C3%A9e_des_Champions_-_2026.svg.png"), lg.get("tdc")
+        assert lg["ucl"].endswith("500-dark/2.png&w=64&h=64") and lg["cnl"].endswith("soccer/500/2406.png&w=64&h=64") and lg["ofcpl"].endswith("OFC_Pro_League.png")
+        assert lg["ci"] == "https://api.fifa.com/api/v3/picture/tournaments-sq-4/292989" and lg["cafcc"].startswith("https://www.cafonline.com/")
+        assert dr["fl1"] == "fr" and dr["pl"] == "gb-eng" and dr["nor"] == "no" and len(lg) >= 30 and len(dr) >= 40, (len(lg), len(dr))
+    assert logos_de_la_page("/inexistant/index.html") == ({}, {})
     # slugs : mêmes que la table SLUG_ESPN de la page
     page = os.path.join(ici, "index.html")
     if os.path.exists(page):
