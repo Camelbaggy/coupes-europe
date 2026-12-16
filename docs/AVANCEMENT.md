@@ -184,6 +184,7 @@ Accords écrits obtenus par le propriétaire (**`salimt/football-datasets`**, **
 
 ## Suivi automatique
 
+- **16/12/2026 (06 h 15 UTC)** : aucun échec de collecte. Coupes d'Europe : pas de soirée depuis le 10/12 (15/12 `aucun_match`) ; championnats 14/12 complet, secondaires 14-15/12 complets, coupes nationales 15/12 complet (Coppa Italia, Copa del Rey) ; notification commune jusqu'au 14/12 (15/12 : aucune compétition nommée, normal). agenda_widgets 10/10, transferts_fotmob 17/17, photos 3/3, classements horaires 24/24, android 7/7 ; serveur_notifs 6/7 (échec du 15/12 22:30 = sous-domaine workers.dev pas encore créé, corrigé). Vélo : 17 mises à jour, 6 sources d'archives terminées, aucune saison incomplète, Wikidata le 13/12. Battement des archives tombé deux fois (perte du runner GitHub, 15/12 05:02 et 17:03) : relancé à 06 h 20.
 - **15/12/2026 (06 h 30 UTC)** : aucun échec dans les quatre dépôts ; battements en cours partout. Pas de soirée de coupes d'Europe depuis le 10/12 (normal) ;
   notifications communes envoyées jusqu'au 14/12. Championnats principaux et secondaires du 13 et du 14/12 `complet` ; coupes nationales `aucun_match`.
   10 collectes de championnats « annulées » : même cause que la veille (remplacées en attente derrière les reconstitutions du groupe `championnats`), sans erreur.
