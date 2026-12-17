@@ -78,8 +78,8 @@
   },
   "2026-12-17": {
     "statut": "complet",
-    "notifie": false,
-    "maj": "2026-12-17T22:20:52Z",
+    "notifie": true,
+    "maj": "2026-12-17T22:23:01Z",
     "matchs": 18,
     "termines": 18
   }
