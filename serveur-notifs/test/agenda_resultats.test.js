@@ -3,11 +3,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { executerCron } from '../src/cron.js';
 import { oublierJeton } from '../src/fcm.js';
+import { CLUBS_INTERNATIONAUX } from '../src/slugs.js';
 import { validerReglages, competitionsAbonnees, suitAgenda } from '../src/reglages.js';
 import { compacterMatch, lireResultats, niveauAgenda } from '../src/agenda.js';
 import { creerD1 } from './aide/d1.js';
-import { ENV, compteFactice, fixture, clone } from './aide/outils.js';
+import { ENV, compteFactice, fixture, clone, neutraliserAutresComps } from './aide/outils.js';
 
+const GARDEES = ['ucl', 'uel', 'fl1'];   // compétitions réellement relevées dans ces essais (les autres : voir neutraliserAutresComps)
 const MIN = 60_000, H = 3600_000;
 const T0 = Date.parse('2026-12-09T20:00:00Z');   // coup d'envoi de Lens - Bodo/Glimt (ESPN 401915370) ; les matchs de l'agenda partent aussi à T0
 const ID = '401915370';
@@ -21,6 +23,7 @@ const fini = (m, sh, sa) => ({ ...m, s: 'F', h: { ...m.h, s: sh }, a: { ...m.a, 
 function monde() {
   oublierJeton();
   const db = creerD1();
+  neutraliserAutresComps(db, GARDEES);
   const env = { ...ENV, DB: db, FIREBASE_COMPTE_SERVICE: JSON.stringify(compteFactice().compte) };
   const sb = fixture('scoreboard_ucl_20261209.json');
   const m = { agenda: { version: 2, matchs: [] }, espn: false, nButs: 0, etat: 'pre', nom: 'STATUS_SCHEDULED', completed: false };
@@ -65,7 +68,7 @@ test('validation : compétition de l\'agenda acceptée ; « detail » sur une ci
   assert.deepEqual(v.reglages.regles.map((r) => r.niveau), ['score_final', 'score_final', 'detail', 'resume']);
   assert.equal(v.reglages.regles[0].evenements, undefined);
   assert.equal(v.avertissements.length, 2); assert.match(v.avertissements[0], /30 minutes.*score_final/);
-  assert.deepEqual(competitionsAbonnees(v.reglages), ['ucl', 'uecl', 'uel']);   // ni fl3, ni cze, ni l'équipe fm : seul l'id UEFA relève ESPN
+  assert.deepEqual(competitionsAbonnees(v.reglages), [...CLUBS_INTERNATIONAUX].sort());   // ni fl3, ni cze, ni l'équipe fm : seul l'id UEFA relève ESPN (dans toutes les compétitions internationales de clubs)
   assert.equal(validerReglages({ version: 2, regles: [{ type: 'competition', comp: 'zzz', niveau: 'resume' }] }).ok, false);
 });
 

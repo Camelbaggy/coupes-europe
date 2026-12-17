@@ -63,13 +63,13 @@ const fs = require('fs');
     await page.screenshot({ path: dossier + '/notifs-1-ouvert.png' });
     ok(await page.isChecked('#ntf-general') === false, 'interrupteur général désactivé au départ');
     ok(!(await debordement(page)), 'pas de débordement horizontal (écran ouvert)');
-    ok((await page.$$('[data-act="sugg"]')).length === 5, '5 suggestions en un toucher');
+    ok((await page.$$('[data-act="sugg"]')).length === 6, '6 suggestions en un toucher');
     ok((await page.$$('.ntf-regle')).length === 0, 'aucune règle au départ');
     ok((await appels(page)).length === 0, 'aucun appel serveur avant activation');
     // Suggestions de l'exemple du propriétaire
-    for (const s of ['eq', 'fr', 'maj', 'ldc', 'eur']) await page.click(`[data-act="sugg"][data-s="${s}"]`);
+    for (const s of ['eq', 'fr', 'fra', 'maj', 'ldc', 'eur']) await page.click(`[data-act="sugg"][data-s="${s}"]`);
     await page.waitForTimeout(300);
-    ok((await page.$$('.ntf-regle')).length === 1 + 1 + 6 + 1 + 2, 'suggestions ajoutées : 12 règles');
+    ok((await page.$$('.ntf-regle')).length === 1 + 1 + 1 + 6 + 1 + 2, 'suggestions ajoutées : 13 règles');
     await page.screenshot({ path: dossier + '/notifs-2-suggestions.png', fullPage: false });
     ok(await page.isDisabled('[data-act="sugg"][data-s="ldc"]'), 'suggestion faite : bouton « Ajoutée » désactivé');
     // Activation -> JSON
@@ -80,7 +80,8 @@ const fs = require('fs');
     ok(v && v.ok === true, 'document v2 accepté par le validateur du serveur : ' + JSON.stringify(v).slice(0, 160));
     ok(doc.version === 2 && doc.silence === undefined, 'version 2, pas de silence par défaut');
     const reg = (t, f) => doc.regles.find(r => r.type === t && (!f || f(r)));
-    ok(reg('francais_continental') && reg('francais_continental').niveau === 'detail', 'clubs français en Détaillé');
+    ok(reg('francais_continental') && reg('francais_continental').niveau === 'detail', 'clubs français à l\'international en Détaillé');
+    ok(reg('equipe_france') && reg('equipe_france').niveau === 'detail' && Array.isArray(reg('equipe_france').evenements), 'équipe de France (toutes compétitions) en Détaillé');
     ok(reg('competition', r => r.comp === 'ucl') && reg('competition', r => r.comp === 'ucl').niveau === 'resume', 'Ligue des champions en Résumé');
     ok(['fl1', 'fl2', 'pl', 'liga', 'sa', 'bl'].every(k => reg('competition', r => r.comp === k && r.niveau === 'resume')), 'championnats majeurs en Résumé');
     const uel = reg('competition', r => r.comp === 'uel');

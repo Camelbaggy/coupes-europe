@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gererRequete } from '../src/api.js';
+import { CLUBS_INTERNATIONAUX } from '../src/slugs.js';
 import { creerD1 } from './aide/d1.js';
 import { ENV, compteFactice } from './aide/outils.js';
 
@@ -58,15 +59,16 @@ test('réglages : authentification obligatoire, validation stricte, abonnements 
   assert.equal(mauvais.status, 422); assert.equal((await mauvais.json()).erreur, 'reglages_invalides');
   const ok = await appeler('PUT', '/reglages', { corps: { version: 1, competitions: ['fl1'], equipes: [{ id: 'espn-166', comps: ['ucl'] }], evenements: { but: true } }, entetes: auth(a) });
   assert.equal(ok.status, 200); const rep = await ok.json();
-  assert.deepEqual(rep.competitions_suivies, ['fl1', 'ucl']); assert.equal(rep.reglages.version, 2);   // v1 acceptée, renvoyée en v2
+  const suivies = [...new Set(['fl1', ...CLUBS_INTERNATIONAUX])].sort();   // fl1 + l'équipe suivie dans toutes les compétitions internationales de clubs
+  assert.deepEqual(rep.competitions_suivies, suivies); assert.equal(rep.reglages.version, 2);   // v1 acceptée, renvoyée en v2
   assert.deepEqual(rep.reglages.regles.map((x) => [x.type, x.niveau]), [['competition', 'detail'], ['equipe', 'detail']]);
-  assert.deepEqual(db.base.prepare('SELECT competition FROM abonnements_comp ORDER BY 1').all().map((x) => x.competition), ['fl1', 'ucl']);
+  assert.deepEqual(db.base.prepare('SELECT competition FROM abonnements_comp ORDER BY 1').all().map((x) => x.competition), suivies);
   await appeler('PUT', '/reglages', { corps: { version: 1, competitions: ['pl'] }, entetes: auth(a) });   // remplace
   assert.deepEqual(db.base.prepare('SELECT competition FROM abonnements_comp').all().map((x) => x.competition), ['pl']);
   g = await (await appeler('GET', '/reglages', { entetes: auth(a) })).json(); assert.equal(g.enregistre, true); assert.deepEqual(g.reglages.regles.map((x) => x.comp), ['pl']);
   // version 2 directe
   const v2 = await appeler('PUT', '/reglages', { corps: { version: 2, regles: [{ type: 'competition', comp: 'ucl', phase: 'finale', niveau: 'resume' }, { type: 'francais_continental', niveau: 'detail' }] }, entetes: auth(a) });
-  assert.equal(v2.status, 200); assert.deepEqual((await v2.json()).competitions_suivies, ['cdmc', 'ci', 'ucl', 'uecl', 'uel']);
+  assert.equal(v2.status, 200); assert.deepEqual((await v2.json()).competitions_suivies, [...CLUBS_INTERNATIONAUX].sort());
   // ancien enregistrement v1 resté en base : migré à la lecture
   db.base.prepare('UPDATE reglages SET version = 1, json = ? WHERE appareil_id = ?').run(JSON.stringify({ version: 1, competitions: ['fl1'], resultat_seulement: true }), a.appareil_id);
   g = await (await appeler('GET', '/reglages', { entetes: auth(a) })).json();

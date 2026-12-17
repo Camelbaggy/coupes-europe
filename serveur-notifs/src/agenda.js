@@ -9,7 +9,7 @@
 // le notifie alors au niveau « score final » ou le retient pour le résumé groupé. Rapprochement des équipes par les identifiants PROUVÉS `i[]` de l'agenda (`c:<id de
 // fiche>`, `n:<code>`), jamais par un nom. Anti-doublon : (1) un match déjà vu terminé (`vus`) n'est traité qu'une fois ; (2) le premier relevé ne notifie rien ; (3) un
 // match terminé depuis plus de 6 h est ignoré ; (4) mêmes clés D1 que la voie ESPN (`<comp>:<id ESPN>:fin`, `resume_attente`) et `fin` déjà décidée par ESPN = rien.
-import { compConnue, compSuivable, CONTINENTALES_CLUBS_FR, CONTINENTALES_SELECTION_FR } from './slugs.js';
+import { compConnue, compSuivable, SELECTIONS, CLUBS_INTERNATIONAUX } from './slugs.js';
 import { TAILLE_AGENDA } from './budget.js';
 import { ORDRE_NIVEAU } from './reglages.js';
 
@@ -93,8 +93,8 @@ function regleToucheAgenda(g, m) {
   switch (g.type) {
     case 'competition': return g.comp === m.k && (g.phase !== 'finale' || m.st === 'knockout');
     case 'equipe': return equipeAgenda(g.id, m.h) || equipeAgenda(g.id, m.a);
-    case 'francais_continental': return CONTINENTALES_CLUBS_FR.includes(m.k) && [m.h, m.a].some((t) => t.fr === true && t.sel !== true);
-    case 'equipe_france': return CONTINENTALES_SELECTION_FR.includes(m.k) && [m.h, m.a].some((t) => t.fr === true && t.sel === true);
+    case 'francais_continental': return CLUBS_INTERNATIONAUX.includes(m.k) && [m.h, m.a].some((t) => t.fr === true && t.sel !== true);
+    case 'equipe_france': return SELECTIONS.has(m.k) && [m.h, m.a].some((t) => t.fr === true && t.sel === true);
     default: return false;
   }
 }
