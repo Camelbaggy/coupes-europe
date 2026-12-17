@@ -80,4 +80,24 @@ class LogiqueTest {
         assertEquals("réglages refusés", ApiNotifs.detailsErreur("""{"message":"réglages refusés"}"""))
         assertEquals("", ApiNotifs.detailsErreur("<html>"))
     }
+
+    @Test
+    fun lienEnAttentePoseUneFoisEtRefuseLesAdressesEtrangeres() {
+        LienEnAttente.prendre()
+        LienEnAttente.poser("https://evil.example/")
+        assertNull(LienEnAttente.prendre())
+        LienEnAttente.poser("https://camelbaggy.github.io/coupes-europe/?c=uecl&match=espn-401915627")
+        assertEquals("https://camelbaggy.github.io/coupes-europe/?c=uecl&match=espn-401915627", LienEnAttente.prendre())
+        assertNull(LienEnAttente.prendre())
+    }
+
+    @Test
+    fun scriptOuvrirLienEncodeLAdresseEtResultats() {
+        val s = LienEnAttente.script("https://camelbaggy.github.io/coupes-europe/?c=ucl&match=espn-1")
+        assertTrue(s.contains("window.ouvrirLien(\"https:\\/\\/camelbaggy.github.io\\/coupes-europe\\/?c=ucl&match=espn-1\")") || s.contains("window.ouvrirLien(\"https://camelbaggy.github.io/coupes-europe/?c=ucl&match=espn-1\")"))
+        assertTrue(LienEnAttente.appliquee("true"))
+        assertFalse(LienEnAttente.appliquee("null"))
+        assertTrue(LienEnAttente.anciennePage("false"))
+        assertFalse(LienEnAttente.anciennePage("null"))
+    }
 }

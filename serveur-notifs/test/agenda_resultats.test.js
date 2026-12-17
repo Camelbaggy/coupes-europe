@@ -95,7 +95,7 @@ test('agenda -> score final : un « Terminé » une seule fois, quand le match p
   await w.passer(T0 + 150 * MIN);
   assert.deepEqual(titres(w, 'jeton-a1'), ['Terminé : Dijon 2-1 Nîmes']);
   assert.equal(w.journal.envois[0].corps, 'Ligue 3'); assert.equal(w.journal.envois[0].data.comp, 'fl3'); assert.equal(w.journal.envois[0].data.match_id, 'fm-77');
-  assert.equal(w.journal.envois[0].data.lien, 'https://camelbaggy.github.io/coupes-europe/?c=fl3');
+  assert.equal(w.journal.envois[0].data.lien, 'https://camelbaggy.github.io/coupes-europe/?c=fl3&match=fm-77');
   assert.equal(titres(w, 'jeton-a2').length, 0);                                 // autre compétition
   await w.passer(T0 + 200 * MIN); await w.passer(T0 + 260 * MIN);
   assert.equal(w.journal.envois.length, 1);                                      // jamais deux fois

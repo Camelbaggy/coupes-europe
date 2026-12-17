@@ -86,7 +86,8 @@ test('cycle d\'un match suivi : rappel, coup d\'envoi, buts, fin ; chaque évén
   assert.deepEqual(titres(w.journal, 'jeton-a1'), [
     "Coup d'envoi dans 10 min", "Coup d'envoi", 'But ! Lens 1-0 Bodo/Glimt', 'But ! Lens 2-0 Bodo/Glimt', 'But ! Lens 3-0 Bodo/Glimt', 'But ! Lens 4-0 Bodo/Glimt', 'Terminé : Lens 4-0 Bodo/Glimt']);
   assert.equal(titres(w.journal, 'jeton-a2').length, 0);
-  assert.equal(w.journal.envois[2].data.lien, 'https://camelbaggy.github.io/coupes-europe/?c=ucl');
+  assert.equal(w.journal.envois[2].data.lien, 'https://camelbaggy.github.io/coupes-europe/?c=ucl&match=' + w.journal.envois[2].data.match_id);
+  assert.match(w.journal.envois[2].data.lien, /&match=espn-\d+$/);
   assert.equal(w.db.base.prepare("SELECT COUNT(*) n FROM envois WHERE etat = 'envoye'").get().n, 7);
 });
 
