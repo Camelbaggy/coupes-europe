@@ -369,6 +369,85 @@ def serie_mixte(c: Dict[str, set], D: Dict[str, Any]) -> List[Tuple[str, int, st
     return sorted([(d, v, s) for d, (v, s) in tm.items()] + [(d, v, "f") for d, v in fm.items()])
 
 
+# ------------------------------------------------------------------------------
+# Valeur d'effectif par club (17/12/2026)
+# ------------------------------------------------------------------------------
+def _groupes_fiches(donnees: str, fiches: Dict[str, List[Dict[str, Any]]]) -> Dict[str, List[str]]:
+    """Regroupe les fiches d'un MÊME club (fiche ESPN + fiche UEFA, d'après `championnats/clubs/correspondances.json`) : {fiche: [fiches du groupe]}."""
+    corr = _json(os.path.join(donnees, "championnats", "clubs", "correspondances.json"), {})
+    uf = UnionFind()
+    for f in fiches:
+        uf.trouver(f)
+    for k, v in (corr.items() if isinstance(corr, dict) else []):
+        if isinstance(v, dict) and v.get("uefa_id"):
+            a, b = "espn-" + str(k), str(v["uefa_id"])
+            if a in fiches and b in fiches:
+                uf.unir(a, b)
+    par: Dict[Any, List[str]] = defaultdict(list)
+    for f in fiches:
+        par[uf.trouver(f)].append(f)
+    return {f: sorted(g) for g in par.values() for f in g}
+
+
+def valeurs_clubs(D: Dict[str, Any], donnees: str, auj: date, fiches: Optional[Dict[str, List[Dict[str, Any]]]] = None) -> Dict[str, Any]:
+    """Valeur d'effectif de chaque club : somme, sur les joueurs de son effectif, de la valeur ACTUELLE de la série mixte de leur fiche
+    (Transfermarkt puis FotMob STRICTEMENT après : la dernière valeur de `serie_mixte`, comme la courbe de la fiche joueur) ; une dernière valeur de plus de
+    12 mois n'est pas comptée. Effectif = celui de la fiche de championnat (ESPN / FotMob) quand le club en a une (la liste d'inscrits UEFA garde des joueurs partis), sinon la liste UEFA ; joueurs dédoublonnés par fiche commune, sinon nom normalisé ; les deux fiches d'un même club portent la même valeur.
+    `{fiche: [somme, valorisés, effectif, valorisés Transfermarkt, valorisés FotMob, dernière date Transfermarkt, dernière date FotMob]}`."""
+    if fiches is None:
+        fiches = {}
+        dc = os.path.join(donnees, "championnats", "clubs")
+        for fn in sorted(os.listdir(dc)) if os.path.isdir(dc) else []:
+            if re.match(r"(espn|fm)-[^.]*\.json$", fn):
+                fiches[fn[:-5]] = (_json(os.path.join(dc, fn), {}) or {}).get("effectif") or []
+        du = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clubs")
+        for fn in sorted(os.listdir(du)) if os.path.isdir(du) else []:
+            if re.fullmatch(r"\d+\.json", fn):
+                fiches[fn[:-5]] = (_json(os.path.join(du, fn), {}) or {}).get("effectif") or []
+    comps = composantes(D)
+    racine_de = {f: r for r, c in comps.items() for f in c["fiches"]}
+    groupes = _groupes_fiches(donnees, fiches)
+    limite = (auj - timedelta(days=JOURS_VALEUR_ACTUELLE)).isoformat()
+    cache: Dict[Any, Optional[Tuple[str, int, str]]] = {}
+    out: Dict[str, List[Any]] = {}
+    faits: Dict[Tuple[str, ...], List[Any]] = {}
+    for f, g in groupes.items():
+        cle_g = tuple(g)
+        if cle_g not in faits:
+            joueurs: Dict[Any, Any] = {}
+            # effectif ACTUEL : celui de la fiche de championnat (ESPN / FotMob) quand le club en a une ; la liste d'inscrits UEFA garde des joueurs partis (65 inscrits à Lyon)
+            sources = [fid for fid in g if not fid.isdigit()] or g
+            for fid in sources:
+                for j in fiches.get(fid) or []:
+                    if not isinstance(j, dict) or not j.get("id") or j.get("parti"):
+                        continue
+                    r = racine_de.get(str(j["id"]))
+                    joueurs.setdefault(("c", r) if r is not None else ("n", " ".join(mots(j.get("nom")))), r)
+            somme = n = n_tm = n_fm = 0
+            d_tm = d_fm = ""
+            for r in joueurs.values():
+                if r is None:
+                    continue
+                if r not in cache:
+                    serie = serie_mixte(comps[r], D)
+                    cache[r] = serie[-1] if serie and serie[-1][0] >= limite else None
+                v = cache[r]
+                if not v:
+                    continue
+                somme += v[1]
+                n += 1
+                if v[2] == "f":
+                    n_fm += 1
+                    d_fm = max(d_fm, v[0])
+                else:
+                    n_tm += 1
+                    d_tm = max(d_tm, v[0])
+            faits[cle_g] = [somme, n, len(joueurs), n_tm, n_fm, d_tm, d_fm]
+        if faits[cle_g][1]:
+            out[f] = faits[cle_g]
+    return out
+
+
 def valeur_proche(serie: List[Tuple[str, int, str]], jour: str) -> Optional[Tuple[int, str, str]]:
     best = None
     for d, v, s in serie:
@@ -873,6 +952,15 @@ def executer(donnees: str, sortie: Optional[str] = None, auj: Optional[date] = N
     R = construire(D, auj, lire_infos_fiche(donnees))
     rec = records(R, auj)
     res = ecrire_fichiers(sortie, R, rec, auj, D)
+    try:   # valeur d'effectif des clubs (fiche de club) : jamais bloquant
+        vc = valeurs_clubs(D, donnees, auj)
+        res["ecrit"]["valeurs_clubs.json"] = fe._ecrire(os.path.join(sortie, "valeurs_clubs.json"), {
+            "regle": 1, "maj": auj.isoformat(), "n": len(vc),
+            "sources": {"t": "Transfermarkt (relevé Hugging Face compris)", "f": "FotMob (estimation SciSports)"},
+            "colonnes": ["somme", "valorisés", "effectif", "valorisés Transfermarkt", "valorisés FotMob", "dernière date Transfermarkt", "dernière date FotMob"],
+            "clubs": vc})
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] valeurs d'effectif des clubs non écrites : {e}")
     tailles = {}
     for fn in sorted(os.listdir(sortie)):
         import gzip
@@ -1015,6 +1103,18 @@ def _test() -> None:
         # 5. Rejouer deux fois : sortie identique (déterministe, aucun fichier réécrit)
         a = fe._ecrire(os.path.join(sortie, "flux.json"), flux)
         assert a is False, "flux.json non déterministe"
+    # 5. Valeur d'effectif d'un club (fiche ESPN + fiche UEFA = un effectif ; valeur actuelle = dernier point de la série mixte ; plus de 12 mois = non comptée)
+    D5 = {"tm": {"t1": {"valeurs": [["2026-06-01", 50000000]], "valeurs_hf": ""}, "t2": {"valeurs": [["2024-01-01", 9000000]], "valeurs_hf": ""}},
+          "tm_j": {"espn-1": "t1", "u1": "t1", "espn-2": "t2"}, "fm_j": {"espn-3": "f3", "u3": "f3", "espn-1": "f1"}, "fm_mouv": [],
+          "fm_v": {"f1": [["2026-06-01", 1], ["2026-12-01", 60000000]], "f3": [["2026-12-01", 30000000]]}}
+    fiches5 = {"espn-10": [{"id": "espn-1", "nom": "A"}, {"id": "espn-2", "nom": "B"}, {"id": "espn-3", "nom": "C"}, {"id": "espn-4", "nom": "Sans Lien"}],
+               "99": [{"id": "u1", "nom": "A"}, {"id": "u3", "nom": "C"}, {"id": "u4", "nom": "Sans Lien"}, {"id": "u5", "nom": "Seul UEFA"}], "espn-11": [{"id": "espn-1", "nom": "A"}]}
+    with tempfile.TemporaryDirectory() as tmp5:
+        os.makedirs(os.path.join(tmp5, "championnats", "clubs"))
+        fe._ecrire(os.path.join(tmp5, "championnats", "clubs", "correspondances.json"), {"10": {"uefa_id": "99"}})
+        vc = valeurs_clubs(D5, tmp5, date(2026, 12, 17), fiches5)
+    assert vc["espn-10"] == vc["99"] == [90000000, 2, 4, 0, 2, "", "2026-12-01"], vc          # effectif ESPN seul : A : FotMob (après juin) ; B : 2024 = trop ancien ; C : FotMob ; 4 joueurs
+    assert vc["espn-11"][:2] == [60000000, 1], vc
     print("[OK] transferts_flux : tests passés")
 
 
