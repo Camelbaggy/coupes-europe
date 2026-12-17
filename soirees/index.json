@@ -1,5 +1,38 @@
 [
  {
+  "date": "2026-12-17",
+  "statut": "complet",
+  "matchs": 18,
+  "termines": 18,
+  "competitions": {
+   "uecl": {
+    "matchs": 18,
+    "stage": "league",
+    "tour": "J6"
+   }
+  },
+  "francais": [
+   {
+    "comp": "uecl",
+    "match_id": "2050402",
+    "home": "Monaco",
+    "away": "L. Red Imps",
+    "home_fr": true,
+    "away_fr": false,
+    "score": "6-0",
+    "statut": "Terminé"
+   }
+  ],
+  "resumes": {
+   "gemini": 1,
+   "deterministe": 0,
+   "a_rattraper": 0
+  },
+  "reconstituee": false,
+  "maj": "2026-12-17T22:20:52Z",
+  "fichier": "soirees/2026-12-17.json"
+ },
+ {
   "date": "2026-12-10",
   "statut": "complet",
   "matchs": 36,
