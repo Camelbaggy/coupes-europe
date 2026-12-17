@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniScore · Confidentialité</title>
+<style>
+  :root { --bg: #151a24; --tx: #e2e8f0; --tx2: #94a3b8; --accent: #f5b82e; --line: #2a3344; }
+  body { margin: 0; background: var(--bg); color: var(--tx); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.1rem; margin: 28px 0 8px; padding-left: 10px; border-left: 3px solid var(--accent); }
+  p, li { color: var(--tx); }
+  .maj { color: var(--tx2); margin: 0 0 20px; }
+  a { color: var(--accent); }
+  ul { padding-left: 20px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Règles de confidentialité d'OmniScore</h1>
+<p class="maj">Dernière mise à jour : 17 décembre 2026</p>
+
+<p>OmniScore est une application personnelle et gratuite de résultats de football (site <a href="https://camelbaggy.github.io/coupes-europe/">camelbaggy.github.io/coupes-europe</a> et application Android). Elle n'affiche aucune publicité, ne vend aucune donnée et ne fait aucun suivi publicitaire ni statistique de ses utilisateurs.</p>
+
+<h2>Sans compte</h2>
+<p>Vos favoris (compétitions, équipes, joueurs) et vos préférences d'affichage sont enregistrés uniquement sur votre appareil.</p>
+
+<h2>Notifications (application Android)</h2>
+<p>Si vous activez les notifications, l'application envoie à notre serveur :</p>
+<ul>
+  <li>le jeton de notification Firebase Cloud Messaging de l'appareil (pour pouvoir lui envoyer les alertes) ;</li>
+  <li>vos règles de notification (équipes, joueurs et compétitions suivis, types d'alertes, heures calmes).</li>
+</ul>
+<p>L'appareil est identifié par un identifiant aléatoire et un secret créés à l'activation. Désactiver les notifications dans l'application supprime ces données du serveur.</p>
+
+<h2>Connexion Google (facultative)</h2>
+<p>Si vous vous connectez avec Google, nous recevons de Google, via Firebase Authentication, uniquement votre identifiant de compte Firebase et votre adresse e-mail (affichée dans l'application). Nous enregistrons, associés à ce compte : vos favoris et leur ordre, vos règles de notification et vos préférences d'affichage, afin de les retrouver sur vos autres appareils. Aucune autre donnée de votre compte Google n'est demandée ni lue.</p>
+<p>Le bouton « Supprimer mes données en ligne » de la feuille Compte efface immédiatement ces données du serveur et détache vos appareils.</p>
+
+<h2>Où sont les données</h2>
+<ul>
+  <li>Serveur de notifications et des comptes : Cloudflare Workers et base Cloudflare D1.</li>
+  <li>Authentification et envoi des notifications : Google Firebase (Authentication, Cloud Messaging).</li>
+  <li>Le site lui-même est servi par GitHub Pages.</li>
+</ul>
+<p>Ces prestataires traitent les données pour notre compte, selon leurs propres conditions. Les données ne sont transmises à personne d'autre.</p>
+
+<h2>Contenus de tiers</h2>
+<p>Les pages affichent des images (logos, photos, drapeaux) et des résultats chargés depuis leurs sources (ESPN, UEFA, FotMob, Wikimedia, etc.) : votre navigateur contacte alors ces sites, qui peuvent voir votre adresse IP comme pour toute page web.</p>
+
+<h2>Durée de conservation</h2>
+<p>Les données d'un appareil sont conservées tant que les notifications restent activées ; celles d'un compte, jusqu'à leur suppression par vous. Un appareil dont le jeton de notification est déclaré invalide par Firebase est supprimé automatiquement.</p>
+
+<h2>Vos droits et contact</h2>
+<p>Vous pouvez à tout moment supprimer vos données depuis l'application (voir ci-dessus). Pour toute question ou demande (accès, rectification, suppression), ouvrez un ticket sur le <a href="https://github.com/Camelbaggy/coupes-europe/issues">dépôt GitHub du projet</a>.</p>
+</main>
+</body>
+</html>
