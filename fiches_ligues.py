@@ -123,10 +123,15 @@ def stats_joueurs(matchs_detail: List[Dict[str, Any]], club: str, ligue: str) ->
             continue
         cote = "home" if m["home_team"]["id"] == club else "away"
         adv = m["away_team" if cote == "home" else "home_team"]
+        compo = {str(x.get("id")): x for x in ((m.get("lineups") or {}).get(cote) or [])}
         for pid, p in m["players"].items():
             if p.get("team") != cote or not p.get("minutes"):
                 continue
-            j = out.setdefault(pid, {"ident": p, "notes": [], "stats": Counter(), "matchs": []})
+            j = out.setdefault(pid, {"ident": p, "notes": [], "stats": Counter(), "matchs": [], "xs": [], "ys": []})
+            x = compo.get(str(pid))
+            if x and isinstance(x.get("x"), (int, float)) and isinstance(x.get("y"), (int, float)):   # vue de SA cage (l'extérieur est miroir)
+                j["xs"].append(x["x"] if cote == "home" else 100 - x["x"])
+                j["ys"].append(x["y"] if cote == "home" else 100 - x["y"])
             st = p.get("stats") or {}
             s = j["stats"]
             s["matches_appearance"] += 1
@@ -152,6 +157,8 @@ def stats_joueurs(matchs_detail: List[Dict[str, Any]], club: str, ligue: str) ->
             s["note_moyenne"] = round(sum(j["notes"]) / len(j["notes"]), 2)
             s["matchs_notes"] = len(j["notes"])
         j["stats"] = s
+        if j["xs"]:   # position moyenne dans les compositions (x : 0 = gauche, y : profondeur depuis sa cage), pour l'équipe type de la saison
+            j["pos_moy"] = {"x": round(sum(j["xs"]) / len(j["xs"]), 1), "y": round(sum(j["ys"]) / len(j["ys"]), 1), "n": len(j["xs"])}
     return out
 
 
@@ -397,7 +404,7 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                             "numero": str(a.get("jersey") or ""), "age": a.get("age"),
                             "naissance": (a.get("dateOfBirth") or "")[:10] or None, "pays": code, "nationalite": a.get("citizenship"),
                             "drapeau": FLAG_CODES.get(code, ""), "photo": ((a.get("headshot") or {}).get("href")) or "",
-                            "joue": bool(j), **({"stats": {lg: j["stats"]}, "matchs": j["matchs"]} if j else {})})
+                            "joue": bool(j), **({"stats": {lg: j["stats"]}, "matchs": j["matchs"], **({"pos_moy": j["pos_moy"]} if j.get("pos_moy") else {})} if j else {})})
             for pid, j in js.items():
                 if pid in vus:
                     continue
@@ -405,7 +412,8 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                 eff.append({"id": pid, "nom": p.get("name"), "nom_court": p.get("short"), "poste": p.get("pos"),
                             "poste_fr": p.get("pos_fr"), "numero": p.get("number"), "age": p.get("age"), "nationalite": p.get("nationality"),
                             "drapeau": p.get("flag"), "photo": p.get("photo", ""), "joue": True, "parti": True,
-                            "stats": {lg: j["stats"]}, "matchs": j["matchs"]})
+                            "stats": {lg: j["stats"]}, "matchs": j["matchs"],
+                            **({"pos_moy": j["pos_moy"]} if j.get("pos_moy") else {})})
             f["effectif"] = [{k: v for k, v in e.items() if v not in (None, "")} for e in eff]
             if est_fm:
                 import fotmob_ligues
@@ -664,6 +672,11 @@ def _test() -> None:
     assert js["p1"]["matchs"][0]["buts"] == 2 and js["p1"]["matchs"][0]["score"] == "2-0"
     jb = stats_joueurs([m("A", "B", 2, 0, s1, pl)], "B", "fl1")
     assert jb["p2"]["stats"]["goals_conceded"] == 2 and "clean_sheet" not in jb["p2"]["stats"]
+    mp = m("A", "B", 2, 0, s1, pl)
+    mp["lineups"] = {"home": [{"id": "p1", "x": 80.0, "y": 45.0}], "away": [{"id": "p2", "x": 30.0, "y": 93.8}]}
+    assert stats_joueurs([mp], "A", "fl1")["p1"]["pos_moy"] == {"x": 80.0, "y": 45.0, "n": 1}
+    assert stats_joueurs([mp], "B", "fl1")["p2"]["pos_moy"] == {"x": 70.0, "y": 6.2, "n": 1}     # extérieur : miroir
+    assert "pos_moy" not in stats_joueurs([m("A", "B", 2, 0, s1, pl)], "A", "fl1")["p1"]       # sans composition : absent
     assert resultat(1, 1) == "N" and resultat(0, 2) == "D"
     f_anc = {"177": {"wikidata": {"qid": "Q177"}, "wikipedia": {"extrait": "FC Metz"}, "entraineur": "S. Le Mignan",
                      "fm_entraineur": "Coach FM", "histoire": {"uefa_id": "1"}, "championnat_hist": [{"s": "2024"}],
