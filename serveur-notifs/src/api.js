@@ -79,6 +79,23 @@ export async function gererRequete(req, env, deps = {}) {
   if (origine && origine !== env.ORIGINE_AUTORISEE) return erreur(403, 'origine_refusee', 'origine non autorisée', cors);
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   try {
+    if (url.pathname === '/diag-espn' && req.method === 'GET') {
+      // Diagnostic TEMPORAIRE : quels hôtes ESPN répondent au Worker (codes HTTP seulement).
+      const cibles = [
+        'https://site.web.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard?dates=20261217',
+        'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard?dates=20261217',
+        'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/scoreboard',
+        'https://sports.core.api.espn.com/v2/sports/soccer/leagues/uefa.europa.conf/events?dates=20261217',
+        'https://cdn.espn.com/core/soccer/scoreboard?xhr=1&league=uefa.europa.conf',
+      ];
+      const uas = ['football-notifs/1.0', 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'];
+      const res = [];
+      for (const c of cibles) for (const ua of uas) {
+        try { const r = await fetch(c, { headers: { accept: 'application/json', 'user-agent': ua } }); res.push([c.slice(8, 60), ua.slice(0, 12), r.status]); }
+        catch (e) { res.push([c.slice(8, 60), ua.slice(0, 12), String(e.message || e).slice(0, 80)]); }
+      }
+      return reponse({ res }, 200, cors);
+    }
     if (url.pathname === '/sante' && req.method === 'GET') {
       let bd = true; try { await db.prepare('SELECT 1 AS un').first(); } catch { bd = false; }
       const derniere = bd ? await db.prepare("SELECT json FROM cache_ref WHERE cle = 'derniere_exec'").first().catch(() => null) : null;
