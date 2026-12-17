@@ -14,7 +14,7 @@
 // les événements notifiés sont l'UNION des règles détaillées (+ la fin pour une règle « score final ») ; un match touché par une règle plus
 // détaillée n'entre JAMAIS dans le résumé groupé (il y entre seulement si le niveau le plus détaillé est `resume`). Un joueur suivi ne
 // compte pas dans le niveau du match : il ajoute seulement ses buts et ses rouges.
-import { SELECTIONS, CONTINENTALES_CLUBS_FR, CONTINENTALES_SELECTION_FR, CODE_FRANCE } from './slugs.js';
+import { SELECTIONS, CLUBS_INTERNATIONAUX, CODE_FRANCE } from './slugs.js';
 import { hmEnMinutes } from './temps.js';
 import { ORDRE_NIVEAU } from './reglages.js';
 
@@ -31,11 +31,11 @@ export function equipeCorrespond(idFiche, equipe, comp, ref) {
   return false;
 }
 
-/** Club français dans une coupe continentale de clubs (liste publiée ou preuve de l'agenda), ou équipe de France dans une compétition de sélections. */
+/** Club français dans une compétition INTERNATIONALE de clubs (liste publiée ou preuve de l'agenda), ou équipe de France dans une compétition de sélections. */
 export function equipeFrancaise(equipe, comp, ref) {
   if (!equipe) return false;
-  if (CONTINENTALES_CLUBS_FR.includes(comp)) return ref.francais.has(equipe.id) || (equipe.fr === true && equipe.sel !== true);
-  if (CONTINENTALES_SELECTION_FR.includes(comp)) return equipe.abbr === CODE_FRANCE || (equipe.fr === true && equipe.sel === true);
+  if (CLUBS_INTERNATIONAUX.includes(comp)) return ref.francais.has(equipe.id) || (equipe.fr === true && equipe.sel !== true);
+  if (SELECTIONS.has(comp)) return equipe.abbr === CODE_FRANCE || (equipe.fr === true && equipe.sel === true);
   return false;
 }
 
@@ -53,8 +53,8 @@ export function regleTouche(g, comp, m, ref) {
   switch (g.type) {
     case 'competition': return g.comp === comp && (g.phase !== 'finale' || m.phase === 'knockout');
     case 'equipe': return equipeCorrespond(g.id, m.dom, comp, ref) || equipeCorrespond(g.id, m.ext, comp, ref);
-    case 'francais_continental': return CONTINENTALES_CLUBS_FR.includes(comp) && (equipeFrancaise(m.dom, comp, ref) || equipeFrancaise(m.ext, comp, ref));
-    case 'equipe_france': return CONTINENTALES_SELECTION_FR.includes(comp) && (equipeFrancaise(m.dom, comp, ref) || equipeFrancaise(m.ext, comp, ref));
+    case 'francais_continental': return CLUBS_INTERNATIONAUX.includes(comp) && (equipeFrancaise(m.dom, comp, ref) || equipeFrancaise(m.ext, comp, ref));
+    case 'equipe_france': return SELECTIONS.has(comp) && (equipeFrancaise(m.dom, comp, ref) || equipeFrancaise(m.ext, comp, ref));
     default: return false;
   }
 }

@@ -1,5 +1,6 @@
 // Accès D1. Toutes les fonctions prennent la liaison `db` (API D1 : prepare().bind().all() / first() / run(), batch()). Le moins de requêtes
 // possible : les écritures d'un même relevé partent dans UN batch.
+import { competitionsAbonnees, suitAgenda } from './reglages.js';
 const JSON_LISTE = (s) => { try { const x = JSON.parse(s); return Array.isArray(x) ? x : []; } catch { return []; } };
 
 export const stockageCache = (db) => ({
@@ -7,17 +8,25 @@ export const stockageCache = (db) => ({
   async ecrire(cle, valeur) { await db.prepare('INSERT INTO cache_ref (cle, json, maj_le) VALUES (?1, ?2, ?3) ON CONFLICT(cle) DO UPDATE SET json = ?2, maj_le = ?3').bind(cle, JSON.stringify(valeur), Date.now()).run(); },
 });
 
-/** Abonnés : { parComp: Map<comp, [{ id, jeton, reglages }]> }. Une seule requête ; les appareils sans réglages valides sont ignorés. */
+/**
+ * Abonnés : Map<comp, [{ id, jeton, reglages, maj }]>. Les compétitions d'un appareil sont DÉRIVÉES de ses réglages à chaque lecture (`competitionsAbonnees`), pas lues
+ * dans `abonnements_comp` (instantané écrit à l'enregistrement des réglages) : une règle élargie par une nouvelle version du serveur (ex. clubs français à
+ * l'international) s'applique donc aux réglages DÉJÀ enregistrés, sans que l'appareil les renvoie. Pseudo-compétition « agenda » : appareil servi par l'agenda publié.
+ * Les appareils sans réglages valides, ou sans aucune cible, sont ignorés.
+ */
 export async function lireAbonnes(db, parseReglages) {
   const { results } = await db.prepare(
-    'SELECT c.competition AS comp, a.id AS id, a.jeton_fcm AS jeton, r.json AS json, r.maj_le AS maj FROM abonnements_comp c JOIN appareils a ON a.id = c.appareil_id JOIN reglages r ON r.appareil_id = a.id LIMIT 10000').all();
-  const parComp = new Map(), cache = new Map();
+    'SELECT a.id AS id, a.jeton_fcm AS jeton, r.json AS json, r.maj_le AS maj FROM appareils a JOIN reglages r ON r.appareil_id = a.id LIMIT 10000').all();
+  const parComp = new Map();
   for (const l of results || []) {
-    if (!cache.has(l.id)) cache.set(l.id, parseReglages(l.json));
-    const reglages = cache.get(l.id);
+    const reglages = parseReglages(l.json);
     if (!reglages) continue;
-    if (!parComp.has(l.comp)) parComp.set(l.comp, []);
-    parComp.get(l.comp).push({ id: l.id, jeton: l.jeton, reglages, maj: l.maj });
+    const comps = competitionsAbonnees(reglages);
+    if (suitAgenda(reglages)) comps.push('agenda');
+    for (const comp of comps) {
+      if (!parComp.has(comp)) parComp.set(comp, []);
+      parComp.get(comp).push({ id: l.id, jeton: l.jeton, reglages, maj: l.maj });
+    }
   }
   return parComp;
 }

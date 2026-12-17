@@ -7,8 +7,8 @@
 //     { "type": "equipe", "id": "espn-166", "comps": ["liga", "ucl"], "niveau": "detail", "evenements": ["but", "fin"] },   // id de fiche ; `comps` = où relever l'équipe
 //     { "type": "joueur", "id": "espn-231828", "comps": ["liga"], "niveau": "detail", "evenements": ["but"] },              // buts et cartons rouges seulement
 //     { "type": "competition", "comp": "ucl", "phase": "toutes", "niveau": "resume" },                                     // phase : "toutes" | "finale" (matchs à élimination directe)
-//     { "type": "francais_continental", "niveau": "detail", "evenements": ["but", "fin"] },                                // clubs français en coupes continentales
-//     { "type": "equipe_france", "niveau": "score_final" }                                                                 // équipe de France (Coupe du monde, Euro, Ligue des nations)
+//     { "type": "francais_continental", "niveau": "detail", "evenements": ["but", "fin"] },                                // clubs français à l'international (toutes les compétitions de clubs : slugs.CLUBS_INTERNATIONAUX)
+//     { "type": "equipe_france", "niveau": "score_final" }                                                                 // équipe de France, toutes compétitions de sélections (slugs.SELECTIONS_INTERNATIONALES)
 //   ],
 //   "silence": { "debut": "23:00", "fin": "07:00" }                                                                        // facultatif, heure de Paris
 // }
@@ -16,7 +16,7 @@
 // groupée « nouveaux résultats »), `aucune` (règle gardée mais sans effet). `evenements` n'existe que pour `detail`.
 // Un document de version 1 (réglages antérieurs : competitions / equipes / joueurs / francais_continental / evenements / resultat_seulement)
 // est accepté et MIGRÉ automatiquement (`migrerV1`) : le serveur ne renvoie et ne conserve que la version 2.
-import { SLUG_ESPN, compConnue, compSuivable, CONTINENTALES_CLUBS_FR, CONTINENTALES_SELECTION_FR } from './slugs.js';
+import { SLUG_ESPN, compConnue, compSuivable, CLUBS_INTERNATIONAUX, SELECTIONS_INTERNATIONALES } from './slugs.js';
 import { hmEnMinutes } from './temps.js';
 
 export const VERSION_REGLAGES = 2;
@@ -230,15 +230,26 @@ export function validerReglages(brut) {
   return validerV2(brut);
 }
 
+/**
+ * Compétitions d'une équipe ou d'un joueur suivi : celles de sa fiche (`comps`) PLUS toutes les compétitions internationales où le serveur a du direct (un club
+ * peut jouer la Coupe intercontinentale ou une coupe d'une autre confédération sans que sa fiche de championnat ou UEFA l'ait jamais listée ; une sélection, toute
+ * compétition de sélections). Seuls les matchs où l'équipe figure (identifiant prouvé) notifient quelque chose : les relevés en plus sont sans effet pour les autres.
+ */
+export function compsEquipe(g) {
+  const selection = g.type === 'equipe' && /^[A-Z]{3}$/.test(g.id);
+  const base = g.comps.length ? g.comps : selection ? [] : COMPS_PAR_DEFAUT;
+  return [...new Set([...base, ...(selection ? SELECTIONS_INTERNATIONALES : CLUBS_INTERNATIONAUX)])];
+}
+
 /** Compétitions à relever pour une règle (toujours des clés connues de SLUG_ESPN). */
 export function competitionsRegle(g) {
   if (g.niveau === 'aucune') return [];
   let l;
   if (g.type === 'competition') l = [g.comp];
   else if (g.type === 'equipe' && equipeFotmob(g.id)) l = [];   // aucune correspondance ESPN possible : servi par l'agenda
-  else if (g.type === 'equipe' || g.type === 'joueur') l = g.comps.length ? g.comps : COMPS_PAR_DEFAUT;
-  else if (g.type === 'francais_continental') l = CONTINENTALES_CLUBS_FR;
-  else l = CONTINENTALES_SELECTION_FR;
+  else if (g.type === 'equipe' || g.type === 'joueur') l = compsEquipe(g);
+  else if (g.type === 'francais_continental') l = CLUBS_INTERNATIONAUX;
+  else l = SELECTIONS_INTERNATIONALES;
   return l.filter((k) => SLUG_ESPN[k]);
 }
 

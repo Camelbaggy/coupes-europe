@@ -4,8 +4,9 @@ import { executerCron } from '../src/cron.js';
 import { oublierJeton } from '../src/fcm.js';
 import { validerReglages, competitionsAbonnees } from '../src/reglages.js';
 import { creerD1 } from './aide/d1.js';
-import { ENV, compteFactice, fixture, clone } from './aide/outils.js';
+import { ENV, compteFactice, fixture, clone, neutraliserAutresComps } from './aide/outils.js';
 
+const GARDEES = ['ucl', 'uel', 'fl1'];   // compétitions réellement relevées dans ces essais (les autres : voir neutraliserAutresComps)
 const MIN = 60_000;
 const T0 = Date.parse('2026-12-09T20:00:00Z');   // coup d'envoi de Lens - Bodo/Glimt (id 401915370)
 const ID = '401915370';
@@ -13,6 +14,7 @@ const ID = '401915370';
 function monde({ secret = true } = {}) {
   oublierJeton();
   const db = creerD1();
+  neutraliserAutresComps(db, GARDEES);
   const env = { ...ENV, DB: db, ...(secret ? { FIREBASE_COMPTE_SERVICE: JSON.stringify(compteFactice().compte) } : {}) };
   const sb = fixture('scoreboard_ucl_20261209.json');
   const m = { sb, agenda: null, nButs: 0, etat: 'pre', nom: 'STATUS_SCHEDULED', completed: false, horloge: "0'" };
@@ -176,7 +178,7 @@ test('erreur ESPN : repli progressif, aucune exception, aucun envoi', async () =
 const LDC_RESUME = { type: 'competition', comp: 'ucl', niveau: 'resume' };
 const termine = (w) => { w.m.nButs = 4; w.m.etat = 'post'; w.m.nom = 'STATUS_FULL_TIME'; w.m.completed = true; };
 const enCours = (w) => { w.m.etat = 'in'; w.m.nom = 'STATUS_FIRST_HALF'; };
-const nbReleves = (r) => r.appels.filter((u) => u.includes('scoreboard')).length;
+const nbReleves = (r) => r.appels.filter((u) => u.includes('uefa.champions/scoreboard')).length;
 const autreMatch = (w, statut, debut, comp = 'ucl') => w.db.base.prepare(
   "INSERT INTO matchs_suivis (comp, id, jour, debut, statut, dom_id, ext_id, dom_nom, ext_nom, dom_abbr, ext_abbr, maj_le) VALUES (?, 'autre', '2026-12-09', ?, ?, '134', '1068', 'Stuttgart', 'Atlético', 'VFB', 'ATM', 1)").run(comp, debut, statut);
 

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { CLUBS_INTERNATIONAUX, SELECTIONS_INTERNATIONALES } from '../src/slugs.js';
 import { validerReglages, competitionsAbonnees, reglagesParDefaut, sansCible, niveauxParCompetition, TAILLE_MAX } from '../src/reglages.js';
 
 test('un document v2 complet est validé et mis sous forme canonique', () => {
@@ -74,13 +75,13 @@ test('tailles bornées', () => {
 test('compétitions à relever : règles actives, défaut des équipes, règles françaises ; niveau le plus détaillé par compétition', () => {
   const r = validerReglages({ version: 2, regles: [{ type: 'competition', comp: 'fl1', niveau: 'resume' }, { type: 'equipe', id: 'espn-166', niveau: 'detail' },
     { type: 'equipe', id: 'espn-86', comps: ['liga', 'fl1'], niveau: 'score_final' }, { type: 'joueur', id: 'espn-1', comps: ['pl'], niveau: 'detail' }, { type: 'competition', comp: 'bl', niveau: 'aucune' }] }).reglages;
-  assert.deepEqual(competitionsAbonnees(r), ['fl1', 'liga', 'pl', 'uecl', 'ucl', 'uel'].sort());
+  assert.deepEqual(competitionsAbonnees(r), ['fl1', 'liga', 'pl', ...CLUBS_INTERNATIONAUX].sort());   // les équipes et le joueur suivis le sont dans toutes les compétitions internationales de clubs
   const n = niveauxParCompetition(r);
   assert.equal(n.get('fl1'), 'score_final'); assert.equal(n.get('ucl'), 'detail'); assert.equal(n.get('liga'), 'score_final'); assert.equal(n.has('bl'), false);
   const f = validerReglages({ version: 2, regles: [{ type: 'francais_continental', niveau: 'resume' }] }).reglages;
-  assert.deepEqual(competitionsAbonnees(f), ['cdmc', 'ci', 'ucl', 'uecl', 'uel']);
+  assert.deepEqual(competitionsAbonnees(f), [...CLUBS_INTERNATIONAUX].sort());
   const ef = validerReglages({ version: 2, regles: [{ type: 'equipe_france', niveau: 'resume' }] }).reglages;
-  assert.deepEqual(competitionsAbonnees(ef), ['cdm', 'euro', 'ldn']);
+  assert.deepEqual(competitionsAbonnees(ef), [...SELECTIONS_INTERNATIONALES].sort());
   assert.deepEqual(competitionsAbonnees(reglagesParDefaut()), []);
   assert.equal(sansCible(reglagesParDefaut()), true);
   assert.equal(sansCible(validerReglages({ version: 2, regles: [{ type: 'competition', comp: 'ucl', niveau: 'aucune' }] }).reglages), true);

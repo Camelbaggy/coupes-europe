@@ -15,9 +15,12 @@ export const SLUG_ESPN = {
 
 // Compétitions de sélections nationales (équipe identifiée par son code, comme les fiches de nations) ; les autres sont des compétitions de clubs.
 export const SELECTIONS = new Set(['cdm', 'euro', 'ldn', 'can', 'copa', 'acup', 'gold', 'cnl']);
-// Option « seulement les équipes françaises en compétition continentale » : clubs français dans ces compétitions, équipe de France dans celles-ci.
-export const CONTINENTALES_CLUBS_FR = ['ucl', 'uel', 'uecl', 'cdmc', 'ci'];
-export const CONTINENTALES_SELECTION_FR = ['cdm', 'euro', 'ldn'];
+// Famille « clubs » des compétitions INTERNATIONALES de clubs relevées chez ESPN (= `competitions[k].famille == "clubs"` de l'agenda publié, hors la Ligue des
+// champions de l'OFC que l'agenda seul couvre) : coupes d'Europe, Coupe du monde des clubs, Coupe intercontinentale, coupes continentales des autres confédérations.
+// Source UNIQUE de la cible « Clubs français à l'international » (type `francais_continental`, clé conservée) et des compétitions où un club favori est relevé.
+export const CLUBS_INTERNATIONAUX = ['ucl', 'uel', 'uecl', 'cdmc', 'ci', 'ccc', 'cafcl', 'cafcc', 'lib', 'sud', 'acle', 'acl2'];
+// Famille « sélections » (= `SELECTIONS`) : source de la cible « Équipe de France (toutes compétitions) » (type `equipe_france`) et des compétitions d'une sélection favorite.
+export const SELECTIONS_INTERNATIONALES = [...SELECTIONS];
 export const CODE_FRANCE = 'FRA';
 
 export const NOMS_COMP = {
