@@ -47,12 +47,15 @@ object Theme {
     val fond = ColorProvider(Color(0xFF0B0F17))
     val texte = ColorProvider(Color(0xFFF1F5F9))
     val discret = ColorProvider(Color(0xFF94A3B8))
-    /** Doré de l'appli : équipes françaises, titre. */
+    /** Doré de l'appli : équipes FAVORITES (prioritaire sur le bleu), titre. */
     val accent = ColorProvider(Color(0xFFF5B82E))
+    /** Bleu des équipes françaises (non favorites). */
+    val francais = ColorProvider(Color(0xFF60A5FA))
     /** Score et minute d'un match EN DIRECT. */
     val direct = ColorProvider(Color(0xFFEF4444))
-    /** Voile discret derrière une ligne qui compte une équipe française. */
-    val voileFrancais = ColorProvider(Color(0x1FF5B82E))
+    /** Voiles discrets derrière une ligne : équipe favorite (doré, prioritaire), sinon équipe française (bleu). */
+    val voileFavori = ColorProvider(Color(0x1FF5B82E))
+    val voileFrancais = ColorProvider(Color(0x1F60A5FA))
     val entete = ColorProvider(Color(0xFF151C28))
 }
 
@@ -97,6 +100,7 @@ fun ContenuWidget(
     items: List<ItemWidget>,
     competitions: Map<String, CompAgenda>,
     images: Map<String, Bitmap>,
+    favorisEquipes: Set<String> = emptySet(),
 ) {
     Column(
         modifier = GlanceModifier.fillMaxSize().background(Theme.fond).cornerRadius(16.dp).padding(horizontal = 8.dp, vertical = 4.dp),
@@ -137,7 +141,7 @@ fun ContenuWidget(
                     when (item) {
                         is ItemWidget.Jour -> EnteteJour(contexte, item)
                         is ItemWidget.Comp -> EnteteCompetition(contexte, item, competitions[item.cleComp], images)
-                        is ItemWidget.Match -> LigneMatch(contexte, item.ligne, images)
+                        is ItemWidget.Match -> LigneMatch(contexte, item.ligne, images, favorisEquipes)
                     }
                 }
             }
@@ -188,7 +192,7 @@ private fun EnteteCompetition(contexte: Context, c: ItemWidget.Comp, comp: CompA
 }
 
 @Composable
-private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>) {
+private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>, favoris: Set<String>) {
     val m = l.match
     val direct = l.etat == EtatAffiche.DIRECT
     val aScore = l.scoreDom != null && l.scoreExt != null
@@ -199,13 +203,16 @@ private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>)
     }
     val secondaire = if (l.etat == EtatAffiche.A_VENIR && !aScore) null else l.statut
     var fond = GlanceModifier.fillMaxWidth().height(HAUTEUR_LIGNE.dp).padding(vertical = 2.dp, horizontal = 4.dp)
-    if (Selection.francais(m)) fond = fond.background(Theme.voileFrancais).cornerRadius(6.dp)
+    val favDom = Selection.favorite(m.dom, favoris)
+    val favExt = Selection.favorite(m.ext, favoris)
+    if (favDom || favExt) fond = fond.background(Theme.voileFavori).cornerRadius(6.dp)
+    else if (Selection.francais(m)) fond = fond.background(Theme.voileFrancais).cornerRadius(6.dp)
     Row(
         modifier = fond.clickable(actionStartActivity(intentOuvrir(contexte, l.url))),
         verticalAlignment = Alignment.Vertical.CenterVertically,
     ) {
         Vignette(images, Images.refEquipe(m.dom), 24)
-        NomEquipe(m.dom, TextAlign.Start, GlanceModifier.defaultWeight().padding(start = 6.dp, end = 2.dp))
+        NomEquipe(m.dom, favDom, TextAlign.Start, GlanceModifier.defaultWeight().padding(start = 6.dp, end = 2.dp))
         Column(modifier = GlanceModifier.width(76.dp), horizontalAlignment = Alignment.Horizontal.CenterHorizontally) {
             Text(
                 principal,
@@ -226,19 +233,19 @@ private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>)
                 )
             }
         }
-        NomEquipe(m.ext, TextAlign.End, GlanceModifier.defaultWeight().padding(start = 2.dp, end = 6.dp))
+        NomEquipe(m.ext, favExt, TextAlign.End, GlanceModifier.defaultWeight().padding(start = 2.dp, end = 6.dp))
         Vignette(images, Images.refEquipe(m.ext), 24)
     }
 }
 
-/** Équipe française : nom en gras et doré (la mise en avant ne passe jamais par un drapeau). */
+/** Équipe favorite : nom en gras et doré ; sinon équipe française : gras et bleu (la mise en avant ne passe jamais par un drapeau). */
 @Composable
-private fun NomEquipe(e: Equipe, align: TextAlign, modifier: GlanceModifier) {
+private fun NomEquipe(e: Equipe, favorite: Boolean, align: TextAlign, modifier: GlanceModifier) {
     Text(
         e.nom,
         style = TextStyle(
-            color = if (e.francais) Theme.accent else Theme.texte, fontSize = 12.sp, textAlign = align,
-            fontWeight = if (e.francais) FontWeight.Bold else FontWeight.Normal,
+            color = if (favorite) Theme.accent else if (e.francais) Theme.francais else Theme.texte, fontSize = 12.sp, textAlign = align,
+            fontWeight = if (favorite || e.francais) FontWeight.Bold else FontWeight.Normal,
         ),
         maxLines = 1, modifier = modifier,
     )

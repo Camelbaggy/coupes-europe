@@ -157,6 +157,9 @@ object Selection {
     /** Équipe française mise en avant : l'agenda l'affirme (`fr`), jamais déduit du nom ou du drapeau. */
     fun francais(m: MatchAgenda): Boolean = m.dom.francais || m.ext.francais
 
+    /** Équipe favorite : un de ses identifiants prouvés (`c:` / `n:`) figure dans les équipes favorites. */
+    fun favorite(e: Equipe, equipesFavorites: Set<String>): Boolean = e.ids.any { it in equipesFavorites }
+
     /**
      * Liste d'un widget : matchs de `matchs` (annulés exclus) classés PAR JOUR (aujourd'hui puis les 6 suivants, heure de Paris), puis, si
      * `parCompetition`, regroupés par compétition sous un en-tête (groupes avec une équipe française d'abord, puis par heure du premier match) ;

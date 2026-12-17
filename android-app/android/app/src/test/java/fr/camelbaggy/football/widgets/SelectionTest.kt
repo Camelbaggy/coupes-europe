@@ -39,6 +39,14 @@ class SelectionTest {
     private val direct = DirectEvent("900", EtatDirect.EN_COURS, false, "67'", false, 2, 1, "c:espn-160", "c:espn-175")
 
     @Test
+    fun equipeFavoriteParIdentifiantProuve() {
+        val psg = eq("PSG", "c:espn-160", "c:52747")
+        assertTrue(Selection.favorite(psg, setOf("c:52747")))
+        assertFalse(Selection.favorite(psg, setOf("c:espn-273")))
+        assertFalse(Selection.favorite(psg, emptySet()))
+    }
+
+    @Test
     fun favorisSansEquipeNiCompetitionDonnentUneListeVide() {
         val f = Favoris.lire(null, null, null)
         assertTrue(f.vide)

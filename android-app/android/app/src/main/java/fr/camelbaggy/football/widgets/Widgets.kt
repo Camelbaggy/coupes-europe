@@ -34,7 +34,7 @@ class MesMatchsWidget : GlanceAppWidget() {
         provideContent {
             ContenuWidget(
                 contexte = context, titre = "Mes matchs", logoTitre = null, urlTitre = Selection.BASE,
-                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images,
+                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images, favorisEquipes = fav.equipes,
             )
         }
     }
@@ -76,7 +76,7 @@ class CompetitionWidget : GlanceAppWidget() {
             ContenuWidget(
                 contexte = context, titre = titre, logoTitre = logoTitre,
                 urlTitre = if (cle != null) Selection.urlCompetition(cle) else Selection.BASE,
-                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images,
+                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images, favorisEquipes = fav.equipes,
             )
         }
     }
