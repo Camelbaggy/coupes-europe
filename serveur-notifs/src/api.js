@@ -84,7 +84,7 @@ export async function gererRequete(req, env, deps = {}) {
       const derniere = bd ? await db.prepare("SELECT json FROM cache_ref WHERE cle = 'derniere_exec'").first().catch(() => null) : null;
       let exec = null; try { exec = derniere ? JSON.parse(derniere.json) : null; } catch { /* ignoré */ }
       return reponse({ ok: bd, api: VERSION_API, reglages_version: VERSION_REGLAGES, fcm_configure: !!lireCompteService(env.FIREBASE_COMPTE_SERVICE), maintenant,
-        derniere_execution: exec ? { t: exec.t, releves: exec.releves, evenements: exec.evenements, envoyes: exec.envoyes, erreurs: (exec.erreurs || []).length, inactif: exec.inactif || null } : null }, bd ? 200 : 503, cors);
+        derniere_execution: exec ? { t: exec.t, releves: exec.releves, evenements: exec.evenements, envoyes: exec.envoyes, erreurs: (exec.erreurs || []).length, erreurs_detail: (exec.erreurs || []).slice(0, 5).map((e) => String(e).slice(0, 200)), inactif: exec.inactif || null, budget: exec.budget || null } : null }, bd ? 200 : 503, cors);
     }
     if (url.pathname === '/appareil' && req.method === 'POST') return await enregistrer(req, env, cors, maintenant);
     if (url.pathname === '/appareil' && req.method === 'DELETE') {
