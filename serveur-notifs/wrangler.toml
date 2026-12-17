@@ -19,8 +19,8 @@ migrations_dir = "migrations"
 ORIGINE_AUTORISEE = "https://camelbaggy.github.io"
 LIEN_PAGE = "https://camelbaggy.github.io/coupes-europe/"
 DONNEES_URL = "https://camelbaggy.github.io/donnees-football/"
-# site.web.api.espn.com : même hôte que la page (site.api.espn.com répond « Access Denied » à certains clients, constaté le 26/11/2026).
-ESPN_BASE = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
+# site.web.api.espn.com et sports.core.api.espn.com répondent HTTP 403 aux Workers Cloudflare (mesuré le 17/12/2026) ; site.api.espn.com répond 200.
+ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 FCM_PROJECT_ID = "fr-camelbaggy-football"
 APPAREILS_MAX = "2000"
 COMPTES_MAX = "5000"
