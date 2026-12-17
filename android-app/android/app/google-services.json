@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "138395357487-q1eodjqmkbffun7nknts397dj53ceane.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "fr.camelbaggy.football",
+            "certificate_hash": "df464265e2b9565a3cdd5c7711396c6c369af3a6"
+          }
+        },
+        {
           "client_id": "138395357487-v2r73pucvv96dm7fd9ce63dk2stg3nv4.apps.googleusercontent.com",
           "client_type": 3
         }
