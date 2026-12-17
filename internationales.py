@@ -85,6 +85,7 @@ COMPETITIONS: Dict[str, Dict[str, Any]] = {
     "ofcn": {"nom": "Coupe d'Océanie des nations", "court": "Coupe d'Océanie", "famille": "selections", "fifa": ["1aqs3ix3jq4deh7v9zl6n6cph"],
              "confederation": "OFC", "resultats_seuls": True},
 }
+ACTIONS_GARDEES: Dict[str, List[Dict[str, Any]]] = {}   # actions UEFA des matchs détaillés de ce processus (jamais publiées)
 SEUIL_FLUX_COMPLET = 500       # actions ESPN : au-dessous, ancien flux / actions clés seulement (mesuré : 20-290 contre 1 340-1 970)
 FIFA = "https://api.fifa.com/api/v3"
 SOURCE_UEFA = "UEFA"
@@ -717,6 +718,8 @@ def collecter_jour(comp: str, edition: int, jour: str, liste: Optional[List[Dict
                 if sum(1 for p in (m.get("players") or {}).values() if p.get("rating") is not None) >= 14 and m.get("momentum") and m.get("flux") == "reduit":
                     m.pop("flux", None)
     for m in matchs:
+        if m.get("actions") and m.get("match_id"):
+            ACTIONS_GARDEES[m["match_id"]] = m["actions"]   # relues par resumes_intl (dossier IA) sans nouvelle requête
         m.pop("actions", None)   # jamais publiées (comme data.json) : le dossier IA les relit à l'UEFA
     matchs.sort(key=lambda x: (x.get("date_utc") or x.get("kickoff") or "", x["home_team"]["name"]))
     print(f"[INFO] {cfg['nom']} {libelle_edition(comp, edition)} : {len(matchs)} match(s) le {jour}")

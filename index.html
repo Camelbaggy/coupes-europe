@@ -638,6 +638,9 @@
       color: #cbd5e1;
     }
 
+    .mt-resume { margin: 0 0 12px; }
+    .mt-resume-club { display: block; font-size: 0.78rem; margin-bottom: 4px; }
+    .mt-resume-src { text-align: right; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
     .ai-summary-text {
       font-size: 0.87rem;
       color: #dbeafe;
@@ -1748,6 +1751,7 @@
     let appData = null;
     let currentComp = 'ucl';
     let activeMatch = null;
+    let activeCards = [];   // cartes de résumé du match ouvert (french_clubs_focus)
     let currentModalView = 'events';
     let currentStatsPeriod = 'all';
 
@@ -2439,10 +2443,12 @@
             vus.add(m.match_id); m._soiree = t.dates[i]; matches.push(m);
           });
       });
+      const fcs = [];   // cartes des clubs français / de l'équipe de France (résumés), des seuls matchs de ce tour
+      datas.forEach(d => ((((d.competitions || {})[t.comp] || {}).french_clubs_focus) || []).forEach(f => { if (vus.has(f.match_id)) fcs.push(f); }));
       const last = datas[datas.length - 1] || {};
       const E = intlEd(t.comp, t.edition) || {};
       const hit = {
-        comp: { name: `${COMP_FULL[t.comp]} ${t.edLib}`, type: 'international', standings: [], standings_source: 'absent', matches, french_clubs_focus: [], matchday_label: '',
+        comp: { name: `${COMP_FULL[t.comp]} ${t.edLib}`, type: 'international', standings: [], standings_source: 'absent', matches, french_clubs_focus: fcs, matchday_label: '',
                 _multi: t.dates.length > 1, _intl: { edition: t.edition, edLib: t.edLib, phase: t.phase, tour: t.tour, classements: cl || null, finale: finale || null, progSource: E.progSource || '' } },
         meta: { last_updated: last.last_updated || (cl || {}).maj || '', reconstituee: rec },
       };
@@ -5325,6 +5331,7 @@
       const found = (comp.matches || []).find(m => m.match_id === matchId);
       if (!found) return false;
       activeMatch = found;
+      activeCards = (comp.french_clubs_focus || []).filter(f => String(f.match_id) === String(matchId));
       currentStatsPeriod = 'all';
       const intl = estIntl(compKey || currentComp);
       ctxSelection = estSelection(compKey || currentComp); ctxComp = compKey || currentComp;
@@ -5383,6 +5390,18 @@
       renderModalContent();
     }
 
+    // Résumé du match (cartes des clubs français / de l'équipe de France, coupes d'Europe et compétitions internationales) : en tête du Déroulé
+    function resumeMatchHtml() {
+      if (!activeCards.length || (activeMatch && activeMatch.direct)) return '';
+      const intl = estIntl(ctxComp);
+      return activeCards.filter(f => f.ai_summary).map(f => {
+        const src = intl ? (f.summary_source === 'gemini' ? '✓ Résumé IA, contrôlé par un second modèle sur les données publiées du match (buts, déroulé, statistiques)' : '✓ Résumé généré sans IA depuis les données publiées du match')
+          : f.summary_source === 'gemini' ? '✓ Résumé IA contrôlé sur les données officielles' : '✓ Résumé généré depuis les données officielles';
+        return `<div class="mt-resume">${activeCards.length > 1 ? `<b class="mt-resume-club">${esc(f.club_name)}</b>` : ''}<p class="ai-summary-text">${esc(f.ai_summary)}</p>
+          <div class="mt-resume-src">${infoBtn(esc(src) + '.', 'Source du résumé')}</div></div>`;
+      }).join('');
+    }
+
     function renderModalContent() {
       const container = document.getElementById('modal-body-content');
       if (!activeMatch) return;
@@ -5404,8 +5423,9 @@
         // Flux réduit sans déroulé (coupes nationales : ESPN ne publie souvent que le score) : on le dit, sans rien inventer
         const manque = estNat(ctxComp) && m.flux === 'reduit' && m.finished && (m.buts_incomplets || !evs.length) && (Number(m.home_team.score) || 0) + (Number(m.away_team.score) || 0) > 0;
         const noteManque = manque && evs.length ? `<p class="momentum-note" style="margin:0 0 10px">ESPN ne publie pas le détail de tous les buts de ce match : la liste ci-dessous est incomplète.</p>` : '';
+        const resume = resumeMatchHtml();
         if (evs.length === 0 && tmEvs.length === 0) {
-          container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.detail === 'resultat' ? "Résultat seul : " + esc(m.source || 'la source') + " ne publie ni le déroulé, ni les compositions, ni les statistiques de ce match." : estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
+          container.innerHTML = resume + (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.detail === 'resultat' ? "Résultat seul : " + esc(m.source || 'la source') + " ne publie ni le déroulé, ni les compositions, ni les statistiques de ce match." : estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
           return;
         }
         const listeEvs = evs.length ? evs : tmEvs;
@@ -5415,7 +5435,7 @@
         const blocTmSupp = (evs.length && m.buts_incomplets && tmEvs.length)
           ? noteTmEv + tmEvs.map(e => `<div class="event-row ${esc(e.team)}"><span class="ev-min">${esc(e.minute + "'")}</span><span>${iconMap[e.type] || '•'}</span><div><div style="font-weight:700">${esc(e.player || '')}</div><div style="font-size:0.74rem;color:var(--text-muted)">${esc(e.detail || '')}</div></div></div>`).join('')
           : '';
-        container.innerHTML = (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque
+        container.innerHTML = resume + (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque
           + (!evs.length && tmEvs.length ? noteTmEv : '')
           + listeEvs.map(e => `
           <div class="event-row ${esc(e.team)}">
@@ -6450,11 +6470,15 @@
         const who = g.scorer_id ? `<button class="plink" onclick="event.stopPropagation(); ouvrirMatchTour('${esc(k)}', '${esc(tid)}', '${esc(fc.match_id)}', '${esc(g.scorer_id)}')">${esc(g.scorer)}</button>` : esc(g.scorer);
         return `<span class="goal-chip ${mine ? 'mine' : ''}">⚽ ${who}${tag} (${esc(g.minute)})</span>`;
       }).join('');
-      const source = fc.summary_source === 'gemini' ? '✓ Résumé IA contrôlé sur les données officielles' : '✓ Résumé généré depuis les données officielles';
+      const intl = estIntl(k);
+      const source = intl ? (fc.summary_source === 'gemini' ? '✓ Résumé IA, contrôlé par un second modèle sur les données publiées du match (buts, déroulé, statistiques)' : '✓ Résumé généré sans IA depuis les données publiées du match')
+        : fc.summary_source === 'gemini' ? '✓ Résumé IA contrôlé sur les données officielles' : '✓ Résumé généré depuis les données officielles';
+      const moi = fc.home_team.name === fc.club_name ? fc.home_team : fc.away_team;
+      const tag = `${flag(moi) || '🇫🇷'} ${esc(fc.club_name)}`;
       return `<article class="fr-card" style="${coulStyleMatch(fc)}" onclick="ouvrirMatchTour('${esc(k)}', '${esc(tid)}', '${esc(fc.match_id)}')">
         <div class="fr-card-top">
-          <span class="fr-club-tag">${clubLink(fc.club_id, `${flag(fc.home_team.name === fc.club_name ? fc.home_team : fc.away_team) || '🇫🇷'} ${esc(fc.club_name)}`)}</span>
-          <span class="rank-pill ${esc(fc.club_zone || 'none')}">${getZoneLabel(fc.club_zone, fc.club_rank)}</span>
+          <span class="fr-club-tag">${intl ? equipeLien(moi, tag, k) : clubLink(fc.club_id, tag)}</span>
+          ${intl && !fc.club_rank && !fc.club_zone ? '' : `<span class="rank-pill ${esc(fc.club_zone || 'none')}">${getZoneLabel(fc.club_zone, fc.club_rank)}</span>`}
         </div>
         <div class="fr-scoreline">
           <div class="team-name home ${fc.home_team.is_french ? 'is-fr' : ''}">${esc(fc.home_team.name)} ${flag(fc.home_team)}</div>
@@ -6492,10 +6516,10 @@
         const ls = lignes.filter(l => l.date === d);
         return (dates.length > 1 ? `<div class="mt-jour">${esc(jourLong(d))}</div>` : '') + ls.map(l => mjLigneHtml(l.r, k, d)).join('');
       }).join('');
-      const fr = !estLigue(k) && !estIntl(k) ? (comp.french_clubs_focus || []) : [];
+      const fr = !estLigue(k) ? (comp.french_clubs_focus || []) : [];
       const rec = t.reconstituee ? `<div class="mt-rec">Reconstituée ${infoBtn(estIntl(k) ? RECONSTITUEE_INTL_INFO : estNat(k) ? RECONSTITUEE_NAT_INFO : estLigue(k) ? RECONSTITUEE_LIGUE_INFO : RECONSTITUEE_INFO, 'Journée reconstituée')}</div>` : '';
       z.dataset.ok = '1';
-      z.innerHTML = rec + (fr.length ? `<div class="mt-fr"><div class="mt-fr-t">🇫🇷 Clubs français</div>${fr.map(f => frCarteHtml(k, t.id, f)).join('')}</div>` : '')
+      z.innerHTML = rec + (fr.length ? `<div class="mt-fr"><div class="mt-fr-t">🇫🇷 ${estSelection(k) ? 'Équipe de France' : 'Clubs français'}</div>${fr.map(f => frCarteHtml(k, t.id, f)).join('')}</div>` : '')
         + (corps || '<div class="empty-state">Aucun match relevé pour cette période.</div>');
     }
     // Bouton flottant : la journée en cours est sortie de l'écran -> « ↑ Journée 14 » (elle est au-dessus) ou « ↓ … » (au-dessous)
@@ -6741,10 +6765,11 @@
     const clubBtn = (id, html) => `<button type="button" class="club-link" onclick="event.stopPropagation(); openClub('${esc(id)}')">${html}</button>`;
     // Lien d'une équipe selon le contexte (compétition du match affiché) : sélection -> fiche de nation, club du monde -> fiche (fusionnée),
     // sinon fiche de club des coupes / championnats
-    function equipeLien(t, html) {
+    function equipeLien(t, html, k) {
       if (!t) return html;
-      if (estIntl(ctxComp)) {
-        if (estSelection(ctxComp)) return nationLink(codeNation(t), html);
+      k = k || ctxComp;
+      if (estIntl(k)) {
+        if (estSelection(k)) return nationLink(codeNation(t), html);
         const id = cibleClub(t);
         return id ? clubBtn(id, html) : html;
       }

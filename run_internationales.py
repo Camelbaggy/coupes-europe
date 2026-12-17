@@ -16,6 +16,8 @@ Usage :
   python run_internationales.py --comp euro --edition 2024 --reconstituer --budget-min 40     jours joués sans fichier
   python run_internationales.py --reconstituer --budget-min 40                                 toutes les éditions de EDITIONS
   python run_internationales.py --liste                                                        éditions et jours restants
+  python run_internationales.py --rattraper-ia --donnees DIR [--comp ci --edition 2026] [--max-cartes 10] [--depuis AAAA-MM-JJ]
+      résumés (Gemini, sinon déterministes) des clubs français et de l'équipe de France des fichiers déjà publiés (resumes_intl.py)
   python run_internationales.py --date 2026-11-14 --donnees DIR [--etat]                       un jour, TOUTES les compétitions :
       éditions qui jouent ce jour-là (étape 3, collecte_internationales.yml) ; --etat écrit etat_internationales.json
 
@@ -31,6 +33,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import internationales as I
+import resumes_intl
 from run_ligues import GARDE_JOURS, _lire, _sans_horodatage, ecrire_si_change
 
 # Éditions détaillées (décision du propriétaire du 26/11/2026 : fiches complètes pour les éditions récentes seulement), de la plus
@@ -108,6 +111,10 @@ def collecter(comp: str, edition: int, jour: str, donnees: str, liste: Optional[
         statut = "partiel" if bloc["incomplet"] else "aucun_match"
         print(f"[OK] {I.COMPETITIONS[comp]['nom']} {jour} : {statut} (aucun fichier)")
         return {"statut": statut, "matchs": 0, "termines": 0, "ecrit": False}
+    try:   # résumés des clubs français / de l'équipe de France (Gemini + contrôleur, sinon déterministes) : jamais bloquant
+        resumes_intl.appliquer(comp, edition, bloc, (precedent.get("competitions") or {}).get(comp), liste=liste)
+    except Exception as e:
+        print(f"[RÉSUMÉS INTL] {comp} {jour} : ignoré ({type(e).__name__}: {e})")
     reconstituee = reconstituee or bool(precedent.get("reconstituee"))
     sortie = {"format": FORMAT, "last_updated": _horo(maintenant), "target_dates": [jour], "edition": edition,
               "edition_libelle": I.libelle_edition(comp, edition),
@@ -418,6 +425,9 @@ if __name__ == "__main__":
     ap.add_argument("--reconstituer", action="store_true")
     ap.add_argument("--budget-min", type=float, default=40)
     ap.add_argument("--liste", action="store_true", help="jours restants par édition (sans écriture)")
+    ap.add_argument("--rattraper-ia", action="store_true", help="résumés des clubs français / de l'équipe de France des fichiers publiés (resumes_intl)")
+    ap.add_argument("--max-cartes", type=int, default=10, help="avec --rattraper-ia : résumés Gemini au plus par passage")
+    ap.add_argument("--depuis", default=resumes_intl.DEPUIS_DEFAUT, help="avec --rattraper-ia : premier jour traité")
     ap.add_argument("--etat", action="store_true", help="avec --date seul : écrit aussi etat_internationales.json")
     a = ap.parse_args()
     eds = [(a.comp, a.edition)] if a.comp and a.edition else [e for e in EDITIONS if not a.comp or e[0] == a.comp]
@@ -429,6 +439,9 @@ if __name__ == "__main__":
             L = I.liste_edition(c, e)
             print(f"{c} {I.libelle_edition(c, e)} : " + ("illisible" if L is None else
                   f"{len(L)} matchs, {len(I.jours_joues(L))} jours joués, {len(a_faire(c, e, a.donnees, L, maint))} à faire"))
+    elif a.rattraper_ia:
+        resumes_intl.rattraper_ia(a.donnees, eds if a.comp and a.edition else [e for e in resumes_intl.EDITIONS_IA if not a.comp or e[0] == a.comp],
+                                   a.max_cartes, a.depuis)
     elif a.reconstituer:
         reconstituer(eds, a.donnees, a.budget_min)
     elif a.date and not a.comp:

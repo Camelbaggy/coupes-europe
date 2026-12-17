@@ -105,9 +105,10 @@ def find_espn_event(comp_key: str, date_str: str, home_names: List[str], away_na
     return None
 
 
-def fetch_commentary(comp_key: str, event_id: str) -> List[str]:
-    """Fil de commentaires chronologique, au format « [minute] texte »."""
-    summary = fetch_json(f"{ESPN_SITE}/{ESPN_SLUGS[comp_key]}/summary?event={event_id}",
+def fetch_commentary(comp_key: str, event_id: str, slug: Optional[str] = None) -> List[str]:
+    """Fil de commentaires chronologique, au format « [minute] texte ». `slug` : ligue ESPN explicite (compétitions
+    internationales) à la place de celle de la coupe d'Europe `comp_key`."""
+    summary = fetch_json(f"{ESPN_SITE}/{slug or ESPN_SLUGS[comp_key]}/summary?event={event_id}",
                          raw_name=f"espn_summary_{event_id}.json") or {}
     items = []
     for idx, c in enumerate(summary.get("commentary", []) or []):
