@@ -4932,15 +4932,33 @@
     }
     let tmClubsProm = null;
     function tmClubs() {
-      return tmClubsProm || (tmClubsProm = fcJson(TM + 'clubs.json'));
+      // + valeur d'effectif précalculée par club (Transfermarkt puis FotMob, `transferts_flux.valeurs_clubs`) ; absente = repli sur la valeur Transfermarkt seule de clubs.json
+      return tmClubsProm || (tmClubsProm = Promise.all([fcJson(TM + 'clubs.json'), fcJson(FT + 'flux/valeurs_clubs.json')])
+        .then(([d, v]) => (v && v.clubs) ? Object.assign({ clubs: {} }, d || {}, { _vc: v }) : d));
+    }
+    function valEffectifInfoHtml(tm) {
+      const e = tm && tm.valeur_vc;
+      if (!e) return (tm ? tmInfoHtml(tm._meta) : '') + '<p>Somme des dernières valeurs marchandes connues des joueurs reliés de l\'effectif.</p>';
+      const sing = (n) => n > 1 ? 's' : '';
+      return `<p><b>Valeur d'effectif</b> : somme, sur les joueurs de l'effectif, de la <b>dernière valeur marchande connue</b> (même règle que la courbe de la fiche joueur : Transfermarkt, puis estimation FotMob [SciSports] strictement postérieure au dernier relevé Transfermarkt ; une valeur de plus de 12 mois n'est pas comptée).</p>`
+        + `<p>${esc(e[1])} joueur${sing(e[1])} valorisé${sing(e[1])} sur ${esc(e[2])} : ${esc(e[3])} d'après Transfermarkt${e[5] ? ` (dernier relevé : ${esc(tmMois(e[5]))})` : ''}, ${esc(e[4])} d'après FotMob (estimation SciSports)${e[6] ? ` (dernier relevé : ${esc(tmMois(e[6]))})` : ''}. Les autres n'ont pas de valeur connue (joueur non relié à une fiche de ces sources, ou valeur trop ancienne) : le total est donc un minimum.</p>`
+        + (tm._meta ? tmInfoHtml(tm._meta) : '');
     }
     function tmClubDe(f, doc) {
       if (!f || !doc || !doc.clubs) return null;
       const cands = [f.id, f.fm_id ? 'fm-' + f.fm_id : null, f.espn_id ? 'espn-' + f.espn_id : null, f.uefa_id].filter(Boolean).map(String);
+      let r = null;
       for (const cid of cands) {
-        if (doc.clubs[cid]) return { ...doc.clubs[cid], _meta: { source: doc.source, version: doc.version, fige: doc.fige } };
+        if (doc.clubs[cid]) { r = { ...doc.clubs[cid], _meta: { source: doc.source, version: doc.version, fige: doc.fige } }; break; }
       }
-      return null;
+      const vc = doc._vc && doc._vc.clubs, cv = vc && cands.map(c => vc[c]).find(Boolean);
+      if (cv) {   // la valeur précalculée (Transfermarkt puis FotMob, fiches ESPN et UEFA réunies) remplace celle de clubs.json (Transfermarkt seul, une fiche)
+        r = r || { _meta: null };
+        r.valeur = [cv[0], cv[1], cv[2]];
+        r.valeur_vc = cv;
+        if (r._meta === null) delete r._meta;
+      }
+      return r;
     }
     const tmMatchsCache = new Map();
     async function tmMatch(m, compKey) {
@@ -7077,7 +7095,15 @@
         ? `<button type="button" class="cl-score" onclick="openMatchIntl('${esc(x.comp)}', '${esc(x.edition)}', '${esc(m[1])}', '${esc(x.match_id)}')" aria-label="Ouvrir la fiche du match">${score}</button>` : `<span class="cl-score">${score}</span>`;
       const a = x.adversaire || {};
       return `<div class="cl-match"><span class="cl-date">${esc(jourCourt(x.jour || (x.debut || '').slice(0, 10)))}</span>
-        <span class="cl-opp">${x.domicile == null ? '' : `<span class="cl-loc">${x.domicile ? 'D' : 'E'}</span>`}${a.drapeau ? flag({ flag: a.drapeau, country_name: a.nom }) : ''}<span class="nm">${advLienNom(a, x.comp)}</span></span>${cible}${res}</div>`;
+        <span class="cl-opp">${x.domicile == null ? '' : `<span class="cl-loc">${x.domicile ? 'D' : 'E'}</span>`}${drapeauAdv(a, x.comp) ? flag({ flag: drapeauAdv(a, x.comp), country_name: a.nom }) : ''}<span class="nm">${advLienNom(a, x.comp)}</span></span>${cible}${res}</div>`;
+    }
+    // Drapeau d'un adversaire : celui du match ; s'il manque (club que la FIFA n'a pas rapproché : « Atlético », « Real Madrid »), celui de SA fiche de club
+    // prouvée par identifiant (`cibleClub` : correspondance / index des fiches) ; sinon rien (jamais deviné)
+    function drapeauAdv(a, comp) {
+      if (a && a.drapeau) return a.drapeau;
+      if (!a || estSelection(comp)) return '';
+      const id = cibleClub(a), e = id && clubIndex && clubIndex.get(String(id));
+      return (e && e.drapeau) || '';
     }
     const advLienNom = (a, comp) => !a ? '' : estSelection(comp) ? nationLink(String(a.id), esc(a.nom)) : (cibleClub(a) ? clubBtn(cibleClub(a), esc(a.nom)) : esc(a.nom));
     // Stats cumulées par compétition / édition ; `couverture` = nombre de matchs qui portent la statistique (une stat n'est cumulée que sur ceux-là)
@@ -7664,10 +7690,10 @@
       if (lienSur(wd.site)) faits.push(['Site officiel', `<a href="${esc(lienSur(wd.site))}" target="_blank" rel="noopener noreferrer">${esc(wd.site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`]);
       if (tm && tm.valeur) {
         const v = tm.valeur;
-        faits.push(['Valeur d\'effectif', `${esc(euros(v[0]))} (${esc(v[1])}/${esc(v[2])} joueurs valorisés)`]);
+        faits.push(['Valeur d\'effectif', `${esc(euros(v[0]))} (${esc(v[1])}/${esc(v[2])} joueurs valorisés)${tm.valeur_vc ? ' ' + infoBtn(valEffectifInfoHtml(tm), 'Source de la valeur d\'effectif') : ''}`]);
       }
-      const tmClubNote = (coachTm || (tm && tm.valeur))
-        ? `<p>${[coachTm ? 'Entraîneur (en l\'absence de donnée Wikidata)' : '', (tm && tm.valeur) ? 'Valeur d\'effectif' : ''].filter(Boolean).join(' et ')} d'après Transfermarkt.</p>${tmInfoHtml(tm._meta)}`
+      const tmClubNote = (coachTm || (tm && tm.valeur && !tm.valeur_vc))   // valeur Transfermarkt + FotMob : sa propre info-bulle (valEffectifInfoHtml)
+        ? `<p>${[coachTm ? 'Entraîneur (en l\'absence de donnée Wikidata)' : '', (tm && tm.valeur && !tm.valeur_vc) ? 'Valeur d\'effectif' : ''].filter(Boolean).join(' et ')} d'après Transfermarkt.</p>${tmInfoHtml(tm._meta)}`
         : '';
       const fmClubNote = coachFm ? '<p>Entraîneur (en l\'absence de donnée Wikidata et Transfermarkt) d\'après FotMob.</p>' : '';
       const logoSrc = String(f.id).startsWith('espn-') ? 'd\'ESPN' : String(f.id).startsWith('fm-') ? 'de FotMob' : 'de l\'UEFA';
@@ -8058,7 +8084,7 @@
       }).join('') : '';
       const tm = f._tm || null;
       const valEff = (tm && tm.valeur)
-        ? `<p class="momentum-note" style="margin:6px 0 8px">Valeur d'effectif : <b>${esc(euros(tm.valeur[0]))}</b> (${esc(tm.valeur[1])}/${esc(tm.valeur[2])} joueurs valorisés) ${infoBtn(tmInfoHtml(tm._meta) + '<p>Somme des dernières valeurs marchandes connues des joueurs reliés de l\'effectif.</p>', 'Source de la valeur d\'effectif')}</p>`
+        ? `<p class="momentum-note" style="margin:6px 0 8px">Valeur d'effectif : <b>${esc(euros(tm.valeur[0]))}</b> (${esc(tm.valeur[1])}/${esc(tm.valeur[2])} joueurs valorisés) ${infoBtn(valEffectifInfoHtml(tm), 'Source de la valeur d\'effectif')}</p>`
         : '';
       return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">${avecLigue ? 'Effectif' : 'Effectif inscrit UEFA'} ${info}</div>`
         + valEff
