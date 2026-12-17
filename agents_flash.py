@@ -229,6 +229,29 @@ def standout_players(match: Dict[str, Any], names: Dict[str, str]) -> List[Dict[
     return out
 
 
+EVENT_FR = {"goal": "But", "yellow_card": "Carton jaune", "red_card": "Carton rouge", "sub": "Remplacement", "var": "Intervention VAR"}
+
+
+def deroule_publie(match: Dict[str, Any], names: Dict[str, str], limit: int = 80) -> List[str]:
+    """Déroulé PUBLIÉ du match (`events` : buts, cartons, remplacements, VAR) quand les actions détaillées ne sont pas disponibles
+    (matchs ESPN des compétitions internationales : l'API ne donne que ce déroulé). « 44' — But : X (Équipe) »."""
+    out = []
+    for e in match.get("events") or []:
+        team = names.get(e.get("team") or "", "")
+        label = EVENT_FR.get(e.get("type"), str(e.get("type") or "").replace("_", " "))
+        txt = f"{e.get('minute_label') or str(e.get('minute')) + chr(39)} — {label}" + (f" ({team})" if team else "") + f" : {e.get('player') or ''}"
+        if e.get("detail") and e.get("type") not in ("goal", "yellow_card", "red_card"):
+            txt += f" — {e['detail']}"
+        out.append(txt)
+    return out[:limit]
+
+
+def tirs_au_but_txt(match: Dict[str, Any], names: Dict[str, str]) -> Optional[str]:
+    """« Équipe A 4 - 1 Équipe B » (domicile - extérieur) : l'orientation est explicite, jamais laissée au modèle."""
+    m = re.fullmatch(r"(\d+)-(\d+)", str(match.get("penalties") or ""))
+    return f"{names['home']} {m.group(1)} - {m.group(2)} {names['away']}" if m else None
+
+
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]
@@ -248,7 +271,7 @@ def build_match_dossier(comp_name: str, card: Dict[str, Any], match: Dict[str, A
     names = _side_names(card)
     goals = card.get("goals", [])
     comments = card.get("raw_comments_for_llm", [])
-    return {
+    d = {
         "competition": comp_name,
         "journee": match.get("matchday", ""),
         "date": date_fr(match.get("date", "")),
@@ -259,7 +282,7 @@ def build_match_dossier(comp_name: str, card: Dict[str, Any], match: Dict[str, A
         "affluence": match.get("attendance"),
         "score_final": f"{names['home']} {card['home_team']['score']} - {card['away_team']['score']} {names['away']}",
         "score_mi_temps": halftime_score(goals) if goals_complete(card) else None,
-        "tirs_au_but": match.get("penalties") or None,
+        "tirs_au_but": tirs_au_but_txt(match, names),
         "buts": [{"minute": g["minute"], "buteur": g["scorer"], "passeur": g.get("assist"),
                   "equipe": names[g["team"]], "type": {"pen": "penalty", "csc": "contre son camp"}.get(g.get("kind"), ""),
                   "score_apres": g["score_after"]} for g in goals],
@@ -278,17 +301,23 @@ def build_match_dossier(comp_name: str, card: Dict[str, Any], match: Dict[str, A
                                   if standings_row.get(k) is not None}
         if standings_row else None,
     }
+    if match.get("phase"):   # compétitions internationales (club français ou équipe de France) : tour et groupe, déroulé publié
+        d["tour"] = (match.get("round") or {}).get("name") or match.get("tour_court") or None
+        d["groupe"] = match.get("groupe") or None
+        if not d["actions_officielles_uefa"]:
+            d["deroule_publie"] = deroule_publie(match, names)
+    return d
 
 
 # ==============================================================================
 # Agent 1 : rédacteur
 # ==============================================================================
-WRITER_SYSTEM_PROMPT = """Tu es journaliste sportif pour un quotidien français. Tu écris le compte rendu d'un match européen d'un club français, en 4 à 5 phrases, dans un français vivant et précis.
+WRITER_SYSTEM_PROMPT = """Tu es journaliste sportif pour un quotidien français. Tu écris le compte rendu d'un match d'un club français (coupe d'Europe ou compétition internationale de clubs) ou de l'équipe de France ; la compétition, le tour et la date sont dans le dossier. 4 à 5 phrases, dans un français vivant et précis.
 
 CE QUE TU DOIS RACONTER : le DÉROULÉ du match, pas une fiche technique.
 - Phrase 1 : le résultat et ce qui a caractérisé la rencontre (qui a dominé, comment).
-- Phrases 2-3 : le récit chronologique — l'entame et la première période, le score à la pause, ce qui change en seconde période, le tournant (but, occasion manquée, arrêt décisif, expulsion, temps fort, entrée d'un remplaçant). Appuie-toi sur `actions_officielles_uefa`, `phases_de_domination`, `statistiques_par_mi_temps`, `joueurs_en_vue` et le fil ESPN.
-- Phrase 4 (et éventuellement 5) : la conséquence au classement, en UNE phrase courte.
+- Phrases 2-3 : le récit chronologique — l'entame et la première période, le score à la pause, ce qui change en seconde période, le tournant (but, occasion manquée, arrêt décisif, expulsion, temps fort, entrée d'un remplaçant). Appuie-toi sur `actions_officielles_uefa` (ou `deroule_publie` quand c'est lui qui est fourni), `phases_de_domination`, `statistiques_par_mi_temps`, `joueurs_en_vue` et le fil ESPN ; une rubrique absente ou vide du dossier n'existe pas : n'en parle pas.
+- Phrase 4 (et éventuellement 5) : la conséquence sportive, en UNE phrase courte, UNIQUEMENT si le dossier la donne : le classement (`classement_apres_match`) ou, sans classement, l'issue d'un match à élimination directe (titre, qualification) lisible dans le score, les `tirs_au_but` et le `tour`. Sinon, n'ajoute pas cette phrase.
 
 INTERDIT :
 - énumérer les buts sous forme de liste (« buts de X (9'), Y (12'), Z (50') ») ; intègre-les au récit, au besoin en n'en citant que les plus importants ;
@@ -317,9 +346,9 @@ AUDITOR_SYSTEM_PROMPT = """Tu es le contrôleur qualité d'une rédaction sporti
 Réponds UNIQUEMENT avec un objet JSON : {"is_valid": true|false, "issues": "explication courte et précise de chaque erreur"}
 
 Rejette (is_valid=false) si :
-1. un score, un vainqueur, une minute, un buteur, un passeur ou un joueur cité est absent du dossier (buts, actions_officielles_uefa, joueurs_en_vue, fil ESPN) ou le contredit ;
+1. un score, un vainqueur, une minute, un buteur, un passeur ou un joueur cité est absent du dossier (buts, actions_officielles_uefa, deroule_publie, joueurs_en_vue, fil ESPN) ou le contredit ;
 2. une statistique chiffrée contredit `statistiques`, `statistiques_par_mi_temps` ou `joueurs_en_vue` ;
-3. le rang, les points ou la zone contredisent `classement_apres_match` ;
+3. le rang, les points ou la zone contredisent `classement_apres_match`, ou une conséquence (classement, qualification, titre, trophée) est avancée sans que le dossier la permette ;
 4. le texte affirme un fait précis introuvable dans le dossier (blessure, déclaration, record...) ;
 5. le texte n'est qu'une liste de buts et de classement, sans récit du déroulé ;
 6. un jour de la semaine, une date, un stade ou une compétition cité ne correspond pas au dossier.
@@ -366,6 +395,12 @@ def build_deterministic_fallback_summary(card: Dict[str, Any], match: Dict[str, 
         s1 = f"{club} s'incline {where} ({score_txt})"
     else:
         s1 = f"{club} fait match nul {where} ({score_txt})"
+        tab = re.fullmatch(r"(\d+)-(\d+)", str(match.get("penalties") or ""))
+        if tab:   # tirs au but (domicile-extérieur) : l'issue est celle de la source, jamais déduite d'ailleurs
+            mine, theirs = int(tab.group(1 if me == "home" else 2)), int(tab.group(2 if me == "home" else 1))
+            if mine != theirs:
+                verbe = "l'emporte" if mine > theirs else "s'incline"
+                s1 += f", puis {verbe} aux tirs au but ({mine}-{theirs})"
     if "ball_possession" in stats and "attempts" in stats:
         poss = str(stats["ball_possession"][me]).replace(".", ",")
         shots_me, shots_opp = stats["attempts"][me], stats["attempts"][opp]
