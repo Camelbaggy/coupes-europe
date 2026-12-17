@@ -6,6 +6,7 @@ import androidx.activity.OnBackPressedCallback
 import com.getcapacitor.BridgeActivity
 import fr.camelbaggy.football.compte.ComptePlugin
 import fr.camelbaggy.football.notifs.Canaux
+import fr.camelbaggy.football.notifs.LienEnAttente
 import fr.camelbaggy.football.notifs.Liens
 import fr.camelbaggy.football.notifs.NotifsPlugin
 
@@ -19,6 +20,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(NotifsPlugin::class.java)
         registerPlugin(ComptePlugin::class.java)
         super.onCreate(savedInstanceState)
+        LienEnAttente.pageProte = false   // activité (re)créée : le WebView recharge la page, qui se déclarera prête
         Canaux.creer(this)   // canal `evenements_match` (sans permission ; le serveur y envoie)
 
         ouvrirDepuisIntent(intent)
@@ -47,7 +49,7 @@ class MainActivity : BridgeActivity() {
     /**
      * Ouvre une adresse de la page depuis un widget (action OUVRIR) ou une notification : appli au premier plan = intent OUVRIR posé par
      * ServiceMessages ; appli fermée = le système lance l'activité avec les clés `data` du message FCM en extras (`lien`). Seules les adresses de
-     * NOTRE page publiée sont suivies (jamais une adresse arbitraire : `Liens.autorise`) ; le WebView navigue après le chargement initial de Capacitor.
+     * NOTRE page publiée sont suivies (jamais une adresse arbitraire : `Liens.autorise`) ; la page applique l'adresse elle-même (`window.ouvrirLien`, sans rechargement).
      */
     private fun ouvrirDepuisIntent(intent: Intent?) {
         if (intent == null) return
@@ -56,7 +58,22 @@ class MainActivity : BridgeActivity() {
         if (intent.hasExtra("lien")) intent.removeExtra("lien")
         if (!Liens.autorise(url)) return
         val webView = bridge?.webView ?: return
-        webView.post { webView.loadUrl(url!!) }
+        LienEnAttente.poser(url)
+        // Page prête (elle a appelé lienEnAttente) : elle applique l'adresse SANS recharger. Sinon le lien reste en attente et la page le prend à son démarrage.
+        if (!LienEnAttente.pageProte) {
+            // Repli : une page qui n'appellerait jamais lienEnAttente (ancienne page publiée) ne doit pas laisser le lien sans effet
+            webView.postDelayed({ LienEnAttente.prendre()?.let { webView.loadUrl(it) } }, 15000)
+            return
+        }
+        webView.post {
+            webView.evaluateJavascript(LienEnAttente.script(url!!)) { r ->
+                when {
+                    LienEnAttente.appliquee(r) -> LienEnAttente.prendre()
+                    LienEnAttente.anciennePage(r) -> { LienEnAttente.prendre(); webView.loadUrl(url) }   // page publiée sans ouvrirLien : repli
+                    // autre résultat (page en rechargement) : le lien reste en attente, la page le prendra à son démarrage
+                }
+            }
+        }
     }
 
     companion object {

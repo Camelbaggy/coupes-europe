@@ -3595,7 +3595,37 @@
     }
 
     // Aiguillage : sans paramètre = accueil ; ?c=<coupe|championnat>[&tour=] ; ?soiree= (ancien lien) = la coupe de cette soirée
+    // Aiguillage + lien profond vers un match (?c=<comp>&match=<id>, notifications de l'appli) : la feuille de la compétition s'ouvre d'abord, puis la fiche par-dessus
     async function route() {
+      await routeBase();
+      await ouvrirMatchLien();
+    }
+    async function ouvrirMatchLien() {
+      const p = new URLSearchParams(location.search), id = p.get('match'), k = p.get('c');
+      if (!id) return;
+      try { const n = new URL(location.href); n.searchParams.delete('match'); history.replaceState(history.state, '', n); } catch (e) { /* aperçu hors page */ }   // un retour arrière ne rouvre pas la fiche
+      if (!k || !/^[A-Za-z0-9_.:-]{1,80}$/.test(id) || !(COMP_KEYS.includes(k) || estLigue(k) || estIntl(k))) return;
+      try {
+        const comp = appData && appData.competitions && appData.competitions[k];
+        const trouve = comp && (comp.matches || []).find(m => String(m.match_id) === id);
+        if (trouve) { openMatchModal(trouve.match_id, appData, k); return; }   // données déjà chargées : fiche complète
+        const e = /^espn-(\d+)$/.exec(id);
+        if (e && SLUG_ESPN[k]) await ouvrirDirect(k, e[1]);   // sinon : la feuille de compétition reste seule
+      } catch (err) { /* lien sans effet : la feuille de compétition reste ouverte */ }
+    }
+    // Applique une adresse de NOTRE page sans recharger (notification touchée, widget : appli Android, `NotifsPlugin.lienEnAttente` / `window.ouvrirLien`)
+    async function ouvrirLien(url) {
+      let u;
+      try { u = new URL(String(url), location.href); } catch (e) { return false; }
+      closeInfo();
+      for (let i = 0; i < 6 && SHEET_IDS.some(s => s !== 'comp-modal' && document.getElementById(s).classList.contains('open')); i++) closeTopSheet();   // la feuille de compétition est remplacée par route()
+      const n = new URL(location.href); n.search = u.search; n.hash = u.hash;
+      try { history.pushState(n.searchParams.get('c') ? { depuisAccueil: 1, feuille: 1 } : { nav: 1 }, '', n); } catch (e) { /* aperçu hors page */ }
+      await route();
+      return true;
+    }
+    window.ouvrirLien = ouvrirLien;
+    async function routeBase() {
       const u = urlParams();
       const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs' || u.p === 'transferts') ? u.p : 'accueil';
       if (!u.c && !u.soiree) {   // une page de la barre du bas (la feuille d'une compétition éventuellement ouverte se ferme)
@@ -9196,7 +9226,7 @@
       if (infoOpenBtn) { closeInfo(); return; }
       closeTopSheet();
     });
-    initDashboard();
+    window.pageInit = initDashboard();
     fetchJson(DONNEES + 'championnats/clubs/logos_sombres.json').then(d => {
       if (!d || typeof d.logos !== 'object') return;
       LOGO_SOMBRE = { logos: d.logos || {}, dark: new Set(d.espn_dark || []) };
@@ -9254,6 +9284,13 @@
       };
       window.addEventListener('storage', e => { if (e.storageArea === ls && e.key != null) envoyer(e.key, e.newValue); });  // autre onglet / fenêtre
       copierTout();   // état déjà présent au lancement de l'appli
+    })();
+    // Liens de notification / de widget : la page se déclare prête à l'appli (après son premier affichage) et applique le lien posé avant, sans rechargement
+    (() => {
+      let notifs = null;
+      try { const C = window.Capacitor; if (C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()) notifs = (C.Plugins && C.Plugins.Notifs) || null; } catch (e) { notifs = null; }
+      if (!notifs || typeof notifs.lienEnAttente !== 'function') return;
+      Promise.resolve(window.pageInit).catch(() => {}).then(() => notifs.lienEnAttente()).then(r => { if (r && r.lien) return window.ouvrirLien(r.lien); }).catch(() => {});
     })();
     // ===== APPLI ANDROID : fin =====
     // ===== NOTIFICATIONS APPLI : début =====

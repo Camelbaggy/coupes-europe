@@ -25,6 +25,29 @@ object Liens {
     fun depuisData(data: Map<String, String>?): String? = data?.get("lien")?.takeIf { autorise(it) }
 }
 
+/**
+ * Lien de notification / widget à appliquer par la PAGE (sans recharger : un `loadUrl` concurrent du chargement initial de Capacitor était écrasé et
+ * l'appli restait sur l'accueil). Logique pure : `MainActivity` pose le lien, la page le prend (`NotifsPlugin.lienEnAttente`, au démarrage) ou le
+ * reçoit directement par `window.ouvrirLien` quand elle est prête.
+ */
+object LienEnAttente {
+    private var lien: String? = null
+    @Volatile var pageProte: Boolean = false
+
+    @Synchronized fun poser(url: String?) { if (Liens.autorise(url)) lien = url }
+
+    /** Rend le lien en attente et l'efface (null s'il n'y en a pas). */
+    @Synchronized fun prendre(): String? { val l = lien; lien = null; return l }
+
+    /** Script à évaluer dans la page : renvoie `true` si `ouvrirLien` existe et a été appelée, sinon `false`. L'adresse est encodée en chaîne JSON. */
+    fun script(url: String): String =
+        "(function(){try{if(typeof window.ouvrirLien!=='function')return false;window.ouvrirLien(" + org.json.JSONObject.quote(url) + ");return true;}catch(e){return false;}})()"
+
+    /** Résultat d'`evaluateJavascript` : `true` = la page a pris le lien ; `false` = page chargée sans `ouvrirLien` (ancienne page) ; autre = pas de page. */
+    fun appliquee(resultat: String?): Boolean = resultat == "true"
+    fun anciennePage(resultat: String?): Boolean = resultat == "false"
+}
+
 object ApiNotifs {
     const val BASE = "https://football-notifs.omniscore.workers.dev"
     const val TAILLE_REGLAGES_MAX = 64 * 1024   // = TAILLE_MAX de serveur-notifs/src/reglages.js

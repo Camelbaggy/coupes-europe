@@ -67,6 +67,17 @@ class NotifsPlugin : Plugin() {
         }
     }
 
+    /**
+     * Appelée par la page à son démarrage (une fois `window.ouvrirLien` définie) : la page est prête à recevoir les liens directement ;
+     * renvoie le lien posé avant (notification touchée appli fermée), une seule fois.
+     */
+    @PluginMethod
+    fun lienEnAttente(call: PluginCall) {
+        LienEnAttente.pageProte = true
+        val l = LienEnAttente.prendre()
+        call.resolve(JSObject().put("lien", l))
+    }
+
     @PluginMethod
     fun etat(call: PluginCall) = call.resolve(etatJs())
 

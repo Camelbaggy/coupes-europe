@@ -72,7 +72,7 @@ test('messages : français, buteur et nature du but, score, tirs au but', () => 
   const etat = { id: '1', dom_nom: 'Dortmund', ext_nom: 'Inter', score_dom: 2, score_ext: 1, tab_dom: null, tab_ext: null };
   const g = composerMessage({ type: 'but', but: { joueur: 'Serhou Guirassy', minute: "63'", penalty: true, apres: [1, 1] } }, 'ucl', etat, 'https://x/');
   assert.equal(g.titre, 'But ! Dortmund 1-1 Inter'); assert.equal(g.corps, "Serhou Guirassy (63') sur penalty");
-  assert.equal(g.data.lien, 'https://x/?c=ucl'); assert.equal(g.data.match_id, 'espn-1');
+  assert.equal(g.data.lien, 'https://x/?c=ucl&match=espn-1'); assert.equal(g.data.match_id, 'espn-1');
   assert.ok(Object.values(g.data).every((v) => typeof v === 'string'));
   assert.equal(composerMessage({ type: 'fin' }, 'ucl', { ...etat, tab_dom: 4, tab_ext: 3 }, 'x/').titre, 'Terminé : Dortmund 2-1 Inter (t.a.b. 4-3)');
   assert.equal(composerMessage({ type: 'rappel', minutes: 15 }, 'fl1', etat, 'x/').titre, "Coup d'envoi dans 15 min");
