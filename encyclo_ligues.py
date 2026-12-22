@@ -348,28 +348,137 @@ def _lignes_saison(sv: Dict[str, Any]) -> List[Tuple[Dict[str, Any], int]]:
 
 
 def _resoudre_cid_ligne(r: Dict[str, Any], source: Optional[str], fiches: Dict[str, Dict[str, Any]]) -> Optional[str]:
-    """Résout la clé de `fiches` (brute ou préfixée `espn-`/`fm-`) pour une ligne ESPN ou FotMob."""
-    if source == "ESPN" and r.get("espn_id"):
-        eid = str(r["espn_id"])
-        if eid in fiches:
-            return eid
-        if f"espn-{eid}" in fiches:
-            return f"espn-{eid}"
-    elif source == "FotMob" and r.get("fm_id"):
-        fid = str(r["fm_id"])
-        if fid in fiches:
-            return fid
-        if f"fm-{fid}" in fiches:
-            return f"fm-{fid}"
+    """Résout la clé de `fiches` (brute ou préfixée `espn-`/`fm-`) d'une ligne d'historique par son identifiant de SOURCE, quelle que soit la
+    source de la saison : une ligne de Wikipédia qui porte un `espn_id` / `fm_id` (nom identique à un nom ESPN / FotMob du championnat,
+    historique_classements.ecrire_saison) désigne la même fiche qu'une ligne ESPN / FotMob. Clé brute (`fiches` d'un seul championnat) : acceptée
+    si la fiche ne dit pas le contraire (`id` préfixé d'une autre source = un autre club, ids ESPN et FotMob pouvant coïncider)."""
+    for prefixe, cle_id in (("espn", "espn_id"), ("fm", "fm_id")):
+        if not r.get(cle_id):
+            continue
+        ident = str(r[cle_id])
+        if f"{prefixe}-{ident}" in fiches:
+            return f"{prefixe}-{ident}"
+        if ident in fiches:
+            fid = str((fiches[ident] or {}).get("id") or "")
+            if not fid or fid == f"{prefixe}-{ident}" or (source == ("ESPN" if prefixe == "espn" else "FotMob") and fid.startswith(f"{prefixe}-")):
+                return ident
     return None
 
 
+def qids_prouves(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]]) -> Tuple[Dict[str, Dict[str, Any]], List[str]]:
+    """Clubs de championnat SANS élément Wikidata dans leur fiche (ligues hors `journees_wiki.PAGES`) dont les historiques en PROUVENT un : une
+    ligne qui porte à la fois l'identifiant de source (`espn_id` / `fm_id`) et l'article Wikipédia dont l'élément est dans `cache`
+    (`wiki_qid.json`, redirections suivies). Un identifiant avec deux éléments, un élément avec deux identifiants, un élément porté par deux
+    lignes d'un même tableau (page de ville…) ou un titre à ancre : aucune preuve (listés). Renvoie ({fiche: {qid, lignes, ligues}}, conflits)."""
+    paires: Dict[str, Dict[str, set]] = {}
+    inverse: Dict[str, set] = {}
+    lignes: Dict[Tuple[str, str], int] = {}
+    ligues: Dict[str, set] = {}
+    doubles: set = set()
+    for lg, hist in hists.items():
+        for saison, sv in (hist.get("saisons") or {}).items():
+            lang = LANG_SOURCES.get(sv.get("source"))
+            if not lang or sv.get("statut") == "illisible":
+                continue
+            vus: Dict[str, int] = {}
+            tableaux = [sv.get("rows") or []] + [p.get("rows") or [] for p in sv.get("poules") or []]
+            for tab in tableaux:
+                vus = {}
+                for r in tab:
+                    t = r.get("club_wiki")
+                    q = (cache.get(f"{lang}|{t}") or {}).get("qid") if t and "#" not in t else None
+                    if not q:
+                        continue
+                    vus[q] = vus.get(q, 0) + 1
+                    for pref, k in (("espn", "espn_id"), ("fm", "fm_id")):
+                        if r.get(k):
+                            fid = f"{pref}-{r[k]}"
+                            paires.setdefault(fid, {}).setdefault(q, set()).add(f"{lg}:{saison}")
+                            inverse.setdefault(q, set()).add(fid)
+                            ligues.setdefault(fid, set()).add(lg)
+                doubles |= {q for q, n in vus.items() if n > 1}
+    ok: Dict[str, Dict[str, Any]] = {}
+    conflits: List[str] = []
+    for fid, qs in sorted(paires.items()):
+        if len(qs) > 1:
+            conflits.append(f"{fid} : plusieurs éléments {sorted(qs)}")
+            continue
+        q = next(iter(qs))
+        if len(inverse[q]) > 1:
+            conflits.append(f"{q} : plusieurs fiches {sorted(inverse[q])}")
+        elif q in doubles:
+            conflits.append(f"{q} : porté par deux lignes d'un même tableau ({fid})")
+        else:
+            ok[fid] = {"qid": q, "lignes": len(qs[q]), "ligues": sorted(ligues[fid])}
+    return ok, conflits
+
+
+def requete_clubs(qids: List[str]) -> str:
+    return (f"SELECT ?item ?club WHERE {{ VALUES ?item {{ {' '.join('wd:' + q for q in qids)} }} "
+            f"BIND(EXISTS {{ ?item wdt:P31/wdt:P279* wd:{CLUB_FOOTBALL} }} AS ?club) }}")
+
+
+def verifier_clubs(qids: List[str], get=clubs.get_poli) -> Optional[Dict[str, bool]]:
+    """{QID: est un club de football (P31/P279* Q476028)} par lots de 150 ; None si une requête échoue."""
+    out: Dict[str, bool] = {}
+    for k in range(0, len(qids), 150):
+        time.sleep(clubs.PAUSE_WIKIPEDIA)
+        rep = get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(requete_clubs(qids[k:k + 150])),
+                  accept="application/sparql-results+json")
+        if rep is None:
+            return None
+        for b in (((rep or {}).get("results") or {}).get("bindings")) or []:
+            out[_qid((b.get("item") or {}).get("value"))] = "true" in str((b.get("club") or {}).get("value")).lower()
+    return out
+
+
+FICHIER_QID_HIST = "qid_historique.json"
+
+
+def mettre_a_jour_qid_historique(base: str, hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]], maintenant: str,
+                                 get=clubs.get_poli) -> Dict[str, str]:
+    """`championnats/clubs/qid_historique.json` {maj, clubs: {fiche: {qid, lignes, ligues}}, conflits[]} : élément Wikidata des clubs de
+    championnat établi par les historiques (`qids_prouves`) ET vérifié comme club de football (les éléments déjà vérifiés ne sont pas
+    redemandés ; requête en échec = vérifications précédentes gardées, rien de nouveau n'est admis). Renvoie {fiche: QID}."""
+    chemin = os.path.join(base, FICHIER_QID_HIST)
+    try:
+        with open(chemin, encoding="utf-8") as f:
+            prec = json.load(f)
+    except (OSError, ValueError):
+        prec = {}
+    connus = {x["qid"]: True for x in (prec.get("clubs") or {}).values() if x.get("qid")}
+    prouves, conflits = qids_prouves(hists, cache)
+    inconnus = sorted({x["qid"] for x in prouves.values() if x["qid"] not in connus})
+    verif = verifier_clubs(inconnus, get) if inconnus else {}
+    if verif is None:
+        print("[WARN] Historique des classements : éléments Wikidata des clubs non vérifiés, seuls les éléments déjà vérifiés sont gardés")
+        verif = {}
+    admis = {fid: x for fid, x in prouves.items() if connus.get(x["qid"]) or verif.get(x["qid"])}
+    nouveau = {"clubs": admis, "conflits": conflits}
+    if {k: v for k, v in prec.items() if k != "maj"} != nouveau:
+        os.makedirs(base, exist_ok=True)
+        with open(chemin, "w", encoding="utf-8") as f:
+            json.dump({"maj": maintenant, **nouveau}, f, ensure_ascii=False, separators=(",", ":"))
+    return {fid: x["qid"] for fid, x in admis.items()}
+
+
+def lire_qid_historique(base: str) -> Dict[str, str]:
+    """{fiche: QID} d'après `qid_historique.json` (vide s'il manque)."""
+    try:
+        with open(os.path.join(base, FICHIER_QID_HIST), encoding="utf-8") as f:
+            return {fid: x["qid"] for fid, x in ((json.load(f).get("clubs")) or {}).items() if x.get("qid")}
+    except (OSError, ValueError):
+        return {}
+
+
 def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any], cache: Dict[str, Dict[str, Any]], maintenant: str,
-                         get=clubs.get_poli) -> Dict[str, str]:
+                         get=clubs.get_poli, prouves: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     """Classements finaux des saisons passées (`championnats/historique/<ligue>.json`) rattachés aux clubs actuels : ligne ESPN =
     `espn_id`, ligne FotMob = `fm_id`, ligne Wikipédia = lien `club_wiki` -> élément Wikidata (pageprops, redirections suivies) =
     élément de la fiche (jamais le nom). Pose `championnat_hist` = {ligue, saisons: [[saison, rang, clubs, pts, mention]]} ; une
     saison où deux lignes désignent le même club est ignorée pour ce club. `cache` = {"lang|titre": {qid, maj}} (mis à jour en place).
+    `prouves` = {fiche « espn-<id> » / « fm-<id> »: QID} (`qid_historique.json`) : élément d'un club dont la fiche n'en a pas (ligues hors
+    `journees_wiki.PAGES`), établi par une ligne portant l'identifiant de source ET l'article, vérifié club de football.
     Renvoie {club_wiki: "espn-<id>" | "fm-<id>"}."""
     auj = date.fromisoformat(maintenant[:10])
     besoin: Dict[str, set] = {}
@@ -388,6 +497,10 @@ def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any]
         for t in titres:
             cache[f"{lang}|{t}"] = {"qid": res.get(t), "maj": maintenant}
     par_qid = {f["wikidata"]["qid"]: cid for cid, f in fiches.items() if (f.get("wikidata") or {}).get("qid")}
+    for cid, f in fiches.items():              # élément établi par l'historique : seulement pour une fiche sans élément et un élément libre
+        q = (prouves or {}).get(str(f.get("id") or cid)) if not (f.get("wikidata") or {}).get("qid") else None
+        if q and q not in par_qid:
+            par_qid[q] = cid
     lignes: Dict[str, List[List[Any]]] = {}
     liens: Dict[str, str] = {}
     for saison, sv in sorted((hist.get("saisons") or {}).items()):
@@ -402,8 +515,8 @@ def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any]
             if not cid and lang and r.get("club_wiki"):
                 q = (cache.get(f"{lang}|{r['club_wiki']}") or {}).get("qid")
                 cid = par_qid.get(q) if q else None
-                if cid:
-                    liens[r["club_wiki"]] = fiches[cid].get("id") or (cid if str(cid).startswith(("espn-", "fm-")) else f"espn-{cid}")
+            if cid and lang and r.get("club_wiki"):
+                liens[r["club_wiki"]] = fiches[cid].get("id") or (cid if str(cid).startswith(("espn-", "fm-")) else f"espn-{cid}")
             if cid:
                 trouves.setdefault(cid, []).append((r, nb_clubs))
         for cid, rs in trouves.items():
@@ -444,12 +557,12 @@ def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[
 
 
 def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]],
-                           ordre: List[str]) -> Dict[str, List[Dict[str, Any]]]:
+                           ordre: List[str], prouves: Optional[Dict[str, str]] = None) -> Dict[str, List[Dict[str, Any]]]:
     """Parcours d'un club dans TOUS les championnats dont on a l'historique (club relégué : ses saisons en Ligue 1 ET en Ligue 2).
     Mêmes règles que `parcours_championnat` : ligne ESPN = `espn_id`, ligne FotMob = `fm_id`, ligne Wikipédia = élément Wikidata (`cache`) =
     celui de la fiche ; deux lignes du même club dans une saison = saison ignorée. `fiches` = {id préfixé ou brut: fiche}. Renvoie
     {clé de fiches: [{ligue, nom, saisons}]} dans l'ordre `ordre` des championnats (inconnus à la fin)."""
-    qid_de = {cid: (f.get("wikidata") or {}).get("qid") for cid, f in fiches.items()}
+    qid_de = {cid: (f.get("wikidata") or {}).get("qid") or (prouves or {}).get(str(f.get("id") or cid)) for cid, f in fiches.items()}
     par_qid: Dict[str, Optional[str]] = {}
     for cid, q in qid_de.items():
         if q:
@@ -667,6 +780,28 @@ def _test() -> None:
     assert pt_mix["fm-100"] == [{"ligue": "egy", "nom": "Premier League", "saisons": [["2025-26", 2, 2, 50]]}], pt_mix
     assert pt_mix["fm-517894"] == [{"ligue": "egy", "nom": "Premier League", "saisons": [["2020-21", 3, 1, 52], ["2025-26", 1, 2, 55]]}], pt_mix
 
+    # identité : une ligne Wikipédia qui porte espn_id / fm_id se résout comme une ligne ESPN / FotMob (quelle que soit la source)
+    fic = {"169": {"id": "espn-169", "nom": "Rennes"}, "fm-7": {"id": "fm-7"}, "espn-9": {"id": "espn-9"}, "9": {"id": "fm-9"}}
+    assert _resoudre_cid_ligne({"espn_id": "169"}, "Wikipédia FR", fic) == "169" and _resoudre_cid_ligne({"espn_id": "169"}, "ESPN", fic) == "169"
+    assert _resoudre_cid_ligne({"fm_id": "7"}, "Wikipédia EN", fic) == "fm-7" and _resoudre_cid_ligne({"espn_id": "9"}, "Wikipédia FR", fic) == "espn-9"
+    assert _resoudre_cid_ligne({"espn_id": "999"}, "ESPN", fic) is None and _resoudre_cid_ligne({"club_wiki": "X"}, "Wikipédia FR", fic) is None
+    assert _resoudre_cid_ligne({"fm_id": "9"}, "Wikipédia FR", {"9": {"id": "espn-9"}}) is None      # clé brute d'une AUTRE source : jamais confondue
+    # éléments Wikidata PROUVÉS par les historiques (ligues hors journees_wiki.PAGES) : identifiant de source + article, élément unique des deux côtés
+    cp = {"fr|Al-Hilal FC": {"qid": "Q1"}, "fr|Al Hilal SFC": {"qid": "Q1"}, "fr|Nasr": {"qid": "Q2"}, "fr|Ville": {"qid": "Q3"}, "fr|Deux": {"qid": "Q4"}}
+    h_pr = {"ksa": {"saisons": {"2010-11": {"source": "Wikipédia FR", "rows": [
+        {"rang": 1, "club": "Al Hilal", "club_wiki": "Al-Hilal FC", "espn_id": "929"}, {"rang": 2, "club": "Nasr", "club_wiki": "Nasr", "espn_id": "817"},
+        {"rang": 3, "club": "V1", "club_wiki": "Ville", "espn_id": "1"}, {"rang": 4, "club": "V2", "club_wiki": "Ville", "espn_id": "2"},
+        {"rang": 5, "club": "D", "club_wiki": "Deux", "espn_id": "5"}]},
+        "2011-12": {"source": "Wikipédia FR", "rows": [{"rang": 1, "club": "Al Hilal", "club_wiki": "Al Hilal SFC", "espn_id": "929"},
+                                                        {"rang": 2, "club": "D'", "club_wiki": "Deux", "espn_id": "6"}]}}}}
+    ok, conflits = qids_prouves(h_pr, cp)
+    assert ok["espn-929"]["qid"] == "Q1" and ok["espn-817"]["qid"] == "Q2" and "espn-1" not in ok and "espn-2" not in ok, ok     # élément porté par 2 lignes d'un tableau : aucune preuve
+    assert "espn-5" not in ok and "espn-6" not in ok and any("Q4" in c for c in conflits), conflits                            # un élément, deux identifiants : aucune preuve
+    prouves = {"espn-929": "Q1"}
+    fx_ksa = {"929": {"id": "espn-929", "nom": "Al Hilal"}}
+    lk = parcours_championnat(fx_ksa, h_pr["ksa"], dict(cp), "2026-12-22T00:00:00Z", prouves=prouves)
+    assert lk == {"Al-Hilal FC": "espn-929", "Al Hilal SFC": "espn-929"} and fx_ksa["929"]["championnat_hist"]["saisons"][0][0] == "2010-11", (lk, fx_ksa)
+    assert parcours_championnat({"929": {"id": "espn-929"}}, h_pr["ksa"], dict(cp), "2026-12-22T00:00:00Z") == {"Al-Hilal FC": "espn-929", "Al Hilal SFC": "espn-929"}   # l'identifiant seul relie les lignes qui le portent
     # historiques
     import tempfile
     with tempfile.TemporaryDirectory() as d:
