@@ -16,6 +16,7 @@ horodatage `maj` / `last_updated`).
 """
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -474,6 +475,7 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
               f"{nouveaux} nouveau(x), classement {source}, fichier {'écrit' if ecrit else 'inchangé'}")
         if avec_stats:
             stats_saison(lg, dossier)
+            stats_saisons_passees(donnees, lg, dossier)
     try:
         import enrichir_matchs
         fm_n = enrichir_matchs.REQUETES["fm"] + enrichir_matchs.REQUETES["ltc"]
@@ -491,6 +493,29 @@ def stats_saison(lg: str, dossier: str) -> None:
         stats_competition.mettre_a_jour_dossier(dossier, lg, "ligue", os.path.basename(os.path.normpath(dossier)), avec_journees=True)
     except Exception as e:
         print(f"[STATS] {lg} : erreur {type(e).__name__} : {e}")
+
+
+def saisons_sans_stats(donnees: str, lg: str, courant: str) -> List[str]:
+    """Dossiers de saisons d'un championnat qui ont des fichiers de jour mais PAS de `stats.json`, hors saison courante (la collecte du jour
+    ne s'occupe que de celle-ci : jpn 2025-26, jouée avant le changement de saison, n'avait jamais reçu de statistiques)."""
+    base = os.path.join(donnees, "championnats", lg)
+    out = []
+    for d in sorted(glob.glob(os.path.join(base, "*", ""))):
+        d = d.rstrip("/").rstrip(os.sep)
+        if os.path.normpath(d) == os.path.normpath(courant) or os.path.exists(os.path.join(d, "stats.json")):
+            continue
+        if any(re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", os.path.basename(f)) for f in glob.glob(os.path.join(d, "*.json"))):
+            out.append(d)
+    return out
+
+
+def stats_saisons_passees(donnees: str, lg: str, courant: str, maximum: int = 2) -> int:
+    """Calcule le `stats.json` des saisons passées qui n'en ont pas (au plus `maximum` par passage ; jamais bloquant)."""
+    n = 0
+    for d in saisons_sans_stats(donnees, lg, courant)[:maximum]:
+        stats_saison(lg, d)
+        n += 1
+    return n
 
 
 def a_reconstituer(donnees: str, ligues_demandees: List[str], maintenant: datetime) -> List[tuple]:
@@ -548,6 +573,14 @@ def reconstituer(donnees: str, ligues_demandees: List[str], budget_min: float) -
 
 def _test() -> None:
     import tempfile
+    with tempfile.TemporaryDirectory() as t:   # saisons passées sans stats.json (jpn 2025-26)
+        for sai, fichiers in (("2025-26", ["2026-02-06.json", "index.json"]), ("2026-27", ["2026-08-01.json"]), ("2024-25", ["2025-03-01.json", "stats.json"]), ("vide", ["index.json"])):
+            os.makedirs(os.path.join(t, "championnats", "jpn", sai))
+            for f in fichiers:
+                open(os.path.join(t, "championnats", "jpn", sai, f), "w").write("{}")
+        cour = os.path.join(t, "championnats", "jpn", "2026-27")
+        assert [os.path.basename(d) for d in saisons_sans_stats(t, "jpn", cour)] == ["2025-26"], saisons_sans_stats(t, "jpn", cour)
+        assert saisons_sans_stats(t, "inconnu", cour) == []
     anc_saisons = dict(_SAISONS)
     anc_annees = dict(_SAISONS_ANNEE)
     anc_jf = dict(_JOURNEES_FAITES)
