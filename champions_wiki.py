@@ -81,7 +81,7 @@ def clubs_de(cellule: str) -> List[Dict[str, str]]:
         t = m.group(1).strip()
         if t.lower().startswith(("fichier:", "file:", "image:", "catégorie:", "category:")) or re.fullmatch(r"\d{4}([-–]\d{2,4})?", (m.group(2) or t).strip()):
             continue
-        liens.append({"club": re.sub(r"\s+", " ", re.sub(r"\s*\(\d+\)\s*$", "", m.group(2) or t)).strip(), "titre": t, "_gras": cellule[max(0, m.start() - 3): m.start()] == "'''"})
+        liens.append({"club": re.sub(r"\s+", " ", re.sub(r"\s*\(\d+\)\s*$", "", re.sub(r"'{2,}", "", m.group(2) or t))).strip(), "titre": t, "_gras": cellule[max(0, m.start() - 3): m.start()] == "'''"})
     if any(x["_gras"] for x in liens):
         liens = [x for x in liens if x["_gras"]]
     out, vus = [], set()
@@ -583,6 +583,7 @@ def _test() -> None:
     tun = lu("tun")
     assert tun["1955-56"][0][0] == "Club sportif de Hammam Lif" and tun["2005-06"][0][0] == "Espérance de Tunis", tun
     assert lu("fra") == {"1932-33": [("Olympique lillois", None)], "1933-34": [("FC Sète", None)]}
+    assert clubs_de("[[Club Atlético Platense|'''Platense''']]")[0]["club"] == "Platense"      # gras à l'intérieur du lien
     assert analyser_tableau("{|\n! Saison !! Ligue des champions\n|-\n| 1999-2000 || [[X]]\n|}") == {}      # coupes continentales : jamais
     print("[OK] champions_wiki : tests passés")
 
