@@ -182,6 +182,7 @@
     .bnav a:focus-visible { outline: 2px solid var(--nav-accent); outline-offset: -2px; }
     /* Feuille d'une compétition (même tiroir que les fiches : .club-backdrop / .club-sheet) */
     .comp-head { touch-action: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 8px 6px 16px; border-bottom: 3px solid var(--c-accent, var(--accent-ucl)); background: var(--bg-elevated); }
+    #notif-head, #compte-head { border-bottom: 1px solid var(--border); }   /* feuilles d'application : pas le liseré d'accent d'une compétition */
     .comp-head b { font-size: 1.05rem; display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
     .comp-x { flex: none; width: 44px; height: 44px; background: none; border: none; color: var(--text-muted); font-size: 1.1rem; cursor: pointer; border-radius: 8px; }
     .comp-x:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
@@ -930,7 +931,7 @@
     }
 
     .btn-close {
-      position: relative;   /* zone tactile de 44 px (::after) sans agrandir le rond */
+      position: relative; flex: none;   /* zone tactile de 44 px (::after) sans agrandir le rond */
       background: rgba(255, 255, 255, 0.08);
       border: none;
       color: var(--text-main);
@@ -1243,6 +1244,13 @@
       border-color: rgba(96, 165, 250, 0.45);
       color: #e0f2fe;
     }
+    /* Focus clavier visible partout (faible spécificité : les règles propres à un composant gardent la priorité) */
+    :where(button, a[href], summary, select, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
+    :where(#match-modal, #player-modal, #club-modal, #nation-modal, #comp-modal, #notif-modal, #compte-modal) [tabindex="-1"]:focus { outline: none; }
+    /* Mouvement réduit : plus aucune animation ni transition de la page (les composants gardent leurs règles plus fines) */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
     /* Info-bulle (composant unique : infoBtn / #info-pop) */
     .info-btn {
       display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
@@ -1250,7 +1258,8 @@
       background: transparent; color: var(--text-muted); font: inherit; font-size: 1rem; line-height: 1;
       cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
-    .btn-close::after, .info-btn::after { content: ""; position: absolute; inset: -7px; }   /* zone tactile >= 44 px, invisible */
+    .btn-close::after { content: ""; position: absolute; inset: calc((100% - 44px) / 2) 0; }   /* 44 px de haut ; pas d'extension latérale : le bouton ↻ est collé à gauche, la marge de l'écran à droite */
+    .info-btn::after { content: ""; position: absolute; inset: -7px; }   /* zone tactile >= 44 px, invisible */
     .info-btn { position: relative; }
     .info-btn::before {
       content: "i"; display: block; width: 18px; height: 18px; line-height: 16px; text-align: center;
@@ -1672,13 +1681,13 @@
 
   <!-- 3. TIROIR MODAL : FICHE DE MATCH -->
   <div class="modal-backdrop" id="match-modal" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-sheet" id="modal-sheet" role="dialog" aria-modal="true" aria-label="Fiche de match" tabindex="-1">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-header">
         <div class="modal-close-row">
           <span class="section-sub" id="modal-comp-label">Fiche de match</span>
           <button type="button" class="btn-actu" onclick="actualiser({ source: 'feuille', feuille: 'match' })" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
-          <button class="btn-close" onclick="closeMatchModal()">✕</button>
+          <button class="btn-close" onclick="closeMatchModal()" aria-label="Fermer">✕</button>
         </div>
         <div class="fr-scoreline" style="margin-bottom:0">
           <div class="team-name home" id="modal-home-name"></div>
@@ -1701,7 +1710,7 @@
 
   <!-- FICHE JOUEUR (au-dessus de la fiche de match) -->
   <div class="player-backdrop" id="player-modal" onclick="if (event.target.id === 'player-modal') closePlayer()">
-    <div class="player-sheet" id="player-sheet">
+    <div class="player-sheet" id="player-sheet" role="dialog" aria-modal="true" aria-label="Fiche de joueur" tabindex="-1">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="pj-head" id="player-head"></div>
       <div class="modal-subtabs" id="player-tabs"></div>
@@ -1712,7 +1721,7 @@
 
   <!-- FEUILLE D'UNE COMPÉTITION : la page d'une compétition s'ouvre par-dessus la vue d'origine (Matchs ou Compétitions) ; glisser vers le bas pour fermer -->
   <div class="club-backdrop" id="comp-modal" onclick="if (event.target.id === 'comp-modal') closeComp()">
-    <div class="club-sheet" id="comp-sheet" role="dialog" aria-modal="true" aria-labelledby="comp-titre">
+    <div class="club-sheet" id="comp-sheet" role="dialog" aria-modal="true" aria-labelledby="comp-titre" tabindex="-1">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="comp-head" id="comp-head"><b id="comp-titre"></b><span class="comp-btns"><button type="button" class="comp-x btn-actu" onclick="actualiser({ source: 'feuille', feuille: 'comp' })" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button type="button" class="comp-x" id="comp-x" onclick="closeComp()" aria-label="Fermer">✕</button></span></div>
       <div class="modal-subtabs comp-tabs" id="comp-tabs" role="tablist" aria-label="Sections de la compétition" hidden></div>
@@ -1770,7 +1779,7 @@
 
   <!-- FICHE DE CLUB (empilée selon l'ordre d'ouverture : bringToFront) -->
   <div class="club-backdrop" id="club-modal" onclick="if (event.target.id === 'club-modal') closeClub()">
-    <div class="club-sheet" id="club-sheet" role="dialog" aria-label="Fiche de club">
+    <div class="club-sheet" id="club-sheet" role="dialog" aria-modal="true" aria-label="Fiche de club" tabindex="-1">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="club-head" id="club-head"></div>
       <div class="modal-subtabs" id="club-tabs">
@@ -1784,7 +1793,7 @@
     </div>
   </div>
   <div class="club-backdrop" id="nation-modal" onclick="if (event.target.id === 'nation-modal') closeNation()">
-    <div class="club-sheet" id="nation-sheet" role="dialog" aria-label="Fiche d'équipe nationale">
+    <div class="club-sheet" id="nation-sheet" role="dialog" aria-modal="true" aria-label="Fiche d'équipe nationale" tabindex="-1">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="club-head" id="nation-head"></div>
       <div class="modal-subtabs" id="nation-tabs">
@@ -3827,7 +3836,7 @@
       if (feuilleOuverte()) closeComp();
       if (vue === (p === 'matchs' ? 'accueil' : p) && !feuilleOuverte()) {
         if (p === 'matchs' && mjJourSel) mjAller(jourParis());   // re-toucher « Matchs » depuis un autre jour : retour à aujourd'hui
-        window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+        window.scrollTo({ top: 0, behavior: reduitMouvement() ? 'auto' : 'smooth' }); return;
       }
       const u = new URL(location.href);
       ['c', 'p', 'j', 'cl', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition', 'club'].forEach(x => u.searchParams.delete(x)); u.hash = '';
@@ -6109,11 +6118,15 @@
         return i < 0 ? '' : `<text x="${xOf(i).toFixed(1)}" y="${BOTTOM + 9}" font-size="8" fill="#94a3b8" text-anchor="middle">${mn}'</text>`;
       }).join('');
       const cm = couleursMatch(m);
+      const placés = [];   // ballons déjà posés : deux buts rapprochés du même côté sont décalés en hauteur (dessin seulement)
       const goals = (m.events || []).filter(e => e.type === 'goal').map(e => {
         const x = xOf(idxOfLabel(e.minute_label, e.minute));
         const home = e.team === 'home';
-        const y = home ? 6 : BOTTOM - 4;
-        return `<line x1="${x.toFixed(1)}" y1="${home ? 12 : MID}" x2="${x.toFixed(1)}" y2="${home ? MID : BOTTOM - 10}" stroke="${home ? cm.home.fond : cm.away.fond}" stroke-opacity="0.55" stroke-width="0.6" stroke-dasharray="1.5,1.5" />
+        let rang = 0;
+        placés.filter(q => q.home === home && Math.abs(q.x - x) < 11).forEach(q => { rang = Math.max(rang, q.rang + 1); });
+        placés.push({ x, home, rang });
+        const y = home ? 6 + rang * 10 : BOTTOM - 4 - rang * 10;
+        return `<line x1="${x.toFixed(1)}" y1="${home ? y + 6 : MID}" x2="${x.toFixed(1)}" y2="${home ? MID : y - 6}" stroke="${home ? cm.home.fond : cm.away.fond}" stroke-opacity="0.55" stroke-width="0.6" stroke-dasharray="1.5,1.5" />
                 <text x="${x.toFixed(1)}" y="${y}" font-size="9" text-anchor="middle" dominant-baseline="middle">⚽</text>`;
       }).join('');
       return `
@@ -6753,7 +6766,7 @@
       const E = ficheEtat, s = idv('mt-s-' + E.cour);
       if (!s) return;
       if (idv('mt-c-' + E.cour).hidden) mtOuvrir(E.cour, true);
-      else s.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      else s.scrollIntoView({ block: 'start', behavior: reduitMouvement() ? 'auto' : 'smooth' });
     }
 
     // ---------- Onglet STATISTIQUES : toutes les catégories de stats.json, dans l'ordre du fichier ----------
@@ -6857,6 +6870,56 @@
       const haut = ouvertes.reduce((a, b) => Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a);
       if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else if (haut.id === 'notif-modal') { if (window.ntfFermer) window.ntfFermer(); } else if (haut.id === 'compte-modal') { if (window.cptFermer) window.cptFermer(); } else closeMatchModal();
     }
+    const reduitMouvement = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    // ===== ACCESSIBILITÉ DES FEUILLES : début =====
+    // Pour TOUTES les feuilles de SHEET_IDS (sauf le menu des tours, qui a son propre piège) : à l'ouverture le focus entre dans la feuille, Tab / Maj+Tab y restent
+    // (le bouton ↻ et les onglets comptent comme n'importe quel bouton), à la fermeture le focus revient au déclencheur s'il existe encore. Les onglets des feuilles reçoivent
+    // role=tablist / tab / aria-selected d'après leur classe `active`.
+    const a11yOuvreur = new Map();
+    const FOCALISABLES = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+    const feuilleHaute = () => {
+      const ouvertes = SHEET_IDS.filter(id => id !== 'tour-modal').map(id => document.getElementById(id)).filter(el => el && el.classList.contains('open'));
+      if (!ouvertes.length) return null;
+      const haut = ouvertes.reduce((a, b) => Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a);
+      const tour = document.getElementById('tour-modal');
+      return tour && tour.classList.contains('open') && Number(tour.style.zIndex || 0) >= Number(haut.style.zIndex || 0) ? null : haut;
+    };
+    const focalisables = (racine) => [...racine.querySelectorAll(FOCALISABLES)].filter(e => !e.closest('[hidden]') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+    function a11yEtat(el, ouvert) {
+      if (!el || el.id === 'tour-modal') return;
+      const deja = a11yOuvreur.has(el.id);
+      if (ouvert && !deja) {
+        const a = document.activeElement;
+        a11yOuvreur.set(el.id, a && a !== document.body && !el.contains(a) ? a : null);
+        const feuille = el.querySelector('[role="dialog"]');
+        if (feuille && !feuille.contains(document.activeElement)) feuille.focus({ preventScroll: true });
+      } else if (!ouvert && deja) {
+        const a = a11yOuvreur.get(el.id); a11yOuvreur.delete(el.id);
+        if (a && a.isConnected && a.getClientRects().length) a.focus({ preventScroll: true });
+      }
+    }
+    new MutationObserver((muts) => {
+      for (const m of muts) { const el = m.target; if (el.nodeType === 1 && SHEET_IDS.includes(el.id)) a11yEtat(el, el.classList.contains('open')); }
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const h = feuilleHaute(); if (!h) return;
+      const f = focalisables(h.querySelector('[role="dialog"]') || h); if (!f.length) return;
+      const a = document.activeElement;
+      if (!h.contains(a)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+      else if (e.shiftKey && (a === f[0] || a.getAttribute('role') === 'dialog')) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    function a11yOnglets() {
+      document.querySelectorAll('#modal-sheet .modal-subtabs, #player-tabs, #club-tabs, #nation-tabs, #comp-tabs').forEach(bar => {
+        if (bar.getAttribute('role') !== 'tablist') { bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', 'Sections'); }
+        bar.querySelectorAll('.subtab-btn').forEach(b => { if (b.getAttribute('role') !== 'tab') b.setAttribute('role', 'tab'); const on = String(b.classList.contains('active')); if (b.getAttribute('aria-selected') !== on) b.setAttribute('aria-selected', on); });
+      });
+    }
+    const a11yObs = new MutationObserver(a11yOnglets);
+    document.querySelectorAll('#modal-sheet .modal-subtabs, #player-tabs, #club-tabs, #nation-tabs, #comp-tabs').forEach(b => a11yObs.observe(b, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true }));
+    a11yOnglets();
+    // ===== ACCESSIBILITÉ DES FEUILLES : fin =====
     let toastTimer = null;
     function toast(msg) {
       let t = document.getElementById('toast');
@@ -9056,8 +9119,9 @@
         : mix.nFm ? '<p><b>Estimation FotMob (SciSports)</b>, points mensuels : aucune valeur Transfermarkt n\'est disponible pour ce joueur.</p>' : '';
       const fmNote = mix.nFm ? '<p>Source des estimations : <b>FotMob</b> (page du joueur, modèle SciSports ; ce sont des estimations, pas des montants de transfert).</p>' : '';
       const tmNote = mix.nTm ? tmInfoHtml(T._meta) + '<p>Estimations de la communauté Transfermarkt, pas des montants de transfert.</p>' + hf : '';
-      const info = infoBtn(resume + tmNote + fmNote + '<p>Toucher le graphique affiche la valeur à chaque date.</p>' + (mvs.length ? '<p>Les logos marquent les changements de club (transferts, prêts, fins de prêt de la liste Carrière), posés à la valeur interpolée entre les deux relevés voisins ; le logo est celui du club d\'arrivée. Le logo du début de courbe est le club d\'arrivée du dernier mouvement connu avant le premier relevé. Les mouvements hors de la période de la courbe ne sont pas affichés. Toucher un logo affiche le détail.</p>' : ''), 'Source de la valeur marchande');
-      const legende = mix.nFm || mvs.length ? `<div class="tm-leg">${mix.nFm ? (mix.nTm ? '<span><i class="k tm"></i>Transfermarkt</span>' : '') + '<span><i class="k ft"></i>Estimation FotMob (SciSports)</span>' : ''}${mvs.length ? '<span><i class="k lg"></i>Changement de club (logo = club d\'arrivée)</span>' : ''}</div>` : '';
+      const legendeInfo = mix.nFm || mvs.length ? `<p><b>Légende</b> : ${mix.nFm ? (mix.nTm ? 'trait plein = Transfermarkt ; ' : '') + 'pointillés = estimation FotMob (SciSports)' : ''}${mix.nFm && mvs.length ? ' ; ' : ''}${mvs.length ? 'rond avec logo = changement de club (logo du club d\'arrivée)' : ''}.</p>` : '';
+      const info = infoBtn(resume + tmNote + fmNote + legendeInfo + '<p>Toucher le graphique affiche la valeur à chaque date.</p>' + (mvs.length ? '<p>Les logos marquent les changements de club (transferts, prêts, fins de prêt de la liste Carrière), posés à la valeur interpolée entre les deux relevés voisins ; le logo est celui du club d\'arrivée. Le logo du début de courbe est le club d\'arrivée du dernier mouvement connu avant le premier relevé. Les mouvements hors de la période de la courbe ne sont pas affichés. Toucher un logo affiche le détail.</p>' : ''), 'Source de la valeur marchande');
+      const legende = '';   // la légende est dans l'info-bulle ⓘ (règle : aucune légende permanente)
       return `<div class="ps-section"><h4>Valeur marchande ${info}</h4>
         <div class="tm-kpi"><div><b>${esc(euros(der[1]))}</b><small>${esc(pjDate(der[0]))}${der[2] === 'fm' ? ' · estimation FotMob' : ''}</small></div><div><b>${esc(euros(max[1]))}</b><small>maximum · ${esc(tmMois(max[0]))}</small></div></div>
         <div class="tm-graph" data-noswipe><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur marchande de ${esc(euros(v[0][1]))} (${esc(a0)}) à ${esc(euros(der[1]))} (${esc(a1)}), maximum ${esc(euros(max[1]))}${mix.nFm ? ' ; estimation FotMob après le ' + esc(pjDate(mix.dernierTm)) : ''}" data-v="${donnees}"
@@ -9638,7 +9702,7 @@
         cellule(() => SAISONS, (v) => { SAISONS = v; }, null), cellule(() => COUPES_NAT, (v) => { COUPES_NAT = v; }, null), cellule(() => coupesNatInfo, (v) => { coupesNatInfo = v; }, {}),
         cellule(() => intlMetaP, (v) => { intlMetaP = v; }, null), cellule(() => tmClubsProm, (v) => { tmClubsProm = v; }, null), cellule(() => filJ, (v) => { filJ = v; }, null),
         cellule(() => trFluxP, (v) => { trFluxP = v; }, null), cellule(() => trTopP, (v) => { trTopP = v; }, null), cellule(() => trRecP, (v) => { trRecP = v; }, null),
-        cellule(() => mjPret, (v) => { mjPret = v; }, null),
+        cellule(() => mjPret, (v) => { mjPret = v; }, null), cellule(() => tmRevProm, (v) => { tmRevProm = v; }, null),
       ];
     }
     // Photos (gros fichier) : rechargées seulement si la vue ou une feuille ouverte s'en sert ; l'ancienne table reste en place jusqu'à l'arrivée de la nouvelle
@@ -10277,7 +10341,7 @@
 
       const modal = document.createElement('div');
       modal.className = 'club-backdrop'; modal.id = 'notif-modal';
-      modal.innerHTML = `<div class="club-sheet" id="notif-sheet" role="dialog" aria-modal="true" aria-labelledby="ntf-titre">
+      modal.innerHTML = `<div class="club-sheet" id="notif-sheet" role="dialog" aria-modal="true" aria-labelledby="ntf-titre" tabindex="-1">
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="comp-head" id="notif-head"><b id="ntf-titre">Notifications</b><button type="button" class="comp-x" id="ntf-x" aria-label="Fermer">✕</button></div>
         <div class="club-body" id="notif-body"></div></div>`;
