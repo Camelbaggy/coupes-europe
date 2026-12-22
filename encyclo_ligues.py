@@ -491,7 +491,10 @@ def _ligne_parcours(saison: str, r: Dict[str, Any], nb_clubs: int, champs: Optio
     if champs is None:
         return base + ([r["mention"]] if r.get("mention") else [])
     d = champs.get(saison)
-    return base + [r.get("mention") or "", None if d is None else d.get(r.get("cle"), 0)]
+    n = None if d is None else d.get(r.get("cle"), 0)
+    if n == 0 and r.get("titre_inconnu"):            # champion de la saison relié à aucune ligne, celle-ci pourrait être la sienne
+        n = None
+    return base + [r.get("mention") or "", n]
 
 
 def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any], cache: Dict[str, Dict[str, Any]], maintenant: str,
@@ -766,6 +769,8 @@ def _test() -> None:
     r_ = {"rang": 1, "pts": 9, "cle": "a"}
     assert _ligne_parcours("2000-01", r_, 18, cs)[4:] == ["", 1] and _ligne_parcours("2001-02", r_, 18, cs)[5] == 0
     assert _ligne_parcours("1999-00", r_, 18, cs)[5] is None and len(_ligne_parcours("1999-00", r_, 18, None)) == 4
+    # champion de la saison relié à aucune ligne : la ligne qui pourrait être la sienne est « inconnue », jamais « 0 titre »
+    assert _ligne_parcours("2001-02", {**r_, "titre_inconnu": True}, 18, cs)[5] is None and _ligne_parcours("2000-01", {**r_, "titre_inconnu": True}, 18, cs)[5] == 1
     assert liens == {"OM (club)": "espn-176", "SRFC": "espn-169"} and cache["fr|SRFC"]["qid"] == "Q1"
     # liens vers la fiche d'un club d'un AUTRE championnat (relégué) : élément Wikidata ; élément partagé par deux fiches = aucun lien
     lh = {"fl1": dict(liens)}

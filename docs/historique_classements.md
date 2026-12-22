@@ -175,3 +175,13 @@ Limites mesurées : arg (plusieurs tournois par an non tous lus), tun et ned / r
 Parcours et joueurs : `encyclo_ligues._ligne_parcours` ajoute le nombre de titres de la saison en 6e valeur ; `palmares_joueurs.resultats_saison` n'attribue
 « Champion » que d'après elle. Une ligne de tableau sans identifiant ni article n'est pas reliée au champion (aucun titre de joueur d'office).
 
+
+### Preuve « champion », tableaux écartés et contrôle (22/12/2026, relecture du lot 2 bis)
+
+- **Preuve « champion »** (dernière preuve d'`identifier_fichier`) : même championnat, même saison, un seul champion au palmarès (ou un par tournoi, un par un), ligne 1re du tableau (ou de la poule du tournoi), noms concordants (`noms_concordants` : tous les mots distinctifs du nom le plus court, égaux ou préfixe de 4 lettres et des trois quarts) et aucune autre ligne concordante. Éléments ou identifiants différents, ou deux lignes d'un même tableau : refus, listé. Journal `[CHAMPION]` ; ligne et champion portent `preuve: "champion"`.
+- **Champion relié à aucune ligne** : la ligne qui pourrait être la sienne (1re ou nom concordant, sans élément prouvé différent) porte `titre_inconnu` ; le parcours publie `None` (inconnu), jamais 0.
+- **Élément partagé** (deux clubs fusionnés depuis, ex. Pezoporikos et EPA Larnaca -> AEK Larnaca) : l'élément ne réunit rien, le champion est relié par le nom que cite le palmarès.
+- **Tableau écarté** (`statut: "douteux"`, raison dans `douteux`, lignes gardées dans `rows_douteux`) : champion du palmarès absent (identité et nom) ET soit moins de 70 % des clubs des saisons voisines fiables, soit toutes les lignes sont d'autres clubs (une sans élément tolérée sur 10 clubs ou plus sans continuité avec les voisines). Le champion reste affiché ; records, « Saisons passées » et parcours ignorent le tableau. Jugement refait à chaque identification ; saison relue après 30 jours.
+- **Liga 1952-53** : le classement à 16 clubs, refusé pour une seule coquille (matchs joués), prime sur la poule de promotion ; publié tel quel avec `controles.matchs_incoherents`.
+- **Deux champions la même année** (deux fédérations : Argentine 1932, Brésil 1968, Costa Rica 1961) : les deux sont gardés.
+- **`controle.hors_periode`** : toutes les saisons connues et aucun club au-dessus du décompte de la page : les écarts viennent de titres antérieurs, sans mention « à vérifier ».

@@ -232,6 +232,9 @@ def analyser_tableau(tab: str, mode: str = "auto", tournois: bool = False) -> Di
             elif _RX_NA.search(_txt(d[c])):
                 lot.append({"statut": "non_attribue", "texte": _txt(d[c])[:80]})
         if lot:
+            deja = res.get(s) or []
+            if any(x.get("club") for x in deja):          # deux lignes pour la même saison (deux fédérations : Argentine 1932) : les deux champions
+                lot = deja + [x for x in lot if x.get("club") and x["club"] not in {y.get("club") for y in deja}]
             res[s] = lot
     return res
 
@@ -521,6 +524,9 @@ def _test() -> None:
     assert saison_de("[[Championnat 1912-1913|1912-1913]]") == "1912-13" and saison_de("2023–24") == "2023-24"
     assert saison_de("1998") == "1998" and saison_de("1998", "fin") == "1997-98" and saison_de("1912-1915") is None
     assert saison_cellule("[[Championnat des Émirats arabes unis de football 1973-1974|1974]]") == "1973-74"
+    # deux fédérations la même année (Argentine 1932) : les deux champions, jamais seulement le dernier lu
+    tab = "{| class=\"wikitable\"\n! Saison !! Champion\n|-\n|1932\n|'\'\'[[River Plate]]'\'\'\n|-\n|1932\n|'\'\'[[Sportivo Barracas]]'\'\'\n|}"
+    assert [x["club"] for x in analyser_tableau(tab, "annee")["1932"]] == ["River Plate", "Sportivo Barracas"], analyser_tableau(tab, "annee")
     # Danemark : « suspendu » = saison sans champion, jamais un club (le lien « Première Guerre mondiale » n'est pas un club)
     r, _ = lire_page(_fixture("den"), {})
     assert r["1912-13"][0]["club"] == "KB Copenhague" and r["1914-15"] == [{"statut": "non_attribue", "texte": "Championnat suspendu en raison de la Première Guerre mondiale."}], r
