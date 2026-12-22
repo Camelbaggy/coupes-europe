@@ -1350,7 +1350,8 @@ def attribuer_titres(saisons: Dict[str, Dict[str, Any]], departages: Dict[str, D
             continue
         for p in choisies:
             tete = [r for r in p["rows"] if r.get("rang") == 1]
-            if not tete:
+            if not tete:                                               # le tableau publié n'a pas de 1er (ligne absente de la source) : signalé, jamais deviné
+                nd.append({"s": s, "raison": "le 1er du classement manque dans la source", "clubs": []})
                 continue
             if len(tete) > 1:                                          # égalité au rang 1 : jamais de titre d'office
                 dep = (departages.get(s) or {}).get("champions")
@@ -2040,6 +2041,8 @@ def valider(ligues: List[str], annees: range = range(2002, 2011)) -> None:
 
 
 def _test() -> None:
+    c_, nd_ = attribuer_titres({"1959-60": {"rows": [{"rang": 2, "club": "Fiorentina", "cle": "a"}]}}, {})   # 1er absent de la source : saison signalée
+    assert c_ == [] and nd_[0]["s"] == "1959-60" and "manque" in nd_[0]["raison"], nd_
     fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "historique_classements")
     attendu = {
         "fl1_1975-76.txt": ("fr", 2, "ecarts_points", 20, ("AS Saint-Étienne", 57)),   # bonus offensif 1973-1976
