@@ -40,7 +40,8 @@ def main():
                 if r and not re.search(r"d[ée]class|retir", r.get("mention") or "", re.I):
                     avant += 1
         H.assainir_fichier(f)
-        H.identifier_fichier(f, cache, liens.get(lg), None, None, dep.get(lg))
+        pal = H._lire(os.path.join(a.donnees, "championnats", "historique", "champions", f"{lg}.json"))
+        H.identifier_fichier(f, cache, liens.get(lg), None, None, dep.get(lg), pal, lg)
         apres = sum(1 for c in f["champions"] if not c.get("retire"))
         nd = f.get("non_departages") or []
         print(f"{lg:6}{avant:7}{apres:7}{len(f['saisons']):9}{f['illisibles']['n']:11}{len(nd):17}")

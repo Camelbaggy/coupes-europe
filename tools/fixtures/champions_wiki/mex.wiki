@@ -1,0 +1,13 @@
+{| class="wikitable"
+{| class="wikitable" style="text-align: center;"
+|- bgcolor="#b0e0e6"
+| '''Saison''' || '''Vainqueur''' || '''Score''' || '''Finaliste''' || '''Meilleur buteur''' 
+|- 
+|Apertura 2016<br />''[[Tournoi d'ouverture du championnat du Mexique de football 2016|Détails]]''|| '''[[Tigres UANL]]''' || 2-2<br /><small>[[Tirs au but]] : 3-0</small> || [[Club América]] || {{COL-d}} [[Dayro Moreno]] (11 buts)<br>{{PER-d}} [[Raúl Ruidíaz]] (11 buts) 
+|- 
+|Clausura 2017<br />''[[Tournoi de clôture du championnat du Mexique de football 2017|Détails]]''||'''[[Chivas de Guadalajara]]'''|| 4-3 || [[Tigres UANL]] || {{PER-d}} [[Raúl Ruidíaz]] (9 buts) 
+|- 
+|Clausura 2020<br />''[[Tournoi de clôture du championnat du Mexique de football 2020|Détails]]''|| colspan=4|''Championnat abandonné en raison de la [[pandémie de Covid-19]] ; titre non attribué''<ref>{{lien web|url=https://www.lequipe.fr/Football/Actualites/Coronavirus-le-championnat-du-mexique-definitivement-arrete-pas-de-titre-decerne/1136798|titre=Coronavirus : le Championnat du Mexique définitivement arrêté, pas de titre décerné|date=22 mai 2020|site=www.lequipe.fr|consulté le=22 mai 2020}}</ref>.
+|-
+|Apertura 2025<br>''[[Tournoi d'ouverture du championnat du Mexique de football 2025|Détails]]''||'''[[Deportivo Toluca Fútbol Club|Deportivo Toluca]]'''||0-1<br>2-1<br>(tab 9-8)||[[Tigres de la Universidad Autónoma de Nuevo León|Tigres UANL]] || -
+|}

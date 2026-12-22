@@ -154,3 +154,34 @@ page belge) restent séparés : aucune preuve ; `alias_clubs_historique.json` (e
 - **Plusieurs poules** : `_poule_de_titre` ne compte que la poule que son NOM désigne (« finale », « titre », « championship group », « final standings »…) ; sinon la seule poule restante après avoir écarté relégation / qualification / groupes / phases préalables ; sinon, si ce ne sont que des tournois (Apertura / Clausura, Ouverture / Clôture, Invierno / Verano), un titre par tournoi (le classement cumulé n'est pas un titre) ; sinon `non_departages` (raison = noms des poules). Le rang publié ne change jamais.
 - **Saisons illisibles** : nombre, total et liste publiés (`illisibles`) ; la page affiche « 39 saisons lues sur 52 » et détaille dans l'info-bulle ⓘ (saisons non lues, titres non attribués, règle de réunion des noms).
 Mesure : `python tools/mesure_titres_historiques.py --donnees DIR [--ligues …] [--detail]`. Alias à valider (non activés) : `docs/alias_clubs_a_valider.md`. Essai de la page : `node tools/test_general_ligue_ui.js`.
+
+## Champions : palmarès Wikipédia (`champions_wiki.py`, lot 2 bis, 22/12/2026)
+
+Le rang 1 d'un tableau n'est pas le champion quand le titre se joue en play-offs, en finale ou en barrage (Belgique, Autriche, Danemark, Mexique, MLS, Grèce…).
+Source indépendante : le palmarès PAR SAISON des pages de Wikipédia FR (`PAGES`, tableaux, listes à puces, tournois Apertura / Clausura ; CC BY-SA 4.0), limité aux
+saisons de l'historique de la ligue (le même championnat). Sortie `championnats/historique/champions/<ligue>.json` {source, page, url, licence, maj, periode,
+saisons{s: [{club, titre, qid, tournoi?, retire?} | {statut, texte}]}, officiels[{club, officiel, calcule, calcule_periode}]}.
+
+Ordre de décision par saison (`historique_classements.attribuer_titres`) : palmarès ; `departages_titres.json` ; 1er du tableau seulement pour `SANS_PLAYOFFS`
+(pl, liga, bl, fl1, sa, por, ned, eng2) ; sinon « non départagé ». 2e division à groupes avec plusieurs clubs au palmarès : pas de champion d'office.
+Identité : élément Wikidata de l'article du palmarès, relié aux lignes par leur article ou par l'élément de la fiche du club (`lire_qid_fiches`) ; jamais par le nom.
+
+Contrôle : `champions_source.controle` compare le total recompté saison par saison (toute la page, ou le seul périmètre) au décompte « titres par club » écrit sur la
+même page. La page affiche la période à côté de « Clubs les plus titrés », « à vérifier » si moins de la moitié des clubs concordent, et les écarts dans l'ⓘ.
+Limites mesurées : arg (plusieurs tournois par an non tous lus), tun et ned / rsa (la page compte des titres antérieurs à la période), pages sans tableau par saison
+(pl, pol, alg : années du tableau par club, donc aucun contrôle indépendant), palmarès incomplets (crc, gua, hon, nzl, uae, bl2, eng2).
+`ecarts_champion` = saisons où le champion du palmarès n'est pas le 1er du tableau.
+
+Parcours et joueurs : `encyclo_ligues._ligne_parcours` ajoute le nombre de titres de la saison en 6e valeur ; `palmares_joueurs.resultats_saison` n'attribue
+« Champion » que d'après elle. Une ligne de tableau sans identifiant ni article n'est pas reliée au champion (aucun titre de joueur d'office).
+
+
+### Preuve « champion », tableaux écartés et contrôle (22/12/2026, relecture du lot 2 bis)
+
+- **Preuve « champion »** (dernière preuve d'`identifier_fichier`) : même championnat, même saison, un seul champion au palmarès (ou un par tournoi, un par un), ligne 1re du tableau (ou de la poule du tournoi), noms concordants (`noms_concordants` : tous les mots distinctifs du nom le plus court, égaux ou préfixe de 4 lettres et des trois quarts) et aucune autre ligne concordante. Éléments ou identifiants différents, ou deux lignes d'un même tableau : refus, listé. Journal `[CHAMPION]` ; ligne et champion portent `preuve: "champion"`.
+- **Champion relié à aucune ligne** : la ligne qui pourrait être la sienne (1re ou nom concordant, sans élément prouvé différent) porte `titre_inconnu` ; le parcours publie `None` (inconnu), jamais 0.
+- **Élément partagé** (deux clubs fusionnés depuis, ex. Pezoporikos et EPA Larnaca -> AEK Larnaca) : l'élément ne réunit rien, le champion est relié par le nom que cite le palmarès.
+- **Tableau écarté** (`statut: "douteux"`, raison dans `douteux`, lignes gardées dans `rows_douteux`) : champion du palmarès absent (identité et nom) ET soit moins de 70 % des clubs des saisons voisines fiables, soit toutes les lignes sont d'autres clubs (une sans élément tolérée sur 10 clubs ou plus sans continuité avec les voisines). Le champion reste affiché ; records, « Saisons passées » et parcours ignorent le tableau. Jugement refait à chaque identification ; saison relue après 30 jours.
+- **Liga 1952-53** : le classement à 16 clubs, refusé pour une seule coquille (matchs joués), prime sur la poule de promotion ; publié tel quel avec `controles.matchs_incoherents`.
+- **Deux champions la même année** (deux fédérations : Argentine 1932, Brésil 1968, Costa Rica 1961) : les deux sont gardés.
+- **`controle.hors_periode`** : toutes les saisons connues et aucun club au-dessus du décompte de la page : les écarts viennent de titres antérieurs, sans mention « à vérifier ».

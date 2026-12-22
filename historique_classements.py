@@ -844,6 +844,28 @@ def tables_wikitable(w: str, lang: str) -> List[List[Dict[str, Any]]]:
     return [rows for _, rows in _tables_wikitable_sections(w, lang)]
 
 
+def _grand_tableau(cands: List[Tuple[str, List[Dict[str, Any]]]], v: int, taille_saine: int) -> Optional[Tuple[List[Dict[str, Any]], Dict[str, Any]]]:
+    """Le vrai classement refusé pour UNE coquille de la source (matchs joués != V+N+D sur une seule ligne, tout le reste cohérent) alors qu'un
+    tableau au moins deux fois plus petit (poule de promotion) est sain : on publie le grand, tel quel, avec l'incohérence signalée
+    (`matchs_incoherents`). Cas réel : Liga 1952-53. None sinon."""
+    if not taille_saine:
+        return None
+    for _, b in cands:
+        if len(b) < 2 * taille_saine:
+            continue
+        faux = [r for r in b if r["j"] != r["g"] + r["n"] + r["p"]]
+        if len(faux) != 1:
+            continue
+        st, c = controler([{**r, "j": r["g"] + r["n"] + r["p"]} if r is faux[0] else r for r in b], v)
+        if st == "illisible":
+            continue
+        c.pop("matchs_inegaux", None)
+        r = faux[0]
+        c["matchs_incoherents"] = [{"club": r["club"], "j": r["j"], "g": r["g"], "n": r["n"], "p": r["p"]}]
+        return b, c
+    return None
+
+
 def classement_final_complet(w: str, lang: str, v: int, autoriser_poules: bool = False,
                              sections_mode: str = "d1") -> Tuple[str, List[Dict[str, Any]], Dict[str, Any], List[Dict[str, Any]]]:
     """`(statut, lignes, contrôles, poules)` du classement final d'une page de saison.
@@ -869,6 +891,9 @@ def classement_final_complet(w: str, lang: str, v: int, autoriser_poules: bool =
         sig = [(r["club"], r["pts"], r["j"]) for r in s[1]]
         if not any(sig == [(r["club"], r["pts"], r["j"]) for r in u[1]] for u in uniques):
             uniques.append(s)
+    grand = _grand_tableau(cands, v, max((len(u[1]) for u in uniques), default=0))
+    if grand:
+        return "ecarts_points", grand[0], grand[1], []
     if len(uniques) == 1:
         st, rows, c, _ = uniques[0]
         return st, rows, c, []
@@ -1332,16 +1357,60 @@ def _poule_de_titre(poules: List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]],
     return [], "poules : " + " / ".join(noms)
 
 
-def attribuer_titres(saisons: Dict[str, Dict[str, Any]], departages: Dict[str, Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """(champions, non_departages). `champions` = [{s, cle, club, mention?, p? (poule / tournoi), retire?}] (retire = mention de déclassement / titre retiré :
-    listé, jamais compté) ; `non_departages` = [{s, raison, clubs[]}] : saisons où la source met plusieurs clubs au rang 1 sans départage sourcé
-    (`departages`), ou ne désigne pas la poule du titre. Une saison sans tableau n'est ni l'un ni l'autre (voir `illisibles`)."""
+# Championnats dont la formule n'a JAMAIS comporté de play-off de titre sur la période de nos fichiers : le 1er du tableau y est le champion, même sans
+# palmarès pour la saison. Partout ailleurs (play-offs, finales, tournois, poules) une saison sans palmarès lu est « non départagée ».
+SANS_PLAYOFFS = {"pl", "liga", "bl", "fl1", "sa", "por", "ned", "eng2"}
+# Deuxièmes divisions à groupes : un palmarès qui cite plusieurs clubs pour une saison désigne des vainqueurs de GROUPES, pas un champion unique.
+D2_GROUPES = {"fl2", "fl3", "ll2", "bl2", "sb"}
+
+
+def attribuer_titres(saisons: Dict[str, Dict[str, Any]], departages: Dict[str, Dict[str, Any]], palmares: Optional[Dict[str, Any]] = None,
+                     ligue: Optional[str] = None) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """(champions, non_departages). Ordre de décision, saison par saison :
+    1. le PALMARÈS Wikipédia (`palmares` = fichier `championnats/historique/champions/<ligue>.json`, source indépendante du tableau) PRIME : champion(s) =
+       clubs qu'il cite (titre partagé = plusieurs) ; « non attribué / annulé » = saison SANS champion (entrée `{s, statut, texte}`, jamais comptée) ;
+       2e division à groupes (`D2_GROUPES`) avec plusieurs clubs = vainqueurs de groupes : on passe au départage manuel ;
+    2. la table MANUELLE `departages` (barrage, titre partagé lus sur la page de la saison) ;
+    3. le tableau : le 1er (règle des égalités et des poules ci-dessous), SEULEMENT si la formule de la championnat n'a jamais eu de play-off de titre
+       (`SANS_PLAYOFFS`) ; sinon la saison est « non départagée » (« palmarès non lu pour cette saison ») : le 1er d'une saison régulière n'est pas
+       un champion.
+    `champions` = [{s, cle, club, source: palmares|tableau|departage, qid?, titre?, mention?, p?, retire?}] (`retire` : titre retiré, jamais compté) ;
+    `non_departages` = [{s, raison, clubs[]}]. Pour le tableau : égalité au rang 1 = aucun titre d'office, plusieurs poules = seule la poule du titre."""
     champs: List[Dict[str, Any]] = []
     nd: List[Dict[str, Any]] = []
-    for s in sorted(saisons):
-        sv = saisons[s]
+    pal = (palmares or {}).get("saisons") or {}
+    for s in sorted(set(saisons) | set(pal)):
+        sv = saisons.get(s)
+        if sv is None:
+            continue
+        pe = pal.get(s)
+        if pe:
+            vrais = [x for x in pe if x.get("club")]
+            if not vrais:
+                champs.append({"s": s, "statut": pe[0].get("statut") or "non_attribue", "texte": pe[0].get("texte") or "", "source": "palmares"})
+                continue
+            if not (ligue in D2_GROUPES and len({x.get("titre") or x["club"] for x in vrais}) > 1):
+                for x in vrais:
+                    y: Dict[str, Any] = {"s": s, "cle": None, "club": x["club"], "source": "palmares"}
+                    for k in ("qid", "titre", "tournoi", "retire"):
+                        if x.get(k):
+                            y[k] = x[k]
+                    champs.append(y)
+                continue
         tabs = _tableaux_page(sv)
+        dep = (departages.get(s) or {}).get("champions")
+        if dep is not None and tabs:
+            tete = [r for t in tabs for r in t if r.get("rang") == 1 and r.get("club") in dep]
+            for r in tete:
+                champs.append({"s": s, "cle": r.get("cle"), "club": r.get("club"), "source": "departage"})
+            if tete:
+                continue
         if not tabs:
+            continue
+        if ligue not in SANS_PLAYOFFS:
+            nd.append({"s": s, "raison": ("2e division à groupes : plusieurs vainqueurs de groupe dans le palmarès" if pe else
+                                          "palmarès non lu pour cette saison et formule pouvant comporter des play-offs : le 1er du tableau n'est pas forcément le champion"),
+                       "clubs": [r.get("club") for t in tabs for r in t if r.get("rang") == 1][:6]})
             continue
         poules = [p for p in sv.get("poules") or [] if p.get("rows")] or [{"nom": "", "rows": sv["rows"]}]
         choisies, raison = _poule_de_titre(poules)
@@ -1354,28 +1423,130 @@ def attribuer_titres(saisons: Dict[str, Dict[str, Any]], departages: Dict[str, D
                 nd.append({"s": s, "raison": "le 1er du classement manque dans la source", "clubs": []})
                 continue
             if len(tete) > 1:                                          # égalité au rang 1 : jamais de titre d'office
-                dep = (departages.get(s) or {}).get("champions")
-                if dep is None:
-                    nd.append({"s": s, "raison": "égalité au rang 1 (barrage ou titre partagé non tranché par la source)",
-                               "clubs": [r.get("club") for r in tete]})
-                    continue
-                tete = [r for r in tete if r.get("club") in dep]
+                nd.append({"s": s, "raison": "égalité au rang 1 (barrage ou titre partagé non tranché par la source)",
+                           "clubs": [r.get("club") for r in tete]})
+                continue
             for r in tete:
-                x: Dict[str, Any] = {"s": s, "cle": r.get("cle"), "club": r.get("club")}
+                x2: Dict[str, Any] = {"s": s, "cle": r.get("cle"), "club": r.get("club"), "source": "tableau"}
                 if len(choisies) > 1 and p.get("nom"):
-                    x["p"] = p["nom"]
+                    x2["p"] = p["nom"]
                 if r.get("mention"):
-                    x["mention"] = r["mention"]
+                    x2["mention"] = r["mention"]
                 if re.search(r"d[ée]class|retir", r.get("mention") or "", re.I):
-                    x["retire"] = True
-                champs.append(x)
+                    x2["retire"] = True
+                champs.append(x2)
     return champs, nd
+
+
+def controle_palmares(palmares: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Total lu saison par saison comparé au décompte écrit sur la MÊME page (`officiels`). Concorde si le total de toute la page, ou celui du seul
+    périmètre publié (la page compte parfois depuis une autre date), égale le décompte. None = la page n'a pas les deux (aucun contrôle possible)."""
+    lus = [o for o in palmares.get("officiels") or [] if o.get("calcule") is not None]
+    if not lus:
+        return None
+    faux = [o for o in lus if o["officiel"] not in (o["calcule"], o.get("calcule_periode"))]
+    return {"total": len(lus), "concordants": len(lus) - len(faux),
+            "ecarts": [{"club": o["club"], "calcule": o["calcule"], "officiel": o["officiel"]} for o in sorted(faux, key=lambda o: -o["officiel"])[:5]]}
+
+
+# Preuve « champion » : seuls les mots DISTINCTIFS d'un nom comptent. Liste volontairement courte (formes juridiques et articles) : « city », « united »,
+# « real », « atlético », « sporting » distinguent des clubs et ne sont jamais ignorés.
+_TRANSLIT = str.maketrans({"ø": "o", "Ø": "O", "æ": "ae", "Æ": "Ae", "œ": "oe", "ß": "ss", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ð": "d", "þ": "th", "ı": "i"})
+_GENERIQUES = {"fc", "sc", "ac", "cf", "cd", "ca", "sk", "fk", "bk", "kv", "kf", "nk", "sv", "afc", "fbc", "club", "clube", "football", "futbol", "foot",
+               "calcio", "deportivo", "sportif", "sportive", "al", "el", "de", "del", "la", "le", "les", "da", "do", "das", "dos", "the", "and"}
+
+
+def mots_distinctifs(nom: Any) -> set:
+    s = re.sub(r"\([^)]*\)", " ", str(nom or "")).translate(_TRANSLIT)
+    return {w for w in _norm(s).split() if len(w) > 1 and w not in _GENERIQUES}
+
+
+def _mot_proche(a: str, b: str) -> bool:
+    """Mots égaux, ou préfixe commun d'au moins 4 lettres couvrant les trois quarts du plus court (« lyon » / « lyonnais »)."""
+    n = len(os.path.commonprefix([a, b]))
+    return a == b or (n >= 4 and n >= 0.75 * min(len(a), len(b)))
+
+
+def noms_concordants(a: Any, b: Any) -> bool:
+    """TOUS les mots distinctifs du nom le plus court se retrouvent dans l'autre."""
+    x, y = mots_distinctifs(a), mots_distinctifs(b)
+    if len(x) > len(y):
+        x, y = y, x
+    return bool(x) and all(any(_mot_proche(m, n) for n in y) for m in x)
+
+
+def _concorde(r: Dict[str, Any], champion: Dict[str, Any]) -> bool:
+    return any(noms_concordants(a, b) for a in (r.get("club"), r.get("club_wiki")) for b in (champion.get("club"), champion.get("titre")) if a and b)
+
+
+def restaurer_douteux(fichier: Dict[str, Any]) -> None:
+    """Remet en place les tableaux écartés par `ecarter_douteux` : le jugement est refait à chaque identification (idempotent)."""
+    for sv in (fichier.get("saisons") or {}).values():
+        if "statut_lecture" not in sv:
+            continue
+        avant = sv.pop("statut_lecture")
+        if avant is None:
+            sv.pop("statut", None)
+        else:
+            sv["statut"] = avant
+        sv.pop("douteux", None)
+        sv["rows"] = sv.pop("rows_douteux", [])
+        if "poules_douteux" in sv:
+            sv["poules"] = sv.pop("poules_douteux")
+
+
+def ecarter_douteux(saisons: Dict[str, Dict[str, Any]], palmares: Optional[Dict[str, Any]], racine: Any, comp_q: Any) -> List[Dict[str, Any]]:
+    """Tableau publié qui n'est pas celui du championnat (poule de promotion, de barrage, autre division). Écarté seulement si, cumulativement :
+    le champion du palmarès a un élément Wikidata ; il n'est relié à aucune ligne ; aucun nom ne concorde ; et soit TOUTES les lignes ont un élément
+    connu différent, soit le tableau compte moins de 70 % du plus petit des deux tableaux voisins. La saison passe en `statut: douteux` (raison dans
+    `douteux`), les lignes sont gardées dans `rows_douteux` / `poules_douteux` : records, classements et parcours ne les voient plus."""
+    pal = (palmares or {}).get("saisons") or {}
+    ordre = sorted(s for s, sv in saisons.items() if _tableaux_saison(sv))
+    lignes = {s: [r for t in _tableaux_saison(saisons[s]) for r in t] for s in ordre}
+    taille = {s: sum(len(t) for t in _tableaux_page(saisons[s])) for s in ordre}
+    champions = {s: [x for x in pal.get(s) or [] if x.get("club") and not x.get("retire")] for s in ordre}
+    # candidats : champion identifié (élément Wikidata) qu'aucune ligne ne porte, ni par identité ni par le nom
+    candidats = {s for s, ch in champions.items() if ch and all(x.get("qid") for x in ch)
+                 and not any(racine(r, x) or _concorde(r, x) for r in lignes[s] for x in ch)}
+    juges: List[Tuple[str, str]] = []
+    for i, s in enumerate(ordre):
+        if s not in candidats:
+            continue
+        # tableaux voisins FIABLES : le premier avant et après qui n'est pas lui-même candidat (Belgique 2016-19 : trois poules de play-off de suite)
+        voisins = [next((ordre[j] for j in plage if ordre[j] not in candidats), None) for plage in (range(i - 1, -1, -1), range(i + 1, len(ordre)))]
+        voisins = [v for v in voisins if v]
+        qids = {x["qid"] for x in champions[s]}
+        elements = [comp_q(r) for r in lignes[s]]
+        noms = ", ".join(sorted({x["club"] for x in champions[s]}))
+        petit = min((taille[v] for v in voisins), default=0)
+        inconnues = [e for e in elements if not e]
+        # toutes les lignes sont d'autres clubs ; une seule sans élément est tolérée sur un grand tableau qui ne partage presque aucun club avec ses voisins
+        autres = not any(e & qids for e in elements) and (not inconnues or (
+            len(inconnues) == 1 and len(elements) >= 10 and voisins and all(
+                len({r.get("cle") for r in lignes[s]} & {r.get("cle") for r in lignes[v]}) < 0.5 * len(lignes[s]) for v in voisins)))
+        if petit and taille[s] < 0.7 * petit:
+            juges.append((s, f"{taille[s]} clubs contre {petit} au moins les saisons voisines, champion du palmarès ({noms}) absent"))
+        elif autres:
+            juges.append((s, f"champion du palmarès ({noms}) absent : les lignes sont d'autres clubs (éléments Wikidata)"))
+    out = []
+    for s, raison in juges:                                             # après le jugement : les tailles voisines sont celles d'origine
+        sv = saisons[s]
+        sv["statut_lecture"] = sv.get("statut")
+        sv["statut"], sv["douteux"] = "douteux", raison
+        sv["rows_douteux"] = sv.get("rows") or []
+        sv["rows"] = []
+        if sv.get("poules"):
+            sv["poules_douteux"] = sv.pop("poules")
+        out.append({"s": s, "raison": raison, "source": sv.get("source")})
+    return out
 
 
 def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]], liens: Optional[Dict[str, str]] = None,
                        alias: Optional[Dict[str, Dict[str, Any]]] = None,
                        redirections: Optional[Dict[str, str]] = None,
-                       departages: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+                       departages: Optional[Dict[str, Dict[str, Any]]] = None,
+                       palmares: Optional[Dict[str, Any]] = None, ligue: Optional[str] = None,
+                       qid_fiches: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     """Pose sur chaque ligne d'un historique une identité de club STABLE (`cle`) et, quand l'article de la ligne a un élément Wikidata, `qid`.
     Deux lignes ne sont réunies que sur une PREUVE : même `espn_id`, même `fm_id`, même élément Wikidata de l'article (`cache` : redirections
     déjà suivies par MediaWiki, `pageprops.wikibase_item`) ou même titre d'article dans la même langue. Jamais sur la ressemblance des noms ;
@@ -1389,12 +1560,19 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
     `redirections` = {nom écrit en clair: QID} (`resoudre_noms_nus` : le NOM EXACT est une redirection Wikipédia vers un article dont l'élément est
     un club de football) : appliqué à une ligne sans identifiant NI article SEULEMENT si cet élément est déjà porté par des lignes liées du même
     championnat (la redirection ne fait que relier la ligne nue à un club déjà établi ; jamais d'élément nouveau). Preuve « redirection ».
+    `qid_fiches` = {« espn-<id> » / « fm-<id> »: QID} (élément Wikidata de la fiche du club, déjà vérifié par `encyclo_ligues`) : relie les lignes
+    à identifiant de source aux lignes et au palmarès qui citent l'article (même élément). Appliqué en dernier ; un conflit est refusé et listé.
     `departages` = {saison: {champions: [noms publiés], source, verifie_le}} du championnat (`departages_titres.json`, MANUEL, sourcé) : seule façon
     d'attribuer un titre quand le classement publié met plusieurs clubs au rang 1 (barrage, titre partagé) ; sinon la saison est listée dans
     `non_departages` et AUCUN titre n'est attribué.
     Clé : `espn-<id>`, sinon `fm-<id>`, sinon l'élément Wikidata (`Q…`), sinon `wiki:<langue>:<article>`, sinon `nom:<nom>`.
     Pose aussi `clubs` {cle: {nom (le plus récent), noms[] si plusieurs, id, qid, wiki[], titres}} pour les clubs classés 1er.
-    Renvoie un compte rendu {clubs, fusions[], conflits[], collisions[]} (les listes servent au contrôle humain)."""
+    Preuve « champion » (en dernier) : saison à un seul champion au palmarès (ou un par tournoi, sans ambiguïté), ligne 1re du tableau de la saison
+    (ou de la poule du tournoi), noms concordants (`noms_concordants`) et aucune autre ligne concordante : la ligne est réunie à l'élément du
+    palmarès, sauf éléments ou identifiants différents (refus listé) ; la ligne porte `preuve: "champion"`. Les tableaux qui ne sont pas celui du
+    championnat sont ensuite écartés (`ecarter_douteux`), et une ligne qui pourrait être le champion non relié porte `titre_inconnu`.
+    Renvoie un compte rendu {clubs, fusions[], conflits[], collisions[], champions_unis[], champions_refuses[], douteux[]} (contrôle humain)."""
+    restaurer_douteux(fichier)
     saisons = fichier.get("saisons") or {}
     ordre = sorted(saisons)                                            # ancien -> récent (clés « AAAA-AA » : tri alphabétique = chronologique)
     lignes: List[Tuple[str, int, Dict[str, Any], str]] = []          # (saison, n° de tableau, ligne, langue)
@@ -1408,6 +1586,8 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
                 r.pop("cle", None)
                 r.pop("qid", None)
                 r.pop("qid_preuve", None)
+                r.pop("preuve", None)
+                r.pop("titre_inconnu", None)
                 t = r.get("club_wiki")
                 if lang and t and titre_utilisable(t):
                     q = (cache.get(f"{lang}|{t}") or {}).get("qid")
@@ -1421,6 +1601,7 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
             par_tableau.setdefault((s, i, q), []).append(r)
     suspects = {q for (s, i, q), rs in par_tableau.items() if len(rs) > 1}
     etablis = {q for q in qid_de.values() if q not in suspects}
+    etablis |= {x["qid"] for v in ((palmares or {}).get("saisons") or {}).values() for x in v if x.get("qid")}   # élément d'un champion du palmarès
     collisions = sorted({f"{q} ({s})" for (s, i, q), rs in par_tableau.items() if len(rs) > 1})
 
     parent: Dict[Any, Any] = {}
@@ -1494,6 +1675,80 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
                 a_id = True
         if not a_id:
             unir(noeud, ("n", r.get("club") or ""), ctx)
+    for s, i, r, lang in lignes:                                      # élément de la fiche du club : après toutes les preuves des lignes
+        for genre, champ in (("espn", "espn_id"), ("fm", "fm_id")):
+            q_f = (qid_fiches or {}).get(f"{genre}-{r[champ]}") if r.get(champ) else None
+            if q_f and q_f not in suspects:
+                unir(("ligne", id(r)), jeton("q", q_f), f"{s} {r.get('club')}")
+    # champions du palmarès : un « nœud » par club cité (élément Wikidata, sinon article, sinon nom). Un élément partagé par deux lignes d'un même
+    # tableau (club issu d'une fusion, page de ville) ne sert pas : le nom cité par le palmarès est alors seul retenu.
+    def noeud_pal(x: Dict[str, Any]) -> Any:
+        q, t = x.get("qid"), x.get("titre")
+        article = ("w", "fr", t) if t else None
+        if q and q not in suspects:
+            if article in parent:
+                unir(article, jeton("q", q), f"palmarès {x.get('club')}")
+            return jeton("q", q)
+        if article and (not q or _norm(t) == _norm(x.get("club"))):
+            return article
+        return ("pal", x.get("club") or "")
+
+    pal_saisons = (palmares or {}).get("saisons") or {}
+    par_saison: Dict[str, List[Tuple[int, Dict[str, Any]]]] = {}
+    for s, i, r, lang in lignes:
+        par_saison.setdefault(s, []).append((i, r))
+
+    def tables_de(racine: Any) -> set:
+        return {(s, i) for s, i, r, lang in lignes if trouver(("ligne", id(r))) == racine}
+
+    for liste in pal_saisons.values():                                 # tous les nœuds avant les composantes (réunions article / élément)
+        for x in liste:
+            if x.get("club"):
+                noeud_pal(x)
+    champions_unis: List[Dict[str, Any]] = []
+    champions_refuses: List[Dict[str, Any]] = []
+    for s in ordre:
+        champs = [x for x in pal_saisons.get(s) or [] if x.get("club") and not x.get("retire")]
+        if not champs or s not in par_saison:
+            continue
+        if len(champs) > 1 and (ligue in D2_GROUPES or len({x.get("tournoi") for x in champs}) < len(champs) or not all(x.get("tournoi") for x in champs)):
+            continue                                                  # titre partagé ou groupes : ambigu
+        sv = saisons[s]
+        poules = [p for p in sv.get("poules") or [] if p.get("rows")]
+        for x in champs:
+            if poules:
+                cibles = [p["rows"] for p in poules if x.get("tournoi") and _norm(x["tournoi"]) in _norm(p.get("nom") or "")]
+                tab = cibles[0] if len(cibles) == 1 else None
+            else:
+                tab = sv.get("rows")
+            if not tab:
+                continue
+            noeud = noeud_pal(x)
+            if any(trouver(("ligne", id(r))) == trouver(noeud) for _, r in par_saison[s]):
+                continue                                              # déjà relié
+            tete = [r for r in tab if r.get("rang") == 1]
+            if len(tete) != 1 or not _concorde(tete[0], x):
+                continue
+            r = tete[0]
+            if any(_concorde(z, x) for z in tab if z is not r) or any(_concorde(r, y) for y in champs if y is not x and y["club"] != x["club"]):
+                continue
+            ctx = {"s": s, "ligne": r.get("club"), "palmares": x.get("club")}
+            a, b = trouver(("ligne", id(r))), trouver(noeud)
+            q_ligne = sorted(ids[a]["q"]) or ([r["qid"]] if r.get("qid") else [])
+            q_pal = x.get("qid")
+            motif = ""
+            if q_pal and q_ligne and q_pal not in q_ligne:
+                motif = f"éléments différents : ligne {q_ligne[0]}, palmarès {q_pal}"
+            elif any(len(ids[a][k] | ids[b][k]) > 1 for k in "efq"):
+                motif = "identifiants différents"
+            elif tables_de(a) & tables_de(b):
+                motif = "deux lignes d'un même tableau"
+            if motif:
+                champions_refuses.append({**ctx, "motif": motif})
+                continue
+            unir(a, b, f"{s} {r.get('club')}")
+            r["preuve"] = "champion"
+            champions_unis.append(ctx)
     # composantes
     comp: Dict[Any, Dict[str, Any]] = {}
     for s, i, r, lang in lignes:
@@ -1517,9 +1772,33 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
         c["cle"], c["e"], c["f"], c["q"] = cle, e, f, q
         for s, i, r in c["lignes"]:
             r["cle"] = cle
-    # titres : saison par saison, jamais d'office quand la source ne désigne pas le champion (égalité, poules) ; puis table des clubs champions
-    champions, non_departages = attribuer_titres(saisons, departages or {})
-    cles_champions = {c["cle"] for c in champions}
+    def comp_du_champion(x: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        return comp.get(trouver(noeud_pal(x)))
+
+    def elements_ligne(r: Dict[str, Any]) -> set:
+        return set(comp[trouver(("ligne", id(r)))]["q"]) | ({r["qid"]} if r.get("qid") else set())
+
+    douteux = ecarter_douteux(saisons, palmares, lambda r, x: trouver(("ligne", id(r))) == trouver(noeud_pal(x)), elements_ligne)
+    # titres : palmarès Wikipédia d'abord, puis départage manuel, puis tableau si la formule n'a pas de play-off (voir `attribuer_titres`)
+    champions, non_departages = attribuer_titres(saisons, departages or {}, palmares, ligue)
+    preuves_champion = {(u["s"], u["palmares"]) for u in champions_unis}
+    noms_pal: Dict[str, Tuple[str, str]] = {}                          # cle d'un club du palmarès -> (saison, nom) le plus récent
+    pal_clubs: Dict[str, Dict[str, Any]] = {}
+    for ch in champions:
+        if ch.get("source") != "palmares" or not ch.get("club"):
+            continue
+        q, t = ch.get("qid"), ch.get("titre")
+        c_ch = comp_du_champion(ch)
+        cle = c_ch["cle"] if c_ch else (q or (f"wiki:fr:{t}" if t else "nom:" + ch["club"]))
+        ch["cle"] = cle
+        if (ch["s"], ch["club"]) in preuves_champion:
+            ch["preuve"] = "champion"
+        if cle not in noms_pal or ch["s"] > noms_pal[cle][0]:
+            noms_pal[cle] = (ch["s"], ch["club"])
+        pal_clubs.setdefault(cle, {"qid": q, "wiki": set()})
+        if t:
+            pal_clubs[cle]["wiki"].add(t)
+    cles_champions = {c["cle"] for c in champions if c.get("cle")}
     clubs: Dict[str, Dict[str, Any]] = {}
     fusions: List[Dict[str, Any]] = []
     for c in comp.values():
@@ -1533,7 +1812,7 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
                             "espn": c["e"], "fm": c["f"], "qid": c["q"], "titres_article": sorted(f"{lg}:{t}" for lg, t in c["titres"]),
                             "preuves": _preuves(c)})
         if champion:
-            x: Dict[str, Any] = {"nom": recent}
+            x: Dict[str, Any] = {"nom": noms_pal[c["cle"]][1] if c["cle"] in noms_pal else recent}
             if len(noms) > 1:
                 x["noms"] = [n for n in sorted(noms, key=lambda n: (noms[n], n), reverse=True)]
             if c["e"]:
@@ -1545,8 +1824,58 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
             if not x.get("id") and c["titres"]:
                 x["wiki"] = sorted({t for _, t in c["titres"]})
             clubs[c["cle"]] = x
+    for cle in cles_champions - set(clubs):                            # club du palmarès sans aucune ligne reliée dans les tableaux de ce championnat
+        pc = pal_clubs.get(cle) or {}
+        x = {"nom": noms_pal[cle][1] if cle in noms_pal else cle}
+        if pc.get("qid"):
+            x["qid"] = pc["qid"]
+        if pc.get("wiki"):
+            x["wiki"] = sorted(pc["wiki"])
+        clubs[cle] = x
+    # champion relié à AUCUNE ligne de sa saison : la ligne qui pourrait être la sienne (1re ou nom concordant, sans élément ni identifiant prouvé
+    # différent) ne vaut pas « 0 titre » mais « inconnu »
+    for s in sorted({c["s"] for c in champions if c.get("cle") and not c.get("retire")}):
+        lignes_s = [r for t in _tableaux_page(saisons[s]) for r in t] if s in saisons else []
+        du_jour = [c for c in champions if c["s"] == s and c.get("cle") and not c.get("retire")]
+        cles = {c["cle"] for c in du_jour}
+        for c in du_jour:
+            if any(r.get("cle") == c["cle"] for r in lignes_s):
+                continue
+            c_ch = comp_du_champion(c) if c.get("source") == "palmares" else None
+            q_ch = set(c_ch["q"] if c_ch else []) | ({c["qid"]} if c.get("qid") else set())
+            fiche = str((clubs.get(c["cle"]) or {}).get("id") or "")
+            for r in lignes_s:
+                if r.get("cle") in cles or not (r.get("rang") == 1 or _concorde(r, c)):
+                    continue
+                q_r = elements_ligne(r)
+                autre = bool(q_ch and q_r and not (q_ch & q_r))
+                genre, _, ident = fiche.partition("-")
+                champ_id = {"espn": "espn_id", "fm": "fm_id"}.get(genre)
+                autre = autre or bool(champ_id and r.get(champ_id) and str(r[champ_id]) != ident)
+                if not autre:
+                    r["titre_inconnu"] = True
+    # désaccords palmarès / 1er du tableau (attendus avec des play-offs, suspects ailleurs) : comparaison d'IDENTITÉ (clé, élément) puis, pour le seul
+    # signalement, mots du nom ; ne sert qu'à listing, jamais à réunir deux clubs
+    ecarts: List[Dict[str, Any]] = []
+    if palmares:
+        for ch_s in sorted({c["s"] for c in champions if c.get("source") == "palmares" and c.get("club")}, reverse=True):
+            tabs = _tableaux_page(saisons[ch_s]) if ch_s in saisons else []
+            tete = [r for t in tabs for r in t if r.get("rang") == 1]
+            if not tete or len(tabs) > 1:
+                continue
+            pal_s = [c for c in champions if c["s"] == ch_s and c.get("source") == "palmares" and c.get("club")]
+            if any(r.get("cle") in {c["cle"] for c in pal_s} for r in tete):
+                continue
+            mots = lambda n: {w for w in re.findall(r"[a-z0-9]{3,}", _norm(n or "")) if w not in {"club", "football", "royal", "real", "sporting", "united"}}
+            if any(mots(r.get("club")) & mots(c["club"]) for r in tete for c in pal_s):
+                continue
+            ecarts.append({"s": ch_s, "palmares": [c["club"] for c in pal_s], "tableau": [r.get("club") for r in tete]})
+    fiche_du_qid = {q: fid for fid, q in (qid_fiches or {}).items()}
+    for x in clubs.values():                                           # club du palmarès sans ligne à identifiant : fiche de MÊME élément Wikidata
+        if not x.get("id") and x.get("qid") in fiche_du_qid:
+            x["id"] = fiche_du_qid[x["qid"]]
     for ch in champions:
-        if ch["cle"] in clubs and not ch.get("retire"):
+        if ch.get("cle") in clubs and not ch.get("retire"):
             clubs[ch["cle"]]["titres"] = clubs[ch["cle"]].get("titres", 0) + 1
     for x in clubs.values():
         x.setdefault("titres", 0)
@@ -1555,13 +1884,36 @@ def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]]
     else:
         fichier.pop("clubs", None)
     fichier["champions"] = sorted(champions, key=lambda c: c["s"], reverse=True)
+    if palmares and (palmares.get("saisons") or {}):
+        sp = [c["s"] for c in champions if c.get("source") == "palmares"]
+        fichier["champions_source"] = {"source": palmares.get("source") or "Wikipédia", "page": palmares.get("page"), "url": palmares.get("url"),
+                                       "licence": palmares.get("licence"), "maj": palmares.get("maj"),
+                                       "du": min(sp) if sp else None, "au": max(sp) if sp else None,
+                                       "saisons": len(set(sp)), "total": len(saisons)}
+        ctrl = controle_palmares(palmares)
+        if ctrl and ctrl["ecarts"]:
+            # toutes les saisons connues et aucun club au-dessus du décompte de la page : les écarts s'expliquent par des titres d'avant la période
+            officiels = palmares.get("officiels") or []
+            ctrl["hors_periode"] = len(set(sp)) == len(saisons) and all(
+                max(o.get("calcule_periode") or 0, max((x["titres"] for x in clubs.values() if o.get("qid") and x.get("qid") == o["qid"]), default=0)) <= o["officiel"]
+                for o in officiels)
+        if ctrl:
+            fichier["champions_source"]["controle"] = ctrl
+        fichier["ecarts_champion"] = ecarts
+    else:
+        fichier.pop("champions_source", None)
+        fichier.pop("ecarts_champion", None)
     if non_departages:
         fichier["non_departages"] = sorted(non_departages, key=lambda c: c["s"], reverse=True)
     else:
         fichier.pop("non_departages", None)
     ill = sorted((s for s, sv in saisons.items() if not _tableaux_saison(sv)), reverse=True)
     fichier["illisibles"] = {"n": len(ill), "total": len(saisons), "saisons": ill}
-    return {"clubs": len(comp), "fusions": fusions, "conflits": conflits, "collisions": collisions}
+    ecartees = sorted((s for s, sv in saisons.items() if sv.get("statut") == "douteux"), reverse=True)
+    if ecartees:
+        fichier["illisibles"]["douteux"] = ecartees
+    return {"clubs": len(comp), "fusions": fusions, "conflits": conflits, "collisions": collisions,
+            "champions_unis": champions_unis, "champions_refuses": champions_refuses, "douteux": douteux}
 
 
 def _preuves(c: Dict[str, Any]) -> List[str]:
@@ -1647,6 +1999,24 @@ ALIAS_FICHIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alias_
 DEPARTAGES_FICHIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "departages_titres.json")
 
 
+def lire_qid_fiches(base: str) -> Dict[str, str]:
+    """{« espn-<id> » / « fm-<id> »: QID} d'après les fiches de club publiées et `qid_historique.json` ; un élément porté par deux fiches est écarté."""
+    dossier = os.path.join(base, "clubs")
+    out: Dict[str, str] = {}
+    for fid, v in ((_lire(os.path.join(dossier, "qid_historique.json")) or {}).get("clubs") or {}).items():
+        if v.get("qid"):
+            out[fid] = v["qid"]
+    for nom in (sorted(os.listdir(dossier)) if os.path.isdir(dossier) else []):
+        if nom.startswith(("espn-", "fm-")) and nom.endswith(".json"):
+            q = (((_lire(os.path.join(dossier, nom)) or {}).get("wikidata")) or {}).get("qid")
+            if q:
+                out[nom[:-5]] = q
+    n: Dict[str, int] = {}
+    for q in out.values():
+        n[q] = n.get(q, 0) + 1
+    return {k: q for k, q in out.items() if n[q] == 1}
+
+
 def identifier_donnees(donnees: str, ligues: List[str], budget_s: float = 240.0, aujourdhui: Optional[dt.date] = None,
                        get_wiki: Any = None, resoudre: bool = True) -> Dict[str, Any]:
     """Nettoie (`assainir_fichier`) et identifie (`identifier_fichier`) les historiques déjà publiés de `ligues`, sans rien recollecter.
@@ -1661,12 +2031,14 @@ def identifier_donnees(donnees: str, ligues: List[str], budget_s: float = 240.0,
     liens = _lire(os.path.join(base, "clubs", "liens_historique.json")) or {}
     alias = _lire(ALIAS_FICHIER) or {}
     departages = _lire(DEPARTAGES_FICHIER) or {}
+    qid_fiches = lire_qid_fiches(base)
     fichiers = {}
     for lg in ligues:
         f = _lire(os.path.join(base, "historique", f"{lg}.json"))
         if f and f.get("saisons"):
             fichiers[lg] = f
     for f in fichiers.values():
+        restaurer_douteux(f)
         assainir_fichier(f)
     n_res = {"resolus": 0, "restants": 0}
     if resoudre:
@@ -1683,12 +2055,19 @@ def identifier_donnees(donnees: str, ligues: List[str], budget_s: float = 240.0,
     for lg, f in fichiers.items():
         chemin = os.path.join(base, "historique", f"{lg}.json")
         brut = _lire(chemin)
-        res = identifier_fichier(f, cache, liens.get(lg), alias.get(lg), nus.get(lg), departages.get(lg))
+        pal = _lire(os.path.join(base, "historique", "champions", f"{lg}.json"))
+        res = identifier_fichier(f, cache, liens.get(lg), alias.get(lg), nus.get(lg), departages.get(lg), pal, lg, qid_fiches)
         res_tot["fusions"] += len(res["fusions"])
         res_tot["conflits"] += len(res["conflits"])
         res_tot["collisions"] += len(res["collisions"])
         for c in res["conflits"][:5]:
             print(f"[WARN] {lg} : réunion refusée ({c['genre']} {c['valeurs']}) pour {c['contexte']}")
+        for u in res["champions_unis"]:
+            print(f"[CHAMPION] {lg} {u['s']} : ligne « {u['ligne']} » = palmarès « {u['palmares']} »")
+        for u in res["champions_refuses"]:
+            print(f"[CHAMPION] {lg} {u['s']} REFUSÉ : ligne « {u['ligne']} » / palmarès « {u['palmares']} » ({u['motif']})")
+        for d in res["douteux"]:
+            print(f"[DOUTEUX] {lg} {d['s']} ({d['source']}) : {d['raison']}")
         if f != brut:
             _ecrire(chemin, f)
             res_tot["ecrits"] += 1
@@ -1735,7 +2114,7 @@ def a_faire(ligue: str, fichier: Dict[str, Any], derniere: int, aujourdhui: Opti
         s = faites.get(libelle(a, ligue))
         if s is None or a == derniere:
             out.append(a)
-        elif s.get("statut") == "illisible":
+        elif s.get("statut") in ("illisible", "douteux"):
             try:
                 essai = dt.date.fromisoformat(s.get("essai", ""))
             except ValueError:
@@ -1760,6 +2139,7 @@ def collecter(donnees: str, ligues: List[str], budget_min: float, aujourdhui: Op
                 if s_.get("statut") == "illisible":
                     s_.pop("essai", None)
         todo = a_faire(lg, fichier, derniere, aujourdhui)
+        douteuses = [libelle(a, lg) for a in todo if (fichier["saisons"].get(libelle(a, lg)) or {}).get("statut") == "douteux"]
         ap = bool(cfg.get("autoriser_poules"))
         wiki_todo: List[int] = []
 
@@ -1934,6 +2314,9 @@ def collecter(donnees: str, ligues: List[str], budget_min: float, aujourdhui: Op
                     if not restes_loc:
                         break
             traites += sum(1 for a in lot if a != derniere)
+        if time.monotonic() - debut <= budget_min * 60:              # tableau écarté relu : pas de nouvel essai avant RETENTE_JOURS
+            for s_ in douteuses:
+                fichier["saisons"][s_]["essai"] = jour
         fichier["maj"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         fichier["saisons"] = dict(sorted(fichier["saisons"].items(), key=lambda kv: kv[0]))
         _ecrire(chemin, fichier)
@@ -1941,6 +2324,13 @@ def collecter(donnees: str, ligues: List[str], budget_min: float, aujourdhui: Op
         st = [s["statut"] for s in fichier["saisons"].values()]
         print(f"[HISTORIQUE] {cfg['nom']} : {len(st)} saison(s) — ok {st.count('ok')}, écarts de points "
               f"{st.count('ecarts_points')}, illisibles {st.count('illisible')}")
+    if identifier and get_wiki is None:
+        try:   # champions : palmarès Wikipédia par saison (source indépendante du tableau), budget borné, jamais bloquant, relu tous les 7 jours
+            import champions_wiki
+            champions_wiki.mettre_a_jour(donnees, [lg for lg in ligues if lg in champions_wiki.PAGES],
+                                         budget_s=min(300.0, max(30.0, budget_min * 60 * 0.25)))
+        except Exception as e:
+            print(f"[WARN] Historique des classements : palmarès des champions non mis à jour ({e})")
     if identifier:
         try:   # nettoyage + identité de club des historiques (jamais bloquant : un échec laisse les fichiers collectés tels quels)
             reste = max(30.0, budget_min * 60 - (time.monotonic() - debut))
@@ -2002,12 +2392,13 @@ def ecrire_index(donnees: str) -> None:
         if not f:
             continue
         ss = f.get("saisons") or {}
-        lisibles = [k for k, s in ss.items() if s.get("statut") != "illisible"]
+        lisibles = [k for k, s in ss.items() if s.get("statut") not in ("illisible", "douteux")]
         idx[lg] = {"nom": cfg["nom"], "fichier": f"{lg}.json", "saisons": len(ss), "lisibles": len(lisibles),
                    "premiere": min(lisibles) if lisibles else None, "derniere": max(lisibles) if lisibles else None,
                    "ok": sum(1 for s in ss.values() if s.get("statut") == "ok"),
                    "ecarts_points": sum(1 for s in ss.values() if s.get("statut") == "ecarts_points"),
                    "illisibles": sorted(k for k, s in ss.items() if s.get("statut") == "illisible"),
+                   "douteux": sorted(k for k, s in ss.items() if s.get("statut") == "douteux"),
                    "sources": sorted({s.get("source") for s in ss.values() if s.get("source")}),
                    "maj": f.get("maj")}
     _ecrire(os.path.join(donnees, "championnats", "historique", "index.json"),
@@ -2041,7 +2432,7 @@ def valider(ligues: List[str], annees: range = range(2002, 2011)) -> None:
 
 
 def _test() -> None:
-    c_, nd_ = attribuer_titres({"1959-60": {"rows": [{"rang": 2, "club": "Fiorentina", "cle": "a"}]}}, {})   # 1er absent de la source : saison signalée
+    c_, nd_ = attribuer_titres({"1959-60": {"rows": [{"rang": 2, "club": "Fiorentina", "cle": "a"}]}}, {}, None, "sa")   # 1er absent de la source : saison signalée
     assert c_ == [] and nd_[0]["s"] == "1959-60" and "manque" in nd_[0]["raison"], nd_
     fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "fixtures", "historique_classements")
     attendu = {
@@ -2341,7 +2732,7 @@ def _test() -> None:
         "2020-21": {"source": "ESPN", "statut": "ok", "rows": [L(1, "Al Hilal", espn_id="929"), L(2, "Club A", espn_id="77")]},
         "2021-22": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Sans identifiant"), L(2, "Rép", club_wiki="Rep")]},
         "2022-23": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Sans identifiant"), L(2, "Rep nu")]}}}
-    res = identifier_fichier(f_id, cache)
+    res = identifier_fichier(f_id, cache, ligue="pl")
     cles = {r["club"]: r["cle"] for sv in f_id["saisons"].values() for r in sv["rows"]}
     assert cles["Al-Hilal FC"] == cles["Al Hilal SFC"] == cles["Hilal"] == cles["Al Hilal"] == "espn-929", cles       # même élément / même article / même espn_id
     assert f_id["saisons"]["2000-01"]["rows"][0]["qid"] == "Q1" and f_id["clubs"]["espn-929"]["titres"] == 4 and f_id["clubs"]["espn-929"]["nom"] == "Al Hilal"
@@ -2352,23 +2743,23 @@ def _test() -> None:
     # deux espn_id pour un même élément Wikidata : réunion refusée et listée
     f_conf = {"saisons": {"2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "A", club_wiki="Al-Hilal FC", espn_id="1")]},
                           "2001-02": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "A bis", club_wiki="Al Hilal SFC", espn_id="2")]}}}
-    rc = identifier_fichier(f_conf, cache)
+    rc = identifier_fichier(f_conf, cache, ligue="pl")
     assert rc["conflits"] and f_conf["saisons"]["2000-01"]["rows"][0]["cle"] != f_conf["saisons"]["2001-02"]["rows"][0]["cle"], rc
     # redirection Wikipédia : le nom nu n'est relié qu'à un club DÉJÀ établi dans le championnat (élément porté par des lignes liées)
     f_red = {"saisons": {"2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Rép", club_wiki="Rep")]},
                          "2001-02": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Rep nu"), L(2, "Inconnu nu")]}}}
-    identifier_fichier(f_red, cache, None, None, {"Rep nu": "Q8", "Inconnu nu": "Q77"})
+    identifier_fichier(f_red, cache, None, None, {"Rep nu": "Q8", "Inconnu nu": "Q77"}, None, None, "pl")
     r2 = f_red["saisons"]["2001-02"]["rows"]
     assert r2[0]["cle"] == f_red["saisons"]["2000-01"]["rows"][0]["cle"] and r2[0]["qid_preuve"] == "redirection" and r2[1]["cle"] == "nom:Inconnu nu", r2
     # alias manuel : appliqué seulement s'il est validé
     f_al = {"saisons": {"2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "R. SC X", espn_id="5")]},
                         "2001-02": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "ZZ"), L(2, "YY")]}}}
-    identifier_fichier(f_al, {}, None, {"ZZ": {"id": "espn-5", "valide_le": "2026-12-22", "preuve": "x"}, "YY": {"id": "espn-5"}})
+    identifier_fichier(f_al, {}, None, {"ZZ": {"id": "espn-5", "valide_le": "2026-12-22", "preuve": "x"}, "YY": {"id": "espn-5"}}, None, None, None, "pl")
     assert f_al["saisons"]["2001-02"]["rows"][0]["cle"] == "espn-5" and f_al["saisons"]["2001-02"]["rows"][1]["cle"] == "nom:YY"
     # rétrocompatibilité : les champs d'origine d'une ligne ne changent pas (nom, rang, ordre, chiffres)
     ref = {"saisons": {"2000-01": {"source": "ESPN", "statut": "ok", "rows": [L(1, "Al Hilal", espn_id="929"), L(2, "Z", espn_id="3")]}}}
     avant = json.dumps(ref, sort_keys=True)
-    identifier_fichier(ref, {})
+    identifier_fichier(ref, {}, ligue="pl")
     for sv in ref["saisons"].values():
         for r in sv["rows"]:
             r.pop("cle"), r.pop("qid", None)
@@ -2380,13 +2771,13 @@ def _test() -> None:
         return [{"rang": r, "club": c, **({"mention": m} if m else {})} for r, c, m in rows]
     sv_eg = {"source": "Wikipédia FR", "rows": T((1, "River", ""), (1, "Indep", ""), (3, "Racing", ""))}
     fe = {"saisons": {"1932": sv_eg}}
-    identifier_fichier(fe, {})
+    identifier_fichier(fe, {}, ligue="pl")
     assert fe["champions"] == [] and fe["non_departages"][0]["clubs"] == ["River", "Indep"] and "égalité" in fe["non_departages"][0]["raison"], fe
     fe2 = {"saisons": {"1932": {"source": "Wikipédia FR", "rows": T((1, "River", ""), (1, "Indep", ""))}}}
-    identifier_fichier(fe2, {}, None, None, None, {"1932": {"champions": ["River"], "source": "https://x", "verifie_le": "2026-12-22"}})
+    identifier_fichier(fe2, {}, None, None, None, {"1932": {"champions": ["River"], "source": "https://x", "verifie_le": "2026-12-22"}}, None, "pl")
     assert [c["club"] for c in fe2["champions"]] == ["River"] and fe2["clubs"]["nom:River"]["titres"] == 1 and "non_departages" not in fe2, fe2
     fe3 = {"saisons": {"1935": {"source": "Wikipédia IT", "rows": T((1, "A", ""), (1, "B", ""))}}}
-    identifier_fichier(fe3, {}, None, None, None, {"1935": {"champions": ["A", "B"]}})
+    identifier_fichier(fe3, {}, None, None, None, {"1935": {"champions": ["A", "B"]}}, None, "pl")
     assert len(fe3["champions"]) == 2                                                     # titre partagé sourcé : les deux
     def poules(*noms):
         return {"source": "Wikipédia FR", "rows": [], "poules": [{"nom": n, "rows": T((1, "P-" + n, ""), (2, "Q-" + n, ""))} for n in noms]}
@@ -2406,14 +2797,146 @@ def _test() -> None:
     }
     for noms, att in cas.items():
         f_p = {"saisons": {"2000": poules(*noms)}}
-        identifier_fichier(f_p, {})
+        identifier_fichier(f_p, {}, ligue="pl")
         got = [c["club"] for c in f_p["champions"]]
         assert (got == att) if att is not None else (got == [] and f_p["non_departages"][0]["raison"].startswith("poules")), (noms, got)
     f_r = {"saisons": {"1990": {"source": "ESPN", "rows": T((1, "X", "déclassé"), (2, "Y", ""))}, "1991": {"source": "ESPN", "rows": [], "statut": "illisible"},
                        "1992": {"source": "ESPN", "rows": T((1, "Y", ""))}}}
-    identifier_fichier(f_r, {})
+    identifier_fichier(f_r, {}, ligue="pl")
     assert f_r["champions"][1]["retire"] is True and f_r["clubs"]["nom:X"]["titres"] == 0 and f_r["clubs"]["nom:Y"]["titres"] == 1
     assert f_r["illisibles"] == {"n": 1, "total": 3, "saisons": ["1991"]}, f_r["illisibles"]
+    # ---- palmarès Wikipédia : source du champion, indépendante du tableau (play-offs : le 1er du tableau est le leader de la saison régulière) ----
+    def S(*cl, ill=False):
+        return {"source": "ESPN", "rows": [{"rang": i + 1, "club": c} for i, c in enumerate(cl)]} if not ill else {"source": "ESPN", "rows": [], "statut": "illisible"}
+    pal = {"source": "Wikipédia", "page": "P", "url": "u", "licence": "CC BY-SA 4.0", "maj": "2026-12-22T00:00:00Z", "saisons": {
+        "2022-23": [{"club": "KRC Genk", "titre": "KRC Genk", "qid": "Q500"}],
+        "2023-24": [{"club": "Union SG", "titre": "Union SG", "qid": "Q501"}],
+        "2024-25": [{"club": "Club Bruges", "titre": "Club Bruges", "qid": "Q502"}],
+        "2025-26": [{"statut": "non_attribue", "texte": "Annulée"}],
+        "2026-27": [{"club": "Union SG", "titre": "Union SG", "qid": "Q501", "retire": True}]}}
+    f_pal = {"saisons": {"2022-23": S("Genk", "Union"), "2023-24": S("Genk", "Union"), "2024-25": S("Union", "Bruges"), "2025-26": S("Genk", "Union"),
+                         "2026-27": S("Union", "Genk"), "2021-22": S("Bruges", "Genk"), "2020-21": S("X", ill=True)}}
+    identifier_fichier(f_pal, {}, None, None, None, None, pal, "bel")
+    cs = {c["s"]: c for c in f_pal["champions"]}
+    assert cs["2023-24"]["club"] == "Union SG" and cs["2022-23"]["club"] == "KRC Genk" and cs["2024-25"]["club"] == "Club Bruges"   # le palmarès prime
+    assert cs["2025-26"]["statut"] == "non_attribue" and "cle" not in cs["2025-26"] and cs["2026-27"]["retire"] is True
+    assert [c["s"] for c in f_pal["non_departages"]] == ["2021-22"] and "play-offs" in f_pal["non_departages"][0]["raison"]   # sans palmarès : pas de 1er d'office
+    assert f_pal["clubs"]["Q501"]["titres"] == 1 and f_pal["clubs"]["Q500"]["nom"] == "KRC Genk" and f_pal["clubs"]["Q500"]["titres"] == 1
+    assert {e["s"] for e in f_pal["ecarts_champion"]} == {"2023-24", "2024-25"} and f_pal["ecarts_champion"][0]["palmares"] == ["Club Bruges"]
+    assert f_pal["champions_source"]["saisons"] == 5 and f_pal["champions_source"]["du"] == "2022-23" and f_pal["champions_source"]["total"] == 7
+    assert f_pal["illisibles"]["n"] == 1
+    o = lambda c, n, p, t: {"club": c, "officiel": t, "calcule": n, "calcule_periode": p}
+    assert controle_palmares({"officiels": [o("A", 36, 34, 36), o("B", 19, 9, 9), o("C", 5, 5, 8)]}) == {
+        "total": 3, "concordants": 2, "ecarts": [{"club": "C", "calcule": 5, "officiel": 8}]}
+    assert controle_palmares({"officiels": [{"club": "A", "officiel": 3}]}) is None
+    # clubs écrits sous plusieurs noms dans les tableaux : le palmarès les réunit par l'ARTICLE (élément Wikidata), sans alias ni ressemblance de nom
+    pal2 = {"saisons": {"1950-51": [{"club": "RSC Anderlecht", "titre": "A", "qid": "Q9"}], "1953-54": [{"club": "RSC Anderlecht", "titre": "A", "qid": "Q9"}],
+                        "1990-91": [{"club": "RSC Anderlecht", "titre": "A", "qid": "Q9"}]}}
+    f_a = {"saisons": {"1950-51": S("R.SC ANDERLECHTOIS"), "1953-54": S("R. SC Anderlechtois"), "1990-91": S("R. SC ANDERLECHT")}}
+    identifier_fichier(f_a, {}, None, None, None, None, pal2, "bel")
+    assert list(f_a["clubs"]) == ["Q9"] and f_a["clubs"]["Q9"]["titres"] == 3 and f_a["clubs"]["Q9"]["nom"] == "RSC Anderlecht", f_a["clubs"]
+    # club du palmarès relié à une ligne par le MÊME élément : sa clé est celle de la ligne (identifiant ESPN conservé)
+    f_l = {"saisons": {"2000-01": {"source": "Wikipédia FR", "rows": [{"rang": 1, "club": "Genk", "club_wiki": "Genk", "espn_id": "7"}]}}}
+    identifier_fichier(f_l, {"fr|Genk": {"qid": "Q500"}}, None, None, None, None, {"saisons": {"2000-01": [{"club": "KRC Genk", "titre": "KRC Genk", "qid": "Q500"}]}}, "bel")
+    assert f_l["champions"][0]["cle"] == "espn-7" and f_l["clubs"]["espn-7"]["id"] == "espn-7" and f_l["clubs"]["espn-7"]["nom"] == "KRC Genk", f_l
+    # 2e division à groupes : plusieurs clubs dans le palmarès = vainqueurs de groupes, pas un champion (départage manuel sinon non départagé)
+    f_g = {"saisons": {"1990-91": S("A", "B")}}
+    identifier_fichier(f_g, {}, None, None, None, None, {"saisons": {"1990-91": [{"club": "A", "titre": "A"}, {"club": "B", "titre": "B"}]}}, "fl2")
+    assert f_g["champions"] == [] and "groupes" in f_g["non_departages"][0]["raison"]
+    # ligne ESPN sans article : l'élément de sa fiche la relie au champion du palmarès (même élément, jamais le nom)
+    f_q = {"saisons": {"2019-20": {"source": "ESPN", "rows": [{"rang": 1, "club": "Istanbul B.", "espn_id": "79"}]}}}
+    identifier_fichier(f_q, {}, palmares={"saisons": {"2019-20": [{"club": "Basaksehir", "titre": "B", "qid": "Q85"}]}}, ligue="tur",
+                       qid_fiches={"espn-79": "Q85"})
+    assert f_q["champions"][0]["cle"] == "espn-79" == f_q["saisons"]["2019-20"]["rows"][0]["cle"], f_q
+    f_q2 = {"saisons": {"1950-51": {"source": "ESPN", "rows": [{"rang": 1, "club": "R. SC X"}]}}}
+    identifier_fichier(f_q2, {}, palmares={"saisons": {"1950-51": [{"club": "X", "titre": "X", "qid": "Q9"}]}}, ligue="bel", qid_fiches={"espn-4": "Q9"})
+    assert f_q2["clubs"]["Q9"]["id"] == "espn-4", f_q2["clubs"]
+    # sans palmarès : le 1er du tableau reste champion dans un championnat SANS play-off de titre, jamais ailleurs
+    f_n = {"saisons": {"1990-91": S("A", "B")}}
+    identifier_fichier(f_n, {}, ligue="pl")
+    assert f_n["champions"][0]["club"] == "A" and "champions_source" not in f_n
+    f_n2 = {"saisons": {"1990-91": S("A", "B")}}
+    identifier_fichier(f_n2, {}, ligue="mls")
+    assert f_n2["champions"] == [] and f_n2["non_departages"][0]["s"] == "1990-91"
+    # ---- preuve « champion » : noms concordants, un seul candidat, jamais contre un élément différent ----
+    assert noms_concordants("R. SC Anderlechtois", "RSC Anderlecht") and noms_concordants("Bordeaux", "Girondins de Bordeaux")
+    assert noms_concordants("Shabab Al-Ahli Dubai FC", "Shabab Al-Ahli Club") and noms_concordants("Modena", "Modena FC 1912")
+    assert not noms_concordants("Manchester City", "Manchester United") and not noms_concordants("F.C. København", "FC Copenhague")
+    assert not noms_concordants("Atlético Madrid", "Real Madrid") and not noms_concordants("FC", "SC")
+
+    def W(*cl, **articles):
+        return {"source": "Wikipédia FR", "rows": [{"rang": i + 1, "club": c, **({"club_wiki": articles[f"a{i}"]} if f"a{i}" in articles else {})}
+                                                   for i, c in enumerate(cl)]}
+
+    def P(*champs):
+        return {"saisons": {s_: [dict(x) for x in v] for s_, v in champs}}
+
+    ch = lambda club, titre, qid=None, **kw: {"club": club, "titre": titre, **({"qid": qid} if qid else {}), **kw}
+    pal_c = P(("2000-01", [ch("Olimpia", "CD Olimpia", "Q1")]))
+    f_c = {"saisons": {"2000-01": W("Club Deportivo Olimpia", "Motagua")}}
+    res = identifier_fichier(f_c, {}, palmares=pal_c, ligue="hon")
+    assert f_c["saisons"]["2000-01"]["rows"][0]["cle"] == f_c["champions"][0]["cle"] == "Q1" and f_c["champions"][0]["preuve"] == "champion"
+    assert res["champions_unis"] == [{"s": "2000-01", "ligne": "Club Deportivo Olimpia", "palmares": "Olimpia"}] and f_c["clubs"]["Q1"]["titres"] == 1
+    avant = json.dumps(f_c, sort_keys=True)
+    identifier_fichier(f_c, {}, palmares=pal_c, ligue="hon")
+    assert json.dumps(f_c, sort_keys=True) == avant                       # idempotent
+    # élément différent : refus listé, la ligne n'est pas le champion (0 titre) ; deux lignes concordantes : aucun choix (inconnu)
+    f_d = {"saisons": {"2000-01": W("SV Austria Salzbourg", "Sturm", a0="SV Austria Salzbourg")}}
+    res = identifier_fichier(f_d, {"fr|SV Austria Salzbourg": {"qid": "Q2005"}},
+                             palmares=P(("2000-01", [ch("SV Austria Salzbourg", "Red Bull Salzbourg", "Q1933")])), ligue="aut")
+    r0 = f_d["saisons"]["2000-01"]["rows"][0]
+    assert res["champions_refuses"][0]["motif"].startswith("éléments différents") and r0["cle"] == "Q2005" and "titre_inconnu" not in r0
+    f_e = {"saisons": {"2000-01": W("Nacional Montevideo", "Club Nacional")}}
+    res = identifier_fichier(f_e, {}, palmares=P(("2000-01", [ch("Nacional", "Nacional", "Q5")])), ligue="uru")
+    assert not res["champions_unis"] and [r.get("titre_inconnu") for r in f_e["saisons"]["2000-01"]["rows"]] == [True, True]
+    # tournois : chaque champion est traité seul ; titre partagé sans tournoi : jamais
+    f_t = {"saisons": {"2000-01": W("Deportivo Saprissa", "Alajuelense")}}
+    res = identifier_fichier(f_t, {}, palmares=P(("2000-01", [ch("Saprissa", "S", "Q6", tournoi="Apertura"), ch("Herediano", "H", "Q7", tournoi="Clausura")])), ligue="crc")
+    assert [u["palmares"] for u in res["champions_unis"]] == ["Saprissa"]
+    f_t2 = {"saisons": {"2000-01": W("Deportivo Saprissa", "Alajuelense")}}
+    assert not identifier_fichier(f_t2, {}, palmares=P(("2000-01", [ch("Saprissa", "S", "Q6"), ch("Herediano", "H", "Q7")])), ligue="crc")["champions_unis"]
+    # deux clubs issus d'une fusion (même élément que leur successeur) : reliés par le nom cité, jamais réunis entre eux
+    f_cy = {"saisons": {"1953-54": W("Pezoporikos Larnaca", "EPA Larnaca", a0="Pezoporikos Larnaca", a1="EPA Larnaca"),
+                        "1969-70": W("EPA Larnaca", "Pezoporikos Larnaca", a0="EPA Larnaca", a1="Pezoporikos Larnaca")}}
+    cache_cy = {"fr|Pezoporikos Larnaca": {"qid": "Q29"}, "fr|EPA Larnaca": {"qid": "Q29"}}
+    identifier_fichier(f_cy, cache_cy, ligue="cyp", palmares=P(("1953-54", [ch("Pezoporikos Larnaca", "AEK Larnaca", "Q29")]),
+                                                             ("1969-70", [ch("EPA Larnaca", "AEK Larnaca", "Q29")])))
+    cy = {c["s"]: c["cle"] for c in f_cy["champions"]}
+    assert cy["1953-54"] == "wiki:fr:Pezoporikos Larnaca" and cy["1969-70"] == "wiki:fr:EPA Larnaca", cy
+
+    # ---- tableau qui n'est pas celui du championnat ----
+    def G(prefixe, n, qid0=None):
+        return {"source": "Wikipédia FR", "statut": "ok", "rows": [{"rang": i + 1, "club": f"{prefixe}{i}", "club_wiki": f"{prefixe}{i}"} for i in range(n)]}
+    cache_g = {f"fr|{p}{i}": {"qid": f"Q{100 * k + i}"} for k, p in enumerate(("Haut", "Bas"), 1) for i in range(16)}
+    hauts = P(*[(y, [ch("Haut0", "Haut0", "Q100")]) for y in ("2000-01", "2001-02", "2002-03", "2003-04")])
+    f_dt = {"saisons": {"2000-01": G("Haut", 16), "2001-02": G("Bas", 6), "2002-03": G("Bas", 6), "2003-04": G("Haut", 16)}}
+    res = identifier_fichier(f_dt, cache_g, palmares=hauts, ligue="bel")
+    sv_d = f_dt["saisons"]["2001-02"]                                         # deux poules de suite : jugées sur les voisins fiables
+    assert [d_["s"] for d_ in res["douteux"]] == ["2001-02", "2002-03"] and sv_d["statut"] == "douteux" and sv_d["rows"] == [] and len(sv_d["rows_douteux"]) == 6
+    assert f_dt["illisibles"]["douteux"] == ["2002-03", "2001-02"] and f_dt["clubs"]["Q100"]["titres"] == 4     # le champion du palmarès reste affiché
+    avant = json.dumps(f_dt, sort_keys=True)
+    identifier_fichier(f_dt, cache_g, palmares=hauts, ligue="bel")
+    assert json.dumps(f_dt, sort_keys=True) == avant
+    identifier_fichier(f_dt, cache_g, palmares=P(), ligue="bel")              # plus de preuve : le tableau revient tel quel
+    assert f_dt["saisons"]["2001-02"]["statut"] == "ok" and len(f_dt["saisons"]["2001-02"]["rows"]) == 6 and "douteux" not in f_dt["saisons"]["2001-02"]
+    f_eq = {"saisons": {"2000-01": G("Haut", 16), "2001-02": G("Bas", 16)}}                       # même taille, tous d'autres clubs
+    assert [d_["s"] for d_ in identifier_fichier(f_eq, cache_g, palmares=hauts, ligue="aut")["douteux"]] == ["2001-02"]
+    f_sans = {"saisons": {"2000-01": G("Haut", 16), "2001-02": {"source": "Wikipédia FR", "rows": [{"rang": i + 1, "club": f"Sans{i}"} for i in range(16)]}}}
+    assert not identifier_fichier(f_sans, cache_g, palmares=hauts, ligue="bel")["douteux"]        # clubs sans élément : rien n'est prouvé
+    a_relire = {"saisons": {"2001-02": {"statut": "douteux"}, "2002-03": {"statut": "douteux", "essai": "2026-12-20"}}}
+    assert 2001 in a_faire("fl1", a_relire, 2025, dt.date(2026, 12, 22)) and 2002 not in a_faire("fl1", a_relire, 2025, dt.date(2026, 12, 22))
+    # fixture réelle Liga 1952-53 : le classement à 16 clubs (une coquille sur Oviedo) prime sur la poule de promotion à 6
+    with open(os.path.join(fx, "liga_1952-53.txt"), encoding="utf-8") as f52:
+        st, rows, c, poules = classement_final_complet(f52.read(), "fr", 2)
+    assert st == "ecarts_points" and len(rows) == 16 and rows[0]["club"] == "CF Barcelone" and not poules
+    assert c["matchs_incoherents"] == [{"club": "Real Oviedo", "j": 30, "g": 12, "n": 4, "p": 13}] and rows[8]["j"] == 30   # publié tel quel
+    # ---- écarts au décompte de la page : hors période seulement si toutes les saisons sont connues et aucun club n'est au-dessus ----
+    for officiel, saisons_sup, attendu_hp in ((3, {}, True), (0, {}, False), (3, {"1999-00": W("B")}, False)):
+        f_hp = {"saisons": {"2000-01": W("A"), **saisons_sup}}
+        pal_hp = {"saisons": {"2000-01": [ch("A", "A", "Q1")]},
+                  "officiels": [{"club": "A", "qid": "Q1", "officiel": officiel, "calcule": 5, "calcule_periode": 1}]}
+        identifier_fichier(f_hp, {}, palmares=pal_hp, ligue="ned")
+        assert f_hp["champions_source"]["controle"]["hors_periode"] is attendu_hp, (officiel, saisons_sup)
     print("[OK] historique_classements : tests passés")
 
 

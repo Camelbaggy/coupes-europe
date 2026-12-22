@@ -1,0 +1,40 @@
+{| class="wikitable" style="text-align: center;"
+|- bgcolor="#CCCCCC" 
+| '''Année'''
+| '''Champion'''    
+|-bgcolor="#EFEFEF"
+|-
+|1900
+|[[Central Uruguay Railway Cricket Club|CURCC]]/[[CA Peñarol|Peñarol]] (1)
+|-
+|1901
+|[[Central Uruguay Railway Cricket Club|CURCC]]/[[CA Peñarol|Peñarol]] (2)
+|-
+|1902
+|[[Club Nacional de Football|Nacional]] (1)
+|-
+|1903
+|[[Club Nacional de Football|Nacional]] (2)
+|-
+|1904
+|''Championnat non joué''
+|-
+|1905
+|[[Central Uruguay Railway Cricket Club|CURCC]]/[[CA Peñarol|Peñarol]] (3)
+|-
+|1906
+|[[Montevideo Wanderers FC|Wanderers]] (1)
+|-
+|1907
+|[[Central Uruguay Railway Cricket Club|CURCC]]/[[CA Peñarol|Peñarol]] (4)
+|-
+|1908
+|[[River Plate Football Club|River Plate FC]] (1)
+|-
+|1909
+|[[Montevideo Wanderers FC|Wanderers]] (2)
+|-
+|1910
+|[[River Plate Football Club|River Plate FC]] (2)
+|-
+|}

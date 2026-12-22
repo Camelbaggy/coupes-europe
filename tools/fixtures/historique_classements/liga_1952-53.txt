@@ -1,0 +1,45 @@
+== Classement ==
+
+{{Foot classement début}}
+{{Foot classement | 1|'''[[FC Barcelone (football)|CF Barcelone]]''' {{Tenant du titre}}{{,}}{{Coupe nationale}}|42|30|19|4|7|82|43|bgcolor={{foot couleur|champion}}}}
+{{Foot classement | 2|[[Valence Club de Fútbol|Valence CF]]|40|30|16|8|6|66|42|bgcolor={{Foot couleur |c1}}}}
+{{Foot classement | 3|[[Real Madrid Club de Fútbol|Real Madrid]]|39|30|18|3|9|67|49}}
+{{Foot classement | 4|[[RCD Espanyol de Barcelona|Espanyol Barcelone]]|36|30|16|4|10|64|40}}
+{{Foot classement | 5|[[FC Séville|Séville CF]]|34|30|16|2|12|70|57}}
+{{Foot classement | 6|[[Athletic Bilbao|Atlético Bilbao]]|32|30|14|4|12|83|52}}
+{{Foot classement | 7|[[Real Sporting de Gijón]]|30|30|11|8|11|39|54}}
+{{Foot classement | 8|[[Club Atlético de Madrid|Atlético Madrid]]|30|30|13|4|13|65|70}}
+{{Foot classement | 9|[[Real Oviedo]]{{Promu}}|29|30|12|4|13|63|62}}
+{{Foot classement |10|[[Real Sociedad]]|28|30|10|8|12|54|61}}
+{{Foot classement |11|[[Racing Santander|Real Santander]]|27|30|11|5|14|46|61}}
+{{Foot classement |12|[[Real Valladolid]]|25|30|10|5|15|48|54}}
+{{Foot classement |13|[[Real Club Celta Vigo|Celta Vigo]]|25|30|10|5|15|54|69|bgcolor={{foot couleur|barrage de relégation}}}}
+{{Foot classement |14|[[Deportivo La Corogne]]|24|30|9|6|15|49|78|bgcolor={{foot couleur|barrage de relégation}}}}
+{{Foot classement |15|[[Club Deportivo Málaga|CD Málaga]]{{Promu}}|22|30|10|2|18|47|69|bgcolor={{foot couleur|relégué}}}}
+{{Foot classement |16|[[Real Saragosse]]|17|30|6|5|19|38|74|bgcolor={{foot couleur|relégué}}}}
+|}
+
+{{Légende/Début}}
+{{Légende|{{fc|champion}}|Champion}}
+{{Légende|{{fc|c1}}|Qualification pour la [[Coupe Latine de football 1953|Coupe Latine 1953]]}}
+{{Légende|{{fc|barrage de relégation}}|Barrages}}
+{{Légende|{{fc|relégué}}|Relégation en Segunda División}}
+{{Légende/Fin}}
+
+; Barrages de promotion :
+
+Les barrages opposent [[Club Deportivo Condal|CD España Industrial]] et [[Real Avilés Club de Fútbol|Real Avilés]], deuxième et troisième du groupe 1 de division 2, [[Hércules Alicante]] et [[Club Atlético Tetuán]] deuxième et troisième du groupe 2 de division 2 et [[Real Club Celta Vigo|Celta Vigo]] et [[Deportivo La Corogne]], treizième et quatorzième de division 1.
+
+Le Deportivo La Corogne remporte la poule d'accession au terme des dix journées. Le CD España Industrial termine deuxième mais le {{date|21 juillet}} la Fédération catalane de football transmet à la [[Fédération royale espagnole de football|Fédération espagnole de football]] des documents indiquant que le club est la filiale du [[FC Barcelone (football)|CF Barcelone]]. La promotion est alors refusée et le Celta Vigo conserve alors sa place en division 1<ref>{{lien web |langue=en |url= http://www.rsssf.com/tabless/spanascenso.html#53 |titre=Spain - Liga del Ascenso 1950/51-1955/56 |auteur=Victor Victoria |site=rsssf.com |éditeur=''[[Rec.Sport.Soccer Statistics Foundation|RSSSF]]'' |en ligne le=20 novembre 2004 |consulté le=21 janvier 2013}}</ref>.
+
+{{Foot classement début |[[Deportivo La Corogne|DEP]]|[[Club Deportivo Condal|ESP]]|[[Celta Vigo|VIG]]|[[Club Atlético Tetuán|TET]]|[[Real Avilés Club de Fútbol|AVI]]|[[Hércules Alicante|HER]]}}
+{{Foot classement |1|'''[[Deportivo La Corogne]]'''|11|10|5|1|4|15|11|[[Deportivo La Corogne]]|XXX|0-0|1-2|3-0|1-0|3-1|bgcolor={{Foot couleur |qualifié}}}}
+{{Foot classement |2|[[Club Deportivo Condal|CD España Industrial]]|11|10|4|3|3|20|12|[[Club Deportivo Condal|CD España Industrial]]|1-3|XXX|3-0|1-1|6-1|4-1}}
+{{Foot classement |3|[[Real Club Celta Vigo|Celta Vigo]]|10|10|4|2|4|18|17|[[Celta Vigo]]|1-3|1-1|XXX|4-1|4-2|5-1|bgcolor={{Foot couleur |qualifié}}}}
+{{Foot classement |4|[[Club Atlético Tetuán|CA Tetuán]]|10|10|4|2|4|15|13|[[Club Atlético Tetuán|CA Tetuán]]|2-0|2-1|0-0|XXX|6-1|3-0}}
+{{Foot classement |5|[[Real Avilés Club de Fútbol|Real Avilés]]|9|10|4|1|5|14|22|[[Real Avilés Club de Fútbol|Real Avilés]]|1-0|1-3|4-1|1-0|XXX|2-0}}
+{{Foot classement |6|[[Hércules Alicante]]|9|10|4|1|5|12|19|[[Hércules Alicante]]|3-1|2-0|1-0|2-0|1-1|XXX}}
+{{Foot classement fin}}
+
+{{Légende|{{fc|qualifié}}|Maintenu en Primera División}}
+
