@@ -1,27 +1,25 @@
 #!/usr/bin/env python3
-"""Transferts et valeurs de marché FotMob (demande du propriétaire du 15/12/2026).
+"""Transferts FotMob (demande du propriétaire du 15/12/2026), puis valeurs calculées par notre modèle (`valeur_joueurs.py`, 22/12/2026) et page Transferts.
 
-Deux lectures, SEULEMENT des pages HTML SSR de FotMob (`__NEXT_DATA__`), jamais `/api/*` :
+Lecture SEULEMENT des pages HTML SSR de FotMob (`__NEXT_DATA__`), jamais `/api/*` :
 
-1. TRANSFERTS : `https://www.fotmob.com/teams/<id>/transfers/x` (fenêtre d'environ 12 mois : arrivées, départs, prolongations
+TRANSFERTS : `https://www.fotmob.com/teams/<id>/transfers/x` (fenêtre d'environ 12 mois : arrivées, départs, prolongations
    ignorées). Pour chaque club dont l'identifiant FotMob est PROUVÉ (fiches `fm-<id>`, correspondances ESPN <-> FotMob de
    `fotmob_effectifs`, ou prouvées ici par `fotmob_effectifs.relier_clubs`) : un mouvement = date, club de départ, club d'arrivée,
    `type` (seulement ce que la source dit : pret / libre / transfert / fin_pret), `montant` (EUR, seulement si FotMob le donne :
    l'estimation `amountEuroEstimated` n'est JAMAIS utilisée), `source: "FotMob"`. Les mouvements déjà publiés ne sont jamais
    supprimés (la fenêtre de la source glisse).
-2. VALEURS : `https://www.fotmob.com/players/<id>/x` -> `marketValues.values` (points mensuels, estimation SciSports) pour nos
-   joueurs dont l'identifiant FotMob est connu. Cache 30 jours, budget par passage, identité contrôlée sur la date de naissance.
+Les estimations de valeur FotMob ne sont plus lues depuis le 22/12/2026 (les fichiers `valeurs/` déjà publiés ne servent plus).
 
 Sortie (`--sortie`, défaut `championnats/transferts/` dans le dossier de données) :
   clubs/<id équipe FotMob>.json   {id, nom, lu, source, mouvements[]}      (mouvements vus sur la page de CE club)
   joueurs/<NN>.json               {id joueur FotMob: [mouvement sans joueur]}  (NN = id % 64, dédoublonné entre clubs)
-  valeurs/<NN>.json               {id joueur FotMob: {lu, nom, v: [[date, valeur EUR]]}}  (ou {lu, refuse: "naissance"})
   index.json                      {source, maj, clubs: {id: {nom, maj, n}}, fiches: {id de fiche: id équipe}}
   liens.json                      {j: {id de joueur de nos fiches: id FotMob}}  (les `fm-<id>` se déduisent du préfixe)
   clubs_fm.json                   preuves ESPN <-> FotMob propres à ce module
   etat.json                       bilan du dernier passage
 
-Usage : python transferts_fotmob.py --donnees DIR --coupes DIR [--budget-min 40] [--sortie DIR] [--equipes-max N] [--joueurs-max N]
+Usage : python transferts_fotmob.py --donnees DIR --coupes DIR [--budget-min 40] [--sortie DIR] [--equipes-max N]
         python transferts_fotmob.py --test        (sans réseau, fixtures réelles allégées : tools/fixtures/transferts_fotmob/)
 """
 from __future__ import annotations
@@ -45,9 +43,8 @@ UA = fe.UA                      # « coupes-europe/1.0 (dashboard personnel) »
 PAUSE_S = 1.6
 MAX_ERREURS_SUITES = 5
 JOURS_EQUIPE = 7
-JOURS_VALEURS = 30
 SORTIE_DEFAUT = os.path.join("championnats", "transferts")
-FRACTION_EQUIPES = 0.45         # part du budget réservée aux transferts (le reste : valeurs)
+FRACTION_EQUIPES = 0.9          # part du budget réservée aux transferts (le reste : valeurs et page Transferts)
 FICHES = 64
 STAT = {"pages": 0, "erreurs": 0, "ko_gz": 0, "ko_brut": 0}
 _DERNIERE = [0.0]
@@ -230,31 +227,6 @@ def fusionner(anciens: List[Dict[str, Any]], nouveaux: List[Dict[str, Any]]) -> 
     return sorted(par.values(), key=lambda m: (m["date"], cle_mouvement(m)), reverse=True)
 
 
-def parser_valeurs(pp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """`{id, nom, naissance, v: [[AAAA-MM-JJ, EUR], ...]}` d'après la page joueur, ou None. Un point sans valeur positive est ignoré ;
-    deux points à la même date : le dernier lu ; devise autre que l'euro : ignoré."""
-    d = pp.get("data")
-    if not isinstance(d, dict) or not d.get("id"):
-        return None
-    pts: Dict[str, int] = {}
-    for p in ((d.get("marketValues") or {}).get("values") or []):
-        if not isinstance(p, dict) or str(p.get("currency") or "EUR") != "EUR":
-            continue
-        jour = str(p.get("date") or "")[:10]
-        val = _entier(p.get("value"))
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", jour) and val:
-            pts[jour] = val
-    nais = str(((d.get("birthDate") or {}).get("utcTime") or ""))[:10]
-    return {"id": str(d["id"]), "nom": str(d.get("name") or ""), "naissance": nais if re.fullmatch(r"\d{4}-\d{2}-\d{2}", nais) else "",
-            "v": [[j, pts[j]] for j in sorted(pts)]}
-
-
-def identite_ok(page: Dict[str, Any], naissance_nos: str) -> bool:
-    """Refus seulement si les deux naissances sont connues et différentes ; une naissance absente d'un côté ne prouve rien (acceptée)."""
-    a, b = page.get("naissance") or "", (naissance_nos or "")[:10]
-    return not (len(a) == 10 and len(b) == 10 and a != b)
-
-
 # ------------------------------------------------------------------------------
 # E/S et connaissances locales
 # ------------------------------------------------------------------------------
@@ -353,20 +325,8 @@ def joueurs_connus(donnees: str) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, s
     return par_fm, liens
 
 
-def _ids_avec_valeur_tm(donnees: str) -> set:
-    j = (fe._lire_json(os.path.join(donnees, "championnats", "transfermarkt", "liens.json")).get("j")) or {}
-    return set(j)
-
-
 def _shard(fm_id: str) -> str:
     return f"{int(fm_id) % FICHES:02d}"
-
-
-def _lire_shards(dossier: str) -> Dict[str, Dict[str, Any]]:
-    out: Dict[str, Dict[str, Any]] = {}
-    for i in range(FICHES):
-        out[f"{i:02d}"] = fe._lire_json(os.path.join(dossier, f"{i:02d}.json"))
-    return out
 
 
 # ------------------------------------------------------------------------------
@@ -444,68 +404,16 @@ def reconstruire_index(sortie: str, tids: Dict[str, str], auj: date) -> Dict[str
     return {"joueurs_avec_mouvements": len(par_joueur), "clubs_publies": len(clubs)}
 
 
-def collecter_valeurs(donnees: str, sortie: str, auj: date, fin: float, maximum: Optional[int],
-                      lire: Callable[[str], Optional[Dict[str, Any]]] = lire_page) -> Dict[str, Any]:
-    """Séries de valeur FotMob de nos joueurs : d'abord ceux qui ont déjà une valeur Transfermarkt, puis les autres ; jamais lus = d'abord ;
-    cache 30 jours ; identité contrôlée sur la naissance."""
-    connus, liens = joueurs_connus(donnees)
-    avec_tm = _ids_avec_valeur_tm(donnees)
-    dv = os.path.join(sortie, "valeurs")
-    shards = _lire_shards(dv)
-    modifies = set()
-
-    def ent(f: str) -> Dict[str, Any]:
-        return shards[_shard(f)].get(f) or {}
-
-    def tri(f: str) -> Tuple[int, int, str, str]:
-        e = ent(f)
-        return (0 if any(i in avec_tm for i in connus[f]["ids"]) else 1, 1 if e else 0, e.get("lu", ""), f)
-    bilan = {"joueurs_connus": len(connus), "avec_serie": 0, "refuses": 0, "lus": 0, "arret": ""}
-    for f in sorted(connus, key=tri):
-        e = ent(f)
-        if _frais(e.get("lu"), auj, JOURS_VALEURS):
-            continue
-        if time.time() > fin:
-            bilan["arret"] = "budget"
-            break
-        if maximum is not None and bilan["lus"] >= maximum:
-            bilan["arret"] = "maximum"
-            break
-        if _ERREURS[0] >= MAX_ERREURS_SUITES:
-            bilan["arret"] = "erreurs"
-            break
-        pp = lire(f"https://www.fotmob.com/players/{f}/x")
-        if pp is None:
-            continue
-        bilan["lus"] += 1
-        p = parser_valeurs(pp)
-        if p is None or p["id"] != f:
-            res: Dict[str, Any] = {"lu": auj.isoformat(), "refuse": "page"}
-        elif not identite_ok(p, connus[f]["naissance"]):
-            res = {"lu": auj.isoformat(), "refuse": "naissance"}
-        else:
-            res = {"lu": auj.isoformat(), "nom": p["nom"], "v": p["v"]}
-        shards[_shard(f)][f] = res
-        modifies.add(_shard(f))
-        if bilan["lus"] % 25 == 0:
-            for k in sorted(modifies):
-                fe._ecrire(os.path.join(dv, f"{k}.json"), shards[k])
-            modifies.clear()
-    for k in sorted(modifies):
-        fe._ecrire(os.path.join(dv, f"{k}.json"), shards[k])
-    for f in connus:
-        e = ent(f)
-        if e.get("v"):
-            bilan["avec_serie"] += 1
-        elif e.get("refuse"):
-            bilan["refuses"] += 1
+def ecrire_liens(donnees: str, sortie: str) -> int:
+    """`liens.json` : joueur de nos fiches -> identifiant FotMob prouvé (transferts de la fiche joueur, flux, valeurs)."""
+    liens = joueurs_connus(donnees)[1]
     fe._ecrire(os.path.join(sortie, "liens.json"), {"regle": 1, "j": dict(sorted(liens.items()))})
-    return bilan
+    return len(liens)
 
 
 def executer(donnees: str, sortie: Optional[str] = None, budget_min: float = 40.0, equipes_max: Optional[int] = None,
-             joueurs_max: Optional[int] = None, auj: Optional[date] = None, seulement: Optional[set] = None,
-             lire: Callable[[str], Optional[Dict[str, Any]]] = lire_page) -> Dict[str, Any]:
+             auj: Optional[date] = None, seulement: Optional[set] = None,
+             lire: Callable[[str], Optional[Dict[str, Any]]] = lire_page, coupes: Optional[str] = None) -> Dict[str, Any]:
     auj = auj or datetime.now(timezone.utc).date()
     sortie = sortie or os.path.join(donnees, SORTIE_DEFAUT)
     t0 = time.time()
@@ -514,11 +422,16 @@ def executer(donnees: str, sortie: Optional[str] = None, budget_min: float = 40.
     print(f"[TRANSFERTS] {len(tids)} équipes FotMob dont le lien est prouvé")
     b1 = collecter_equipes(donnees, sortie, tids, auj, min(fin, t0 + FRACTION_EQUIPES * budget_min * 60), equipes_max, seulement, lire)
     b2 = reconstruire_index(sortie, tids, auj)
-    b3 = collecter_valeurs(donnees, sortie, auj, fin, joueurs_max, lire)
-    bilan = {"equipes": b1, "index": b2, "valeurs": b3, "requetes": dict(STAT), "maj": auj.isoformat()}
+    b2["joueurs_relies"] = ecrire_liens(donnees, sortie)
+    bilan = {"equipes": b1, "index": b2, "requetes": dict(STAT), "maj": auj.isoformat()}
     etat = fe._lire_json(os.path.join(sortie, "etat.json"))
     etat["dernier_passage"] = bilan
     fe._ecrire(os.path.join(sortie, "etat.json"), etat)
+    try:   # valeurs des joueurs par notre modèle (une fois par semaine) : avant le flux, qui les lit ; jamais bloquant
+        import valeur_joueurs
+        valeur_joueurs.executer(donnees, coupes, auj=auj)
+    except Exception as e:  # noqa: BLE001
+        print(f"[WARN] valeurs des joueurs non mises à jour : {e}")
     try:   # fichiers prêts pour la page Transferts (flux, top des valeurs, records) : lecture seule des fichiers publiés, jamais bloquant
         import transferts_flux
         transferts_flux.executer(donnees, os.path.join(sortie, "flux"), auj)
@@ -526,8 +439,8 @@ def executer(donnees: str, sortie: Optional[str] = None, budget_min: float = 40.
         print(f"[WARN] flux de transferts non mis à jour : {e}")
     ko = STAT["ko_gz"] / max(1, STAT["pages"]) / 1024
     print(f"[TRANSFERTS] équipes lues {b1['equipes_lues']}/{b1['equipes_connues']} ({b1['mouvements']} mouvements lus), "
-          f"joueurs avec mouvements {b2['joueurs_avec_mouvements']} ; valeurs : {b3['lus']} pages lues, {b3['avec_serie']}/{b3['joueurs_connus']} avec série, "
-          f"{b3['refuses']} refusés ; {STAT['pages']} requêtes ({STAT['erreurs']} en erreur), {ko:.0f} Ko compressés par page")
+          f"joueurs avec mouvements {b2['joueurs_avec_mouvements']}, {b2['joueurs_relies']} liens joueur -> FotMob ; "
+          f"{STAT['pages']} requêtes ({STAT['erreurs']} en erreur), {ko:.0f} Ko compressés par page")
     return bilan
 
 
@@ -575,14 +488,9 @@ def _test() -> None:
     assert len(fus) == 4 and fus[-1]["date"] == "2025-07-01"
     neuf = dict(mv[0], type="libre")
     assert len(fusionner(mv, [neuf])) == len(mv) and any(m.get("type") == "libre" for m in fusionner(mv, [neuf]))
-    # 3. Valeurs : points mensuels, euros, naissance
-    p = parser_valeurs(_fixture("joueur_1297165.json"))
-    assert p["id"] == "1297165" and p["naissance"] == "2002-09-02" and len(p["v"]) == 16, p["v"][:2]
-    assert p["v"][-1] == ["2026-12-01", 97274299] and p["v"][0] == ["2019-12-31", 150000]
-    assert parser_valeurs({"data": {"id": 5, "marketValues": {"values": [{"date": "2026-01-01T00:00:00+00:00", "value": 0, "currency": "EUR"},
-                                                                        {"date": "2026-02-01T00:00:00+00:00", "value": 10, "currency": "USD"}]}}})["v"] == []
-    assert identite_ok(p, "2002-09-02") and identite_ok(p, "") and not identite_ok(p, "2002-09-03")
-    # 4. Passage complet sans réseau : fiche fm-<id>, effectif, cache 7 / 30 jours, refus sur naissance, reprise
+    import valeur_joueurs
+    valeur_joueurs.executer = lambda *a, **k: False          # testé à part (télécharge le recensement)
+    # 3. Passage complet sans réseau : fiche fm-<id>, effectif, cache 7 jours, liens des joueurs
     with tempfile.TemporaryDirectory() as tmp:
         dc = os.path.join(tmp, "championnats", "clubs")
         os.makedirs(dc)
@@ -593,23 +501,12 @@ def _test() -> None:
                                                       {"id": "espn-5", "nom": "Joueur ESPN", "naissance": "1999-05-05"}]}, f)
         with open(os.path.join(tmp, "championnats", "photos", "fm_ids.json"), "w", encoding="utf-8") as f:
             json.dump({"regle": 1, "ids": {"espn-5": "12345"}}, f)
-        os.makedirs(os.path.join(tmp, "championnats", "transfermarkt"))
-        with open(os.path.join(tmp, "championnats", "transfermarkt", "liens.json"), "w", encoding="utf-8") as f:
-            json.dump({"j": {"espn-5": "1"}}, f)
         appels: List[str] = []
 
         def faux(url: str) -> Optional[Dict[str, Any]]:
             appels.append(url)
             if "/teams/9847/transfers/" in url:
                 return pp
-            if "/players/1297165/" in url:
-                return _fixture("joueur_1297165.json")
-            if "/players/12345/" in url:
-                d = _fixture("joueur_1297165.json")
-                d["data"]["id"] = 12345
-                return d                                          # naissance 2002-09-02 contre 1999-05-05 chez nous : refusé
-            if "/players/777/" in url:
-                return None
             return None
         j = date(2026, 12, 15)
         b = executer(tmp, budget_min=5, auj=j, lire=faux)
@@ -619,22 +516,15 @@ def _test() -> None:
         assert idx["fiches"] == {"fm-9847": "9847"} or idx["fiches"].get("fm-9847") == "9847", idx["fiches"]
         pj = fe._lire_json(os.path.join(sortie, "joueurs", _shard("1396372") + ".json"))["1396372"]
         assert pj[0]["vers"]["id"] == "9847" and "joueur" not in pj[0] and pj[0]["montant"] == 45000000
-        v = fe._lire_json(os.path.join(sortie, "valeurs", _shard("1297165") + ".json"))["1297165"]
-        assert v["v"][-1] == ["2026-12-01", 97274299] and v["lu"] == "2026-12-15"
-        assert fe._lire_json(os.path.join(sortie, "valeurs", _shard("12345") + ".json"))["12345"] == {"lu": "2026-12-15", "refuse": "naissance"}
-        assert b["valeurs"]["avec_serie"] == 1 and b["valeurs"]["refuses"] == 1, b["valeurs"]
         liens = fe._lire_json(os.path.join(sortie, "liens.json"))["j"]
         assert liens == {"espn-5": "12345"}, liens
-        # Priorité : le joueur qui a déjà une valeur Transfermarkt (espn-5) est lu avant les autres
-        premiers = [a for a in appels if "/players/" in a]
-        assert premiers[0].endswith("/12345/x"), premiers
-        # Cache : un second passage le même jour ne lit rien de frais ; une page injoignable (777) est retentée (jamais écrite)
+        # Cache : un second passage le même jour ne lit rien de frais ; aucune page joueur n'est lue
         appels.clear()
         executer(tmp, budget_min=5, auj=j + timedelta(days=3), lire=faux)
-        assert not any("/teams/" in a for a in appels) and sum("/players/777/" in a for a in appels) == 1, appels
+        assert not any("/teams/9847/" in a for a in appels) and not any("/players/" in a for a in appels), appels
         appels.clear()
         executer(tmp, budget_min=5, auj=j + timedelta(days=8), lire=faux)
-        assert any("/teams/9847/" in a for a in appels) and not any("/players/1297165/" in a for a in appels), appels
+        assert any("/teams/9847/" in a for a in appels) and not any("/players/" in a for a in appels), appels
         # Index : l'ancien mouvement conservé même si la page ne le donne plus
         ch = os.path.join(sortie, "clubs", "9847.json")
         doc = fe._lire_json(ch)
@@ -642,7 +532,7 @@ def _test() -> None:
         fe._ecrire(ch, doc)
         executer(tmp, budget_min=5, auj=j + timedelta(days=20), lire=faux)
         assert any(m["joueur"]["id"] == "55" for m in fe._lire_json(ch)["mouvements"])
-    # 5. Aucune requête /api/ possible
+    # 4. Aucune requête /api/ possible
     try:
         lire_page("https://www.fotmob.com/api/x")
         raise SystemExit("assertion /api/ attendue")
@@ -654,19 +544,18 @@ def _test() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--donnees", default=".")
-    ap.add_argument("--coupes", default=".", help="dossier du code (accepté pour symétrie avec photos_joueurs ; sans effet)")
+    ap.add_argument("--coupes", default=".", help="dossier du code (clubs/ des coupes d'Europe)")
     ap.add_argument("--sortie", default="")
     ap.add_argument("--budget-min", type=float, default=40.0)
     ap.add_argument("--equipes-max", type=int, default=None)
     ap.add_argument("--equipes", default="", help="essai : ne lire que ces identifiants d'équipes FotMob (séparés par des virgules)")
-    ap.add_argument("--joueurs-max", type=int, default=None)
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
     if a.test:
         _test()
         return
-    executer(a.donnees, a.sortie or None, a.budget_min, a.equipes_max, a.joueurs_max,
-            seulement={x for x in a.equipes.split(",") if x} or None)
+    executer(a.donnees, a.sortie or None, a.budget_min, a.equipes_max, coupes=a.coupes,
+             seulement={x for x in a.equipes.split(",") if x} or None)
 
 
 if __name__ == "__main__":

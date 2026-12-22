@@ -1,0 +1,62 @@
+# Valeur des joueurs : notre modèle (22/12/2026)
+
+Demande du propriétaire (22/12/2026) : remplacer les valeurs marchandes Transfermarkt et FotMob par notre propre algorithme, à partir du rapport de recherche
+« Modélisation de la valeur marchande » (gradient boosting explicable + filtre de Kalman + transferts comparables). Ce qui suit décrit ce qui est réellement en place.
+
+## Ce que veut dire la valeur
+
+**Ce qu'un club devrait payer aujourd'hui pour le joueur**, risque de départ gratuit compris. Ce n'est ni sa qualité, ni le prix demandé par son club. Un joueur de 29 ans et
+plus ou en fin de contrat vaut donc peu, même excellent (Dembélé : 22 M€).
+
+**Aucune valeur marchande n'est lue**, ni pour apprendre ni pour calculer. Faits utilisés : indemnités, dates et clubs des transferts (Transfermarkt, FotMob), feuilles de match
+des 14 championnats recensées depuis 2012 et des coupes (jeu `transfermarkt-datasets`), matchs collectés par le projet, naissance, poste, contrat, sélections.
+Les montants payés restent ceux des sources ; ils ne sont jamais estimés.
+
+## Calcul
+
+1. **Prix en cas de vente** (`valeur_modele.py`) : arbres de décision boostés (34 variables : âge, poste, minutes sur 6 / 12 / 24 mois, niveau Elo des matchs, buts et passes,
+   niveau et moyens financiers des clubs, transferts passés, sélections, tendance du marché), monotones là où le sens est connu, transferts récents plus lourds (demi-vie 4 ans).
+2. **Contrat** : effet de la durée restante, relatif à la durée habituelle à cet âge et ce prix ; contrat inconnu = effet nul.
+3. **Départ payant ou gratuit** : probabilité selon le prix estimé et l'âge, apprise sur 16 790 transferts payants et 11 468 départs libres ; la valeur est multipliée par elle.
+   Sans elle, les joueurs jamais vendus étaient très surévalués (clubs de Ligue 3 à 60 M€).
+4. **Calage** sur les 570 derniers jours d'estimations faites sans connaître le transfert ; fourchette = quantiles 15 % et 85 % des prix payés.
+5. **Courbe** : filtre de Kalman avec retour arrière (un match isolé ne fait pas de pic) ; un transfert ou un nouveau contrat permet une marche nette.
+6. **Facteurs** : effet de chaque famille de variables sur le prix estimé (`× 2`, `÷ 1,8`), par rapport au transfert moyen. Associations, pas causes.
+7. **Comparables** : les 3 transferts réels les plus proches (information seulement).
+
+**Qui est évalué** : les joueurs qui ont au moins un transfert connu ou 90 minutes dans un championnat recensé. Les autres n'ont pas de valeur (l'âge et le club ne suffisent
+pas). `p: 1` = **estimation fragile** : matchs récents pas tous recensés ; affichée comme telle.
+Les matchs de Ligue 2, Ligue 3… connus depuis peu ne sont pas comptés comme des minutes de première division (le modèle les confondait).
+
+## Mesures (22/12/2026)
+
+Contrôle : 7 793 transferts payants depuis juin 2023, estimés par des modèles qui n'avaient vu que les transferts antérieurs.
+
+| | n | R² (log) | erreur médiane | entre la moitié et le double |
+|---|---|---|---|---|
+| Tous | 7 793 | 0,63 | 56 % | 53 % |
+| Matchs connus | 4 315 | 0,66 | 52 % | 57 % |
+| Matchs inconnus | 3 478 | 0,45 | 60 % | 47 % |
+
+- Sur les mêmes transferts, la valeur **Transfermarkt** (témoin, jamais utilisée) fait mieux : R² 0,675 et 61 % entre la moitié et le double. Notre modèle est au niveau sous 2 M€,
+  moins bon au-dessus de 20 M€ : la communauté connaît la réputation, les rumeurs, les blessures, pas nous.
+- 67 % des prix payés tombent dans la fourchette. Somme attendue / payée : 1,03. Les 100 plus gros : 42,5 M€ attendus en moyenne, 45,1 M€ payés.
+- Transferts depuis décembre 2025, départs gratuits compris : 3,88 M€ attendus par départ pour 3,90 M€ payés quand les matchs sont connus ; **environ 30 % de trop** pour les estimations fragiles.
+- 13 813 joueurs évalués, dont 9 821 fragiles. Effectifs (avant → maintenant, M€) : Manchester City 1 536 → 1 220, PSG 1 205 → 822, Lyon 301 → 270, Reims 60 → 58, Bastia 8 → 6.
+
+## Limites
+
+- Blessures, rumeurs, clauses, salaire, réputation : inconnus. Pas de données d'actions détaillées avant 2025 : la qualité de jeu passe par les minutes, le niveau et les buts.
+- Le recensement Transfermarkt est figé en juin 2026 : les contrats signés depuis sont inconnus, la suite vient de nos matchs et des transferts FotMob.
+- La courbe passée est lissée avec ce qui est connu aujourd'hui, et le modèle a appris sur les transferts affichés : comparer la valeur et le prix d'un ancien transfert ne mesure pas sa précision.
+
+## Exploitation
+
+- **Calcul** : `transferts_fotmob.py` (workflow quotidien `transferts_fotmob.yml` de donnees-football) appelle `valeur_joueurs.executer`, recalculé une fois par semaine (lundi) ou si le
+  modèle change ; ~55 s, 1,5 Go de mémoire, bibliothèque standard seulement. Puis `transferts_flux.py` écrit le top, les transferts et les valeurs d'effectif.
+- **Sortie** `championnats/valeurs/` (~6 Mo) : `<n>.json` (n = crc32(id) mod 128) `{id: {v (k€, alignée sur la fin de etat.json.dates), b, h, f, ct?, p?, c} | "id principal"}`, `comparables.json`, `etat.json`.
+- **Valeur des onze** (`transfermarkt_matchs.py`) : recalculée quand Transfermarkt est relu ; le fichier porte alors `valeurs: "projet"`. La page n'affiche jamais une valeur d'un fichier sans cette marque
+  (`VJ_SRC` pour les fichiers de `flux/`) : avant la première publication, aucune valeur.
+- **Réapprentissage** (1 à 2 fois par an, après un mercato ; scikit-learn requis sur la machine, ~1 min) : `python tools/entrainer_valeurs.py --donnees DIR --cache DIR`, comparer `controle`, committer `valeur_modele.json`.
+- `transfermarkt.py` enregistre encore ses `valeurs` (et le relevé Hugging Face) et l'ancien dossier `championnats/transferts/valeurs/` (FotMob) existe toujours : plus lus par personne.
+- Essais : `python valeur_joueurs.py --test` ; `node tools/test_valeurs_ui.js <url> <dossier> donnees/`.

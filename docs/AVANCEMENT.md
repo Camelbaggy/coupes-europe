@@ -1,8 +1,16 @@
 # Avancement du projet Coupes d'Europe + championnats (point de reprise)
 
-Dernière mise à jour : 13 décembre 2026 (portraits complémentaires des joueurs via accords ligues / Transfermarkt `salimt` / FotMob + pont CC0 Reep v1 ; enrichissement des matchs Ligue 2 et compétitions sans notes/momentum/xG via `enrichir_matchs.py` avec notes et momentum calculés en interne). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
+Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par notre modèle**, voir juste dessous ; auparavant : portraits complémentaires des joueurs via accords ligues / Transfermarkt `salimt` / FotMob + pont CC0 Reep v1 ; enrichissement des matchs Ligue 2 et compétitions sans notes/momentum/xG via `enrichir_matchs.py` avec notes et momentum calculés en interne). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
+
+## Valeurs des joueurs : notre modèle (22/12/2026, branche `claude/jolly-gauss-dvefcd`, à fusionner)
+
+Remplace partout les valeurs Transfermarkt / FotMob (fiche joueur, Carrière, effectifs, onze, page Transferts). Méthode, mesures et limites : `docs/valeur_joueurs.md`.
+- **Après fusion** : lancer `transferts_fotmob.yml` dans donnees-football (sinon passage quotidien de 3 h 23 UTC) ; d'ici là la page n'affiche aucune valeur. Valeur des onze : à la relecture suivante de Transfermarkt.
+- **À vérifier** : durée et mémoire du premier passage réel ; un joueur de chaque type (star, jeune, fin de contrat, Ligue 2).
+- **À faire** : réapprentissage après chaque mercato (`tools/entrainer_valeurs.py`) ; dès que le recensement Transfermarkt sera rafraîchi, les contrats récents seront connus.
+- Connu, sans rapport : `tools/test_club_apercu_ui.js` échoue sur « Annecy : prochain match » (match passé, essai dépendant de la date).
 
 ## Où on en est
 

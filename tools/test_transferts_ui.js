@@ -131,7 +131,7 @@ const { chromium, devices } = require('playwright');
   await page.selectOption('#tr-t-lg', ''); await attente(400);
   const v1 = await page.$$eval('#tr-res .tr-i b', e => e.slice(0, 2).map(x => x.textContent));
   ok(v1.length === 2, 'valeurs affichées : ' + v1.join(', '));
-  ok(await page.$eval('#tr-res', e => /Transfermarkt/.test(e.textContent)), 'source Transfermarkt visible');
+  ok(await page.$eval('#tr-res', e => /calculées par notre modèle/.test(e.textContent)), 'valeurs de notre modèle, dit sous la liste');
   ok(await debord() <= 0, 'top : pas de débordement horizontal');
   await cap('08-top-valeurs');
   await page.selectOption('#tr-t-po', 'G'); await attente(500);

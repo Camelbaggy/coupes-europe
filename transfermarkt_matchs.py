@@ -4,22 +4,21 @@
 Transfermarkt (matchs, clubs et records historiques par compétition).
 
 Exploite les tables de `transfermarkt-datasets` (`games.csv.gz`, `game_events.csv.gz`, `game_lineups.csv.gz`,
-`appearances.csv.gz`, `clubs.csv.gz`, `players.csv.gz`, `player_valuations.csv.gz`) via `transfermarkt.table(...)` :
+`appearances.csv.gz`, `clubs.csv.gz`, `players.csv.gz`) via `transfermarkt.table(...)` :
 1. **Records historiques** (`championnats/transfermarkt/records/<comp>.json` + `index.json`) : top 20 buteurs, passeurs,
    apparitions et top 5 affluences depuis 2012-13, avec période explicite ;
 2. **Clubs rapprochés et valorisation d'effectif** (`championnats/transfermarkt/clubs.json`) : rapprochement par preuve
    (majorité des joueurs reliés partageant le même `current_club_id`, candidat unique ; jamais par le nom seul) +
-   valeur totale de l'effectif + entraîneur (`coach_name`) en repli pour la fiche club uniquement ;
+   entraîneur (`coach_name`) en repli pour la fiche club uniquement ;
 3. **Complément des matchs** (`championnats/transfermarkt/matchs/<comp>-<saison>.json`) : rapprochement strict par
    date (±1 j) + deux clubs rapprochés + score identique (candidat unique) -> arbitre, affluence, formations, valeur
-   marchande comparée des XI titulaires (`valeur_xi`), et compléments optionnels pour les matchs en flux réduit.
+   comparée (notre modèle, `valeur_joueurs.py`) des XI titulaires (`valeur_xi`), et compléments optionnels pour les matchs en flux réduit.
    Jamais d'entraîneur sur les matchs (décision du propriétaire du 12/12/2026).
 
     python transfermarkt_matchs.py --test
     python transfermarkt_matchs.py --donnees /tmp/donnees --coupes . [--forcer]
 """
 import argparse
-import bisect
 import json
 import os
 import re
@@ -180,7 +179,7 @@ def construire_records(appearances: Iterable[Dict[str, str]], games: Iterable[Di
 
 
 # ------------------------------------------------------------------------------
-# B. Rapprochement strict des clubs & valeur d'effectif
+# B. Rapprochement strict des clubs
 # ------------------------------------------------------------------------------
 def _collecter_fiches_clubs(donnees: str, coupes: Optional[str]) -> Dict[str, Dict[str, Any]]:
     """{id_fiche: fiche} pour championnats (`espn-*`) et coupes UEFA (`<digits>`)."""
@@ -202,8 +201,7 @@ def _collecter_fiches_clubs(donnees: str, coupes: Optional[str]) -> Dict[str, Di
 
 
 def relier_clubs(fiches: Dict[str, Dict[str, Any]], liens_joueurs: Dict[str, Dict[str, str]],
-                 tm_joueurs: Dict[str, Dict[str, str]], tm_clubs: Dict[str, Dict[str, str]],
-                 valeurs_courantes: Dict[str, Tuple[str, int]]) -> Dict[str, Dict[str, Any]]:
+                 tm_joueurs: Dict[str, Dict[str, str]], tm_clubs: Dict[str, Dict[str, str]]) -> Dict[str, Dict[str, Any]]:
     """Rapproche chaque club par la majorité prouvée de ses joueurs reliés (`current_club_id`)."""
     q_map = liens_joueurs.get("q") or {}
     j_map = liens_joueurs.get("j") or {}
@@ -212,9 +210,6 @@ def relier_clubs(fiches: Dict[str, Dict[str, Any]], liens_joueurs: Dict[str, Dic
     for fid, f in sorted(fiches.items()):
         eff = f.get("effectif") or []
         votes: Counter = Counter()
-        val_sum = 0
-        val_n = 0
-        val_max_d = ""
         for e in eff:
             pid = str(e.get("id") or "")
             qid = ((e.get("wd") or {}).get("qid") or "")
@@ -225,13 +220,6 @@ def relier_clubs(fiches: Dict[str, Dict[str, Any]], liens_joueurs: Dict[str, Dic
             cid_tm = str(p_tm.get("current_club_id") or "")
             if cid_tm:
                 votes[cid_tm] += 1
-            vc = valeurs_courantes.get(tid)
-            if vc:
-                d_vc, eur = vc
-                val_sum += eur
-                val_n += 1
-                if d_vc > val_max_d:
-                    val_max_d = d_vc
 
         tot_votes = sum(votes.values())
         if tot_votes < SEUIL_JOUEURS_CLUB:
@@ -250,8 +238,6 @@ def relier_clubs(fiches: Dict[str, Dict[str, Any]], liens_joueurs: Dict[str, Dic
             bloc["url"] = c_tm["url"]
         if c_tm.get("coach_name"):
             bloc["entraineur"] = c_tm["coach_name"]
-        if val_n > 0:
-            bloc["valeur"] = [val_sum, val_n, len(eff), val_max_d]
         out[fid] = bloc
     return out
 
@@ -401,20 +387,11 @@ def relier_matchs(matchs_par_cle: Dict[str, Dict[str, Dict[str, Any]]],
     return liens_par_cle, gids_utiles
 
 
-def _valeur_a_date(hist: List[Tuple[str, int]], jour: str) -> Optional[int]:
-    if not hist:
-        return None
-    idx = bisect.bisect_right(hist, (jour, 10**12)) - 1
-    if idx < 0:
-        return None
-    return hist[idx][1]
-
-
 def completer_matchs_details(liens_par_cle: Dict[str, Dict[str, Dict[str, Any]]],
                              gids_utiles: Dict[str, Dict[str, str]],
                              game_lineups: Optional[Iterable[Dict[str, str]]],
                              game_events: Optional[Iterable[Dict[str, str]]],
-                             valuations_par_pid: Dict[str, List[Tuple[str, int]]],
+                             valeur_a: Callable[[str, str], Optional[int]],
                              tm_joueurs: Optional[Dict[str, Dict[str, str]]] = None) -> None:
     """Enrichit `liens_par_cle` avec `valeur_xi` et les éventuels `complement` pour matchs en flux réduit."""
     tm_joueurs = tm_joueurs or {}
@@ -451,18 +428,18 @@ def completer_matchs_details(liens_par_cle: Dict[str, Dict[str, Dict[str, Any]]]
             jour = (g.get("date") or "")[:10]
             lu_g = lineups_par_g.get(gid) or {}
 
-            # Valeur marchande des XI titulaires
+            # Valeur des XI titulaires à la date du match (notre modèle)
             t_dom = [r for r in lu_g.get(hid, []) if r.get("type") == "starting_lineup"]
             t_ext = [r for r in lu_g.get(aid, []) if r.get("type") == "starting_lineup"]
             v_dom, n_dom = 0, 0
             for r in t_dom:
-                v = _valeur_a_date(valuations_par_pid.get(str(r.get("player_id") or ""), []), jour)
+                v = valeur_a(str(r.get("player_id") or ""), jour)
                 if v is not None:
                     v_dom += v
                     n_dom += 1
             v_ext, n_ext = 0, 0
             for r in t_ext:
-                v = _valeur_a_date(valuations_par_pid.get(str(r.get("player_id") or ""), []), jour)
+                v = valeur_a(str(r.get("player_id") or ""), jour)
                 if v is not None:
                     v_ext += v
                     n_ext += 1
@@ -554,37 +531,13 @@ def mettre_a_jour(donnees: str, lire: Optional[Callable[[str], Optional[bytes]]]
                              {"source": source, "version": version, **({"fige": fige} if fige else {}), "comps": idx_rec})
             print(f"[TM-MATCHS] records : {len(recs)} compétition(s)")
 
-    # 2. Valuations nécessaires (joueurs des effectifs ou des compos de matchs)
+    # 2. Clubs
     fiches = _collecter_fiches_clubs(donnees, coupes)
-    q_map = liens_joueurs.get("q") or {}
-    j_map = liens_joueurs.get("j") or {}
-    ids_relies = set(q_map.values()) | set(j_map.values())
-
-    # Lecture unique des valuations en streaming pour ne garder que l'historique des joueurs utiles
-    # (effectifs + titulaires des matchs rapprochés)
     matchs_pub = _collecter_matchs_publies(donnees, coupes)
     corr_raw = _lire_json(os.path.join(donnees, "championnats", "clubs", "correspondances.json"))
     corr_uefa_espn = {str(v["uefa_id"]): f"espn-{k}" for k, v in corr_raw.items() if isinstance(v, dict) and v.get("uefa_id")}
 
-    # On passe d'abord sur valuations pour les dernières valeurs d'effectifs, et on garde l'historique pour relier_matchs
-    tv = transfermarkt.table("player_valuations", lire)
-    val_hist_relies: Dict[str, List[Tuple[str, int]]] = defaultdict(list)
-    val_courantes: Dict[str, Tuple[str, int]] = {}
-    if tv is not None:
-        for v in tv:
-            pid = str(v.get("player_id") or "")
-            d = (v.get("date") or "")[:10]
-            eur = _entier(v.get("market_value_in_eur"))
-            if not pid or not d or eur is None:
-                continue
-            cur = val_courantes.get(pid)
-            if cur is None or d > cur[0]:
-                val_courantes[pid] = (d, eur)
-            val_hist_relies[pid].append((d, eur))
-    for hist in val_hist_relies.values():
-        hist.sort()
-
-    clubs_tm = relier_clubs(fiches, liens_joueurs, tm_joueurs, tm_clubs, val_courantes)
+    clubs_tm = relier_clubs(fiches, liens_joueurs, tm_joueurs, tm_clubs)
     clubs_doc: Dict[str, Any] = {"source": source, "version": version, "clubs": clubs_tm}
     if fige:
         clubs_doc["fige"] = fige
@@ -593,10 +546,14 @@ def mettre_a_jour(donnees: str, lire: Optional[Callable[[str], Optional[bytes]]]
 
     # 3. Complément des matchs
     liens_par_cle, gids_utiles = relier_matchs(matchs_pub, clubs_tm, games_list, corr_uefa_espn=corr_uefa_espn)
+    calculees = False
     if gids_utiles:
         t_lu = transfermarkt.table("game_lineups", lire, optionnelle=True)
         t_ev = transfermarkt.table("game_events", lire, optionnelle=True)
-        completer_matchs_details(liens_par_cle, gids_utiles, t_lu, t_ev, val_hist_relies, tm_joueurs=tm_joueurs)
+        import valeur_joueurs
+        valeurs = valeur_joueurs.Valeurs(donnees)
+        calculees = bool(valeurs)
+        completer_matchs_details(liens_par_cle, gids_utiles, t_lu, t_ev, lambda pid, jour: valeurs.a(jour, "tm-" + pid), tm_joueurs=tm_joueurs)
     else:
         for ms in liens_par_cle.values():
             for ent in ms.values():
@@ -611,6 +568,8 @@ def mettre_a_jour(donnees: str, lire: Optional[Callable[[str], Optional[bytes]]]
         doc_m: Dict[str, Any] = {"source": source, "version": version, "matchs": ms}
         if fige:
             doc_m["fige"] = fige
+        if calculees:
+            doc_m["valeurs"] = "projet"          # `valeur_xi` vient de notre modèle (sans ce champ, la page ne l'affiche pas)
         ecrit |= _ecrire(os.path.join(base, "matchs", f"{cle}.json"), doc_m)
     print(f"[TM-MATCHS] matchs : {nb_m} rapproché(s)")
 
@@ -669,7 +628,7 @@ def _test() -> None:
         assert rec["passeurs"][0][0] == "102" and rec["affluences"][0][5] == 64000 and rec["affluences"][1][5] == 47926, rec
         cd = _lire_json(os.path.join(tmp, "championnats", "transfermarkt", "clubs.json"))["clubs"]
         assert cd["espn-160"]["tm_id"] == "583" and cd["espn-160"]["entraineur"] == "Luis Enrique"
-        assert cd["espn-160"]["valeur"][0] == 60000000 and cd["espn-160"]["valeur"][1] == 6, cd["espn-160"]
+        assert "valeur" not in cd["espn-160"], cd["espn-160"]          # jamais une valeur marchande Transfermarkt
         md = _lire_json(os.path.join(tmp, "championnats", "transfermarkt", "matchs", "fl1-2026-27.json"))["matchs"]
         assert md["espn-9001"]["arbitre"] == "François Letexier" and md["espn-9001"]["affluence"] == 47926
         assert md["espn-9001"]["formations"] == ["4-3-3", "4-2-3-1"]
@@ -683,8 +642,8 @@ def _test() -> None:
                     for i in range(1, 12)] +
                    [{"game_id": "5001", "player_id": str(200 + i), "club_id": "244", "type": "starting_lineup", "player_name": f"E{i}"}
                     for i in range(1, 12)])
-        vals = {str(100 + i): [("2026-06-01", 10_000_000)] for i in range(1, 12)}
-        vals.update({str(200 + i): [("2026-06-01", 5_000_000)] for i in range(1, 12)})
+        def vals(pid: str, jour: str) -> Optional[int]:
+            return 10_000_000 if int(pid) < 200 else 5_000_000
         liens_test = {"fl1-2026-27": {"espn-9001": {"tm_game_id": "5001", "_meta_match": {"flux": ""}}}}
         completer_matchs_details(liens_test, {"5001": {"game_id": "5001", "home_club_id": "583", "away_club_id": "244", "date": "2026-10-25"}},
                                  lu_rows, [], vals)

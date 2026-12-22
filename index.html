@@ -1573,7 +1573,6 @@
     .tm-ligne { fill: none; stroke: var(--accent-ucl); stroke-width: 2; stroke-linejoin: round; } .tm-aire { fill: var(--accent-ucl); opacity: 0.12; }
     .tm-grille { stroke: var(--border); stroke-width: 1; } .tm-ax { fill: var(--text-muted); font-size: 10px; }
     .tm-pt { fill: var(--accent-ucl); stroke: var(--bg-card); stroke-width: 2; } .tm-cur { stroke: var(--text-muted); stroke-width: 1; stroke-dasharray: 3 3; }
-    .tm-dot { fill: var(--accent-ucl); stroke: var(--bg-card); stroke-width: 1; } .tm-dot.ft { fill: var(--bg-card); stroke: var(--text-muted); stroke-width: 1.4; }
     .tm-mv { position: absolute; width: 22px; height: 22px; padding: 0; margin: 0; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid var(--border); background: var(--bg-elevated);
       display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2; touch-action: manipulation; }
     .tm-mv::after { content: ""; position: absolute; inset: -11px; }   /* zone tactile de 44 px ; les logos à moins de 44 unités sont fusionnés (aucun chevauchement) */
@@ -1582,14 +1581,17 @@
     .tm-mvn { position: absolute; top: -5px; right: -5px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--accent-ucl); color: var(--bg-card); font-size: 0.6rem; font-weight: 700; line-height: 14px; text-align: center; }
     .tm-mv-bulle { position: absolute; z-index: 3; width: max-content; max-width: min(260px, 100%); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 0.76rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); }
     .tm-mv-bulle[hidden] { display: none; } .tm-mvi + .tm-mvi { border-top: 1px solid var(--border); margin-top: 5px; padding-top: 5px; } .tm-mv-bulle small { color: var(--text-muted); display: block; }
-    .tm-leg .k.lg { width: 10px; height: 10px; border: 1.5px solid var(--text-muted); border-radius: 50%; }
     .tm-bulle { position: absolute; top: -6px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 8px; padding: 3px 8px; font-size: 0.78rem; white-space: nowrap; pointer-events: none; }
     .tm-tab { margin-top: 6px; font-size: 0.8rem; } .tm-tab summary { color: var(--text-muted); cursor: pointer; }
     .tm-de { display: block; color: var(--text-muted); font-size: 0.72rem; } .tm-poste { color: var(--text-muted); font-size: 0.68rem; margin-left: 3px; }
-    .tm-ligne.tm-ft { stroke-dasharray: 5 4; stroke-width: 2.4; opacity: 1; stroke: var(--text-muted); } .tm-pt.tm-ft-pt { fill: var(--bg-card); stroke: var(--text-muted); stroke-width: 2; }
+    .tm-kpi { flex-wrap: wrap; row-gap: 6px; } .tm-kpi b.vj-k { font-size: 0.98rem; line-height: 1.38rem; white-space: nowrap; }
+    .vj-int { stroke: var(--text-main); stroke-width: 1.4; opacity: 0.6; fill: none; } .vj-p { margin: 0 0 6px; }
+    .vj-l { display: grid; grid-template-columns: minmax(0, 1fr) 84px 52px; gap: 8px; align-items: center; padding: 4px 0; font-size: 0.8rem; } .vj-l > b { text-align: right; font-variant-numeric: tabular-nums; }
+    .vj-b { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--text-muted) 0, var(--text-muted) calc(50% + 0.5px), transparent 0), rgba(255, 255, 255, 0.06); }
+    .vj-b i { position: absolute; top: 0; bottom: 0; border-radius: 3px; } .vj-b .p { left: 50%; background: var(--accent-ucl); } .vj-b .n { right: 50%; background: var(--text-muted); }
+    .vj-c { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; } .vj-c small { display: block; color: var(--text-muted); font-size: 0.74rem; } .vj-c > b { white-space: nowrap; }
     .cl-h5 { font-size: 0.8rem; margin: 10px 0 2px; } .cl-h5 small { color: var(--text-muted); font-weight: 400; }
-    .tm-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 2px; font-size: 0.72rem; color: var(--text-muted); } .tm-leg .k { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent-ucl); vertical-align: middle; margin-right: 5px; }
-    .tm-leg .k.ft { border-top: 2px dashed var(--text-muted); } .tm-src { color: var(--text-muted); font-size: 0.64rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; padding: 0 4px; margin-left: 4px; white-space: nowrap; }
+    .tm-src { color: var(--text-muted); font-size: 0.64rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; padding: 0 4px; margin-left: 4px; white-space: nowrap; }
     .tm-tr { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 6px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; align-items: center; }
     .tm-tr .a { color: var(--text-muted); font-size: 0.76rem; white-space: nowrap; } .tm-tr .c { min-width: 0; } .tm-tr .i { text-align: right; } .tm-tr .i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
     .tm-nc { color: var(--text-muted); font-size: 0.76rem; white-space: nowrap; } .tm-fl { color: var(--text-muted); }
@@ -4911,7 +4913,10 @@
     const histSaisons = (d) => Object.keys(d.saisons).filter(x => poulesDe(d.saisons[x]).length).sort().reverse();
     // ----- Transfermarkt partagé (joueurs, records historiques, clubs, matchs) -----
     const TM = 'championnats/transfermarkt/';
-    const FT = 'championnats/transferts/';   // transferts et valeurs FotMob (transferts_fotmob.py)
+    const FT = 'championnats/transferts/';   // transferts FotMob (transferts_fotmob.py)
+    const VJ = 'championnats/valeurs/';   // valeurs calculées par notre modèle (valeur_joueurs.py)
+    const VJ_SRC = 'modèle du projet';    // `source` / `valeurs` des fichiers dont les valeurs viennent de lui ; tout autre fichier = valeurs ignorées
+    const VJ_METHODE = '<p>Le modèle estime ce qu\'un club devrait <b>payer</b> pour le joueur : il a appris sur près de 17 000 transferts réellement payés, à partir de l\'âge, du poste, du temps de jeu et du niveau des matchs, des buts et passes, du club et de ses moyens, des transferts passés, des sélections et du contrat. Le risque d\'un départ gratuit est compté : un joueur âgé ou en fin de contrat vaut donc peu, même excellent.</p><p>Aucune valeur marchande de Transfermarkt ou de FotMob n\'est utilisée. Matchs, contrats et montants payés : Transfermarkt ; matchs récents et transferts récents : nos données et FotMob. C\'est une estimation, pas un prix demandé ; elle est recalculée chaque semaine et reste imprécise pour les stars, rares sur le marché.</p>';
     const PH = 'championnats/photos/';
     let phMap = null, phBases = [], phSuffixes = [], phSources = {}, phProm = null, phOrdre = null;
     function phDecomp(u) {
@@ -5091,9 +5096,9 @@
     }
     let tmClubsProm = null;
     function tmClubs() {
-      // + valeur d'effectif précalculée par club (Transfermarkt puis FotMob, `transferts_flux.valeurs_clubs`) ; absente = repli sur la valeur Transfermarkt seule de clubs.json
+      // + valeur d'effectif précalculée par club (notre modèle, `transferts_flux.valeurs_clubs`) ; fichier absent ou d'une autre source = pas de valeur affichée
       return tmClubsProm || (tmClubsProm = Promise.all([fcJson(TM + 'clubs.json'), fcJson(FT + 'flux/valeurs_clubs.json')])
-        .then(([d, v]) => (v && v.clubs) ? Object.assign({ clubs: {} }, d || {}, { _vc: v }) : d));
+        .then(([d, v]) => (v && v.clubs && v.source === VJ_SRC) ? Object.assign({ clubs: {} }, d || {}, { _vc: v }) : d));
     }
     // Identifiant Transfermarkt d'un club -> fiche : clubs.json (rapprochement PROUVÉ par les joueurs reliés), mêmes règles que transferts_flux (fiche de championnat d'abord, une seule fiche par identifiant)
     let tmFicheMap = null;
@@ -5105,12 +5110,9 @@
       tmFicheMap = m;
     }
     function valEffectifInfoHtml(tm) {
-      const e = tm && tm.valeur_vc;
-      if (!e) return (tm ? tmInfoHtml(tm._meta) : '') + '<p>Somme des dernières valeurs marchandes connues des joueurs reliés de l\'effectif.</p>';
-      const sing = (n) => n > 1 ? 's' : '';
-      return `<p><b>Valeur d'effectif</b> : somme, sur les joueurs de l'effectif, de la <b>dernière valeur marchande connue</b> (même règle que la courbe de la fiche joueur : Transfermarkt, puis estimation FotMob [SciSports] strictement postérieure au dernier relevé Transfermarkt ; une valeur de plus de 12 mois n'est pas comptée).</p>`
-        + `<p>${esc(e[1])} joueur${sing(e[1])} valorisé${sing(e[1])} sur ${esc(e[2])} : ${esc(e[3])} d'après Transfermarkt${e[5] ? ` (dernier relevé : ${esc(tmMois(e[5]))})` : ''}, ${esc(e[4])} d'après FotMob (estimation SciSports)${e[6] ? ` (dernier relevé : ${esc(tmMois(e[6]))})` : ''}. Les autres n'ont pas de valeur connue (joueur non relié à une fiche de ces sources, ou valeur trop ancienne) : le total est donc un minimum.</p>`
-        + (tm._meta ? tmInfoHtml(tm._meta) : '');
+      const e = tm.valeur, s = (n) => n > 1 ? 's' : '';
+      return `<p><b>Valeur d'effectif</b> : somme des valeurs <b>calculées par notre modèle</b> pour les joueurs de l'effectif (celles de leur fiche)${tm.valeur_jour ? `, au ${esc(pjDate(tm.valeur_jour))}` : ''}.</p>`
+        + `<p>${esc(e[1])} joueur${s(e[1])} évalué${s(e[1])} sur ${esc(e[2])}. Les autres n'ont ni transfert connu ni 90 minutes dans un championnat recensé : ils ne sont pas évalués, le total est donc un minimum.</p>${VJ_METHODE}`;
     }
     function tmClubDe(f, doc) {
       if (!f || !doc || !doc.clubs) return null;
@@ -5120,12 +5122,8 @@
         if (doc.clubs[cid]) { r = { ...doc.clubs[cid], _meta: { source: doc.source, version: doc.version, fige: doc.fige } }; break; }
       }
       const vc = doc._vc && doc._vc.clubs, cv = vc && cands.map(c => vc[c]).find(Boolean);
-      if (cv) {   // la valeur précalculée (Transfermarkt puis FotMob, fiches ESPN et UEFA réunies) remplace celle de clubs.json (Transfermarkt seul, une fiche)
-        r = r || { _meta: null };
-        r.valeur = [cv[0], cv[1], cv[2]];
-        r.valeur_vc = cv;
-        if (r._meta === null) delete r._meta;
-      }
+      if (r) delete r.valeur;   // jamais la valeur Transfermarkt d'un ancien fichier
+      if (cv) r = { ...(r || {}), valeur: cv, valeur_jour: doc._vc.jour || '' };
       return r;
     }
     const tmMatchsCache = new Map();
@@ -5146,7 +5144,10 @@
       const cle = `${compKey}-${sa}`;
       const doc = await cachePromesses(tmMatchsCache, cle, () => fcJsonE(TM + 'matchs/' + encodeURIComponent(cle) + '.json'));
       const ent = doc && doc.matchs && doc.matchs[String(m.match_id)];
-      return ent ? { ...ent, _meta: { source: doc.source, version: doc.version, fige: doc.fige } } : null;
+      if (!ent) return null;
+      const r = { ...ent, _meta: { source: doc.source, version: doc.version, fige: doc.fige } };
+      if (doc.valeurs !== 'projet') delete r.valeur_xi;   // ancien fichier : valeurs Transfermarkt, non affichées
+      return r;
     }
     // Onglet Historique : choix d'une saison / édition PASSÉE, précédé de l'entrée « Général » (vainqueurs et records CALCULÉS ici d'après les fichiers publiés).
     const GENERAL = 'general';
@@ -5674,7 +5675,7 @@
           const tml = m.flux === 'reduit' && tm && tm.complement && tm.complement.lineups;
           if (tml && ((tml.home || []).length || (tml.away || []).length)) {
             const listHtml = (arr) => arr.map(p => `<div style="padding:3px 0;border-top:1px solid var(--border)">${p.number ? `<span style="color:var(--text-muted)">${esc(p.number)}</span> ` : ''}<b>${esc(p.name)}</b></div>`).join('');
-            const valHtml = tm.valeur_xi ? `<div class="momentum-note" style="margin:8px 0">Valeur des XI titulaires : <b>${esc(euros(tm.valeur_xi[0]))}</b> vs <b>${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(tmInfoHtml(tm._meta) + `<p>Somme des valeurs marchandes Transfermarkt des titulaires à la date du match (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs valorisés).</p>`, 'Source de la valeur des XI')}</div>` : '';
+            const valHtml = tm.valeur_xi ? `<div class="momentum-note" style="margin:8px 0">Valeur des XI titulaires : <b>${esc(euros(tm.valeur_xi[0]))}</b> vs <b>${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(`<p>Somme des valeurs des titulaires à la date du match, <b>calculées par notre modèle</b> (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs évalués). Composition : Transfermarkt.</p>${VJ_METHODE}`, 'Source de la valeur des XI')}</div>` : '';
             container.innerHTML = `<p class="momentum-note" style="margin:0 0 8px">Compositions complémentaires · Source : <b>Transfermarkt</b> ${infoBtn(tmInfoHtml(tm._meta), 'Source des compositions')}</p>${valHtml}
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.82rem">
                 <div><h4 style="margin:0 0 6px;color:var(--home-ink)">${equipeLien(m.home_team, esc(m.home_team.short || m.home_team.name))} ${esc((tm.formations || [])[0] || '')}</h4>${listHtml(tml.home || [])}</div>
@@ -5688,7 +5689,7 @@
         const hasPlayers = m.players && Object.keys(m.players).length > 0;
         const subs = (list) => list.length ? list.map(p => `${esc(p.number)} ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(nfx(p.rating, 1))}</span>` : ''}`).join(', ') : '—';
         const valXiHtml = (tm && tm.valeur_xi)
-          ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(tmInfoHtml(tm._meta) + `<p>Somme des valeurs marchandes Transfermarkt des titulaires à la date du match (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs valorisés).</p>`, 'Source de la valeur des XI')}</div>`
+          ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(`<p>Somme des valeurs des titulaires à la date du match, <b>calculées par notre modèle</b> (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs évalués). Composition : Transfermarkt.</p>${VJ_METHODE}`, 'Source de la valeur des XI')}</div>`
           : '';
         container.innerHTML = `
           <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:8px">
@@ -8000,11 +8001,9 @@
       if (lienSur(wd.site)) faits.push(['Site officiel', `<a href="${esc(lienSur(wd.site))}" target="_blank" rel="noopener noreferrer">${esc(wd.site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''))}</a>`]);
       if (tm && tm.valeur) {
         const v = tm.valeur;
-        faits.push(['Valeur d\'effectif', `${esc(euros(v[0]))} (${esc(v[1])}/${esc(v[2])} joueurs valorisés)${tm.valeur_vc ? ' ' + infoBtn(valEffectifInfoHtml(tm), 'Source de la valeur d\'effectif') : ''}`]);
+        faits.push(['Valeur d\'effectif', `${esc(euros(v[0]))} (${esc(v[1])}/${esc(v[2])} joueurs évalués) ${infoBtn(valEffectifInfoHtml(tm), 'Méthode de la valeur d\'effectif')}`]);
       }
-      const tmClubNote = (coachTm || (tm && tm.valeur && !tm.valeur_vc))   // valeur Transfermarkt + FotMob : sa propre info-bulle (valEffectifInfoHtml)
-        ? `<p>${[coachTm ? 'Entraîneur (en l\'absence de donnée Wikidata)' : '', (tm && tm.valeur && !tm.valeur_vc) ? 'Valeur d\'effectif' : ''].filter(Boolean).join(' et ')} d'après Transfermarkt.</p>${tmInfoHtml(tm._meta)}`
-        : '';
+      const tmClubNote = coachTm ? `<p>Entraîneur (en l'absence de donnée Wikidata) d'après Transfermarkt.</p>${tmInfoHtml(tm._meta)}` : '';
       const fmClubNote = coachFm ? '<p>Entraîneur (en l\'absence de donnée Wikidata et Transfermarkt) d\'après FotMob.</p>' : '';
       const logoSrc = String(f.id).startsWith('espn-') ? 'd\'ESPN' : String(f.id).startsWith('fm-') ? 'de FotMob' : 'de l\'UEFA';
       const stSrc = st && st.source === 'ESPN' ? 'ESPN' : st && st.source === 'FotMob' ? 'FotMob' : 'UEFA';
@@ -8393,7 +8392,7 @@
       }).join('') : '';
       const tm = f._tm || null;
       const valEff = (tm && tm.valeur)
-        ? `<p class="momentum-note" style="margin:6px 0 8px">Valeur d'effectif : <b>${esc(euros(tm.valeur[0]))}</b> (${esc(tm.valeur[1])}/${esc(tm.valeur[2])} joueurs valorisés) ${infoBtn(valEffectifInfoHtml(tm), 'Source de la valeur d\'effectif')}</p>`
+        ? `<p class="momentum-note" style="margin:6px 0 8px">Valeur d'effectif : <b>${esc(euros(tm.valeur[0]))}</b> (${esc(tm.valeur[1])}/${esc(tm.valeur[2])} joueurs évalués) ${infoBtn(valEffectifInfoHtml(tm), 'Méthode de la valeur d\'effectif')}</p>`
         : '';
       return `<div class="cl-round" style="display:flex;justify-content:space-between;align-items:center">${avecLigue ? 'Effectif' : 'Effectif inscrit UEFA'} ${info}</div>`
         + valEff
@@ -8707,6 +8706,7 @@
         if (!M.tm) M.tm = await tmJoueur(M);
         await Promise.all([tmFicheCharger(), pjSelQid(M)]).catch(() => null);
         if (M.ft === undefined) M.ft = await ftJoueur(M);
+        if (!M.val) M.val = await vjJoueur(M);
         if (!M.ph) M.ph = await photoComplement(M);
         if (!M.dist) M.dist = await pjDistinctions(M);
       } catch (e) { console.warn('[joueur]', e); }
@@ -8810,7 +8810,7 @@
         parts.push(`<div class="ps-section"><h4>Derniers matchs</h4>${joues.slice(0, 5).map(pjLigneMatch).join('')}
           ${l.length > 5 ? `<button type="button" class="club-link" onclick="pjAller('matchs')">Tous les matchs (${l.length}) ›</button>` : ''}</div>`);
       }
-      if ((M.tm && (M.tm.valeurs || []).length) || (M.ft && (M.ft.valeurs || []).length)) parts.push(tmValeurHtml(M.tm, M.ft));
+      if (M.val) parts.push(vjHtml(M.val, M.tm, M.ft));
       const t = (j.palm && j.palm.titres) || [], tmTit = pjTitresTmUniques(M);
       if (t.length || (M.palmIntl || []).some(x => x.rang === 'V') || tmTit.length) {
         const n = t.length + (M.palmIntl || []).filter(x => x.rang === 'V').length + tmTit.length;
@@ -8891,7 +8891,7 @@
       const det = (e) => [e.matchs != null ? e.matchs + ' m.' : '', e.buts != null ? e.buts + ' b.' : ''].filter(Boolean).join(' · ');
       // club : logo et lien seulement si l'élément Wikidata de la ligne est celui d'une de nos fiches (palm.fiches, puis index des fiches)
       const ligne = (e) => `<div class="pj-car"><span class="a">${esc(per(e))}</span><span>${pjClubHtml(e.club, { fiche: pjFicheClub(e, fiches), reserve: true })}</span><span class="m">${esc(det(e))}</span></div>`;
-      if ((M.tm && (M.tm.transferts || []).length) || (M.ft && (M.ft.mouvements || []).length)) parts.push(tmTransfertsHtml(M.tm, M.ft));
+      if ((M.tm && (M.tm.transferts || []).length) || (M.ft && (M.ft.mouvements || []).length)) parts.push(tmTransfertsHtml(M.tm, M.ft, M.val));
       const car = (wd.carriere || []).slice().sort((a, b) => (b.debut || 0) - (a.debut || 0) || (b.fin || 9999) - (a.fin || 9999));
       const clubs = car.filter(e => !e.selection), sel = car.filter(e => e.selection);
       const src = wd.qid ? `<p>Source : <b>Wikidata</b> (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, CC0), relié ${wd.preuve === 'P3681' ? 'par l\'identifiant ESPN du joueur enregistré dans Wikidata' : 'par la date de naissance (au jour près) et le nom, seul footballeur de Wikidata à correspondre'}. Années de début et de fin, matchs (m.) et buts (b.) seulement quand Wikidata les donne ; les prêts apparaissent comme des passages distincts. Le logo et le lien d'un club n'apparaissent que si l'élément Wikidata de la ligne est celui d'une de nos fiches (identifiant, jamais le nom). Wikidata peut être en retard sur les derniers transferts.</p>` : '';
@@ -8988,7 +8988,7 @@
       return v.toLocaleString('fr-FR') + '\u00a0€';
     }
     const tmMois = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-    // ----- Transferts et valeurs FotMob (championnats/transferts/, écrit par transferts_fotmob.py) -----
+    // ----- Transferts FotMob (championnats/transferts/, écrit par transferts_fotmob.py) -----
     // Joueur -> identifiant FotMob : préfixe `fm-` d'une fiche FotMob, sinon `liens.json` (pont photos_joueurs, prouvé) ; rien n'est deviné.
     async function ftJoueur(M) {
       try {
@@ -9000,18 +9000,34 @@
         }
         if (!f) return null;
         const nn = String(Number(f) % 64).padStart(2, '0');
-        const [mv, va] = await Promise.all([fcJson(FT + 'joueurs/' + nn + '.json'), fcJson(FT + 'valeurs/' + nn + '.json')]);
-        const m = (mv && mv[f]) || [], v = (va && va[f] && va[f].v) || [];
-        return (m.length || v.length) ? { id: f, mouvements: m, valeurs: v } : null;
+        const mv = await fcJson(FT + 'joueurs/' + nn + '.json'), m = (mv && mv[f]) || [];
+        return m.length ? { id: f, mouvements: m } : null;
       } catch (e) { return null; }
     }
-    // Série mixte : Transfermarkt le plus loin possible, puis points FotMob STRICTEMENT postérieurs au dernier point Transfermarkt (jamais deux sources à la même date).
-    function valeursMixtes(T, F) {
-      const tri = (a, b) => a[0].localeCompare(b[0]);
-      const tm = ((T && T.valeurs) || []).slice().sort(tri).map(x => [x[0], x[1], 'tm']);
-      const dernierTm = tm.length ? tm[tm.length - 1][0] : '';
-      const fm = ((F && F.valeurs) || []).filter(x => !dernierTm || x[0] > dernierTm).sort(tri).map(x => [x[0], x[1], 'fm']);
-      return { v: tm.concat(fm), dernierTm, nTm: tm.length, nFm: fm.length };
+    // ----- Valeur des joueurs : NOTRE modèle (championnats/valeurs/, écrit par valeur_joueurs.py ; méthode : docs/valeur_joueurs.md) -----
+    const VJ_FACTEURS = { age: 'Âge', poste: 'Poste', club: 'Club et championnat', jeu: 'Temps de jeu et niveau des matchs', production: 'Buts et passes décisives', achats: 'Transferts passés', selection: 'Sélection et nationalité', marche: 'Marché des transferts', contrat: 'Durée de contrat restante' };
+    async function vjJoueur(M) {
+      const E = await fcJson(VJ + 'etat.json');
+      if (!E || !Array.isArray(E.dates)) return null;
+      const lire = async (id) => { const sh = await fcJson(VJ + (crc32(id) % (E.parts || 128)) + '.json'); return sh && sh[id]; };
+      for (const id of [...(M.ids || []), ...(M.tm ? ['tm-' + M.tm.id] : [])].map(String)) {
+        let x = await lire(id);
+        if (typeof x === 'string') x = await lire(x);   // identifiant secondaire du même joueur
+        if (!x || !(x.v || []).length) continue;
+        const C = (x.c || []).length ? await fcJson(VJ + 'comparables.json') : null, d = E.dates.slice(-x.v.length);
+        return { ...x, serie: x.v.map((v, i) => [d[i], v * 1000]), comp: (x.c || []).map(i => C && C[i]).filter(Boolean), etat: E };
+      }
+      return null;
+    }
+    // « 63 – 177 M€ » quand les deux bornes ont la même unité, sinon « 850 k€ – 1,2 M€ »
+    function vjFourchette(b, h) {
+      const x = euros(b).split('\u00a0'), y = euros(h).split('\u00a0');
+      return (x[1] === y[1] ? x[0] : x.join('\u00a0')) + '\u00a0–\u00a0' + y.join('\u00a0');
+    }
+    // Valeur du modèle à une date : dernier point d'au plus 6 mois avant (même règle que `Valeurs.a` de valeur_joueurs.py) ; sinon rien
+    function vjA(V, iso) {
+      const p = ((V && V.serie) || []).filter(x => x[0] <= iso).pop();
+      return p && Date.parse(iso) - Date.parse(p[0]) <= 185 * 864e5 ? p[1] : null;
     }
     // ----- Changements de club sur la courbe de valeur (16/12/2026) : mêmes transferts / prêts / fins de prêt que la liste Carrière (Transfermarkt + FotMob dédoublonnés) -----
     const TM_MV_LIB = { transfert: 'Transfert', pret: 'Prêt', fin_pret: 'Fin de prêt', libre: 'Libre', libre_ou_pret: 'Libre ou prêt' };
@@ -9034,7 +9050,7 @@
         t: m.type || (m.montant ? 'transfert' : ''), m: m.montant || 0, logo: ftLogoClub(m.vers) }));
       return tmL.concat(ftL).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')).sort((a, b) => a.date.localeCompare(b.date));
     }
-    // Logos posés sur la courbe : [{x, y, logo, nom, bulle}] ; position = valeur interpolée à la date (aucune valeur inventée hors des deux relevés voisins)
+    // Logos posés sur la courbe : [{x, y, logo, nom, bulle}] ; position = valeur interpolée à la date (entre les deux points voisins de la série)
     function tmMouvementsCourbe(T, F, v, X, Y) {
       const mv = tmMouvements(T, F);
       if (!mv.length) return [];
@@ -9061,7 +9077,7 @@
           const m = it.m, typ = TM_MV_LIB[m.t] || 'Mouvement', mont = m.m ? ' · ' + esc(euros(m.m)) : (m.t === 'transfert' || !m.t ? ' · montant non communiqué' : '');
           return `<div class="tm-mvi"><b>${esc(pjDate(m.date))}</b> · ${esc(typ)}${mont}<br>${esc(m.de || '?')} → <b>${esc(m.vers || '?')}</b>`
             + (it.debut && m.date < d0 ? `<br><small>Club au début de la courbe (arrivé le ${esc(pjDate(m.date))})</small>` : '')
-            + `<br><small>Valeur ${it.exact ? 'à cette date' : 'interpolée entre deux relevés'} : ${esc(euros(Math.round(it.val)))}</small></div>`;
+            + `<br><small>Valeur ${it.exact ? 'à cette date' : 'interpolée entre deux points'} : ${esc(euros(Math.round(it.val)))}</small></div>`;
         };
         const ent = g.l.length > 1 ? `<small>${g.l.length} changements de club très proches : un seul logo (le dernier club) est affiché.</small>` : '';
         const lib = g.l.length > 1 ? `${g.l.length} changements de club, dernier : ${der.vers}` : `${TM_MV_LIB[der.t] || 'Changement'} vers ${der.vers}`;
@@ -9091,48 +9107,53 @@
     }
     document.addEventListener('pointerdown', (e) => { if (tmMvOuvert && !e.target.closest('.tm-mv, .tm-mv-bulle')) tmMvFermer(); }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tmMvOuvert) { const b = tmMvOuvert; tmMvFermer(); b.focus(); e.stopPropagation(); } }, true);
-    function tmValeurHtml(T, F) {
-      const mix = valeursMixtes(T, F), v = mix.v;
-      if (!v.length) return '';
-      const der = v[v.length - 1], max = v.reduce((m, x) => x[1] > m[1] ? x : m, v[0]);
+    function vjFacteursHtml(V) {
+      const l = Object.entries(V.f || {}).filter(([k, x]) => VJ_FACTEURS[k] && Math.abs(x) >= 0.05).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+      if (!l.length) return '';
+      const m = Math.max(...l.map(x => Math.abs(x[1])), 0.7);
+      const info = infoBtn('<p>Effet de chaque famille de données sur l\'estimation, par rapport au joueur <b>moyen</b> des transferts payants qui ont servi à l\'apprentissage : × 2 = l\'estimation est doublée, ÷ 2 = divisée par deux. Les effets se multiplient.</p><p>Ce sont des associations apprises sur les transferts passés, pas des causes. Effets inférieurs à 5 % non affichés. Ils décrivent le prix estimé en cas de vente, avant la prise en compte du risque de départ gratuit et le lissage de la courbe.</p>', 'Lecture des facteurs');
+      return `<h5 class="cl-h5">Ce qui explique cette valeur ${info}</h5><div class="vj-f">${l.map(([k, x]) => `<div class="vj-l"><span>${esc(VJ_FACTEURS[k])}</span><span class="vj-b" aria-hidden="true"><i class="${x > 0 ? 'p' : 'n'}" style="width:${(Math.abs(x) / m * 50).toFixed(1)}%"></i></span><b>${x > 0 ? '×' : '÷'}&nbsp;${esc(nfx(Math.exp(Math.abs(x)), Math.exp(Math.abs(x)) < 1.95 ? 2 : 1))}</b></div>`).join('')}</div>`;
+    }
+    function vjComparablesHtml(V) {
+      if (!V.comp.length) return '';
+      const info = infoBtn('<p>Transferts <b>réellement payés</b> les plus proches pour le modèle (prix estimé, âge, poste, club, temps de jeu, date). Ils servent de repère ; la valeur n\'est pas leur moyenne.</p><p>Montants : Transfermarkt et FotMob.</p>', 'Méthode des transferts comparables');
+      return `<h5 class="cl-h5">Transferts comparables ${info}</h5>${V.comp.map(([n, age, d, de, a, m]) => `<div class="vj-c"><span><b>${esc(n)}</b><small>${esc(age)} ans · ${esc(tmMois(d))} · ${esc(de)} → ${esc(a)}</small></span><b>${esc(euros(m))}</b></div>`).join('')}`;
+    }
+    function vjHtml(V, T, F) {
+      const v = V.serie, der = v[v.length - 1], max = v.reduce((m, x) => x[1] > m[1] ? x : m, v[0]);
       const W = 340, H = 150, g = 42, d = 16, h0 = 20, b = 22;
-      const t0 = Date.parse(v[0][0]), t1 = Date.parse(der[0]), span = Math.max(t1 - t0, 1);
-      const vmax = max[1] || 1;
+      const t0 = Date.parse(v[0][0]), span = Math.max(Date.parse(der[0]) - t0, 1), vmax = Math.max(max[1], V.h || 0, 1);
       const X = (x) => v.length === 1 ? (g + W - d) / 2 : g + (Date.parse(x[0]) - t0) / span * (W - g - d);
       const Y = (x) => h0 + (1 - x[1] / vmax) * (H - h0 - b);
-      const pts = v.map(x => [X(x), Y(x)]);
-      const chemin = (a, z) => pts.slice(a, z).map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-      const lTm = mix.nTm ? chemin(0, mix.nTm) : '';
-      const aire = mix.nTm ? lTm + ` L${pts[mix.nTm - 1][0].toFixed(1)} ${H - b} L${pts[0][0].toFixed(1)} ${H - b} Z` : '';
-      const lFm = mix.nFm ? chemin(Math.max(mix.nTm - 1, 0), v.length) : '';   // le segment FotMob part du dernier point Transfermarkt
-      const graduations = [0, 0.5, 1].map(f => { const y = h0 + (1 - f) * (H - h0 - b); return `<line x1="${g}" x2="${W - d}" y1="${y}" y2="${y}" class="tm-grille"/><text x="${g - 4}" y="${y + 3}" class="tm-ax" text-anchor="end">${esc(euros(vmax * f).replace(' €', '').replace(' ', ''))}</text>`; }).join('');
-      const a0 = v[0][0].slice(0, 4), a1 = der[0].slice(0, 4);
-      const pm = pts[v.indexOf(max)];
+      const pts = v.map(x => [X(x), Y(x)]), fin = pts[pts.length - 1], pm = pts[v.indexOf(max)];
+      const ligne = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const aire = ligne + ` L${fin[0].toFixed(1)} ${H - b} L${pts[0][0].toFixed(1)} ${H - b} Z`;
+      const graduations = [0, 0.5, 1].map(f => { const y = h0 + (1 - f) * (H - h0 - b); return `<line x1="${g}" x2="${W - d}" y1="${y}" y2="${y}" class="tm-grille"/><text x="${g - 4}" y="${y + 3}" class="tm-ax" text-anchor="end">${esc(euros(vmax * f).replace('\u00a0', ''))}</text>`; }).join('');
+      const yb = Y([0, V.b || 0]).toFixed(1), yh = Y([0, V.h || 0]).toFixed(1), xf = fin[0];
+      const fourchette = V.h ? `<path d="M${xf.toFixed(1)} ${yh} V${yb} M${(xf - 4).toFixed(1)} ${yh} h8 M${(xf - 4).toFixed(1)} ${yb} h8" class="vj-int"/>` : '';
       const mvs = tmMouvementsCourbe(T, F, v, X, Y);
-      const rp = v.length > 120 ? 1.4 : 2.4;
-      const points = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${rp}" class="tm-dot${v[i][2] === 'fm' ? ' ft' : ''}"/>`).join('');
       const logos = mvs.map(m => `<button type="button" class="tm-mv" style="left:${(m.x / W * 100).toFixed(2)}%;top:${(m.y / H * 100).toFixed(2)}%" data-b="${esc(m.bulle)}" aria-label="${esc(m.label)}" aria-expanded="false" onclick="tmMvToggle(this)">`
         + (m.logo ? `<img src="${esc(m.logo)}" alt="" width="18" height="18" data-ini="${esc((m.nom || '?').trim().charAt(0).toUpperCase())}" onerror="tmLogoKo(this)">` : `<span class="tm-ini">${esc((m.nom || '?').trim().charAt(0).toUpperCase())}</span>`)
         + (m.n > 1 ? `<span class="tm-mvn">${m.n}</span>` : '') + '</button>').join('');
-      const donnees = esc(JSON.stringify(v.map((x, i) => [x[0], x[1], +pts[i][0].toFixed(1), +pts[i][1].toFixed(1), x[2]])));
-      const tableau = v.slice().reverse().map(x => `<tr><td>${esc(pjDate(x[0]))}</td><td>${esc(euros(x[1]))}${x[2] === 'fm' ? ' <small class="tm-src">FotMob</small>' : ''}</td></tr>`).join('');
-      const hf = T && T.valeurs_hf ? `<p>Les points depuis le ${esc(pjDate(T.valeurs_hf))} viennent du jeu public Hugging Face « minmaxxxer/transfermarkt-player-market-values-2026-11 » (CC BY 4.0), repris de Transfermarkt.</p>` : '';
-      const resume = mix.nTm && mix.nFm ? `<p><b>Transfermarkt jusqu'au ${esc(pjDate(mix.dernierTm))}, puis estimation FotMob (SciSports).</b> Le trait plein est Transfermarkt, le trait en pointillés l'estimation mensuelle de FotMob ; une seule source par date, FotMob seulement après le dernier point Transfermarkt.</p>`
-        : mix.nFm ? '<p><b>Estimation FotMob (SciSports)</b>, points mensuels : aucune valeur Transfermarkt n\'est disponible pour ce joueur.</p>' : '';
-      const fmNote = mix.nFm ? '<p>Source des estimations : <b>FotMob</b> (page du joueur, modèle SciSports ; ce sont des estimations, pas des montants de transfert).</p>' : '';
-      const tmNote = mix.nTm ? tmInfoHtml(T._meta) + '<p>Estimations de la communauté Transfermarkt, pas des montants de transfert.</p>' + hf : '';
-      const legendeInfo = mix.nFm || mvs.length ? `<p><b>Légende</b> : ${mix.nFm ? (mix.nTm ? 'trait plein = Transfermarkt ; ' : '') + 'pointillés = estimation FotMob (SciSports)' : ''}${mix.nFm && mvs.length ? ' ; ' : ''}${mvs.length ? 'rond avec logo = changement de club (logo du club d\'arrivée)' : ''}.</p>` : '';
-      const info = infoBtn(resume + tmNote + fmNote + legendeInfo + '<p>Toucher le graphique affiche la valeur à chaque date.</p>' + (mvs.length ? '<p>Les logos marquent les changements de club (transferts, prêts, fins de prêt de la liste Carrière), posés à la valeur interpolée entre les deux relevés voisins ; le logo est celui du club d\'arrivée. Le logo du début de courbe est le club d\'arrivée du dernier mouvement connu avant le premier relevé. Les mouvements hors de la période de la courbe ne sont pas affichés. Toucher un logo affiche le détail.</p>' : ''), 'Source de la valeur marchande');
-      const legende = '';   // la légende est dans l'info-bulle ⓘ (règle : aucune légende permanente)
-      return `<div class="ps-section"><h4>Valeur marchande ${info}</h4>
-        <div class="tm-kpi"><div><b>${esc(euros(der[1]))}</b><small>${esc(pjDate(der[0]))}${der[2] === 'fm' ? ' · estimation FotMob' : ''}</small></div><div><b>${esc(euros(max[1]))}</b><small>maximum · ${esc(tmMois(max[0]))}</small></div></div>
-        <div class="tm-graph" data-noswipe><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur marchande de ${esc(euros(v[0][1]))} (${esc(a0)}) à ${esc(euros(der[1]))} (${esc(a1)}), maximum ${esc(euros(max[1]))}${mix.nFm ? ' ; estimation FotMob après le ' + esc(pjDate(mix.dernierTm)) : ''}" data-v="${donnees}"
+      const donnees = esc(JSON.stringify(v.map((x, i) => [x[0], x[1], +pts[i][0].toFixed(1), +pts[i][1].toFixed(1)])));
+      const tableau = v.slice().reverse().map(x => `<tr><td>${esc(pjDate(x[0]))}</td><td>${esc(euros(x[1]))}</td></tr>`).join('');
+      const c = V.etat.controle || {}, pc = (x) => nfx(x * 100, 0) + '\u00a0%';
+      const ct = V.ct != null ? `<p>Contrat pris en compte : environ ${esc(nfx(V.ct, 1))} an${V.ct >= 2 ? 's' : ''} restant${V.ct >= 2 ? 's' : ''}.</p>` : '<p>Fin de contrat inconnue : la durée habituelle pour un joueur de cet âge et de ce prix est supposée.</p>';
+      const info = infoBtn(VJ_METHODE + `<p><b>Fourchette</b> (trait vertical au bout de la courbe) : environ deux transferts payants sur trois se concluent à l'intérieur.</p>${ct}`
+        + (c.n ? `<p>Contrôle sur ${esc(nf(c.n))} transferts jamais vus par le modèle (depuis juin 2023) : ${pc(c.dans_un_facteur_2)} des estimations sont entre la moitié et le double du prix payé, erreur médiane ${pc(c.erreur_mediane)}.</p>` : '')
+        + `<p>Un point par semaine cette année, par mois puis par trimestre auparavant (depuis 2014). Toucher le graphique affiche la valeur à chaque date.</p>`
+        + (mvs.length ? '<p>Rond avec logo : changement de club (transferts, prêts et fins de prêt de la liste Carrière), logo du club d\'arrivée ; celui du début de courbe est le club du joueur à cette date. Toucher un logo affiche le détail.</p>' : ''), 'Méthode de la valeur');
+      return `<div class="ps-section"><h4>Valeur estimée ${info}</h4>
+        <div class="tm-kpi"><div><b>${esc(euros(der[1]))}</b><small>${esc(pjDateCourte(der[0]))}</small></div>${V.h ? `<div><b class="vj-k">${esc(vjFourchette(V.b, V.h))}</b><small>fourchette probable</small></div>` : ''}<div><b class="vj-k">${esc(euros(max[1]))}</b><small>maximum · ${esc(tmMois(max[0]))}</small></div></div>
+        ${V.p ? `<p class="momentum-note vj-p">Estimation fragile ${infoBtn('<p>Peu de données pour ce joueur : ses matchs récents ne sont pas tous recensés, ou il n\'est pas relié au recensement des matchs. L\'estimation repose surtout sur l\'âge, le club et les transferts passés ; sur ces joueurs elle est en moyenne un peu trop haute.</p>', 'Pourquoi fragile')}</p>` : ''}
+        <div class="tm-graph" data-noswipe><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Valeur estimée de ${esc(euros(v[0][1]))} (${esc(v[0][0].slice(0, 4))}) à ${esc(euros(der[1]))} (${esc(der[0].slice(0, 4))}), maximum ${esc(euros(max[1]))}" data-v="${donnees}"
           onpointermove="tmSurvol(event, this)" onpointerdown="tmSurvol(event, this)" onpointerleave="if (event.pointerType !== 'touch') tmSurvol(null, this)">
-          ${graduations}${aire ? `<path d="${aire}" class="tm-aire"/>` : ''}${lTm ? `<path d="${lTm}" class="tm-ligne"/>` : ''}${lFm ? `<path d="${lFm}" class="tm-ligne tm-ft"/>` : ''}${points}
-          <circle cx="${pm[0].toFixed(1)}" cy="${pm[1].toFixed(1)}" r="4" class="tm-pt"/><circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="4" class="tm-pt${der[2] === 'fm' ? ' tm-ft-pt' : ''}"/>
-          <text x="${g}" y="${H - 6}" class="tm-ax">${esc(a0)}</text><text x="${W - d}" y="${H - 6}" class="tm-ax" text-anchor="end">${esc(a1)}</text>
+          ${graduations}<path d="${aire}" class="tm-aire"/><path d="${ligne}" class="tm-ligne"/>${fourchette}
+          <circle cx="${pm[0].toFixed(1)}" cy="${pm[1].toFixed(1)}" r="4" class="tm-pt"/><circle cx="${fin[0].toFixed(1)}" cy="${fin[1].toFixed(1)}" r="4" class="tm-pt"/>
+          <text x="${g}" y="${H - 6}" class="tm-ax">${esc(v[0][0].slice(0, 4))}</text><text x="${W - d}" y="${H - 6}" class="tm-ax" text-anchor="end">${esc(der[0].slice(0, 4))}</text>
           <g class="tm-sv" style="display:none"><line class="tm-cur" y1="${h0}" y2="${H - b}"/><circle r="5" class="tm-pt tm-on"/></g></svg>
-          <div class="tm-bulle" hidden></div>${logos}<div class="tm-mv-bulle" role="status" hidden></div></div>${legende}
+          <div class="tm-bulle" hidden></div>${logos}<div class="tm-mv-bulle" role="status" hidden></div></div>
+        ${vjFacteursHtml(V)}${vjComparablesHtml(V)}
         <details class="tm-tab"><summary>Voir les ${v.length} valeurs</summary><table class="cl-table"><thead><tr><th>Date</th><th>Valeur</th></tr></thead><tbody>${tableau}</tbody></table></details></div>`;
     }
     function tmSurvol(ev, svg) {
@@ -9143,7 +9164,7 @@
       tmMvFermer();
       sv.style.display = ''; sv.querySelector('line').setAttribute('x1', p[2]); sv.querySelector('line').setAttribute('x2', p[2]);
       sv.querySelector('circle').setAttribute('cx', p[2]); sv.querySelector('circle').setAttribute('cy', p[3]);
-      bulle.hidden = false; bulle.innerHTML = `<b>${esc(euros(p[1]))}</b> · ${esc(pjDate(p[0]))}${p[4] === 'fm' ? ' · <i>estimation FotMob</i>' : ''}`;
+      bulle.hidden = false; bulle.innerHTML = `<b>${esc(euros(p[1]))}</b> · ${esc(pjDate(p[0]))}`;
       const px = p[2] / k, w = bulle.offsetWidth;
       bulle.style.left = Math.max(0, Math.min(r.width - w, px - w / 2)) + 'px';
     }
@@ -9165,7 +9186,7 @@
       const dn = ((m.de || {}).nom), vn = ((m.vers || {}).nom);
       return ftClubsConcordent(tm[2], dn) || ftClubsConcordent(tm[3], vn);
     }
-    function tmTransfertsHtml(T, F) {
+    function tmTransfertsHtml(T, F, V) {
       const tc = (T && T.tc) || [];   // identifiants Transfermarkt [club de départ, club d'arrivée] de chaque transfert (même rang que `transferts`)
       const tmL = ((T && T.transferts) || []).map((x, i) => ({ date: x[0], de: x[2], vers: x[3], x, src: 'tm', tc: tc[i] || [] }));
       const ftL = ((F && F.mouvements) || []).filter(m => !tmL.some(t => ftDoublon(t.x, m))).map(m => ({ date: m.date, m, src: 'ft' }));
@@ -9190,11 +9211,13 @@
       const clubFt = (c) => pjClubHtml((c && c.nom) || '?', { fiche: c && c.fiche, logo: ftLogoClub(c), reserve: true, nw: true });
       // Deux lignes régulières par transfert : club de départ, puis « → » club d'arrivée (un nom long est tronqué, jamais coupé en deux lignes)
       const clubs2 = (de, vers) => `<span class="c"><span class="tl"><span class="tm-fl ar"></span>${de}</span><span class="tl"><span class="tm-fl ar">→</span>${vers}</span></span>`;
+      const val = (d) => { const x = vjA(V, d); return x != null ? `<small>valeur ${esc(euros(x))}</small>` : ''; };
       const ligne = (e) => e.src === 'tm'
-        ? `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.x[0]))}</span>${clubs2(clubTm(e.x[2], e.tc[0]), clubTm(e.x[3], e.tc[1]))}<span class="i">${ind(e.x)}${e.x[5] != null ? `<small>valeur ${esc(euros(e.x[5]))}</small>` : ''}</span></div>`
-        : `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.date))}<small class="tm-src">FotMob</small></span>${clubs2(clubFt(e.m.de), clubFt(e.m.vers))}<span class="i">${indFt(e.m)}</span></div>`;
-      const info = infoBtn((T && (T.transferts || []).length ? tmInfoHtml(T._meta) + '<p>Type ou indemnité publiée par Transfermarkt (Prêt, Fin de prêt, Libre lorsque la source l\'indique) ; « libre ou prêt » lorsque la source ne donne que 0 € sans précision ; « non communiqué » : montant inconnu. Valeur : valeur marchande du joueur à la date du transfert.</p>' : '')
+        ? `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.x[0]))}</span>${clubs2(clubTm(e.x[2], e.tc[0]), clubTm(e.x[3], e.tc[1]))}<span class="i">${ind(e.x)}${val(e.x[0])}</span></div>`
+        : `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.date))}<small class="tm-src">FotMob</small></span>${clubs2(clubFt(e.m.de), clubFt(e.m.vers))}<span class="i">${indFt(e.m)}${val(e.date)}</span></div>`;
+      const info = infoBtn((T && (T.transferts || []).length ? tmInfoHtml(T._meta) + '<p>Type ou indemnité publiée par Transfermarkt (Prêt, Fin de prêt, Libre lorsque la source l\'indique) ; « libre ou prêt » lorsque la source ne donne que 0 € sans précision ; « non communiqué » : montant inconnu.</p>' : '')
         + (ftL.length ? '<p>Transferts plus récents : <b>FotMob</b> (page Transferts de l\'équipe, relevée régulièrement). Type (prêt, libre, transfert) et montant seulement quand FotMob les donne ; un transfert déjà présent chez Transfermarkt (même date à 3 jours près, clubs concordants) n\'est pas répété. Un club est cliquable quand sa fiche est prouvée.</p>' : '')
+        + (V ? '<p><b>Valeur</b> : estimation de notre modèle à la date du transfert (depuis 2014) ; la courbe est lissée avec les données connues depuis.</p>' : '')
         + '<p>Logo d\'un club : celui de sa fiche quand elle est prouvée (l\'identifiant Transfermarkt du club est rapproché d\'une fiche par plusieurs joueurs de son effectif), sinon l\'écusson Transfermarkt ou le logo FotMob de l\'identifiant du club ; jamais d\'après le nom. Sans identifiant, seul le nom s\'affiche.</p>', 'Source des transferts');
       return `<div class="ps-section"><h4>Transferts ${info}</h4>${l.map(ligne).join('')}</div>`;
     }
@@ -9251,10 +9274,11 @@
     }
     const trSauver = () => lsEcrire(TR_PREF, Object.fromEntries(Object.keys(TR_DEF).map(k => [k, trF[k]])));
     function trDecoder(doc) {
+      const val = doc.valeurs === VJ_SRC;   // ancien fichier (valeurs Transfermarkt / FotMob) : valeurs non affichées
       const C = doc.clubs || [], J = doc.joueurs || [];
       return (doc.rows || []).map(r => {
         const j = J[r.j] || {}, de = C[r.de] || {}, a = C[r.a] || {}, p = trPeriode(r.d);
-        return { d: r.d, j, de, a, t: r.t || '', m: r.m || 0, v: r.v || 0, vs: r.vs || '', vd: r.vd || '', s: r.s || '', sa: p.saison, me: p.mer,
+        return { d: r.d, j, de, a, t: r.t || '', m: r.m || 0, v: val ? r.v || 0 : 0, s: r.s || '', sa: p.saison, me: p.mer,
           h: normRech([j.n, de.n, a.n].join(' ')).split(' ') };
       });
     }
@@ -9266,7 +9290,7 @@
       if (!trParts.has(s)) trParts.set(s, fcJson(trBase() + 'saison-' + s + '.json').then(d => { if (d && Array.isArray(d.rows)) return trDecoder(d); trParts.delete(s); return null; }));
       return trParts.get(s);
     }
-    const trTopCharger = () => trTopP || (trTopP = fcJson(trBase() + 'valeurs_top.json').then(d => { if (d && Array.isArray(d.joueurs)) return d; trTopP = null; return null; }));
+    const trTopCharger = () => trTopP || (trTopP = fcJson(trBase() + 'valeurs_top.json').then(d => { if (d && Array.isArray(d.joueurs) && d.source === VJ_SRC) return d; trTopP = null; return null; }));
     const trRecCharger = () => trRecP || (trRecP = fcJson(trBase() + 'records.json').then(d => { if (d && d.plus_chers) return d; trRecP = null; return null; }));
     // Équipes favorites (page Équipes : clés `c:<id>`) -> identifiants de fiche possibles (fiche du championnat, fiche UEFA)
     function trFavIds() {
@@ -9346,10 +9370,9 @@
       if (r.t === 'transfert') return m ? `<b>${m}</b>` : '<span class="tm-nc">Non communiqué</span>';
       return m ? `<b>${m}</b>` : '<span class="tm-nc">Type non précisé</span>';
     }
-    const TR_SRC_VAL = { t: 'Transfermarkt', h: 'Transfermarkt (relevé Hugging Face)', f: 'FotMob (estimation SciSports)' };
     function trLigneHtml(r, rang) {
       const j = r.j || {}, auj = trIso(new Date());
-      const val = r.v ? `valeur ${esc(euros(r.v))}${r.vd ? ' (' + esc(tmMois(r.vd)) + ')' : ''}${r.vs === 'f' ? ' <small class="tm-src" title="' + esc(TR_SRC_VAL.f) + '">FotMob</small>' : r.vs === 'h' ? ' <small class="tm-src" title="' + esc(TR_SRC_VAL.h) + '">relevé</small>' : ''}` : '';
+      const val = r.v ? `valeur ${esc(euros(r.v))}` : '';
       const dateTxt = esc(trDate(r.d)) + (r.d > auj ? ' <small class="tm-src">annoncé</small>' : '');
       return `<div class="tr-l${rang ? ' tr-rang' : ''}">${rang ? `<span class="tr-r">${rang}</span>` : ''}${avatarJoueur({ nom: j.n, ids: j.ph ? [j.ph] : [] }, 'tr-av')}`
         + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(j)}</b><span class="tr-cl">${trClubHtml(r.de)}<span class="tm-fl">→</span>${trClubHtml(r.a)}${r.s === 'f' ? '<small class="tm-src">FotMob</small>' : ''}</span>`
@@ -9397,8 +9420,10 @@
     const trCadre = (corps) => { document.getElementById('page-aux').innerHTML = `<div class="comp-page tr-page"><h1>Transferts</h1>${trSegHtml()}${corps}</div>`; };
     // ---------- Onglet Transferts ----------
     const TR_INFO = '<p>Mouvements de joueurs, du plus récent au plus ancien. Sources : <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (page Transferts de chaque équipe, fenêtre glissante conservée depuis le 15/12/2025).</p>'
-      + '<p>Un mouvement présent dans les deux sources (même joueur, date à 3 jours près, clubs concordants) n\'est affiché qu\'une fois : montant et valeur de Transfermarkt, clubs (logos, fiches) et type de FotMob.</p>'
-      + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. La valeur du joueur est celle du mouvement (Transfermarkt) ou le point le plus proche de sa série (à 200 jours près), la source est indiquée ; « FotMob » = estimation mensuelle SciSports, pas un montant de transfert.</p>'
+      + '<p>Un mouvement présent dans les deux sources (même joueur, date à 3 jours près, clubs concordants) n\'est affiché qu\'une fois : montant de Transfermarkt, clubs (logos, fiches) et type de FotMob.</p>'
+      + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. </p>'
+      + '<p>La <b>valeur</b> est celle de notre modèle à la date du mouvement (depuis 2014) ; absente = joueur non évalué.</p>' + VJ_METHODE
+     
       + '<p>Un club est cliquable seulement si sa fiche est prouvée (par FotMob, ou par Transfermarkt : au moins 3 joueurs reliés et 50 % de l\'effectif) ; son logo vient de la fiche, sinon de FotMob, sinon de l\'écusson Transfermarkt. Le drapeau devant le joueur est sa nationalité (fiche, sinon Transfermarkt) ; absent = inconnue.</p>'
       + '<p>Le filtre <b>Championnat</b> garde un mouvement si au moins un des deux clubs (départ ou arrivée) en fait partie. Le championnat d\'un club est son championnat <b>actuel</b> : celui de sa fiche, sinon sa compétition nationale actuelle chez Transfermarkt ; il n\'est pas celui de l\'époque du transfert. Les mouvements annoncés pour dans plus d\'un mois sont ignorés.</p>';
     function trOptionsPeriode(meta) {
@@ -9484,8 +9509,7 @@
     function trPlus() { trN += 50; const y = window.scrollY; trMajListe().then(() => window.scrollTo(0, y)); }
     // ---------- Onglet Top valeurs ----------
     const TR_POSTES = [['', 'Tous les postes'], ['G', 'Gardiens'], ['D', 'Défenseurs'], ['M', 'Milieux'], ['A', 'Attaquants']];
-    const TR_TOP_INFO = '<p>Les 100 joueurs de nos fiches à la plus forte valeur marchande <b>actuelle</b>, parmi les 300 premiers publiés. Valeur = dernier point de la série du joueur : <b>Transfermarkt</b> (y compris le relevé Hugging Face du 19/11/2026 pour les 5 grands championnats, CC BY 4.0), ou, quand il est plus récent, l\'estimation mensuelle de <b>FotMob</b> (modèle SciSports). Seuls les joueurs dont le dernier point a moins de 12 mois sont classés.</p>'
-      + '<p>Ces valeurs viennent de sources différentes : la source et la date de chaque valeur sont indiquées, ne comparez pas deux valeurs de sources ou de dates éloignées sans en tenir compte. Une valeur marchande est une estimation, pas un montant de transfert.</p>'
+    const TR_TOP_INFO = '<p>Les 100 joueurs de nos fiches à la plus forte valeur <b>calculée par notre modèle</b> cette semaine, parmi les 300 premiers publiés. Sous chaque valeur : la fourchette probable (environ deux transferts payants sur trois s\'y concluent) ; deux joueurs dont les fourchettes se recouvrent largement ne sont pas vraiment départagés.</p>' + VJ_METHODE
       + '<p>Le championnat filtré est celui <b>actuel</b> du club (fiche, sinon compétition nationale Transfermarkt). Filtres : le classement affiché est celui des 100 premiers joueurs qui remplissent les conditions, parmi les 300 publiés ; « 21 ans ou moins » d\'après la date de naissance de la fiche.</p>';
     function trAge(nais) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(nais || '')) return null;
@@ -9520,14 +9544,13 @@
         const club = x.club ? trClubHtml(x.club) : '';
         const sous = [club, x.po ? esc(POSTE_J[x.po]) : '', age != null ? age + ' ans' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('<span class="tm-fl">·</span>');
         nom = trFlagJ(x.d) + nom;
-        const src = (T.sources || TR_SRC_VAL)[x.vs] || '';
         return `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${avatarJoueur({ nom: x.n, ids: x.ph ? [x.ph] : [] }, 'tr-av')}`
-          + `<div class="tr-c"><b class="tr-n">${nom}</b><span class="tr-cl">${sous}</span><small class="tr-d">${esc(src)} · ${esc(tmMois(x.vd))}${x.vs === 'f' ? ' <small class="tm-src">estimation</small>' : ''}</small></div>`
+          + `<div class="tr-c"><b class="tr-n">${nom}</b><span class="tr-cl">${sous}</span><small class="tr-d">${x.h ? `fourchette ${esc(vjFourchette(x.b, x.h))}` : ''}</small></div>`
           + `<div class="tr-i"><b>${esc(euros(x.v))}</b></div></div>`;
       }).join('');
       document.getElementById('tr-res').innerHTML = `<div class="tr-resume"><span>${l.length} joueur${l.length > 1 ? 's' : ''}</span>${infoBtn(TR_TOP_INFO, 'Méthode du top des valeurs')}</div>`
         + (l.length ? `<div class="tr-liste">${lignes}</div>` : '<div class="empty-state">Aucun joueur ne correspond à ces filtres.</div>')
-        + `<p class="tr-note">Valeurs : Transfermarkt et FotMob (estimation SciSports) ; relevé Hugging Face d'après Transfermarkt.</p>`;
+        + `<p class="tr-note">Valeurs calculées par notre modèle${T.jour ? ' · semaine du ' + esc(pjDate(T.jour)) : ''}</p>`;
       phHydrater(document.getElementById('tr-res'));
     }
     // ---------- Onglet Records ----------
@@ -9562,12 +9585,12 @@
       const exce = liste(classerEx((sd.excedent || []).filter(x => !lg || x.g === lg), x => x.solde, nomC, 10), (x, rg) => clubL(x, soldeTxt(x), { rang: rg, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
       const totalTxt = per.total_m ? `<p class="tr-note">${esc(euros(per.total_m))} de montants connus sur ${per.n_payants || 0} transferts payants ; ${per.n_sans_montant || 0} transfert${(per.n_sans_montant || 0) > 1 ? 's' : ''} sans montant publié (non additionnés).</p>` : '';
       const pc = (R.par_championnat || {})[lg] || {};
-      const chers = classerEx(lg ? (pc.plus_chers || []) : (R.plus_chers || []), x => x.m, nomJ, 20).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, rg)).join('');
+      const chers = classerEx(lg ? (pc.plus_chers || []) : (R.plus_chers || []), x => x.m, nomJ, 20).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: R.valeurs === VJ_SRC ? x.v || 0 : 0, s: '' }, rg)).join('');
       const pv = classerEx((R.plus_values || []).filter(x => !lg || [x.club, (x.achat || {}).de, (x.vente || {}).a].some(c => c && c.g === lg)), x => x.plus_value, nomJ, 15).map(([x, rg]) => `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
         + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(x.j)}</b><span class="tr-cl">${trClubHtml(x.club)}</span><small class="tr-d">acheté ${esc(euros(x.achat.m))} (${esc(x.achat.d.slice(0, 4))}) → vendu ${esc(euros(x.vente.m))} (${esc(x.vente.d.slice(0, 4))})</small></div>`
         + `<div class="tr-i"><b class="tr-pos">+${esc(euros(x.plus_value))}</b></div></div>`).join('');
       const tot = (pc.periodes || {})[trRecF.per] || {};
-      const ligueL = (l, titre) => (l || []).length ? `<h5 class="cl-h5">${esc(titre)}</h5>${classerEx(l, x => x.m, nomJ, 5).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, rg)).join('')}` : '';
+      const ligueL = (l, titre) => (l || []).length ? `<h5 class="cl-h5">${esc(titre)}</h5>${classerEx(l, x => x.m, nomJ, 5).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: R.valeurs === VJ_SRC ? x.v || 0 : 0, s: '' }, rg)).join('')}` : '';
       const ligueCorps = !lg ? '<div class="empty-state">Choisis un championnat dans la pastille en tête pour voir ses records.</div>' : (((tot.in_m || tot.out_m) ? `<p class="tr-note">${esc((ordre.find(p => p.id === trRecF.per) || {}).libelle || '')} : ${esc(euros(tot.in_m || 0))} dépensés (${tot.in_n || 0} arrivées avec montant${tot.in_nm ? `, ${tot.in_nm} sans montant` : ''}), ${esc(euros(tot.out_m || 0))} encaissés (${tot.out_n || 0} départs avec montant${tot.out_nm ? `, ${tot.out_nm} sans montant` : ''}).</p>` : '')
         + ligueL(pc.achats, 'Plus gros achats (tous temps)') + ligueL(pc.ventes, 'Plus grosses ventes (tous temps)'));
       trCadre(`<div class="tr-chips" data-noswipe>${trChipLigue('tr-r-l', lg, ligues, 'trRecSet.bind(null, \'lg\')')}</div>`
