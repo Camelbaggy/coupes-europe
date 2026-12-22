@@ -70,7 +70,7 @@
     [hidden] { display: none !important; }
     img.flag.logo-club { object-fit: contain; border: none; box-shadow: none; border-radius: 0; background: none; height: 18px; }
     /* Un balayage horizontal sert aux onglets (attachTabSwipe) : pas de retour arrière du navigateur par-dessus */
-    html, body { overscroll-behavior-x: none; }
+    html, body { overscroll-behavior-x: none; overscroll-behavior-y: contain; }   /* le tirage vers le bas est géré par la page (ACTUALISATION) : pas d'actualisation native du navigateur en plus */
 
     * {
       box-sizing: border-box;
@@ -132,6 +132,26 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
+    button.badge-live { font-family: inherit; line-height: inherit; cursor: pointer; position: relative; }
+    button.badge-live::after { content: ''; position: absolute; inset: -12px -6px; }   /* zone tactile >= 44 px sans changer la taille visible */
+    button.badge-live:hover { background: rgba(16, 185, 129, 0.25); }
+    button.badge-live:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
+    button.badge-live.tourne { opacity: 0.7; }
+    /* ACTUALISATION : bouton ↻ des feuilles, indicateur du tirage vers le bas */
+    .btn-actu { flex: none; width: 44px; height: 44px; margin: -7px 1px -7px auto; padding: 0; background: none; border: none; color: var(--text-main); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+    .btn-actu svg { width: 30px; height: 30px; padding: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .btn-actu:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -4px; }
+    .comp-btns { display: inline-flex; flex: none; align-items: center; }
+    .comp-btns .btn-actu { margin: 0; }
+    .comp-btns .btn-actu svg { width: 28px; height: 28px; background: none; }
+    .btn-actu.tourne svg, #ptr.tourne svg { animation: actu-tour 0.8s linear infinite; }
+    @keyframes actu-tour { to { transform: rotate(360deg); } }
+    #ptr { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px); left: 50%; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); color: var(--text-muted); display: flex; align-items: center; justify-content: center; z-index: 60; pointer-events: none; opacity: 0; transform: translateY(-64px); }
+    #ptr svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    #ptr.arme { color: var(--text-main); border-color: var(--accent-ucl); }
+    #ptr.retour { transition: transform 0.22s ease, opacity 0.22s ease; }
+    @media (prefers-reduced-motion: reduce) { #ptr.retour { transition: none; } .btn-actu.tourne svg, #ptr.tourne svg { animation: none; } }
     header.accueil { padding-bottom: 12px; }
     header.accueil .header-top { margin-bottom: 0; }
     .home-btn { background: none; border: none; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; min-height: 36px; }
@@ -1626,7 +1646,7 @@
         </button>
         <a class="sport-lien" id="lien-cyclisme" href="https://camelbaggy.github.io/courses-cyclistes/" aria-label="Dashboard cyclisme">🚴 Cyclisme</a>
       </div>
-      <span class="badge-live" id="last-updated-badge">Chargement…</span>
+      <button type="button" class="badge-live" id="last-updated-badge" onclick="actualiser({ source: 'badge' })" aria-label="Actualiser la page">Chargement…</button>
     </div>
   </header>
 
@@ -1646,6 +1666,7 @@
       <div class="modal-header">
         <div class="modal-close-row">
           <span class="section-sub" id="modal-comp-label">Fiche de match</span>
+          <button type="button" class="btn-actu" onclick="actualiser({ source: 'feuille', feuille: 'match' })" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
           <button class="btn-close" onclick="closeMatchModal()">✕</button>
         </div>
         <div class="fr-scoreline" style="margin-bottom:0">
@@ -1682,7 +1703,7 @@
   <div class="club-backdrop" id="comp-modal" onclick="if (event.target.id === 'comp-modal') closeComp()">
     <div class="club-sheet" id="comp-sheet" role="dialog" aria-modal="true" aria-labelledby="comp-titre">
       <div class="sheet-handle" aria-hidden="true"></div>
-      <div class="comp-head" id="comp-head"><b id="comp-titre"></b><button type="button" class="comp-x" id="comp-x" onclick="closeComp()" aria-label="Fermer">✕</button></div>
+      <div class="comp-head" id="comp-head"><b id="comp-titre"></b><span class="comp-btns"><button type="button" class="comp-x btn-actu" onclick="actualiser({ source: 'feuille', feuille: 'comp' })" aria-label="Actualiser"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button><button type="button" class="comp-x" id="comp-x" onclick="closeComp()" aria-label="Fermer">✕</button></span></div>
       <div class="modal-subtabs comp-tabs" id="comp-tabs" role="tablist" aria-label="Sections de la compétition" hidden></div>
       <div class="club-body comp-body" id="comp-body">
     <div id="comp-view">
@@ -5477,6 +5498,7 @@
       const found = (comp.matches || []).find(m => m.match_id === matchId);
       if (!found) return false;
       activeMatch = found;
+      matchOrigine = { k: compKey || currentComp, id: matchId, jour: ((data || {}).target_dates || []).length === 1 ? data.target_dates[0] : (found._soiree || '') };   // pour l'actualisation de la fiche (ACTUALISATION)
       activeCards = (comp.french_clubs_focus || []).filter(f => String(f.match_id) === String(matchId));
       currentStatsPeriod = 'all';
       const intl = estIntl(compKey || currentComp);
@@ -9514,6 +9536,246 @@
       logoBalayer();
     }).catch(() => {});
     phCharger();   // photos.json chargé d'emblée : la photo choisie par ordre de couverture est prête avant les premières listes
+    // ===== ACTUALISATION : début =====
+    // Recharge les DONNÉES sans recharger la page (CLAUDE.md § Actualisation). Déclencheurs : tirage vers le bas d'une page principale, bouton ↻ d'une feuille,
+    // badge « MàJ » de l'en-tête, retour dans l'appli après plus de 10 minutes. UNE table des caches (`actuTable`) : tout cache en mémoire ajouté au code doit y figurer.
+    // Ordre : (1) contrôle du réseau AVANT de vider quoi que ce soit (panne = rien ne change, « Actualisation impossible ») ; (2) caches vidés (copie gardée : tout échec
+    // ultérieur les rétablit) ; (3) index et références rechargés (ce qui l'était déjà) ; (4) page de fond et feuilles ouvertes redessinées, les anciennes données restant
+    // affichées jusqu'à l'arrivée des nouvelles ; (5) direct relancé (`directDemarrer` ne double jamais ses minuteries) ; (6) contrôle de la version de la page.
+    let matchOrigine = null;     // { k, id, jour } du match de la fiche ouverte (posé par openMatchModal)
+    let actuEnCours = null;      // promesse du rafraîchissement en cours : un seul à la fois
+    const ACTU_RETOUR_MS = 10 * 60 * 1000, ACTU_TIRAGE_PX = 70;
+    const ACTU_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>';
+    function actuTable() {
+      const carte = (x) => ({ s: () => new Map(x), v: () => x.clear(), r: (c) => { x.clear(); c.forEach((val, k) => x.set(k, val)); } });
+      const objet = (x) => ({ s: () => Object.assign({}, x), v: () => { Object.keys(x).forEach(k => delete x[k]); }, r: (c) => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, c); } });
+      const cellule = (lire, ecrire, vide) => ({ s: lire, v: () => ecrire(vide), r: ecrire });
+      return [
+        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
+        carte(intlClassCache), carte(intlFinaleCache), carte(histLigueCache), carte(histNatIdx), carte(histIntlCache), carte(natClubsCache), carte(histoCache), carte(palmaresCache),
+        carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
+        objet(ligueIndex), objet(programmeLigue), objet(intlEds), objet(intlComplet), objet(dCache), objet(clCache), objet(FINALES), objet(saisonDe),
+        cellule(() => SAISONS, (v) => { SAISONS = v; }, null), cellule(() => COUPES_NAT, (v) => { COUPES_NAT = v; }, null), cellule(() => coupesNatInfo, (v) => { coupesNatInfo = v; }, {}),
+        cellule(() => intlMetaP, (v) => { intlMetaP = v; }, null), cellule(() => tmClubsProm, (v) => { tmClubsProm = v; }, null), cellule(() => filJ, (v) => { filJ = v; }, null),
+        cellule(() => trFluxP, (v) => { trFluxP = v; }, null), cellule(() => trTopP, (v) => { trTopP = v; }, null), cellule(() => trRecP, (v) => { trRecP = v; }, null),
+        cellule(() => mjPret, (v) => { mjPret = v; }, null),
+      ];
+    }
+    // Photos (gros fichier) : rechargées seulement si la vue ou une feuille ouverte s'en sert ; l'ancienne table reste en place jusqu'à l'arrivée de la nouvelle
+    const actuOuverte = (id) => { const e = document.getElementById(id); return !!e && e.classList.contains('open'); };
+    const actuPhotosUtiles = () => vue === 'joueurs' || vue === 'transferts' || vue === 'equipes' || actuOuverte('club-modal') || actuOuverte('nation-modal') || actuOuverte('player-modal');
+    async function actuPhotos() {
+      if (!phMap || !actuPhotosUtiles()) return;
+      const vieux = { phMap, phBases, phSuffixes, phSources, phOrdre, phProm };
+      phMap = null; phProm = null;
+      if (!(await phCharger())) ({ phMap, phBases, phSuffixes, phSources, phOrdre, phProm } = vieux);
+    }
+    async function actuPasse(opts) {
+      // 1. contrôle du réseau : une panne (réseau, HTTP 5xx) arrête tout AVANT de toucher aux données affichées
+      let idx, prog;
+      try { [idx, prog] = await Promise.all([fetchJsonBrut('soirees/index.json'), fetchJsonBrut('clubs/programme.json'), fetchJsonBrut(DONNEES + 'internationales/index.json')]); }
+      catch (e) { return false; }
+      const lignes = Array.isArray(idx) ? idx.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(l.date)).sort((a, b) => b.date.localeCompare(a.date)) : [];
+      if (soireeIndex && !lignes.length) return false;
+      const avant = { soireeIndex, programmeCoupes, clubIndex, nationIdx, histIdx, europeSaison, coefPays, intlMeta };
+      const connus = { ligues: Object.keys(ligueIndex), eds: Object.keys(intlEds), tout: Object.keys(intlComplet), mj: !!mjPret || histNatIdx.size > 0 };
+      const table = actuTable(), copie = table.map(e => e.s());
+      const annuler = () => { table.forEach((e, i) => e.r(copie[i])); ({ soireeIndex, programmeCoupes, clubIndex, nationIdx, histIdx, europeSaison, coefPays, intlMeta } = avant); if (soireeIndex) buildTours(); };
+      try {
+        // 2-3. caches vidés, index rechargés
+        table.forEach(e => e.v());
+        soireeIndex = lignes.length ? lignes : null;
+        programmeCoupes = prog && prog.competitions ? prog : null;
+        if (soireeIndex) buildTours();
+        coefPays = null;
+        await Promise.all([loadClubIndex(), chargerCoefficients(), chargerSaisons(), chargerCoupesNat(), loadIntlMeta(), actuPhotos()]);
+        if ((avant.clubIndex && !clubIndex) || (avant.nationIdx.size && !nationIdx.size) || (avant.coefPays && avant.coefPays.source === 'fichier' && coefPays.source !== 'fichier')
+          || (Object.keys(avant.intlMeta).length && !Object.keys(intlMeta).length)) throw new Error('références incomplètes');
+        await Promise.all(connus.ligues.map(k => loadLigueIndex(k)));
+        await Promise.all(connus.eds.map(c => { const i = c.indexOf('|'); return loadIntlEdition(c.slice(0, i), c.slice(i + 1)); }));
+        new Set(connus.eds.map(c => c.slice(0, c.indexOf('|')))).forEach(k => { if (connus.tout.includes(k)) intlComplet[k] = true; buildToursIntl(k); });
+        if (connus.mj) await mjPreparer();
+        // 4-5. affichage
+        await actuRendre(opts);
+      } catch (e) { annuler(); throw e; }
+      return true;
+    }
+    // Page de fond selon la vue (sans passer par afficher*, qui rouvrirait / fermerait des feuilles) ; défilement conservé
+    async function actuFond() {
+      if (vue === 'accueil') {
+        const jour = mjJour(), d = await mjCharger(jour);
+        if (d.erreurs) throw new Error('jour incomplet');
+        mjCache.set(jour, d);
+        await mjRendre();
+      } else if (vue === 'competitions') { renderCompetitions(); marquerDirect(); completerSousTitres(); }
+      else if (vue === 'equipes') { construireEquipes(); favEq = [...new Set(favEq.filter(k => eqParCle.has(k)))]; if (eqListe && eqListe.length) await renderEquipes(); }
+      else if (vue === 'joueurs') await renderJoueurs();
+      else if (vue === 'transferts') { await Promise.all([trCharger(), phCharger().catch(() => {})]); await trRendu(); }
+    }
+    const actuSaisie = () => { const a = document.activeElement; return !!a && a.matches && a.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]'); };
+    async function actuRendre(opts) {
+      const y = window.scrollY, seule = opts.source === 'feuille';
+      if (!seule && !(opts.source === 'retour' && actuSaisie())) { await actuFond(); window.scrollTo(0, y); }
+      const IDS = { comp: 'comp-modal', club: 'club-modal', nation: 'nation-modal', match: 'match-modal', player: 'player-modal' };
+      const cibles = seule ? [opts.feuille] : Object.keys(IDS).filter(f => actuOuverte(IDS[f]));
+      for (const f of cibles) await actuFeuille(f);
+      if (!feuilleOuverte()) majGlobale();
+      directDemarrer();
+    }
+    async function actuFeuille(f) {
+      const garder = (el, corps, fn) => { const z = el.style.zIndex, h = corps.scrollTop; return fn().then(() => { el.style.zIndex = z; corps.scrollTop = h; }); };
+      if (f === 'comp') {   // données du tour, stats et historique préchargés : la feuille ne se vide que le temps d'un redessin
+        const k = currentComp, t = (toursByComp[k] || []).find(x => x.id === tourChoice[k]) || defaultTour(k);
+        if (t) { const hit = await loadTour(t); if (!hit) throw new Error('tour indisponible'); }
+        await Promise.all([chargerStats(k), histoDispo(k)]);
+        const corps = document.getElementById('comp-body'), h = corps.scrollTop;
+        ongletDemande = compOnglet;
+        await showTour(k, t ? t.id : null);
+        corps.scrollTop = h;
+      } else if (f === 'club' && activeClub) {
+        const c = activeClub, id = c.id, v = currentClubView;
+        if (!(await loadClub(id))) throw new Error('fiche de club indisponible');
+        await garder(document.getElementById('club-modal'), document.getElementById('club-body'), () => openClub(id, v));
+      } else if (f === 'nation' && activeNation) {
+        const code = activeNation.code, v = currentNationView, ent = nationIdx.get(code);
+        const [fiche, hist] = await Promise.all([ent ? fcJson(IF + 'selections/' + encodeURIComponent(code) + '.json') : null, histEq(code) ? fcJson(IH + 'equipes/' + encodeURIComponent(code) + '.json') : null]);
+        if (!fiche && !hist) throw new Error('fiche de nation indisponible');
+        await garder(document.getElementById('nation-modal'), document.getElementById('nation-body'), () => openNation(code, v));
+      } else if (f === 'match' && activeMatch && matchOrigine) {
+        const m = activeMatch, o = matchOrigine, per = currentStatsPeriod, vm = currentModalView;
+        await garder(document.getElementById('match-modal'), document.getElementById('modal-body-content'), async () => {
+          if (m.direct) { await ouvrirDirect(o.k, m.espn_id); if (activeMatch === m) throw new Error('direct indisponible'); }
+          else {
+            let data = null;
+            if (!o.jour) throw new Error('jour inconnu');
+            if (estNat(o.k)) { for (const ed of [saisonDe[o.k], ...editionsNat(o.k)].filter(Boolean)) { const d = await jourNatEd(o.k, ed, o.jour); if (d && (((d.competitions || {})[o.k] || {}).matches || []).some(x => x.match_id === o.id)) { data = d; break; } } }
+            else data = await donneesDuJour(o.k, o.jour);
+            if (!data || !openMatchModal(o.id, data, o.k)) throw new Error('match indisponible');
+          }
+          currentStatsPeriod = per; switchModalView(vm);
+        });
+      } else if (f === 'player' && pjM) {
+        const M = pjM, neuf = {};
+        Object.keys(M).forEach(c => { if (!['tm', 'ft', 'ph', 'dist', 'intl', 'palmIntl'].includes(c) && !(M.clubId && (c === 'j' || c === 'club'))) neuf[c] = Array.isArray(M[c]) ? M[c].slice() : M[c]; });
+        await pjCompleter(neuf);   // complète en silence : pjM n'étant pas neuf, rien n'est dessiné avant l'arrivée de tout
+        if (pjM === M) { pjM = neuf; pjRendre(false); }
+      }
+    }
+    // Retour visuel : bouton ↻ de chaque feuille, badge de l'en-tête et indicateur du tirage tournent pendant le rafraîchissement
+    function actuIndic(on) {
+      document.querySelectorAll('.btn-actu, #last-updated-badge, #ptr').forEach(b => { b.classList.toggle('tourne', on); if (b.id !== 'ptr') { if (on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); } });
+    }
+    function actualiser(opts) {
+      opts = opts || {};
+      if (actuEnCours) return actuEnCours;
+      const auto = opts.source === 'retour';
+      actuIndic(true);
+      actuEnCours = (async () => {
+        let ok = false;
+        try { ok = await actuPasse(opts); } catch (e) { console.warn('[actualisation]', e); }
+        if (ok) { if (!auto) toast('À jour'); try { await actuVersion(opts); } catch (e) { /* contrôle de version : sans effet */ } }
+        else if (!auto) toast('Actualisation impossible');
+        return ok;
+      })().finally(() => { actuEnCours = null; actuIndic(false); });
+      return actuEnCours;
+    }
+    // Nouvelle version de la page : l'en-tête (ETag, sinon Last-Modified) d'index.html relevé au chargement est comparé à celui d'aujourd'hui (requête HEAD).
+    // Rechargement (même URL) seulement si aucune feuille n'est ouverte, aucune saisie en cours et pas de rechargement déjà fait depuis 10 minutes (jamais de boucle).
+    let actuSignatureRef;
+    async function actuSignature() {
+      try { const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }); return r.ok ? (r.headers.get('etag') || r.headers.get('last-modified') || null) : null; } catch (e) { return null; }
+    }
+    actuSignature().then(s => { if (actuSignatureRef === undefined) actuSignatureRef = s; });
+    async function actuVersion(opts) {
+      const s = await actuSignature();
+      if (!s) return;
+      if (!actuSignatureRef) { actuSignatureRef = s; return; }
+      if (s === actuSignatureRef || opts.source === 'feuille' || SHEET_IDS.some(actuOuverte) || actuSaisie()) return;
+      try { const t = Number(sessionStorage.getItem('actu-recharge') || 0); if (Date.now() - t < 10 * 60 * 1000) return; sessionStorage.setItem('actu-recharge', String(Date.now())); }
+      catch (e) { if (window.actuDejaRecharge) return; window.actuDejaRecharge = true; }
+      location.reload();
+    }
+    // Retour dans l'appli après plus de 10 minutes : actualisation silencieuse (différée tant qu'une saisie est en cours)
+    let actuMasqueDepuis = 0, actuAttente = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { actuMasqueDepuis = Date.now(); return; }
+      if (!actuMasqueDepuis || Date.now() - actuMasqueDepuis < ACTU_RETOUR_MS) return;
+      actuMasqueDepuis = 0;
+      if (actuSaisie()) actuAttente = true; else actualiser({ source: 'retour' });
+    });
+    document.addEventListener('focusout', () => {
+      if (!actuAttente) return;
+      setTimeout(() => { if (actuAttente && !actuSaisie()) { actuAttente = false; actualiser({ source: 'retour' }); } }, 400);
+    });
+    // Bouton ↻ des feuilles dont l'en-tête est redessiné à chaque ouverture (club, nation, joueur) : posé avant la croix à chaque redessin
+    [['club-head', 'club'], ['nation-head', 'nation'], ['player-head', 'player']].forEach(([id, f]) => {
+      const tete = document.getElementById(id);
+      const poser = () => {
+        const ligne = tete.querySelector('.modal-close-row'), croix = ligne && ligne.querySelector('.btn-close');
+        if (croix && !ligne.querySelector('.btn-actu')) croix.insertAdjacentHTML('beforebegin', `<button type="button" class="btn-actu" onclick="actualiser({ source: 'feuille', feuille: '${f}' })" aria-label="Actualiser">${ACTU_ICO}</button>`);
+      };
+      new MutationObserver(poser).observe(tete, { childList: true, subtree: true });
+      poser();
+    });
+    // Tirage vers le bas d'une page principale (scrollY = 0, aucune feuille ouverte) : indicateur rond qui suit le doigt, actualisation après ACTU_TIRAGE_PX.
+    // Même règle de propriété du geste qu'attachSheetDrag : touchmove non passif, preventDefault seulement pendant un tirage reconnu. Jamais sur un champ de saisie,
+    // un élément déjà défilé, un balayage horizontal (attachTabSwipe) ; les feuilles gardent leur glissement de fermeture.
+    (() => {
+      const el = document.createElement('div');
+      el.id = 'ptr'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = ACTU_ICO;
+      document.body.appendChild(el);
+      const ico = el.firstElementChild;
+      let st = null;
+      const reduit = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pos = (dy) => Math.min(dy * 0.65, 92);
+      const poser = (dy) => {
+        const p = pos(dy);
+        el.classList.remove('retour'); el.style.opacity = String(Math.min(1, p / 40)); el.style.transform = `translateY(${p - 52}px)`;
+        ico.style.transform = reduit() ? '' : `rotate(${dy * 3}deg)`;
+        el.classList.toggle('arme', dy >= ACTU_TIRAGE_PX);
+      };
+      const ranger = () => { el.classList.add('retour'); el.style.opacity = '0'; el.style.transform = 'translateY(-64px)'; el.classList.remove('arme'); ico.style.transform = ''; };
+      const permis = (cible) => {
+        if (actuEnCours || !(cible instanceof Element) || window.scrollY > 1) return false;
+        if (SHEET_IDS.some(actuOuverte) || document.body.style.overflow === 'hidden') return false;
+        if (cible.closest('input, textarea, select, [contenteditable], [data-noswipe], #bnav, #info-pop')) return false;
+        for (let n = cible; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+          const o = getComputedStyle(n).overflowY;
+          if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1 && n.scrollTop > 0) return false;
+        }
+        return true;
+      };
+      document.addEventListener('touchstart', (e) => {
+        st = null;
+        if (e.touches.length !== 1 || !permis(e.target)) return;
+        st = { x: e.touches[0].clientX, y: e.touches[0].clientY, actif: false, dy: 0, dx: 0 };
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!st) return;
+        const dx = e.touches[0].clientX - st.x, dy = e.touches[0].clientY - st.y;
+        if (!st.actif) {
+          if (!(dy > 8 && dy > 1.5 * Math.abs(dx))) { if (Math.abs(dx) > 12 || dy < -8) st = null; return; }
+          if (window.scrollY > 1 || e.touches.length !== 1) { st = null; return; }
+          st.actif = true; closeInfo();
+          ico.style.transform = ''; el.classList.remove('tourne');
+        }
+        if (e.cancelable) e.preventDefault();
+        st.dy = Math.max(0, dy); st.dx = dx;
+        poser(st.dy);
+      }, { passive: false });
+      const fin = (e) => {
+        if (!st) return;
+        const s = st; st = null;
+        if (!s.actif) return;
+        if (e.type === 'touchend' && s.dy >= ACTU_TIRAGE_PX && s.dy > Math.abs(s.dx)) {
+          el.classList.remove('arme', 'retour'); el.style.opacity = '1'; el.style.transform = 'translateY(0)'; ico.style.transform = '';
+          actualiser({ source: 'tirage' }).finally(ranger);
+        } else ranger();
+      };
+      document.addEventListener('touchend', fin, { passive: true });
+      document.addEventListener('touchcancel', fin, { passive: true });
+    })();
+    // ===== ACTUALISATION : fin =====
     // ===== APPLI ANDROID : début =====
     // Pont vers l'appli Android (Capacitor, dossier android-app/ ; docs/application_android.md). SEULEMENT dans l'appli : hors de celle-ci (navigateur,
     // `window.Capacitor` absent ou non natif) ce bloc ne fait rien. Il recopie vers le plugin natif `Reglages` (SharedPreferences) tout ce que la page garde

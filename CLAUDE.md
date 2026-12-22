@@ -884,6 +884,12 @@ et le classement actuel, sans focus ni résultats. Une journée en partie jouée
 - Page : `ajouterAvenir(k, matchs)` (fin de `buildTours` / `buildToursLigue`), `t.futur` / `t.avenir`, `loadTour` d'un tour futur = classement
   du dernier tour joué, `renderProgramme` (`#prog-section`), `#results-section` masquée pour un tour futur ; URL `?c=uel&tour=j6`.
 
+## Actualisation (bloc `ACTUALISATION` d'`index.html`, 22/12/2026)
+
+`actualiser({source})` recharge les DONNÉES sans recharger la page : tirage vers le bas d'une page principale (scrollY 0, aucune feuille, 70 px, jamais sur champ / élément défilé / `data-noswipe` / balayage horizontal), bouton ↻ des feuilles match / club / nation / joueur / compétition (onglet, défilement et empilement conservés ; pas sur tours, notifications, compte), badge « MàJ » (bouton), retour dans l'appli après 10 min cachée (silencieux, différé pendant une saisie).
+Un seul passage à la fois ; UNE table des caches en mémoire `actuTable()` : tout nouveau cache doit y figurer. Ordre : contrôle du réseau AVANT de vider (panne = rien ne change, toast « Actualisation impossible ») ; caches vidés avec copie rétablie au moindre échec ; index rechargés, page de fond puis feuilles redessinées ; `directDemarrer()` relancé. Photos rechargées seulement si la vue les utilise. `overscroll-behavior-y: contain` (pas de tirage natif en plus).
+Nouvelle version de la page : HEAD sur index.html (ETag, sinon Last-Modified) comparé à la signature du chargement ; `location.reload()` seulement sans feuille ni saisie, au plus une fois par 10 min (`sessionStorage`). Essai : `node tools/test_actualisation_ui.js <url> <dossier> donnees/`.
+
 ## Navigation : barre du bas, page Compétitions et feuille de compétition (11/12/2026)
 
 Demande du propriétaire : menu inférieur identique à celui du dashboard des courses cyclistes (les deux seront réunis dans une même app), menu latéral supprimé.
