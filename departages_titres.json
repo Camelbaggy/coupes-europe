@@ -1,0 +1,15 @@
+{
+  "_note": "Table MANUELLE et SOURCÉE : saisons où le classement publié met plusieurs clubs au rang 1 (barrage, titre partagé). `champions` = noms EXACTS des lignes de tête, tels que publiés, que la page de la saison déclare champions ; [] = titre non attribué. Rempli seulement après lecture de la page Wikipédia de la saison (verifie_le). Sans entrée, la saison est listée dans `non_departages` du fichier d'historique et aucun titre n'est attribué (historique_classements.attribuer_titres).",
+  "arg": {
+    "1932": {"champions": ["River Plate"], "source": "https://fr.wikipedia.org/wiki/Championnat_d%27Argentine_de_football_1932", "verifie_le": "2026-12-22", "note": "River Plate bat Independiente en match de barrage pour le gain du championnat (égalité de points)"},
+    "1951": {"champions": ["Racing Club"], "source": "https://fr.wikipedia.org/wiki/Championnat_d%27Argentine_de_football_1951", "verifie_le": "2026-12-22", "note": "barrage aller-retour contre Banfield (égalité en tête) remporté par le Racing"}
+  },
+  "sa": {
+    "1963-64": {"champions": ["Bologne FC"], "source": "https://fr.wikipedia.org/wiki/Championnat_d%27Italie_de_football_1963-1964", "verifie_le": "2026-12-22", "note": "match d'appui du 7 juin 1964 à Rome contre l'Inter : Bologne sacré champion"}
+  },
+  "sb": {
+    "1935-36": {"champions": ["Lucchese", "Novara"], "source": "https://it.wikipedia.org/wiki/Serie_B_1935-1936", "verifie_le": "2026-12-22", "note": "« vittoria condivisa della Lucchese e del Novara »"},
+    "1937-38": {"champions": ["Novara", "Modena"], "source": "https://it.wikipedia.org/wiki/Serie_B_1937-1938", "verifie_le": "2026-12-22", "note": "« vittoria condivisa del Novara e del Modena »"},
+    "1986-87": {"champions": ["Pescara", "Pisa"], "source": "https://it.wikipedia.org/wiki/Serie_B_1986-1987", "verifie_le": "2026-12-22", "note": "« vittoria ex aequo del Pescara e del Pisa »"}
+  }
+}
