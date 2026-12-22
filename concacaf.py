@@ -562,7 +562,7 @@ def completer(match: Dict[str, Any]) -> str:
                   "lineups": lineups, "players": players, "actions": actions,
                   "stats": {"all": rows, "1st": uefa.half_stats(actions, "FIRST_HALF"), "2nd": uefa.half_stats(actions, "SECOND_HALF")},
                   "source": SOURCE, "actions_sdp": len(evs)})
-    if any(r["key"] == "xg" for r in rows):
+    if any(r["key"] == "xg" for r in rows):   # `construire_stats` écarte déjà un xG 0 / 0
         match["xg_source"] = SOURCE
     officiel = f"{h['score']}-{a['score']}"
     if (goals[-1]["score_after"] if goals else "0-0") != officiel:

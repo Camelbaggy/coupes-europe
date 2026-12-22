@@ -9,7 +9,7 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
-from typing import Any, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 HEADERS = {
     "User-Agent": "coupes-europe-dashboard/1.0 (+https://github.com/Camelbaggy/coupes-europe)",
@@ -109,3 +109,52 @@ FLAG_CODES = {
     "LCA": "lc", "SKN": "kn", "ATG": "ag", "BLZ": "bz", "NCA": "ni", "ARU": "aw", "BER": "bm", "PUR": "pr",
     "FIJ": "fj", "PNG": "pg", "SOL": "sb", "TAH": "pf", "VAN": "vu",
 }
+
+
+# ------------------------------------------------------------------------------
+# xG : un xG de 0,0 pour les DEUX équipes n'est jamais une valeur (décision du 22/12/2026)
+# ------------------------------------------------------------------------------
+# ESPN publie expectedGoals = 0.0 pour les deux équipes quand Opta ne couvre pas le match (même avec des tirs) : c'est
+# l'ABSENCE de donnée, pas un résultat. Un seul côté à 0 reste une valeur valide. Règle partagée par la collecte (espn.py,
+# ligues.py), les rattrapages et le nettoyage des données déjà publiées.
+XG_CLES = ("xg", "xgot", "xg_sans_penalty", "xa")
+
+
+def _valeur_nulle(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == 0
+
+
+def xg_est_nul(lignes: Any) -> bool:
+    """Vrai si la liste de stats d'équipe porte une ligne `xg` dont les DEUX valeurs sont nulles (= xG absent, pas une valeur)."""
+    for s in lignes or []:
+        if isinstance(s, dict) and s.get("key") == "xg":
+            return _valeur_nulle(s.get("home")) and _valeur_nulle(s.get("away"))
+    return False
+
+
+def sans_faux_xg(lignes: Any) -> List[Dict[str, Any]]:
+    """Lignes de stats d'équipe sans les clés xG si l'xG est 0 / 0 ; liste inchangée sinon (pour les agrégats lisant d'anciens fichiers)."""
+    lignes = list(lignes or [])
+    if not xg_est_nul(lignes):
+        return lignes
+    return [s for s in lignes if not (isinstance(s, dict) and s.get("key") in XG_CLES)]
+
+
+def retirer_faux_xg(match: Dict[str, Any]) -> bool:
+    """Retire d'un match publié l'xG 0 / 0 (clés xg / xgot / xg_sans_penalty / xa de `stats`, `xg_source`, `xg_note`) et pose
+    `xg_statut: "absent"` ; `xg_essai` est conservé, à défaut posé à la date du match (le rattrapage retente alors UNE fois, puis
+    l'essai du jour rend l'absence définitive). `xg_espn_id` / `xg_espn_ligue` (preuve du rapprochement ESPN) sont gardés. Ne touche à
+    rien d'autre (les xG des joueurs sont gardés : une valeur nulle n'y est jamais stockée). Déterministe, sans réseau, idempotent :
+    renvoie vrai seulement si le match a été modifié."""
+    stats = match.get("stats")
+    if not isinstance(stats, dict) or not xg_est_nul(stats.get("all")):
+        return False
+    for periode in ("all", "1st", "2nd"):
+        if isinstance(stats.get(periode), list):
+            stats[periode] = [s for s in stats[periode] if not (isinstance(s, dict) and s.get("key") in XG_CLES)]
+    for cle in ("xg_source", "xg_note"):
+        match.pop(cle, None)
+    match["xg_statut"] = "absent"
+    if not match.get("xg_essai") and match.get("date"):
+        match["xg_essai"] = match["date"]
+    return True

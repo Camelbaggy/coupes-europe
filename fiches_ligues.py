@@ -46,7 +46,7 @@ import encyclo_ligues
 import finales_wiki
 import ligues
 import palmares_joueurs
-from netutil import FLAG_CODES
+from netutil import FLAG_CODES, sans_faux_xg
 
 COUPES_PAGES = "https://camelbaggy.github.io/coupes-europe/"
 POURCENTAGES = {"ball_possession", "passes_accuracy", "ppda"}   # moyennes (jamais additionnées)
@@ -98,7 +98,7 @@ def stats_club(matchs_detail: List[Dict[str, Any]], club: str) -> Optional[Dict[
         cs += contre == 0
         r = resultat(pour, contre)
         v, n, d = v + (r == "V"), n + (r == "N"), d + (r == "D")
-        for s in (m.get("stats") or {}).get("all") or []:
+        for s in sans_faux_xg((m.get("stats") or {}).get("all")):   # xG 0 / 0 d'un ancien fichier = absent
             val = s.get(cote)
             if not isinstance(val, (int, float)):
                 continue

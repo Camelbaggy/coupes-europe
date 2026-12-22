@@ -2106,6 +2106,52 @@ def _fichiers_famille(donnees: str, fam: str, cibles: Optional[Set[str]]) -> Lis
     return out
 
 
+def nettoyer_xg_donnees(donnees: str, famille: str = "tous", cibles: Optional[Set[str]] = None) -> Dict[str, Any]:
+    """Retire de tous les fichiers de jour publiés (championnats / coupes / internationales, toutes compétitions) tout xG 0 / 0
+    (Opta ne couvrait pas le match : absence de donnée, jamais une valeur ; `netutil.retirer_faux_xg`). Sans réseau, déterministe,
+    idempotent, ne touche à rien d'autre ; recalcule ensuite `stats.json` des dossiers modifiés. Les matchs nettoyés repassent par
+    `besoins_match` (« xg ») et peuvent recevoir un vrai xG d'une autre source. Lancé au début de `enrichir_donnees`."""
+    fams = ["championnats", "coupes", "internationales"] if famille == "tous" else [
+        {"championnat": "championnats", "coupe": "coupes", "internationale": "internationales"}.get(famille, famille)]
+    matchs = fichiers = 0
+    dossiers: Dict[Tuple[str, str, str, str], bool] = {}
+    for fam in fams:
+        racine = os.path.join(donnees, fam)
+        if not os.path.isdir(racine):
+            continue
+        for comp in sorted(os.listdir(racine)):
+            if cibles and comp not in cibles:
+                continue
+            for ed in sorted(os.listdir(os.path.join(racine, comp))) if os.path.isdir(os.path.join(racine, comp)) else []:
+                ed_dir = os.path.join(racine, comp, ed)
+                if not os.path.isdir(ed_dir):
+                    continue
+                for fn in sorted(os.listdir(ed_dir)):
+                    if not re.match(r"^\d{4}-\d{2}-\d{2}\.json$", fn):
+                        continue
+                    chemin = os.path.join(ed_dir, fn)
+                    doc = _lire_json(chemin)
+                    if not isinstance(doc, dict):
+                        continue
+                    n = sum(1 for c in (doc.get("competitions") or {}).values() if isinstance(c, dict)
+                            for m in c.get("matches") or [] if netutil.retirer_faux_xg(m))
+                    if n and _ecrire_json(chemin, doc):
+                        matchs += n
+                        fichiers += 1
+                        dossiers[(fam, comp, ed, ed_dir)] = True
+    if dossiers:
+        import stats_competition
+        for (fam, comp, ed, ed_dir) in sorted(dossiers):
+            ancienne = (_lire_json(os.path.join(ed_dir, "stats.json")) or {}).get("source") or "ESPN"
+            stats_competition.mettre_a_jour_dossier(
+                ed_dir, comp, "ligue" if fam == "championnats" else "nat" if fam == "coupes" else "intl", ed,
+                avec_journees=(fam == "championnats"), source=ancienne)
+    print(f"[xG] nettoyage : {matchs} match(s) avec un xG 0 / 0 retiré(s) dans {fichiers} fichier(s) jour, "
+          f"{len(dossiers)} dossier(s) de stats recalculé(s)")
+    return {"matchs": matchs, "fichiers": fichiers, "dossiers": sorted(dossiers), "championnats_modifies": any(d[0] == "championnats" for d in dossiers),
+            "coupes_modifiees": any(d[0] == "coupes" for d in dossiers)}
+
+
 def enrichir_donnees(
     donnees: str,
     famille: str = "tous",
@@ -2122,6 +2168,9 @@ def enrichir_donnees(
     chemin_cache = os.path.join(donnees, "championnats", "enrichissement", "cache.json")
     cache = _lire_json(chemin_cache) or {"fixtures": {}, "essais": {}}
     auj = dt.datetime.now(dt.timezone.utc).date().isoformat()
+
+    # xG 0 / 0 déjà publiés : retirés d'abord (sans réseau) ; ces matchs sont ensuite retentés comme les autres (besoin « xg »)
+    nett = nettoyer_xg_donnees(donnees, famille, cibles)
 
     dossiers: List[Tuple[str, str, str, str]] = []
     for f in fams:
@@ -2159,8 +2208,8 @@ def enrichir_donnees(
     traites = 0
     matchs_modifies = 0
     dossiers_modifies: Dict[Tuple[str, str, str, str], bool] = {}
-    champ_mod = False
-    coupes_mod = False
+    champ_mod = bool(nett["championnats_modifies"])   # déclenche aussi la mise à jour des fiches (cumuls d'xG)
+    coupes_mod = bool(nett["coupes_modifiees"])
     arret_sources = False
 
     for idx_t, (fam, comp, ed, ed_dir, fn) in enumerate(taches):
@@ -2613,6 +2662,29 @@ def _test() -> None:
         _s365_get = ancien_s365_get
         _S365_FIXTURES_MEM.pop(557, None)
 
+    # --- xG 0 / 0 = absent (ESPN : Opta ne couvre pas le match) : jamais une valeur, un seul côté à 0 reste valide
+    nuls = {"expectedGoals": 0.0, "expectedGoalsOnTarget": 0.0, "expectedAssists": 0.0, "totalShots": 9.0}
+    cles = lambda lignes: {r["key"] for r in lignes}
+    assert not (cles(ligues.construire_stats(nuls, dict(nuls))) & ligues.XG_CLES) and "attempts" in cles(ligues.construire_stats(nuls, dict(nuls)))
+    assert {"xg", "xgot"} <= cles(ligues.construire_stats(dict(nuls, expectedGoals=0.8, expectedGoalsOnTarget=0.3), nuls))   # un seul côté nul
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        ed = os.path.join(tmp, "championnats", "ecu", "2026")
+        os.makedirs(ed)
+
+        def mxg(i, h, a):
+            return {"match_id": i, "date": "2026-11-29", "finished": True, "home_team": {"name": "A", "score": 1}, "away_team": {"name": "B", "score": 0},
+                    "stats": {"all": [{"key": "attempts", "home": 9, "away": 4}, {"key": "xg", "home": h, "away": a}, {"key": "xgot", "home": h, "away": a}],
+                              "1st": [], "2nd": []}, "xg_source": "ESPN (Opta)", "xg_note": "x"}
+        _ecrire_json(os.path.join(ed, "2026-11-29.json"), {"competitions": {"ecu": {"matches": [mxg("a", 0.0, 0.0), mxg("b", 0.0, 0.6), mxg("c", 1.1, 0.2)]}}})
+        r = nettoyer_xg_donnees(tmp)
+        assert r["matchs"] == 1 and r["fichiers"] == 1 and r["championnats_modifies"]
+        ms_ = {m["match_id"]: m for m in _lire_json(os.path.join(ed, "2026-11-29.json"))["competitions"]["ecu"]["matches"]}
+        assert not (cles(ms_["a"]["stats"]["all"]) & ligues.XG_CLES) and ms_["a"]["xg_statut"] == "absent" and "xg_source" not in ms_["a"] and "xg_note" not in ms_["a"]
+        assert ms_["b"] == mxg("b", 0.0, 0.6) and ms_["c"] == mxg("c", 1.1, 0.2)
+        assert "xg" in besoins_match("championnats", "ecu", ms_["a"]) and not _a_vrai_xg(ms_["a"])    # un vrai xG d'une autre source peut le remplacer
+        assert _injecter_xg(ms_["a"], [{"key": "xg", "home": 0.9, "away": 0.1}], SOURCE_FOTMOB) and ms_["a"]["xg_source"] == SOURCE_FOTMOB and "xg_statut" not in ms_["a"]
+        assert nettoyer_xg_donnees(tmp)["matchs"] == 0 and os.path.exists(os.path.join(ed, "stats.json"))   # idempotent ; stats.json recalculé
     print("[OK] enrichir_matchs : tests passés")
 
 
@@ -2627,9 +2699,13 @@ if __name__ == "__main__":
     ap.add_argument("--au", default="")
     ap.add_argument("--budget-min", type=float, default=25.0)
     ap.add_argument("--forcer", action="store_true")
+    ap.add_argument("--nettoyer-xg", action="store_true",
+                    help="sans réseau : retire seulement les xG 0 / 0 (= absents) de --donnees, recalcule stats.json, rien d'autre")
     args = ap.parse_args()
     if args.test:
         _test()
+    elif args.nettoyer_xg and args.donnees:
+        nettoyer_xg_donnees(args.donnees, args.famille, {c.strip() for c in args.cibles.split(",") if c.strip()} or None)
     elif args.donnees:
         enrichir_donnees(args.donnees, args.famille, args.cibles, args.budget_min, args.forcer)
     elif args.soirees:

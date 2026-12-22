@@ -85,6 +85,9 @@ def main():
     parser.add_argument("--completer-xg", action="store_true",
                         help="Pas de passage normal : ajoute les xG (ESPN / Opta) aux matchs des soirées existantes (--du / --au, "
                              "--budget-min, --publier-tous)")
+    parser.add_argument("--nettoyer-xg", action="store_true",
+                        help="Pas de passage normal, sans réseau : retire des soirées existantes (--dossier-soirees, --du / --au) tout xG 0 / 0 "
+                             "(= absent) ; data.json suit s'il contient la même soirée")
     parser.add_argument("--alerte", metavar="SOIREE",
                         help="Pas de collecte : envoie l'alerte ntfy d'échec de publication de la soirée (avec --cause)")
     parser.add_argument("--cause", default="inconnue", help="Cause de l'alerte : collecte, push, page_non_a_jour")
@@ -95,6 +98,9 @@ def main():
     if args.reconstituer:
         sys.exit(reconstitution.reconstituer(args.dossier_soirees, args.du, args.au, args.budget_min,
                                              args.max_soirees, args.publier_tous))
+    if args.nettoyer_xg:
+        reconstitution.nettoyer_xg(args.dossier_soirees, args.du, args.au)
+        sys.exit(0)
     if args.completer_xg:
         sys.exit(reconstitution.completer_xg(args.dossier_soirees, args.du, args.au, args.budget_min, args.publier_tous))
     if args.rattraper_ia:

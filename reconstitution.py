@@ -22,12 +22,13 @@ import os
 import subprocess
 import tempfile
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import agents_flash
 import collector
 import espn
 import historique
+import netutil
 import uefa
 
 
@@ -106,6 +107,29 @@ def _empreinte_xg(m: Dict[str, Any]):
             m.get("xg_statut"), m.get("xg_essai"))
 
 
+def nettoyer_xg(dossier: str = historique.DOSSIER, du: Optional[str] = None, au: Optional[str] = None,
+                data_path: str = "data.json") -> Tuple[int, int]:
+    """Retire des soirées publiées tout xG 0 / 0 (Opta ne couvrait pas le match : absence de donnée, jamais une valeur ; voir
+    `netutil.retirer_faux_xg`). Sans réseau, déterministe, idempotent ; ne touche à rien d'autre ; data.json suit s'il contient la même
+    soirée. Renvoie (matchs nettoyés, soirées réécrites). Aussi lancé au début de `completer_xg`."""
+    matchs = fichiers = 0
+    for l in historique.lire_index(dossier):
+        jour = l["date"]
+        if (du and jour < du) or (au and jour > au):
+            continue
+        doc = historique.lire_json(historique.chemin_soiree(dossier, jour))
+        if not isinstance(doc, dict):
+            continue
+        n = sum(1 for c in doc.get("competitions", {}).values() for m in c.get("matches", []) if netutil.retirer_faux_xg(m))
+        if n:
+            historique.ecrire_soiree(doc, jour, dossier)
+            historique.synchroniser_data_json(doc, jour, data_path)
+            matchs += n
+            fichiers += 1
+    print(f"[xG] nettoyage : {matchs} match(s) avec un xG 0 / 0 retiré(s) dans {fichiers} soirée(s)")
+    return matchs, fichiers
+
+
 def completer_xg(dossier: str = historique.DOSSIER, du: Optional[str] = None, au: Optional[str] = None,
                  budget_min: float = 40, publier_tous: int = 0, data_path: str = "data.json",
                  aujourdhui: Optional[dt.date] = None) -> int:
@@ -118,6 +142,13 @@ def completer_xg(dossier: str = historique.DOSSIER, du: Optional[str] = None, au
                    reverse=True)
     traitees = restantes = introuvables = depuis_publication = 0
     stop = False
+    # Les xG 0 / 0 déjà publiés sont d'abord retirés (sans réseau) ; ces matchs sont ensuite retentés comme les autres (`xg_a_faire`)
+    _, nettoyees = nettoyer_xg(dossier, du, au, data_path)
+    depuis_publication = nettoyees
+    if publier_tous and depuis_publication >= publier_tous:
+        depuis_publication = 0
+        if not publier_git():
+            return 1
     for jour in jours:
         doc = historique.lire_json(historique.chemin_soiree(dossier, jour))
         if not isinstance(doc, dict):
@@ -368,6 +399,28 @@ def _test():
             par = {m["match_id"]: m for m in historique.lire_json(historique.chemin_soiree(dos, "2026-11-24"))["competitions"]["ucl"]["matches"]}
             assert par["2"]["xg_source"] == "ESPN (Opta)" and [m["match_id"] for m in par.values() if espn.xg_a_faire(m)] == ["3"]
             assert completer_xg(dos, du="2026-12-01") == 0   # hors plage : rien
+            # --- nettoyage des xG 0 / 0 déjà publiés : sans réseau, idempotent, un seul côté à 0 conservé, data.json suit, le reste intact
+            def avec_xg(i, h, a, nul):
+                m = dict(mk(i, "H", "A", 1, 0), date="2026-11-23")
+                m["stats"] = {"all": [{"key": "attempts", "label": "Tirs", "home": 9, "away": 5},
+                                      {"key": "xg", "label": "xG", "home": h, "away": a}, {"key": "xgot", "label": "xGOT", "home": h, "away": a},
+                                      {"key": "xa", "label": "xA", "home": h, "away": a}], "1st": [], "2nd": []}
+                m["xg_source"], m["xg_espn_id"] = "ESPN (Opta)", "42"
+                return m
+            ms2 = [avec_xg("4", 0.0, 0.0, True), avec_xg("5", 0.0, 0.7, False), avec_xg("6", 1.2, 0.4, False)]
+            historique.ecrire_soiree(historique._soiree("2026-11-23", "2026-11-24T00:00:00Z", {"ucl": {"name": "LDC", "stage_type": "league", "french_clubs_focus": [], "matches": ms2}}), "2026-11-23", dos, reconstituee=True)
+            with open("data.json", "w") as f:
+                json.dump({"target_dates": ["2026-11-23"], "marque": "ancienne"}, f)
+            avant5 = json.dumps(ms2[1], sort_keys=True)
+            assert nettoyer_xg(dos) == (1, 1)
+            doc = historique.lire_json(historique.chemin_soiree(dos, "2026-11-23"))
+            par = {m["match_id"]: m for m in doc["competitions"]["ucl"]["matches"]}
+            assert [s["key"] for s in par["4"]["stats"]["all"]] == ["attempts"] and "xg_source" not in par["4"]
+            assert par["4"]["xg_statut"] == "absent" and par["4"]["xg_essai"] == "2026-11-23" and par["4"]["xg_espn_id"] == "42"
+            assert json.dumps(par["5"], sort_keys=True) == avant5 and "xg" in {s["key"] for s in par["6"]["stats"]["all"]}   # un seul côté à 0 : intact
+            assert doc["reconstituee"] is True and len(historique.lire_json("data.json")["competitions"]["ucl"]["matches"]) == 3   # data.json suit
+            assert nettoyer_xg(dos) == (0, 0)                                    # idempotent
+            assert espn.xg_a_faire(par["4"]) and not espn.xg_a_faire(par["5"])   # à refaire une fois ; les vrais xG jamais
         finally:
             espn.ajouter_xg = espn_ajout
         os.chdir("/")

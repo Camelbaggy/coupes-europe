@@ -55,6 +55,8 @@ import unicodedata
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+import netutil
+
 VERSION = 1
 TOP = 20                       # lignes par catégorie de classement
 SEUIL_NOTES_PCT = 0.40         # note moyenne : au moins 40 % des matchs de l'équipe...
@@ -307,7 +309,7 @@ def agreger(matchs: Iterable[Dict[str, Any]], comp: str = "") -> Dict[str, Any]:
                 e["bc"] += int(sc[autre])
                 e["v" if sc[cote] > sc[autre] else "d" if sc[cote] < sc[autre] else "n"] += 1
                 e["cs"] += 1 if sc[autre] == 0 else 0
-            for s in (m.get("stats") or {}).get("all") or []:
+            for s in netutil.sans_faux_xg((m.get("stats") or {}).get("all")):   # un xG 0 / 0 (ancien fichier) n'entre jamais dans une moyenne
                 v = _num(s.get(cote))
                 if v is not None and s.get("key"):
                     stat_eq.setdefault(tid, {}).setdefault(s["key"], []).append(v)
@@ -884,6 +886,15 @@ def _tests() -> None:
     assert a["joueurs"]["p1"]["st"]["xg"] == 1.2 and a["joueurs"]["p1"]["note"] == 8.0 and a["joueurs"]["p3"]["st"]["arrets"] == 4
     assert a["equipes"]["H"]["v"] == 1 and a["equipes"]["V"]["d"] == 1 and a["equipes"]["V"]["cs"] == 0 and a["equipes"]["H"]["cs"] == 1
     assert a["equipes"]["H"]["moy"]["ball_possession"] == 60 and "ball_possession" not in a["equipes"]["H"]["tot"]
+    # un xG 0 / 0 (ancien fichier) n'entre jamais dans les moyennes d'équipe ; un seul côté à 0 y entre
+    faux = _match_f("F", "2026-02-08", "H", "V", 1, 0, [], journee=3)
+    faux["stats"]["all"] = [{"key": "xg", "label": "xG", "home": 0.0, "away": 0.0}, {"key": "ball_possession", "label": "P", "home": 50, "away": 50}]
+    unseul = _match_f("U", "2026-02-15", "H", "V", 1, 0, [], journee=4)
+    unseul["stats"]["all"] = [{"key": "xg", "label": "xG", "home": 0.0, "away": 0.8}]
+    a2 = agreger([ma, faux])
+    assert a2["equipes"]["H"]["moy"]["xg"] == 1.5 and a2["equipes"]["H"]["moy"]["ball_possession"] == 55 and a2["equipes"]["H"]["couv"] == {"xg": 1}
+    a3 = agreger([ma, faux, unseul])
+    assert a3["equipes"]["H"]["moy"]["xg"] == 0.75 and a3["equipes"]["V"]["moy"]["xg"] == 0.65
     cl = {c["cle"]: c for c in classements(a)}
     assert cl["buts"]["lignes"][0]["id"] == "p1" and cl["buts"]["lignes"][0]["valeur"] == 2
     assert "rouges" not in cl and "note" in cl and cl["arrets"]["lignes"][0]["id"] == "p3"   # gardien seulement ; catégorie vide absente

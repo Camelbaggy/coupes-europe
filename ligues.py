@@ -32,7 +32,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import ratings
 import uefa
-from netutil import FLAG_CODES, fetch_json_ex
+from netutil import FLAG_CODES, fetch_json_ex, xg_est_nul
 
 SITE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 SITE_WEB = "https://site.web.api.espn.com/apis/site/v2/sports/soccer"
@@ -485,6 +485,8 @@ def construire_stats(h: Dict[str, float], a: Dict[str, float]) -> List[Dict[str,
         hv, av = round(hv, dec), round(av, dec)
         out.append({"key": cle, "label": lib, "home": int(hv) if hv == int(hv) and cle not in XG_CLES else hv,
                     "away": int(av) if av == int(av) and cle not in XG_CLES else av})
+    if xg_est_nul(out):   # xG 0 / 0 = Opta ne couvre pas le match : aucune clé xG (xGOT / xA nuls aussi), jamais une valeur
+        out = [r for r in out if r["key"] not in XG_CLES]
     return out
 
 
@@ -749,7 +751,7 @@ def completer_match(ligue: str, match: Dict[str, Any], avec_stats_joueurs: bool 
         "source": "ESPN" if reduit else SOURCE, "actions_opta": len(plays),
         **({"flux": "reduit"} if reduit else {}),
     })
-    if sh and sa and "expectedGoals" in sh and "expectedGoals" in sa:
+    if any(r["key"] == "xg" for r in match["stats"]["all"]):
         match["xg_source"] = SOURCE
     officiel = f"{h['score']}-{a['score']}"
     if (goals[-1]["score_after"] if goals else "0-0") != officiel:
