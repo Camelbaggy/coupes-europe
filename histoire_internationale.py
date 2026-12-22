@@ -901,8 +901,6 @@ def bilans_comp(comp: str, editions: List[Dict[str, Any]], equipes: Dict[str, Di
                         niv = niveau_tour(comp, lib)
                         if code not in atteint or niv > atteint[code][0]:
                             atteint[code] = (niv, lib)
-            if ln[1] == "f" and mid and statut == "T":
-                pass
             if phase in ("g", "f") and statut != "V":
                 for code, adv, pour, contre, tp, tc in ((d, e, sd, se, td, te), (e, d, se, sd, te, td)):
                     f = equipes[code]
@@ -911,8 +909,6 @@ def bilans_comp(comp: str, editions: List[Dict[str, Any]], equipes: Dict[str, Di
                         f["tours"].append(lib)
                     f["matchs"].setdefault(comp, []).append([date_, ed["edition"], f["tours"].index(lib), adv, pour, contre, tp, tc, dp,
                                                              None if statut == "T" else statut])
-            if ln[1] == "f" and statut == "T":
-                pass
         # finalistes : équipes d'un match « finale » terminé (rôle lu par le libellé) ou nommées par l'édition
         for code in (ed.get("vainqueur"), ed.get("finaliste")):
             if code and code != "?":
