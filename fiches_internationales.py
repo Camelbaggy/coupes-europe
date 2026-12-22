@@ -1331,6 +1331,8 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
         index_sel.append({"code": code, "nom": nom, "drapeau": f["drapeau"], "fichier": f"{DOSSIER}/selections/{code}.json".replace("\\", "/"),
                           "competitions": [f"{c['comp']}-{c['edition']}" for c in f["competitions"]], "matchs": len(lignes),
                           **({"couleurs": coul} if coul else {}),
+                          # élément Wikidata de l'équipe A : relie la ligne « équipe du Brésil de football » d'une carrière Wikidata (P54, par élément) à la fiche de nation
+                          **({"qid": f["wikidata"]["qid"]} if (f.get("wikidata") or {}).get("qid") else {}),
                           **({"confederation": f["wikidata"]["confederation"]["code"]}
                              if ((f.get("wikidata") or {}).get("confederation") or {}).get("code") else {})})
 
@@ -1798,6 +1800,7 @@ def _test() -> None:
         assert {s_["code"] for s_ in idx["selections"]} == {"POR", "FRA", "SVN", "CZE", "NED", "LTU", "JPN", "AZE", "SEN"}, idx
         fra = _lire(os.path.join(base, "selections", "FRA.json"))
         assert fra["wikidata"]["qid"] == "Q47774" and fra["wikipedia"]["extrait"].startswith("L'équipe de France")
+        assert next(s_ for s_ in idx["selections"] if s_["code"] == "FRA").get("qid") == "Q47774", idx   # l'index porte l'élément Wikidata (liaison des carrières de joueurs)
         assert [x["resultat"] for x in fra["matchs"]] == ["N", "V", "V"] or len(fra["matchs"]) == 3, fra["matchs"]
         assert fra["bilan"]["tab"] == {"v": 1, "d": 0} and fra["stats"]["euro-2024"]["tab"] == {"v": 1, "d": 0}, fra["bilan"]
         assert fra["couleurs"]["principale"] and fra["prochain"]["adversaire"]["id"] == "ESP" and fra["prochain"]["comp"] == "ldn"

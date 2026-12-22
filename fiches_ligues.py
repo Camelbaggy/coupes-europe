@@ -493,6 +493,8 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
                           "drapeau": f["drapeau"], "francais": f["francais"], "ligue": lg, "logos": f["logos"],
                           "competitions": [lg], "fichier": f"championnats/clubs/{pref}{cid}.json",
                           **({"uefa_id": f["uefa_id"]} if f.get("uefa_id") else {}),
+                          # élément Wikidata du club (rapproché par la fiche) : la page relie ainsi une ligne de carrière Wikidata (P54) à la fiche, par identifiant
+                          **({"qid": f["wikidata"]["qid"]} if (f.get("wikidata") or {}).get("qid") else {}),
                           # id UEFA lu dans Wikidata (P7361 unique, encyclo_ligues) : sert au parcours européen du classement
                           # (clubs/europe.json), jamais à la fusion des fiches (réservée à la correspondance prouvée `uefa_id`)
                           **({"uefa_wd": str((f.get("wikidata") or {}).get("uefa_id"))}
