@@ -68,6 +68,12 @@ def calibrer(p, y):
     return {"x": f(xs), "moyenne": f(moy), "bas": f(b), "haut": f(h)}
 
 
+def dernier_mercato(auj, D, minimum=300):
+    """Dernier jour (31 août ou 31 janvier) du dernier mercato terminé et bien connu : après lui, trop peu d'indemnités pour apprendre une tendance."""
+    fins = sorted((f"{y}-{m}" for y in range(auj.year - 3, auj.year + 1) for m in ("01-31", "08-31")), reverse=True)
+    return next(f for f in fins if vm.jour(f) <= auj.toordinal() and ((D > vm.jour(f) - 92) & (D <= vm.jour(f))).sum() >= minimum)
+
+
 def arbres(g):
     out = []
     for etape in g._predictors:
@@ -155,6 +161,7 @@ def main() -> None:
     m = vm.Modele(doc)
     ecart = max(abs(m.brut(list(map(float, x))) - v) for x, v in zip(X[::40], g.predict(X[::40])))
     assert ecart < 5e-3, ecart
+    doc["marche_jusqu_au"] = dernier_mercato(auj, D)
     with open(os.path.join(RACINE, "valeur_modele.json"), "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({k: v for k, v in doc.items() if k not in ("arbres", "variables")}, ensure_ascii=False, indent=1), "écart export", ecart)

@@ -741,6 +741,8 @@ def _test() -> int:
             "prix_v": 1.0, "prix_a": 1.0, "ligue_connue": 1.0, "elo": 1.0, "min12": 2.0, "min34": 1.5, "min6": 1.2, "carriere": 1.5, "europe": 0.3, "niv12": 1.0, "niv34": 0.9, "buts": 0.5, "passes": 0.3,
             "intl": 0.0, "achat": 1.0, "achat_max": 1.0, "achat_age": 1.0, "anciennete": 1.0, "achats_max": 6.0, "prix_max": 1.0, "selections": 2.0, "pays": 4.0}
     p = mod.brut(vm.vecteur(base))
+    ok(mod.temps_max < 9 and all(mod.brut(vm.vecteur({**base, "temps": t})) == mod.brut(vm.vecteur({**base, "temps": mod.temps_max})) for t in (mod.temps_max + 0.05, mod.temps_max + 1)),
+       "après le dernier mercato appris, la tendance du marché ne bouge plus")
     ok(abs(sum(mod.facteurs(vm.vecteur(base)).values()) + mod.moyen - p) < 0.02, "les facteurs ne redonnent pas le prix")
     for k, v in (("min12", 3.5), ("elo", 2.5), ("buts", 3.0), ("intl", 4.0)):
         ok(mod.brut(vm.vecteur({**base, k: v})) >= p, f"{k} : plus doit valoir au moins autant")

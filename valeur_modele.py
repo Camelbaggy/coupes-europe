@@ -266,6 +266,8 @@ class Modele:
             raise ValueError("valeur_modele.json : variables différentes de valeur_modele.VARS (relancer tools/entrainer_valeurs.py)")
         self.doc, self.base, self.arbres, self.cal = doc, doc["base"], doc["arbres"], doc["calibrage"]
         self.moyen = self.base + sum(a[5] for a in self.arbres if len(a) > 1)      # prix moyen appris : point de départ des facteurs
+        # au-delà du dernier mercato appris, presque aucune indemnité n'est connue : la tendance du marché reste celle de ce mercato (jamais extrapolée)
+        self.temps_max = (jour(doc["marche_jusqu_au"]) - J2020) / 365.25 if doc.get("marche_jusqu_au") else math.inf
         self.groupe = {VARS.index(v): g for g, vs in GROUPES_FACTEURS.items() for v in vs}
         self.lots = []
         for i in range(0, len(self.arbres), 30):       # arbres traduits en expressions Python : environ 10 fois plus rapide qu'un parcours
@@ -279,8 +281,14 @@ class Modele:
         x = f"x[{int(n[0])}]"
         return f"({self._expr(n[3])} if {x}<={float(n[1])!r}{f' or {x}!={x}' if n[2] else ''} else {self._expr(n[4])})"
 
+    def borner(self, x: List[float]) -> List[float]:
+        """Variables avec la date ramenée au dernier mercato appris."""
+        i = VARS.index("temps")
+        return x if not x[i] > self.temps_max else x[:i] + [self.temps_max] + x[i + 1:]
+
     def brut(self, x: List[float]) -> float:
         """Logarithme du prix (€), hors effet du contrat."""
+        x = self.borner(x)
         return self.base + sum(f(x) for f in self.lots)
 
     def effet_contrat(self, annees: Optional[float], age: float, p: float) -> float:
@@ -294,6 +302,7 @@ class Modele:
     def facteurs(self, x: List[float]) -> Dict[str, float]:
         """Part de chaque famille d'informations dans le logarithme du prix : écart au prix moyen appris, somme exacte (chemin suivi dans chaque arbre)."""
         out = {g: 0.0 for g in GROUPES_FACTEURS}
+        x = self.borner(x)
         for n in self.arbres:
             while len(n) > 1:
                 v = x[n[0]]

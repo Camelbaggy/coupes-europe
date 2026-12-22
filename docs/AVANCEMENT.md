@@ -4,6 +4,12 @@ Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
+
+## Valeurs des joueurs : tendance du marché figée au dernier mercato (22/12/2026)
+
+- Baisse artificielle d'environ 13 % depuis septembre 2026 supprimée (`marche_jusqu_au`, `docs/valeur_joueurs.md`). Un réentraînement pose lui-même la date.
+- Valeur des onze : seulement arg, bra, mls, nor jusqu'à début juin 2026 (fin du jeu Transfermarkt) ; les matchs d'Europe 2026-27 n'en ont pas.
+
 ## Valeurs des joueurs : notre modèle (22/12/2026, fusionné)
 
 Remplace partout les valeurs Transfermarkt / FotMob, gardées en repli (source affichée) pour les joueurs que le modèle n'évalue pas (fiche joueur, Carrière, effectifs, onze, page Transferts). Méthode, mesures et limites : `docs/valeur_joueurs.md`.

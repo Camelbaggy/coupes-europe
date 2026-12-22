@@ -52,6 +52,16 @@ Contrôle : 7 793 transferts payants depuis juin 2023, estimés par des modèles
 - Transferts depuis décembre 2025, départs gratuits compris : 3,88 M€ attendus par départ pour 3,90 M€ payés quand les matchs sont connus ; **environ 30 % de trop** pour les estimations fragiles.
 - 13 813 joueurs évalués, dont 9 821 fragiles. Effectifs (avant → maintenant, M€) : Manchester City 1 536 → 1 220, PSG 1 205 → 822, Lyon 301 → 270, Reims 60 → 58, Bastia 8 → 6.
 
+## Écart avec Transfermarkt et FotMob ; tendance du marché figée (22/12/2026)
+
+10 201 joueurs comparés à la même date (surtout mai-juin 2026) : moyenne 5,00 M€ pour nous, 5,04 pour Transfermarkt, 5,45 pour FotMob ; écart absolu moyen par joueur
+2,35 M€ (Transfermarkt), 2,32 (FotMob), contre 1,17 entre FotMob et Transfermarkt ; entre la moitié et le double : 52 %, 57 % et 83 %. Par âge, face à Transfermarkt :
++27 % jusqu'à 20 ans, -35 % à 29-31 ans, -61 % à partir de 32 ans.
+
+**Défaut corrigé** : après le 1er septembre 2026, le modèle retirait environ 13 % à tous les joueurs (variable `temps`), d'après une poignée de transferts hors mercato. La tendance du
+marché reste désormais celle du dernier mercato appris (`marche_jusqu_au` de `valeur_modele.json`, posé par `tools/entrainer_valeurs.py` ; `Modele.borner`). Écart de la moyenne avec
+FotMob en décembre 2026, sur 12 482 joueurs : -19 % avant, -7 % après. Les montants de décembre cités plus haut datent d'avant la correction (PSG 822 -> 933 M€, Manchester City 1 224 -> 1 406).
+
 ## Limites
 
 - Blessures, rumeurs, clauses, salaire, réputation : inconnus. Pas de données d'actions détaillées avant 2025 : la qualité de jeu passe par les minutes, le niveau et les buts.
