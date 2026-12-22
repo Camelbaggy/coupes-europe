@@ -136,6 +136,38 @@ def _club(e: Dict[str, Any], cote: str, fiches: Dict[str, str]) -> Optional[Dict
     return out
 
 
+def lire_mouvement(e: Any, fiches: Dict[str, str]) -> Optional[Dict[str, Any]]:
+    """Un mouvement d'après une entrée FotMob (page d'une équipe ou d'un championnat), ou None (prolongation, date / joueur / clubs manquants).
+    Jamais de valeur inventée : type et montant seulement si la source les donne."""
+    if not isinstance(e, dict) or e.get("contractExtension"):
+        return None
+    jour = str(e.get("transferDate") or "")[:10]
+    pid = e.get("playerId")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", jour) or not pid:
+        return None
+    de, vers = _club(e, "from", fiches), _club(e, "to", fiches)
+    if not de and not vers:
+        return None
+    m: Dict[str, Any] = {"date": jour}
+    if de:
+        m["de"] = de
+    if vers:
+        m["vers"] = vers
+    t = type_mouvement(e)
+    if t:
+        m["type"] = t
+    montant = _entier((e.get("fee") or {}).get("value")) if isinstance(e.get("fee"), dict) else None
+    if montant:
+        m["montant"] = montant
+    m["source"] = "FotMob"
+    j = {"id": str(pid), "nom": str(e.get("name") or "").strip()}
+    poste = ((e.get("position") or {}).get("label") or "").strip() if isinstance(e.get("position"), dict) else ""
+    if poste:
+        j["poste"] = poste
+    m["joueur"] = j
+    return m
+
+
 def parser_mouvements(pp: Dict[str, Any], tid: str, fiches: Optional[Dict[str, str]] = None) -> Optional[Tuple[str, List[Dict[str, Any]]]]:
     """`(nom du club, mouvements)` d'après la page `/teams/<tid>/transfers/x`, ou None si la structure manque.
     Prolongations de contrat ignorées ; jamais de valeur inventée (type et montant seulement si la source les donne)."""
@@ -150,33 +182,9 @@ def parser_mouvements(pp: Dict[str, Any], tid: str, fiches: Optional[Dict[str, s
     out: List[Dict[str, Any]] = []
     for cle in ("Players in", "Players out"):
         for e in data.get(cle) or []:
-            if not isinstance(e, dict) or e.get("contractExtension"):
-                continue
-            jour = str(e.get("transferDate") or "")[:10]
-            pid = e.get("playerId")
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", jour) or not pid:
-                continue
-            de, vers = _club(e, "from", fiches), _club(e, "to", fiches)
-            if not de and not vers:
-                continue
-            m: Dict[str, Any] = {"date": jour}
-            if de:
-                m["de"] = de
-            if vers:
-                m["vers"] = vers
-            t = type_mouvement(e)
-            if t:
-                m["type"] = t
-            montant = _entier((e.get("fee") or {}).get("value")) if isinstance(e.get("fee"), dict) else None
-            if montant:
-                m["montant"] = montant
-            m["source"] = "FotMob"
-            j = {"id": str(pid), "nom": str(e.get("name") or "").strip()}
-            poste = ((e.get("position") or {}).get("label") or "").strip() if isinstance(e.get("position"), dict) else ""
-            if poste:
-                j["poste"] = poste
-            m["joueur"] = j
-            out.append(m)
+            m = lire_mouvement(e, fiches)
+            if m:
+                out.append(m)
     nom = str(td.get("details", {}).get("name") or "") if isinstance(td.get("details"), dict) else ""
     return nom, out
 

@@ -1,0 +1,224 @@
+{
+ "details": {
+  "id": 53,
+  "name": "Ligue 1",
+  "country": "FRA"
+ },
+ "transfers": {
+  "type": "league",
+  "data": [
+   {
+    "name": "Matt Turner",
+    "playerId": 729988,
+    "position": {
+     "label": "GK",
+     "key": "keeper"
+    },
+    "transferDate": "2026-12-22T04:03:46Z",
+    "transferText": [
+     null,
+     null,
+     null
+    ],
+    "fromClub": "Lyon",
+    "fromClubFullName": "Lyon",
+    "fromClubId": 9748,
+    "fromClubColors": {
+     "lightMode": "#0160A0",
+     "darkMode": "#ffffff"
+    },
+    "toClub": "New England",
+    "toClubFullName": "New England Revolution",
+    "toClubId": 6580,
+    "toClubColors": {
+     "lightMode": "#002858",
+     "darkMode": "#cd0d2b"
+    },
+    "fee": {
+     "feeText": "on loan",
+     "localizedFeeText": "on_loan"
+    },
+    "amountEuroEstimated": null,
+    "transferType": {
+     "text": "on loan",
+     "localizationKey": "on_loan"
+    },
+    "contractExtension": false,
+    "onLoan": true,
+    "fromDate": "2027-01-01T00:00:00Z",
+    "toDate": "2027-12-31T00:00:00Z",
+    "marketValue": 1456820
+   },
+   {
+    "name": "Mathys de Carvalho",
+    "playerId": 1739906,
+    "position": {
+     "label": "DM",
+     "key": "centerdefensivemidfielder_short"
+    },
+    "transferDate": "2026-09-08T08:40:57Z",
+    "transferText": [
+     null,
+     null,
+     null
+    ],
+    "fromClub": "Lyon",
+    "fromClubFullName": "Lyon",
+    "fromClubId": 9748,
+    "fromClubColors": {
+     "lightMode": "#0160A0",
+     "darkMode": "#ffffff"
+    },
+    "toClub": "Al Diriyah",
+    "toClubFullName": "Al Diriyah",
+    "toClubId": 1787233,
+    "toClubColors": {
+     "lightMode": "#173F3D",
+     "darkMode": "#ffffff"
+    },
+    "fee": {
+     "feeText": "fee",
+     "localizedFeeText": "transfer_fee",
+     "value": 1100000
+    },
+    "amountEuroEstimated": null,
+    "transferType": {
+     "text": "contract",
+     "localizationKey": "contract"
+    },
+    "contractExtension": false,
+    "onLoan": false,
+    "fromDate": "2026-09-06T22:00:00Z",
+    "toDate": "2029-06-29T22:00:00Z",
+    "marketValue": 3906082
+   },
+   {
+    "name": "Mohamed Bayo",
+    "playerId": 891373,
+    "position": {
+     "label": "ST",
+     "key": "striker_short"
+    },
+    "transferDate": "2026-09-06T20:42:26Z",
+    "transferText": [
+     null,
+     null,
+     null
+    ],
+    "fromClub": "Lille",
+    "fromClubFullName": "Lille",
+    "fromClubId": 8639,
+    "fromClubColors": {
+     "lightMode": "#E01D13",
+     "darkMode": "#E01D13"
+    },
+    "toClub": "Samsunspor",
+    "toClubFullName": "Samsunspor",
+    "toClubId": 9750,
+    "toClubColors": {
+     "lightMode": "#DE0102",
+     "darkMode": "#DE0102"
+    },
+    "fee": {
+     "feeText": "fee",
+     "localizedFeeText": "transfer_fee",
+     "value": 1500000
+    },
+    "amountEuroEstimated": null,
+    "transferType": {
+     "text": "contract",
+     "localizationKey": "contract"
+    },
+    "contractExtension": false,
+    "onLoan": false,
+    "fromDate": "2026-09-05T22:00:00Z",
+    "toDate": "2030-06-29T22:00:00Z",
+    "marketValue": 3790780
+   },
+   {
+    "name": "Mathis Lainé",
+    "playerId": 2155246,
+    "position": {
+     "label": "ST",
+     "key": "striker_short"
+    },
+    "transferDate": "2026-12-19T07:42:37Z",
+    "transferText": [
+     null,
+     null,
+     null
+    ],
+    "fromClub": "Brest",
+    "fromClubFullName": "Brest",
+    "fromClubId": 8521,
+    "fromClubColors": {
+     "lightMode": "#ED1C24",
+     "darkMode": "#ED1C24"
+    },
+    "toClub": "Bourg en Bresse Péronnas",
+    "toClubFullName": "Bourg en Bresse Péronnas",
+    "toClubId": 6246,
+    "toClubColors": {
+     "lightMode": "#186090",
+     "darkMode": "#186090"
+    },
+    "fee": {
+     "feeText": "on loan",
+     "localizedFeeText": "on_loan"
+    },
+    "amountEuroEstimated": null,
+    "transferType": {
+     "text": "on loan",
+     "localizationKey": "on_loan"
+    },
+    "contractExtension": false,
+    "onLoan": true,
+    "fromDate": "2026-12-15T00:00:00Z",
+    "toDate": "2027-06-30T00:00:00Z",
+    "marketValue": 188782
+   },
+   {
+    "name": "Mark McKenzie",
+    "playerId": 924485,
+    "position": {
+     "label": "CB",
+     "key": "centerback_short"
+    },
+    "transferDate": "2026-10-01T16:44:12Z",
+    "transferText": [
+     null,
+     null,
+     null
+    ],
+    "fromClub": "Toulouse",
+    "fromClubFullName": "Toulouse",
+    "fromClubId": 9941,
+    "fromClubColors": {
+     "lightMode": "#5b417b",
+     "darkMode": "#7b5f99"
+    },
+    "toClub": "Philadelphia",
+    "toClubFullName": "Philadelphia Union",
+    "toClubId": 191716,
+    "toClubColors": {
+     "lightMode": "#002850",
+     "darkMode": "#0377AA"
+    },
+    "fee": {
+     "feeText": "free transfer",
+     "localizedFeeText": "transfer_type_free_transfer"
+    },
+    "amountEuroEstimated": null,
+    "transferType": {
+     "text": "contract",
+     "localizationKey": "contract"
+    },
+    "contractExtension": false,
+    "onLoan": false,
+    "fromDate": "2026-12-31T23:00:00Z",
+    "toDate": null,
+    "marketValue": 4743222
+   }
+  ]
+ }
+}

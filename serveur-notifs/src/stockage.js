@@ -1,6 +1,6 @@
 // Accès D1. Toutes les fonctions prennent la liaison `db` (API D1 : prepare().bind().all() / first() / run(), batch()). Le moins de requêtes
 // possible : les écritures d'un même relevé partent dans UN batch.
-import { competitionsAbonnees, suitAgenda } from './reglages.js';
+import { competitionsAbonnees, suitAgenda, suitTransferts } from './reglages.js';
 const JSON_LISTE = (s) => { try { const x = JSON.parse(s); return Array.isArray(x) ? x : []; } catch { return []; } };
 
 export const stockageCache = (db) => ({
@@ -23,6 +23,7 @@ export async function lireAbonnes(db, parseReglages) {
     if (!reglages) continue;
     const comps = competitionsAbonnees(reglages);
     if (suitAgenda(reglages)) comps.push('agenda');
+    if (suitTransferts(reglages)) comps.push('transferts');   // pseudo-compétition : alertes de transferts seules (aucun relevé de match)
     for (const comp of comps) {
       if (!parComp.has(comp)) parComp.set(comp, []);
       parComp.get(comp).push({ id: l.id, jeton: l.jeton, reglages, maj: l.maj });
@@ -73,6 +74,15 @@ export async function lireEnvoisEnAttente(db, limite, maintenant, perimeApres) {
   return results || [];
 }
 export async function compterEnvoisEnAttente(db) { const r = await db.prepare("SELECT COUNT(*) AS n FROM envois WHERE etat = 'attente'").first(); return (r && r.n) || 0; }
+
+/** Alertes de transferts déjà mises en file ou envoyées (3 jours gardés ; le fichier publié ne porte que 48 h) : Set de `appareil|clé`. */
+export async function lireTransfertsAnnonces(db) {
+  const { results } = await db.prepare("SELECT appareil_id, cle FROM envois WHERE cle >= 'transfert:' AND cle < 'transfert;'").all();
+  return new Set((results || []).map((r) => `${r.appareil_id}|${r.cle}`));
+}
+/** Mouvement annoncé à l'intérieur d'une notification groupée : noté comme envoyé, sans envoi propre. */
+export const requeteEnvoiGroupe = (db, appareilId, cle, maintenant) =>
+  db.prepare("INSERT OR IGNORE INTO envois (appareil_id, cle, prio, titre, corps, data, cree_le, etat, fini_le) VALUES (?1,?2,2,'','','{}',?3,'envoye',?3)").bind(appareilId, cle, maintenant);
 
 export const requeteEnvoiFait = (db, id, maintenant) => db.prepare("UPDATE envois SET etat = 'envoye', fini_le = ? WHERE id = ?").bind(maintenant, id);
 export const requeteEnvoiEssai = (db, id) => db.prepare('UPDATE envois SET essais = essais + 1 WHERE id = ?').bind(id);
