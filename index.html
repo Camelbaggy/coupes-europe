@@ -1750,11 +1750,6 @@
       <div class="section-header">
         <h2 class="section-title" id="standings-title">Classement Phase de Ligue (36 équipes)</h2>
       </div>
-      <div class="legend-bar" id="standings-legend">
-        <span class="legend-item"><i class="legend-dot" style="background:var(--zone-top8)"></i>1-8 : 8es directs</span>
-        <span class="legend-item"><i class="legend-dot" style="background:var(--zone-playoff)"></i>9-24 : Barrages (16es)</span>
-        <span class="legend-item"><i class="legend-dot" style="background:var(--zone-elim)"></i>25-36 : Élimination</span>
-      </div>
       <div id="standings-container" class="standings-card"></div>
     </section>
 
@@ -4356,7 +4351,6 @@
     }
     function renderGroupesIntl(compKey, comp) {
       const sec = document.getElementById('standings-section'), cont = document.getElementById('standings-container'), titre = document.getElementById('standings-title');
-      document.getElementById('standings-legend').hidden = true;
       const gs = groupesIntl(comp), I = comp._intl || {}, cl = I.classements || {};
       sec.hidden = !gs.length;
       if (!gs.length) { cont.innerHTML = ''; return; }
@@ -4456,20 +4450,17 @@
       const poules = ligue && Array.isArray(comp.standings_poules) && comp.standings_poules.length > 1 ? comp.standings_poules : null;
       const hasStandings = (comp.standings && comp.standings.length > 0) || !!poules;
       stSection.hidden = source === 'absent' || (!hasStandings && source === 'calcule');
-      const legend = document.getElementById('standings-legend');
-      legend.hidden = source === 'calcule' || !!poules;
-      if (!LEGENDE_COUPES) LEGENDE_COUPES = legend.innerHTML;
-      legend.innerHTML = ligue ? (poules ? '' : legendeLigue(comp.standings || [])) : LEGENDE_COUPES;
-      if (ligue && !legend.innerHTML) legend.hidden = true;
+      // Légende des zones : seulement dans l'info-bulle du titre (jamais sous le titre) ; aucune zone sur un classement calculé ou en poules
+      const zonesLeg = source === 'calcule' || poules || !hasStandings ? '' : blocZones(ligue ? legendeLigue(comp.standings) : LEGENDE_COUPES);
       const euLeg = ligue && (comp.standings || []).length ? legendeEurope(compKey, comp.standings) : '';
       const poulesInfo = poules ? '<p>Poules de phase finale publiées telles quelles par ESPN (sans recalcul ni division des points).</p>' : '';
       stTitle.innerHTML = ligue && source === 'calcule'
         ? `Classement · calculé ${infoBtn(classementLigueInfo(compKey, comp.standings_at) + euLeg, 'Méthode du classement calculé' + (euLeg ? ' et légende des pastilles' : ''))}`
         : ligue
-        ? `Classement ${infoBtn('<p>Classement officiel (ESPN) relevé à l\'issue de cette journée ; il n\'est conservé que s\'il a été relevé avant le match suivant du championnat. Zones : qualifications européennes et relégation telles que publiées.</p>' + poulesInfo + euLeg, 'Source du classement' + (euLeg ? ' et légende des pastilles' : ''))}`
+        ? `Classement ${infoBtn('<p>Classement officiel (ESPN) relevé à l\'issue de cette journée ; il n\'est conservé que s\'il a été relevé avant le match suivant du championnat. Zones : qualifications européennes et relégation telles que publiées.</p>' + zonesLeg + poulesInfo + euLeg, 'Source du classement' + (zonesLeg ? ', légende des zones' : '') + (euLeg ? ' et légende des pastilles' : ''))}`
         : source === 'calcule'
         ? `Classement Phase de Ligue · calculé ${infoBtn(standingsInfoHtml(comp.standings_at), 'Méthode du classement calculé')}`
-        : 'Classement Phase de Ligue (36 équipes)';
+        : `Classement Phase de Ligue (36 équipes)${zonesLeg ? ' ' + infoBtn('<p>Classement officiel de la phase de ligue (UEFA).</p>' + zonesLeg, 'Légende des zones du classement') : ''}`;
       if (!hasStandings) {
         stContainer.innerHTML = `<div class="empty-state">Classement indisponible.</div>`;
       } else {
@@ -5506,7 +5497,9 @@
     }
 
     // Légende des zones d'un championnat (codes ESPN ; libellé traduit, plage de rangs lue dans le classement)
-    let LEGENDE_COUPES = null;
+    const legendeItem = (z, txt) => `<span class="legend-item"><i class="legend-dot" style="background:var(--zone-${z})"></i>${txt}</span>`;
+    const LEGENDE_COUPES = legendeItem('top8', '1-8 : 8es directs') + legendeItem('playoff', '9-24 : Barrages (16es)') + legendeItem('elim', '25-36 : Élimination');
+    const blocZones = (items) => items ? `<p><b>Zones</b> (liseré à gauche du rang)</p><div class="legend-bar">${items}</div>` : '';
     const ZONES_FR = { ucl: 'Ligue des champions', uel: 'Ligue Europa', uecl: 'Ligue Conférence', barrage: 'Barrage de relégation', relegation: 'Relégation', promotion: 'Montée directe', barrage_promo: "Barrages d'accession" };
     // Parcours européen de la saison (clubs/europe.json, calculé par clubs.py depuis les listes UEFA) : pastille LDC / LE / LC dans le
     // classement d'un championnat ; pleine = en lice, barrée = éliminé, 🏆 = vainqueur. Club relié par l'id UEFA de sa fiche (correspondance

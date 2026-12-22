@@ -41,7 +41,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) ko+
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${k} : aucun débordement horizontal`);
   }
   if (neuf) {
-    // Mention « à vérifier » : pas quand les écarts au décompte s'expliquent par des titres d'avant la période ; liga 1952-53 : poule de promotion écartée
+    // Mention « à vérifier » : pas quand les écarts au décompte s'expliquent par des titres d'avant la période ; gre 1988-89 : tableau écarté (douteux)
     for (const [k, attendue] of [['ned', false], ['tun', false], ['arg', true]]) {
       await p.goto(`${base}/index.html?c=${k}&vue=histo&donnees=${donnees}`);
       await p.waitForSelector('.gn-per', { timeout: 15000 }).catch(() => null);
@@ -52,12 +52,12 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) ko+
       ok(attendue ? /à prendre avec réserve/.test(info) : /hors période/.test(info), `${k} : info-bulle du contrôle`);
       await p.keyboard.press('Escape');
     }
-    await p.goto(`${base}/index.html?c=liga&vue=histo&donnees=${donnees}`);
+    await p.goto(`${base}/index.html?c=gre&vue=histo&donnees=${donnees}`);
     await p.waitForSelector('.gn', { timeout: 15000 }).catch(() => null);
     const gn = await p.$eval('.gn', e => e.innerText).catch(() => '');
     const saisons = await p.$$eval('#hs-sel option', l => l.map(o => o.value));
-    ok(/1952-53\s*[^\n]*Barcelone/.test(gn), 'liga 1952-53 : champion du palmarès affiché');
-    ok(saisons.length > 10 && !saisons.includes('1952-53'), 'liga 1952-53 : tableau écarté absent des saisons passées');
+    ok(/1988-89\s*[^\n]*AEK/.test(gn), 'gre 1988-89 : champion du palmarès affiché');
+    ok(saisons.length > 10 && !saisons.includes('1988-89'), 'gre 1988-89 : tableau écarté absent des saisons passées');
   }
   ok(errs.length === 0, 'aucune erreur JS ' + errs.join(' | '));
   await b.close();

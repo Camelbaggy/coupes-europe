@@ -1,8 +1,7 @@
 # Alias de clubs à valider (historiques des championnats)
 
-État du 22/12/2026. **Aucun alias n'est activé** : `alias_clubs_historique.json` n'applique que les entrées portant `valide_le` ; les entrées
-confirmées ci-dessous sont préparées dans sa section `_a_valider` (sans `valide_le` : seul le propriétaire active, en déplaçant l'entrée sous sa ligue
-avec `valide_le`). Les pages Wikipédia (FR, EN pour Legia, Shabab Al-Ahli et la page de la Division 1 belge 1928-29) ont été **lues le 22/12/2026**
+État du 22/12/2026. **Les alias confirmés (§ A) qui ont une fiche sont activés** (39 noms, accord du propriétaire du 22/12/2026, `valide_le` dans
+`alias_clubs_historique.json`), **sauf Shabab Al-Ahli** (`Al Ahli`, `Al Ahly Dubaï`), resté dans `_a_valider` et donc ignoré. Les pages Wikipédia (FR, EN pour Legia, Shabab Al-Ahli et la page de la Division 1 belge 1928-29) ont été **lues le 22/12/2026**
 (`action=raw` / API MediaWiki, User-Agent du projet, pauses de 2,5 à 3 s) ; chaque ligne cite ce qu'elles disent.
 
 Méthode : un alias réunit des lignes publiées sans identifiant (nom écrit en clair) avec une fiche de club. Preuve exigée : (1) la page Wikipédia du club
