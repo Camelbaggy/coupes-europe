@@ -116,6 +116,7 @@ const { chromium, devices } = require('playwright');
   // 6. Euro, éliminatoires de la Coupe du monde
   await aller('c=euro&onglet=matchs');
   ok((await sections()).some(x => x.ouvert && x.t === 'Finale'), 'Euro : section « Finale » dépliée par défaut');
+  ok(await page.$$eval('#mt-liste .mj-av.cour', e => e.length) === 0, 'Euro terminé : aucun badge « en cours »');
   await onglet('classement');
   ok(await page.isVisible('#bracket-section'), 'Euro : tableau final');
   await page.screenshot({ path: `${out}/i06-euro.png` });
