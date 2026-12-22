@@ -1,0 +1,47 @@
+=== Palmarès depuis 1929-1930 (format à poule unique) ===
+{| class="wikitable alternance" style="font-size:95%"
+|+
+|-  
+! Saison
+! Champion
+! Vice-champion
+! Meilleur buteur
+! Buts
+! Moyenne de <br />spectateurs<ref>{{Lien web |langue=fr |titre=Serie A - Développement de l'affluence |url=https://1xbet.com.cm/partner/partenaire-serie-a/ |site=1xbet.com.cm |consulté le=2023-02-14}}</ref>
+|- 
+|[[Championnat d'Italie de football 1929-1930|1929-1930]]||'''[[FC Internazionale Milano|Inter]]''' (3)||[[Genoa Cricket and Football Club|Genoa]]|| {{ITA (1861-1946)-d}} [[Giuseppe Meazza]]|| 31 buts|| align="right" |n.c.
+|- 
+|[[Championnat d'Italie de football 1959-1960|1959-1960]]||'''[[Juventus Football Club|Juventus FC]]''' (11)||[[ACF Fiorentina]]||[[Fichier:Flag of Argentina.svg|20px|Argentine]] [[Fichier:Flag of Italy.svg|20px|Italie]] [[Omar Sivori]]|| 28 buts|| align="right" |n.c.
+|- 
+|[[Championnat d'Italie de football 1963-1964|1963-1964]]||'''[[Bologna Football Club 1909|Bologne FC]]''' (7)||[[FC Internazionale Milano|Inter]]||[[Fichier:Flag of Denmark.svg|20px|Danemark]] [[Harald Nielsen]]|| 21 buts|| align="right" |{{formatnum:21617}}
+|- 
+|[[Championnat d'Italie de football 2004-2005|2004-2005]]||Titre annulé à la<br>'''[[Juventus Football Club|Juventus FC]]'''<br>('''[[Affaire des matchs truqués du Calcio|Calciopoli]]''')
+|[[Associazione Calcio Milan|AC Milan]]||[[Fichier:Flag of Italy.svg|20px|Italie]] [[Cristiano Lucarelli]]|| 24 buts|| align="right" |{{formatnum:25472}}
+|- 
+|[[Championnat d'Italie de football 2005-2006|2005-2006]]||'''[[FC Internazionale Milano|Inter]]''' (14) ||[[Associazione Sportiva Roma|AS Rome]]<ref name="scandale" group="Note">À la suite du [[Affaire des matches truqués du Calcio|scandale des matches truqués du Calcio]], la Juventus a été déchue de ses titres 2005 et 2006 tandis que le Milan AC a perdu sa {{2e|place}} de 2006 avec la suppression de 30 points.</ref>||[[Fichier:Flag of Italy.svg|20px|Italie]] [[Luca Toni]]|| 31 buts|| align="right" |{{formatnum:21698}}
+|- 
+|[[Championnat d'Italie de football 2006-2007|2006-2007]]||'''[[FC Internazionale Milano|Inter]]''' (15)||[[Associazione Sportiva Roma|AS Rome]]||[[Fichier:Flag of Italy.svg|20px|Italie]] [[Francesco Totti]]|| 26 buts|| align="right" |{{formatnum:18473}}
+|-
+! 1
+|'''[[Juventus Football Club|Juventus FC]]'''
+[[Fichier:Star full.svg|20px]]
+[[Fichier:Star full.svg|20px]]
+[[Fichier:Star full.svg|20px]]
+| '''36'''
+|style="text-align:left"| [[Championnat d'Italie de football 1905|1905]], [[Championnat d'Italie de football 1925-1926|1926]], [[Championnat d'Italie de football 1930-1931|1931]], [[Championnat d'Italie de football 1931-1932|1932]], [[Championnat d'Italie de football 1932-1933|1933]], [[Championnat d'Italie de football 1933-1934|1934]], [[Championnat d'Italie de football 1934-1935|1935]], [[Championnat d'Italie de football 1949-1950|1950]], [[Championnat d'Italie de football 1951-1952|1952]], [[Championnat d'Italie de football 1957-1958|1958]], [[Championnat d'Italie de football 1959-1960|1960]], [[Championnat d'Italie de football 1960-1961|1961]], [[Championnat d'Italie de football 1966-1967|1967]], [[Championnat d'Italie de football 1971-1972|1972]], [[Championnat d'Italie de football 1972-1973|1973]], [[Championnat d'Italie de football 1974-1975|1975]], [[Championnat d'Italie de football 1976-1977|1977]], [[Championnat d'Italie de football 1977-1978|1978]], [[Championnat d'Italie de football 1980-1981|1981]], [[Championnat d'Italie de football 1981-1982|1982]], [[Championnat d'Italie de football 1983-1984|1984]], [[Championnat d'Italie de football 1985-1986|1986]], [[Championnat d'Italie de football 1994-1995|1995]], [[Championnat d'Italie de football 1996-1997|1997]], [[Championnat d'Italie de football 1997-1998|1998]], [[Championnat d'Italie de football 2001-2002|2002]], [[Championnat d'Italie de football 2002-2003|2003]], [[Championnat d'Italie de football 2011-2012|2012]], [[Championnat d'Italie de football 2012-2013|2013]], [[Championnat d'Italie de football 2013-2014|2014]], [[Championnat d'Italie de football 2014-2015|2015]], [[Championnat d'Italie de football 2015-2016|2016]], [[Championnat d'Italie de football 2016-2017|2017]], [[Championnat d'Italie de football 2017-2018|2018]], [[Championnat d'Italie de football 2018-2019|2019]], [[Championnat d'Italie de football 2019-2020|2020]]
+|-
+! 2
+|'''[[FC Internazionale Milano|Inter]]'''
+[[Fichier:Star full.svg|20px]]
+[[Fichier:Star full.svg|20px]]
+| '''21'''
+|style="text-align:left"| [[Championnat d'Italie de football 1909-1910|1910]], [[Championnat d'Italie de football 1919-1920|1920]], [[Championnat d'Italie de football 1929-1930|1930]], [[Championnat d'Italie de football 1937-1938|1938]], [[Championnat d'Italie de football 1939-1940|1940]], [[Championnat d'Italie de football 1952-1953|1953]], [[Championnat d'Italie de football 1953-1954|1954]], [[Championnat d'Italie de football 1962-1963|1963]], [[Championnat d'Italie de football 1964-1965|1965]], [[Championnat d'Italie de football 1965-1966|1966]], [[Championnat d'Italie de football 1970-1971|1971]], [[Championnat d'Italie de football 1979-1980|1980]], [[Championnat d'Italie de football 1988-1989|1989]], [[Championnat d'Italie de football 2005-2006|2006]], [[Championnat d'Italie de football 2006-2007|2007]], [[Championnat d'Italie de football 2007-2008|2008]], [[Championnat d'Italie de football 2008-2009|2009]], [[Championnat d'Italie de football 2009-2010|2010]], [[Championnat d'Italie de football 2020-2021|2021]], [[Championnat d'Italie de football 2023-2024|2024]], [[Championnat d'Italie de football 2025-2026|2026]]
+|-
+| [[Bologna Football Club 1909|Bologne FC]]
+|style="text-align:left"| [[Championnat d'Italie de football 1924-1925|1925]], [[Championnat d'Italie de football 1928-1929|1929]], [[Championnat d'Italie de football 1935-1936|1936]], [[Championnat d'Italie de football 1936-1937|1937]], [[Championnat d'Italie de football 1938-1939|1939]], [[Championnat d'Italie de football 1940-1941|1941]], [[Championnat d'Italie de football 1963-1964|1964]]
+|-
+|4
+|{{ITA-d}} {{lien|lang=it|Mario Da Pozzo}}
+|[[Championnat d'Italie de football 1963-1964|1963-1964]] ([[Genoa Cricket and Football Club|Genoa CFC]])
+|792 minutes
+|}

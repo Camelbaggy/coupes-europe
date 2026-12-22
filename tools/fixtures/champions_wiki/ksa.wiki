@@ -1,0 +1,18 @@
+{| class="wikitable sortable"
+|-
+|Saison
+|Champion
+|-
+|[[Championnat d'Arabie saoudite de football 1974-1975|1974-75]]
+|[[Al-Nassr Football Club|Al-Nassr]] (1)
+|-
+|[[Championnat d'Arabie saoudite de football 1975-1976|1975-76]]
+|''Annulée''
+|-
+|[[Championnat d'Arabie saoudite de football 1976-1977|1976-77]]
+|[[Al-Hilal Football Club|Al-Hilal]] (1)
+|-
+|[[Championnat d'Arabie saoudite de football 1977-1978|1977-78]]
+|[[Al-Ahli Football Club|Al-Ahli]] (1)
+|-
+|}

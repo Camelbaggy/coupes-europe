@@ -91,8 +91,16 @@ def resultats_saison(debut: int, champ: List[Dict[str, Any]], europe: Optional[D
             if r[0] != lab or not isinstance(r[1], int):
                 continue
             mention = r[4] if len(r) > 4 and r[4] else None
-            classe = "resultat" if mention else "titre" if r[1] == 1 else "honneur" if r[1] in (2, 3) else "resultat"
-            lib = ("Champion" if r[1] == 1 else f"{r[1]}e") + (f" ({mention})" if mention else "")
+            if len(r) > 5:            # champion d'après le palmarès (6e valeur) : le rang 1 du tableau n'est jamais présumé champion
+                titres = r[5] or 0
+                if titres:
+                    out.extend({"comp": b.get("ligue"), "nom": b.get("nom"), "lib": "Champion", "rang": r[1], "classe": "titre"} for _ in range(titres))
+                    continue
+                classe = "resultat" if mention or r[1] == 1 else "honneur" if r[1] in (2, 3) else "resultat"
+                lib = ("1er du classement" if r[1] == 1 else f"{r[1]}e") + (f" ({mention})" if mention else "")
+            else:
+                classe = "resultat" if mention else "titre" if r[1] == 1 else "honneur" if r[1] in (2, 3) else "resultat"
+                lib = ("Champion" if r[1] == 1 else f"{r[1]}e") + (f" ({mention})" if mention else "")
             out.append({"comp": b.get("ligue"), "nom": b.get("nom"), "lib": lib, "rang": r[1], "classe": classe})
     if europe:
         tours = europe.get("tours") or []
@@ -144,6 +152,12 @@ def palmares(carriere: List[Dict[str, Any]], courante: int, club_courant: Option
 
 
 def _test() -> None:
+    champ = [{"ligue": "bel", "nom": "Pro League", "saisons": [["2022-23", 1, 18, 75, "", 0], ["2023-24", 2, 16, 50, "", 1],
+                                                              ["2024-25", 1, 16, 60, "", None], ["2021-22", 2, 18, 60, "", 2]]}]
+    assert [(x["lib"], x["classe"]) for x in resultats_saison(2022, champ, None)] == [("1er du classement", "resultat")]
+    assert [(x["lib"], x["classe"]) for x in resultats_saison(2023, champ, None)] == [("Champion", "titre")]
+    assert [x["classe"] for x in resultats_saison(2024, champ, None)] == ["resultat"]          # champion inconnu : pas de titre
+    assert [x["classe"] for x in resultats_saison(2021, champ, None)] == ["titre", "titre"]    # deux tournois gagnés
     e = {"club": "PSG", "qid": "Q1", "debut": 2017, "fin": 2023}
     assert saisons_entree(e, 2026) == list(range(2017, 2023)), saisons_entree(e, 2026)
     assert saisons_entree({**e, "debut_mois": 1}, 2026)[0] == 2016                 # arrivé en janvier : déjà là à la fin de 2016-17

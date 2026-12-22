@@ -1,0 +1,18 @@
+{| class="wikitable"
+{| class="wikitable alternance centre" style="text-align:center"
+|+Palmarès du championnat de France par édition (1932-1939)
+! Saison
+! style="background:{{fc|or}}"|Champion
+! style="background:{{fc|argent}}"|Vice-champion
+! {{abréviation|Écart|Écart de points entre le champion et le vice-champion}}
+! Clubs
+! {{abréviation|Affluence|Affluence moyenne}}
+! Meilleur buteur
+! Buts
+|-
+![[Championnat de France de football 1932-1933|1932-1933]]
+|align="left"|'''[[Olympique lillois (football)|Olympique lillois]]'''||align="left"|[[Association sportive de Cannes (football)|AS Cannes]]<ref>Finale initialement prévue entre les vainqueurs des groupes A et B. Cannes, deuxième de son groupe, remplace Antibes déclassé entre la phase de poules et la finale.</ref>||–<ref name="Poules">Deux poules avec finale entre vainqueur de chaque poule.</ref>||10+10<ref name="Poules" />||n. c.||align="left"|{{FRA-d}} [[Robert Mercier (football)|Robert Mercier]] <small>([[Club français]])</small><br>{{GER-d}} [[Walter Kaiser]] <small>([[Stade rennais Football Club|Stade rennais]])</small>||15
+|-
+![[Championnat de France de football 1933-1934|1933-1934]]
+|align="left"|'''[[Sporting Club sétois|FC Sète]]'''||align="left"|[[Sporting Club fivois|SC Fives]]||1||14||n. c.||align="left"|{{HUN-d}} [[István Lukács]] <small>([[Sporting Club sétois|FC Sète]])</small>||28
+|}

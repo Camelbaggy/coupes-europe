@@ -1,11 +1,16 @@
-// Essai Playwright (390 x 844, tactile) du suivi en direct (drapeaux internationaux, équipes françaises en haut, tour du jour par défaut).
-// Usage : node tools/test_direct_ui.js http://localhost:8767 /tmp/caps_direct [dossier-donnees-relatif]
-// Le serveur sert index.html + soirees/ + clubs/ + data.json + donnees/. Les appels vers site.web.api.espn.com sont interceptés (routes Playwright).
-// Contrôles : 0 erreur console (hors 404 attendus éventuels), 0 débordement horizontal sur 390 x 844 :
-// 1. Direct international (ucl, uel, uecl, cdm, cdmc) : drapeaux flagcdn.com/w40/..., JAMAIS de logo club ESPN ; championnats (fl1, pl) : logos conservés.
-// 2. Matchs internationaux français (PSG en LDC, Lyon en LE, Strasbourg en LC, France en CdM) en haut de #direct-accueil (avant tout match non-FR)
-//    et en haut de #direct-section, avec la classe .is-fr.
-// 3. Ouverture par défaut de la journée / phase du jour quand il y a des matchs aujourd'hui (y compris un tour futur > 150 min) ; repli sur la dernière jouée sinon.
+// Essai Playwright (390 x 844, tactile) du suivi en direct (drapeaux internationaux, matchs français, journée du jour, matchs terminés déjà collectés).
+// Usage : node tools/test_direct_ui.js http://localhost:8871 /tmp/caps_direct [dossier-donnees-relatif]
+// Le serveur sert le dépôt + « donnees/ ». Horloge fixée au 23/12/2026 19 h UTC et ESPN intercepté (route Playwright) : indépendant de la date réelle.
+// Contrôles : 0 erreur console (hors 404), 0 débordement horizontal sur 390 x 844 :
+// 1. Accueil (vue Matchs) : matchs en direct ajoutés par compétition ; international (ucl, uel, uecl, cdm, cdmc) = drapeaux flagcdn, JAMAIS de logo club
+//    ESPN ; championnats (fl1, pl) : logos conservés ; équipes françaises surlignées en international seulement.
+// 2. Feuille de compétition : bloc en direct (#direct-section), match français en premier avec .is-fr, drapeaux seulement.
+// 3. Journée ouverte par défaut : celle du jour (même > 150 min après le coup d'envoi), sinon la dernière jouée.
+// 4. Matchs terminés : « Terminé · provisoire » tant qu'ils ne sont pas collectés, masqués ensuite (index des soirées, soireeCache) ; un match en cours
+//    n'est jamais masqué.
+// Réécrit le 22/12/2026 : l'ancien bloc en direct de l'accueil (#direct-accueil) et le menu des tours (#tour-btn) n'existent plus. Retiré faute d'objet :
+// « section Équipes françaises en tête de l'accueil, matchs français retirés de leurs blocs » (la vue par jour range les compétitions, pas les équipes) ; on
+// vérifie à la place le surlignage français dans chaque section.
 const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 
 (async () => {
@@ -16,6 +21,9 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ['--no-sandbox'] } : {});
   const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
+  const MAINTENANT = new Date('2026-12-23T19:00:00Z').getTime();
+  await page.clock.setFixedTime(new Date(MAINTENANT));
+  await page.route(/espn\.com\//, r => r.fulfill({ status: 404, body: '' }));   // tout ESPN hors tableaux simulés ci-dessous (route posée d'abord = moins prioritaire)
   const erreurs = [];
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) erreurs.push(m.text()); });
   page.on('pageerror', e => erreurs.push(String(e)));
@@ -23,9 +31,15 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
   let echecs = 0;
   const ok = (cond, msg) => { console.log((cond ? '[OK] ' : '[ÉCHEC] ') + msg); if (!cond) echecs++; };
   const debord = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const calme = () => page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+  // feuille d'une compétition, onglet Matchs, sections chargées
+  const ouvrirMatchs = async (qs) => { await page.goto(`${base}/?${qs}&onglet=matchs&${q}`); await page.waitForSelector('#mt-liste .mt-s .mj-comp-h[aria-expanded="true"]', { timeout: 25000 }); await page.waitForSelector('#mt-liste .mt-s .mj-comp-h[aria-expanded="true"] ~ * , #mt-liste .mj-m', { timeout: 15000 }).catch(() => {}); await calme(); };
+  const sectionsOuvertes = () => page.$$eval('#mt-liste .mt-s', s => s.filter(x => x.querySelector('.mj-comp-h').getAttribute('aria-expanded') === 'true').map(x => x.querySelector('b').textContent));
+  const attendreDirect = () => page.waitForSelector('#direct-section:not([hidden]) .direct-bloc', { timeout: 20000 });
+  const attendreReleve = () => page.waitForFunction(() => directEtat.pret, null, { timeout: 20000 });
   const q = `donnees=${encodeURIComponent(donnees)}`;
 
-  const nowIso = new Date(Date.now() - 35 * 60000).toISOString();
+  const nowIso = new Date(MAINTENANT - 35 * 60000).toISOString();
   const team = (id, name, abbr, logo) => ({
     homeAway: '',
     score: '1',
@@ -77,86 +91,50 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ events }) });
   });
 
-  // 1. Accueil : drapeaux internationaux vs logos domestiques + matchs français en haut
+  // 1. Accueil (vue Matchs) : les matchs en direct sont ajoutés dans la section de leur compétition
   await page.goto(`${base}/?${q}`);
-  await page.waitForSelector('#direct-accueil .direct-bloc', { timeout: 20000 });
-  await page.waitForTimeout(300);
-
-  const accInfo = await page.evaluate(() => {
-    const bloc = document.querySelector('#direct-accueil .direct-bloc');
-    const items = [];
-    let section = '';
-    for (const el of bloc.children) {
-      if (el.classList.contains('direct-comp')) {
-        section = el.textContent.replace(/\s+/g, ' ').trim();
-      } else if (el.classList.contains('acc-m')) {
-        const imgs = [...el.querySelectorAll('img.flag')].map(i => ({
-          src: i.getAttribute('src') || '',
-          isClubLogo: i.classList.contains('logo-club'),
-        }));
-        items.push({
-          section,
-          text: el.textContent.replace(/\s+/g, ' ').trim(),
-          frCount: el.querySelectorAll('.is-fr').length,
-          hasTag: !!el.querySelector('.direct-tag'),
-          tagText: (el.querySelector('.direct-tag') || {}).textContent || '',
-          imgs,
-        });
-      }
-    }
-    return { sections: [...bloc.querySelectorAll('.direct-comp')].map(s => s.textContent.replace(/\s+/g, ' ').trim()), items };
-  });
-
-  ok(accInfo.sections[0].includes('Équipes françaises'), 'accueil direct : section "Équipes françaises" en premier (' + accInfo.sections[0] + ')');
-  const frItems = accInfo.items.filter(i => i.section.includes('Équipes françaises'));
-  ok(frItems.length === 4, 'accueil direct : 4 matchs internationaux français remontés en haut (PSG, Lyon, Strasbourg, France), trouvé ' + frItems.length);
-  ok(frItems.every(i => i.frCount >= 1 && i.hasTag), 'accueil direct : matchs français marqués .is-fr avec étiquette de compétition');
-  const otherItems = accInfo.items.filter(i => !i.section.includes('Équipes françaises'));
-  ok(otherItems.some(i => i.section.includes('Ligue des Champions')) && otherItems.some(i => i.section.includes('Ligue 1')),
-    'accueil direct : autres matchs conservés sous leurs compétitions');
-  ok(!otherItems.some(i => /Paris Saint-Germain|Olympique Lyonnais|RC Strasbourg|France/.test(i.text)),
-    'accueil direct : matchs internationaux français retirés de leurs blocs d\'origine');
-
-  const intlImgs = accInfo.items
-    .filter(i => !/Ligue 1|Premier League/.test(i.section))
-    .flatMap(i => i.imgs);
-  const domImgs = accInfo.items
-    .filter(i => /Ligue 1|Premier League/.test(i.section))
-    .flatMap(i => i.imgs);
-
-  ok(intlImgs.length >= 10 && intlImgs.every(i => !/teamlogos(%2F|\/)soccer/i.test(i.src)),
-    'accueil direct : aucun logo de club ESPN dans les compétitions internationales/européennes');
-  ok(intlImgs.filter(i => /flagcdn\.com\/w40\//.test(i.src)).length >= 8,
-    'accueil direct : drapeaux flagcdn affichés pour les équipes internationales/européennes (' + intlImgs.filter(i => /flagcdn\.com\/w40\//.test(i.src)).length + ')');
-  ok(domImgs.length === 4 && domImgs.every(i => i.isClubLogo && /espncdn\.com\/combiner/.test(i.src)),
-    'accueil direct : logos des clubs conservés pour fl1 / pl');
-  ok(await debord() <= 0, 'accueil direct : 0 débordement horizontal sur 390x844');
+  await page.waitForSelector('#mj-liste .mj-comp[data-k="ucl"]', { timeout: 20000 });
+  await attendreReleve(); await calme();
+  const cles = ['ucl', 'uel', 'uecl', 'cdm', 'cdmc', 'fl1', 'pl'];
+  const acc = {};
+  for (const k of cles) {
+    if (!(await page.$(`#mj-liste .mj-comp[data-k="${k}"]`))) { acc[k] = null; continue; }
+    await page.click(`#mj-liste .mj-comp[data-k="${k}"] .mj-comp-h`);
+    await page.waitForSelector(`#mj-c-${k} .mj-m`, { timeout: 10000 });
+    acc[k] = await page.$$eval(`#mj-c-${k} .mj-m`, l => l.map(el => ({ text: el.textContent.replace(/\s+/g, ' ').trim(), fr: [...el.querySelectorAll('.is-fr')].map(x => x.textContent.trim()),
+      imgs: [...el.querySelectorAll('img')].map(i => ({ src: i.getAttribute('src') || '', club: i.classList.contains('logo-club') })) })));
+  }
+  ok(cles.every(k => acc[k] && acc[k].length >= 1), 'accueil : une section avec match en direct pour ' + cles.filter(k => acc[k]).join(', '));
+  const intl = ['ucl', 'uel', 'uecl', 'cdm', 'cdmc'].flatMap(k => acc[k] || []);
+  const intlImgs = intl.flatMap(l => l.imgs), domImgs = [...(acc.fl1 || []), ...(acc.pl || [])].flatMap(l => l.imgs);
+  ok(intlImgs.length >= 10 && intlImgs.every(i => !/teamlogos(%2F|\/)soccer/i.test(i.src)), 'accueil : aucun logo de club ESPN dans les compétitions internationales / européennes');
+  ok(intlImgs.filter(i => /flagcdn\.com\/w40\//.test(i.src)).length >= 8, 'accueil : drapeaux flagcdn pour les équipes internationales / européennes (' + intlImgs.filter(i => /flagcdn/.test(i.src)).length + ')');
+  ok(domImgs.length === 4 && domImgs.every(i => i.club && /espncdn\.com\/combiner/.test(i.src)), 'accueil : logos des clubs conservés pour fl1 / pl (' + domImgs.length + ')');
+  const francais = intl.filter(l => /Paris Saint-Germain|Olympique Lyonnais|RC Strasbourg|France/.test(l.text));
+  ok(francais.length === 4 && francais.every(l => l.fr.length >= 1), 'accueil : PSG, Lyon, Strasbourg et la France surlignés (' + francais.length + ')');
+  ok([...(acc.fl1 || []), ...(acc.pl || [])].every(l => !l.fr.length), 'accueil : pas de surlignage français en championnat');
+  ok(await debord() <= 0, 'accueil : 0 débordement horizontal sur 390x844');
   await page.screenshot({ path: `${out}/d01-accueil-direct.png`, fullPage: true });
 
-  // 2. Page compétition (LDC) : match français en premier dans #direct-section + drapeaux
-  await page.goto(`${base}/?c=ucl&${q}`);
-  await page.waitForSelector('#direct-section:not([hidden]) .direct-bloc', { timeout: 20000 });
-  const uclDirect = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('#direct-section .acc-m')];
-    return rows.map(r => ({
-      text: r.textContent.replace(/\s+/g, ' ').trim(),
-      fr: r.querySelectorAll('.is-fr').length,
-      imgs: [...r.querySelectorAll('img.flag')].map(i => ({ src: i.getAttribute('src') || '', club: i.classList.contains('logo-club') })),
-    }));
-  });
-  ok(uclDirect.length === 2, 'ucl direct : 2 matchs affichés');
-  ok(uclDirect[0].fr === 1 && /Paris/.test(uclDirect[0].text), 'ucl direct : PSG en premier dans #direct-section (' + uclDirect[0].text + ')');
+  // 2. Feuille de compétition (LDC) : match français en premier dans #direct-section + drapeaux
+  await ouvrirMatchs('c=ucl');
+  await attendreDirect();
+  const uclDirect = await page.evaluate(() => [...document.querySelectorAll('#direct-section .acc-m')].map(r => ({ text: r.textContent.replace(/\s+/g, ' ').trim(),
+    fr: r.querySelectorAll('.is-fr').length, imgs: [...r.querySelectorAll('img.flag')].map(i => ({ src: i.getAttribute('src') || '', club: i.classList.contains('logo-club') })) })));
+  ok(uclDirect.length === 2, 'ucl direct : 2 matchs affichés (' + uclDirect.length + ')');
+  ok(uclDirect[0] && uclDirect[0].fr === 1 && /Paris/.test(uclDirect[0].text), 'ucl direct : PSG en premier dans #direct-section (' + (uclDirect[0] || {}).text + ')');
   ok(uclDirect.flatMap(r => r.imgs).every(i => !i.club && /flagcdn\.com\/w40\//.test(i.src)), 'ucl direct : drapeaux uniquement');
   ok(await debord() <= 0, 'ucl direct : 0 débordement horizontal sur 390x844');
   await page.screenshot({ path: `${out}/d02-ucl-direct.png` });
 
-  // 3. Page compétition sans match du jour : comportement par défaut conservé (LDC -> J5)
-  const uclDefTour = await page.textContent('#tour-btn .tour-t');
-  ok(uclDefTour === 'Journée 5', 'ucl sans match aujourd\'hui : ouvre la dernière journée jouée (' + uclDefTour + ')');
+  // 3. Sans match du jour : la dernière journée jouée est ouverte (journée lue dans soirees/index.json)
+  const derniere = await page.evaluate(async () => (await (await fetch('soirees/index.json')).json()).filter(e => e.competitions.ucl && e.date <= '2026-12-23' && (e.termines || 0) > 0).sort((a, b) => b.date.localeCompare(a.date))[0].competitions.ucl.tour);
+  const attendu = derniere.replace(/^J(\d+)$/, 'Journée $1');
+  ok((await sectionsOuvertes()).join() === attendu, `ucl sans match aujourd'hui : dernière journée jouée dépliée (${(await sectionsOuvertes()).join()} = ${attendu})`);
 
   // 4. Tour du jour par défaut (coupes, championnats, internationales) avec un match programmé aujourd'hui (> 150 min après coup d'envoi)
   const todayParis = await page.evaluate(() => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }));
-  const fourHoursAgo = new Date(Date.now() - 240 * 60000).toISOString();
+  const fourHoursAgo = new Date(MAINTENANT - 240 * 60000).toISOString();
 
   // Mock programme.json pour ucl (J7 aujourd'hui, commencée il y a 4h -> cachée par progVisibles mais doit rester sélectionnée par défaut)
   await page.route('**/clubs/programme.json*', async route => {
@@ -202,27 +180,24 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     });
   });
 
-  await page.goto(`${base}/?c=ucl&${q}`);
-  await page.waitForSelector('#comp-view:not([hidden]) #tour-btn', { timeout: 20000 });
-  const uclTodayTour = await page.textContent('#tour-btn .tour-t');
+  await ouvrirMatchs('c=ucl');
+  const uclTodayTour = (await sectionsOuvertes()).join();
   ok(/Journée 7/.test(uclTodayTour), 'defaultTour(ucl) : ouvre la journée du jour (Journée 7) même > 150 min après coup d\'envoi (' + uclTodayTour + ')');
   ok(await debord() <= 0, 'ucl tour du jour : 0 débordement horizontal');
 
-  await page.goto(`${base}/?c=cdm&${q}`);
-  await page.waitForSelector('#comp-view:not([hidden]) #tour-btn', { timeout: 20000 });
-  const cdmTodayTour = await page.textContent('#tour-btn .tour-t');
+  await ouvrirMatchs('c=cdm');
+  const cdmTodayTour = (await sectionsOuvertes()).join();
   ok(/Quarts de finale/.test(cdmTodayTour), 'defaultTourIntl(cdm) : ouvre la phase du jour (Quarts de finale) même > 150 min après coup d\'envoi (' + cdmTodayTour + ')');
   ok(await debord() <= 0, 'cdm tour du jour : 0 débordement horizontal');
   await page.screenshot({ path: `${out}/d03-cdm-tour-du-jour.png` });
 
   // Vérification sans match du jour sur euro -> reste sur Finale
-  await page.goto(`${base}/?c=euro&${q}`);
-  await page.waitForSelector('#comp-view:not([hidden]) #tour-btn', { timeout: 20000 });
-  const euroTour = await page.textContent('#tour-btn .tour-t');
+  await ouvrirMatchs('c=euro');
+  const euroTour = (await sectionsOuvertes()).join();
   ok(euroTour === 'Finale', 'defaultTourIntl(euro) sans match aujourd\'hui : reste sur la dernière phase jouée (' + euroTour + ')');
 
   // 5. Filtrage des matchs `post` ("Terminé · provisoire") déjà collectés vs non collectés
-  const postRecentIso = new Date(Date.now() - 125 * 60000).toISOString();
+  const postRecentIso = new Date(MAINTENANT - 125 * 60000).toISOString();
   const postDateUtc = postRecentIso.slice(0, 10);
   const postDateParis = await page.evaluate((iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }), postRecentIso);
   const mkPostEvent = (id, home, away, dateIso = postRecentIso) => ({
@@ -250,8 +225,8 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ events: postNonCollecteSlug[slug] || [] }) });
   });
 
-  await page.goto(`${base}/?c=ucl&${q}`);
-  await page.waitForSelector('#direct-section:not([hidden]) .direct-bloc', { timeout: 20000 });
+  await ouvrirMatchs('c=ucl');
+  await attendreDirect();
   const postVisTxt = await page.textContent('#direct-section');
   ok(/Terminé · provisoire/.test(postVisTxt) && /Paris Saint-Germain/.test(postVisTxt),
     'post non collecté : reste affiché avec « Terminé · provisoire »');
@@ -318,23 +293,19 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     });
   });
 
-  await page.goto(`${base}/?c=ucl&${q}`);
-  await page.waitForSelector('#comp-view:not([hidden]) .match-tile', { timeout: 20000 });
-  await page.waitForTimeout(400);
-  const directSecHidden = await page.evaluate(() => {
-    const el = document.getElementById('direct-section');
-    return el.hidden && el.innerHTML === '';
-  });
+  await ouvrirMatchs('c=ucl');
+  await attendreReleve();
+  const directSecHidden = await page.evaluate(() => { const el = document.getElementById('direct-section'); return el.hidden && el.innerHTML === ''; });
   ok(directSecHidden, 'post déjà collecté (soirees/index.json complet) : #direct-section masqué et vide');
 
+  // accueil : le match collecté n'apparaît qu'une fois (celui du fichier), sans ligne ESPN « provisoire » en double
   await page.goto(`${base}/?${q}`);
-  await page.waitForSelector('#accueil .acc-bloc', { timeout: 20000 });
-  await page.waitForTimeout(400);
-  const directAccVide = await page.evaluate(() => {
-    const el = document.getElementById('direct-accueil');
-    return !!el && el.innerHTML === '';
-  });
-  ok(directAccVide, 'post déjà collecté (soirees/index.json complet) : #direct-accueil vide');
+  await page.waitForSelector('#mj-liste .mj-comp[data-k="ucl"]', { timeout: 20000 });
+  await attendreReleve(); await calme();
+  await page.click('#mj-liste .mj-comp[data-k="ucl"] .mj-comp-h');
+  await page.waitForSelector('#mj-c-ucl .mj-m');
+  const lignesAcc = await page.$$eval('#mj-c-ucl .mj-m', l => l.map(x => ({ t: x.textContent.replace(/\s+/g, ' ').trim(), tag: x.tagName })));
+  ok(lignesAcc.filter(l => /Paris Saint-Germain/.test(l.t)).length === 1 && !lignesAcc.some(l => /provisoire/i.test(l.t)), 'post déjà collecté : accueil sans doublon ESPN (' + lignesAcc.map(l => l.t).join(' | ') + ')');
 
   // 5c. Match `in` JAMAIS masqué même si la date est marquée complète dans soireeIndex
   const inAvecIndexComplet = {
@@ -352,8 +323,8 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ events: inAvecIndexComplet[slug] || [] }) });
   });
 
-  await page.goto(`${base}/?c=ucl&${q}`);
-  await page.waitForSelector('#direct-section:not([hidden]) .direct-bloc', { timeout: 20000 });
+  await ouvrirMatchs('c=ucl');
+  await attendreDirect();
   const mixedTxt = await page.textContent('#direct-section');
   ok(/Paris Saint-Germain/.test(mixedTxt) && !/Real Madrid/.test(mixedTxt),
     'match in jamais masqué même si la date est dans soireeIndex, tandis que post collecté reste masqué');
@@ -371,9 +342,8 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     const slug = m && m[1];
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ events: cacheMatchPost[slug] || [] }) });
   });
-  await page.goto(`${base}/?c=ucl&${q}`);
-  await page.waitForSelector('#comp-view:not([hidden]) .match-tile', { timeout: 20000 });
-  await page.waitForTimeout(400);
+  await ouvrirMatchs('c=ucl&tour=j5');   // la journée 5 (soirée du 25/11) est chargée dans soireeCache
+  await attendreReleve();
   const directCacheHidden = await page.evaluate(() => {
     const x = {
       k: 'ucl',

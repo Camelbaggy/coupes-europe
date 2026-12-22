@@ -1,47 +1,38 @@
 // Essai Playwright (390 x 844, tactile) de la fiche de compétition à 5 onglets (11/12/2026) : Aperçu · Matchs · Classement · Statistiques · Historique.
-// Usage : node tools/test_fiche_competition_ui.js http://localhost:8805 /tmp/caps_fiche [stats_reels] [donnees/]
-// Serveur : python tools/serveur_essai.py 8805 [cache]. Les stats.json (pas encore publiés partout) et le palmarès des coupes d'Europe sont servis par
-// INTERCEPTION depuis le dossier `stats_reels` (fl1.json, ucl.json, fl2 = absent, cdf_2026-27.json, tdc_2026.json, ldn_2027.json, palmares/palmares_c1.json).
+// Usage : node tools/test_fiche_competition_ui.js http://localhost:8805 /tmp/caps_fiche [donnees/]
+// Serveur : le dépôt + « donnees » (Pages de donnees-football, stats.json compris : plus aucune interception, 22/12/2026). Les contrôles lisent les
+// données publiées (journée de l'équipe type, formation, notes) et ne figent AUCUN chiffre : l'essai reste vrai quand la saison avance.
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 
 (async () => {
   const base = process.argv[2] || 'http://localhost:8805';
   const out = process.argv[3] || '/tmp/caps_fiche';
-  const reels = process.argv[4] || '/tmp/claude-0/s/902189128475/scratchpad/stats_reels';
-  const donnees = process.argv[5] || 'donnees/';
+  const donnees = process.argv[4] || 'donnees/';
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   const erreurs = [];
   let echecs = 0;
   const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) echecs++; };
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-  const lire = (f) => fs.existsSync(`${reels}/${f}`) ? fs.readFileSync(`${reels}/${f}`, 'utf8') : null;
-  const SERVIS = [
-    [/clubs\/competitions\/ucl\.json/, 'ucl.json'], [/clubs\/competitions\/uel\.json/, 'uel.json'], [/clubs\/competitions\/uecl\.json/, 'uecl.json'],
-    [/championnats\/fl1\/[^/]+\/stats\.json/, 'fl1.json'], [/championnats\/pl\/[^/]+\/stats\.json/, 'pl.json'],
-    [/coupes\/cdf\/[^/]+\/stats\.json/, 'cdf_2026-27.json'], [/coupes\/tdc\/[^/]+\/stats\.json/, 'tdc_2026.json'],
-    [/internationales\/ldn\/[^/]+\/stats\.json/, 'ldn_2027.json'], [/clubs\/historique\/palmares_c1\.json/, 'palmares/palmares_c1.json'],
-  ];
   async function nouvelle() {
     const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
     page.on('pageerror', e => erreurs.push(String(e)));
     await page.route(/espn\.com/, r => r.fulfill({ status: 404, body: '' }));
-    await page.route(/\.json(\?|$)/, r => {
-      const u = r.request().url();
-      for (const [re, f] of SERVIS) if (re.test(u)) { const c = lire(f); return c ? r.fulfill({ contentType: 'application/json', body: c }) : r.fulfill({ status: 404, body: '' }); }
-      return r.continue();
-    });
+    // stats.json réellement servi : la règle d'affichage de l'Aperçu se vérifie sur LUI, jamais sur un chiffre figé
+    page.stats = null;
+    page.on('response', async (r) => { if (/\/stats\.json(\?|$)/.test(r.url()) && r.ok()) { try { page.stats = await r.json(); } catch (e) { /* illisible */ } } });
     return page;
   }
   const url = (q) => `${base}/index.html?donnees=${encodeURIComponent(donnees)}&${q}`;
   const debord = (p) => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const onglets = (p) => p.$$eval('#comp-tabs .subtab-btn', bs => bs.map(b => b.dataset.cp));
   const actif = (p) => p.$eval('#comp-tabs .subtab-btn.active', b => b.dataset.cp).catch(() => null);
+  const apercuAttendu = (p) => !!(p.stats && ((p.stats.equipes_type || []).length || (p.stats.classements || []).some(c => c.cle === 'note')));
   const cap = async (p, n) => p.screenshot({ path: `${out}/${n}.png` });
-  async function ouvrir(page, q) { await page.goto(url(q)); await page.waitForSelector('#comp-tabs .subtab-btn', { timeout: 20000 }); await sleep(900); }
+  async function ouvrir(page, q) { await page.goto(url(q)); await page.waitForSelector('#comp-tabs .subtab-btn.active', { timeout: 20000 }); await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); await sleep(300); }
   async function glisser(page, dx) {   // vrais TouchEvent dans la zone de la feuille
     await page.evaluate((dx) => {
       const z = document.getElementById('comp-body'), r = z.getBoundingClientRect(), y = r.top + 300, x0 = dx < 0 ? r.right - 40 : r.left + 40;
@@ -57,16 +48,22 @@ const fs = require('fs');
   await ouvrir(p, 'c=fl1');
   ok(JSON.stringify(await onglets(p)) === JSON.stringify(['apercu', 'matchs', 'classement', 'stats', 'histo']), '[fl1] 5 onglets : ' + (await onglets(p)).join(', '));
   ok(await actif(p) === 'apercu', '[fl1] onglet par défaut = Aperçu');
+  await p.waitForSelector('#et-sec .et-note', { timeout: 15000 });
   let t = await p.$eval('#et-sec', e => e.innerText);
-  ok(/Journée 13/.test(t) && /4-3-3/.test(t) && /8,59/.test(t), '[fl1] équipe type J13 : 4-3-3, moyenne 8,59');
-  ok(/Kocik/.test(t) && /Lepaul/.test(t), '[fl1] joueurs Kocik et Lepaul présents');
+  const jEt = Number(/Journée (\d+)/.exec(await p.$eval('#et-lib', e => e.innerText))[1]);
+  const metaEt = await p.$eval('.et-meta', e => e.innerText);
+  ok(jEt >= 1 && /\d-\d(-\d)+/.test(metaEt) && /\d,\d/.test(metaEt), '[fl1] équipe type d\'une journée terminée : J' + jEt + ', formation et moyenne : ' + metaEt.replace(/\s+/g, ' '));
+  const noms = await p.$$eval('#et-sec .et-nom', n => n.map(x => x.textContent.trim()));
+  ok(noms.length === 11 && noms.every(n => n.length > 1), '[fl1] 11 joueurs nommés : ' + noms.join(', '));
   const notes = await p.$$eval('#et-sec .et-note', n => n.map(x => x.textContent.trim()));
-  ok(notes.length === 11 && notes.includes('8,7') && notes.includes('9,3'), '[fl1] 11 joueurs, notes 8,7 et 9,3 : ' + notes.join(' '));
+  ok(notes.length === 11 && notes.every(n => /^\d,\d$/.test(n) && parseFloat(n.replace(',', '.')) >= 5 && parseFloat(n.replace(',', '.')) <= 10), '[fl1] 11 notes lisibles (5 à 10) : ' + notes.join(' '));
   const gk = await p.$$eval('#et-sec .et-row', rs => rs.map(r => r.getBoundingClientRect().top));
-  ok(gk.length === 4 && gk[0] > gk[3], '[fl1] gardien en bas (rangée 1 sous la rangée 4)');
+  ok(gk.length >= 4 && gk[0] > gk[gk.length - 1], '[fl1] gardien en bas (rangée 1 sous la dernière rangée)');
   await cap(p, '01-fl1-apercu');
   await p.click('.et-fl[aria-label="Journée précédente"]'); await sleep(400);
-  ok(/Journée 12/.test(await p.$eval('#et-lib', e => e.innerText)) && /4-2-4/.test(await p.$eval('.et-meta', e => e.innerText)), '[fl1] ‹ -> Journée 12 (4-2-4)');
+  await p.waitForFunction((j) => { const m = /Journée (\d+)/.exec(document.getElementById('et-lib').innerText); return m && Number(m[1]) < j; }, jEt, { timeout: 5000 }).catch(() => {});
+  const jPrec = Number(/Journée (\d+)/.exec(await p.$eval('#et-lib', e => e.innerText))[1]);
+  ok(jPrec < jEt && /\d-\d(-\d)+/.test(await p.$eval('.et-meta', e => e.innerText)), '[fl1] ‹ -> journée précédente (J' + jEt + ' -> J' + jPrec + ') avec sa formation');
   await p.click('#et-lib'); await sleep(400);
   ok(await p.$('#tour-modal.open') !== null, '[fl1] le libellé ouvre la liste des journées');
   await cap(p, '02-fl1-liste-journees');
@@ -123,7 +120,7 @@ const fs = require('fs');
   ok(await p.$$eval('#cp-stats .cs-card:first-of-type > .cs-l', l => l.length) === 5, '[fl1] top 5 visible');
   await p.click('#cp-stats .cs-card .pm-plus'); await sleep(300);
   ok(await p.$$eval('#cp-stats .cs-card:first-of-type .cs-l', l => l.length) === 20, '[fl1] « Voir les 20 » -> 20 lignes');
-  ok(/\d,\d{2}/.test(t) && / %/.test(t), '[fl1] valeurs formatées (virgule, %)');
+  ok(/\d,\d{2}/.test(t) && /\s%/.test(t), '[fl1] valeurs formatées (virgule, %)');
   await cap(p, '09-fl1-stats');
   await p.evaluate(() => document.getElementById('cp-stats').querySelectorAll('.cs-grp')[1].scrollIntoView()); await sleep(300);
   await cap(p, '10-fl1-stats-equipes');
@@ -162,23 +159,19 @@ const fs = require('fs');
   ok(await debord(p) === 0, '[ucl] 0 débordement horizontal');
   await p.close();
 
-  // ---- fl2 : pas de stats.json -> pas d'Aperçu ni de Statistiques ----
-  p = await nouvelle(); await ouvrir(p, 'c=fl2');
-  let o = await onglets(p);
-  ok(!o.includes('apercu') && o.includes('matchs'), '[fl2] sans Aperçu (flux réduit : pas de note ni d\'équipe type) : ' + o.join(', '));
-  ok(await actif(p) === 'matchs', '[fl2] onglet par défaut = Matchs');
-  await cap(p, '15-fl2');
-  await p.close();
-
-  // ---- cdf : stats.json sans note ni équipe type ----
-  p = await nouvelle(); await ouvrir(p, 'c=cdf');
-  o = await onglets(p);
-  ok(!o.includes('apercu') && o.includes('matchs') && await actif(p) === 'matchs', '[cdf] sans Aperçu : ' + o.join(', '));
-  ok(!o.includes('classement'), '[cdf] pas de Classement (élimination directe)');
-  if (o.includes('stats')) { await p.click('#comp-tabs [data-cp=stats]'); await sleep(400); await cap(p, '16-cdf-stats'); }
-  await cap(p, '17-cdf-matchs');
-  ok(await debord(p) === 0, '[cdf] 0 débordement horizontal');
-  await p.close();
+  // ---- fl2 et cdf : la règle d'affichage de l'Aperçu (équipe type OU catégorie « note » dans stats.json) se vérifie sur le fichier servi ----
+  // (avant l'enrichissement FotMob, fl2 et cdf étaient en flux réduit sans Aperçu ; aujourd'hui l'Aperçu existe dès que le fichier le permet)
+  for (const k of ['fl2', 'cdf']) {
+    p = await nouvelle(); await ouvrir(p, 'c=' + k);
+    const o = await onglets(p), attendu = apercuAttendu(p);
+    ok(p.stats !== null || !o.includes('stats'), `[${k}] stats.json lu : ${p.stats ? (p.stats.equipes_type || []).length + ' équipe(s) type, ' + (p.stats.classements || []).length + ' classements' : 'absent'}`);
+    ok(o.includes('apercu') === attendu, `[${k}] Aperçu ${attendu ? 'présent' : 'absent'} d'après stats.json : ` + o.join(', '));
+    ok(o.includes('matchs') && await actif(p) === (attendu ? 'apercu' : 'matchs'), `[${k}] onglet par défaut = ${attendu ? 'Aperçu' : 'Matchs'}`);
+    if (k === 'cdf') ok(!o.includes('classement'), '[cdf] pas de Classement (élimination directe)');
+    await cap(p, k === 'fl2' ? '15-fl2' : '17-cdf');
+    ok(await debord(p) === 0, `[${k}] 0 débordement horizontal`);
+    await p.close();
+  }
 
   // ---- ldn ----
   p = await nouvelle(); await ouvrir(p, 'c=ldn');

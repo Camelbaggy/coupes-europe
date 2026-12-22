@@ -1,0 +1,21 @@
+== Palmarès ==
+{| class="wikitable alternance" style="font-size:95%"
+|-
+! scope=col|Saison
+! scope=col style="background:{{fc|or}}"| Champion
+! scope=col style="background:{{fc|finale}}"| Vice-champion
+! scope=col|Meilleur(s) buteur(s)
+|-
+! colspan="4"|Landsfodboldturneringen
+|-
+| [[Championnat du Danemark de football 1912-1913|1912-1913]] || '''[[KB Copenhague]]''' (1) || [[Lolland-Falster Alliancen|B 1901 Nykøbing]]|| rowspan="2"|''Inconnu''
+|-
+| [[Championnat du Danemark de football 1913-1914|1913-1914]] || '''[[KB Copenhague]]''' (2) || [[B 93 Copenhague]]
+|-
+| 1914-1915 || colspan="3" align=center|''Championnat suspendu en raison de la [[Première Guerre mondiale]].''
+|-
+| [[Championnat du Danemark de football 1915-1916|1915-1916]] || '''[[B 93 Copenhague]]''' (1) || [[KB Copenhague]]|| rowspan="12"|''Inconnu''
+|-
+| [[Championnat du Danemark de football 1916-1917|1916-1917]] || '''[[KB Copenhague]]''' (3) || [[AB Copenhague]]
+|-
+|}

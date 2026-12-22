@@ -1,0 +1,18 @@
+{| class="wikitable"
+{| class="wikitable sortable"
+!colspan=2 width=60px |Saison
+! width=180px |Vainqueur 
+! width=300px |Meilleur buteur
+|- align=center
+| colspan="2" | [[Championnat de Colombie de football 1948|1948]] || '''[[Independiente Santa Fe|Santa Fe]] (1) || <small> {{drapeau|ARG}} Alfredo Castillo ([[Club Deportivo Los Millonarios|Millonarios]]; 31 buts)</small>
+|- align=center
+| colspan="2" | [[Championnat de Colombie de football 2001|2001]] || '''[[América de Cali]] (11) || <small> {{drapeau|COL}} Carlos Alberto Castro ([[Club Deportivo Los Millonarios|Millonarios]]; 29 buts)<br />{{drapeau|COL}} [[Jorge Horacio Serna]] ([[Independiente Medellín]]; 29 buts)</small>
+|- align=center
+| rowspan="2" | 2002 || [[Tournoi d'ouverture du championnat de Colombie de football 2002|Ouverture]] || '''[[América de Cali]] (12) || <small> {{drapeau|COL}} Luis Fernando Zuleta ([[Unión Magdalena]]; 13 buts)</small>
+|- align=center
+| [[Tournoi de clôture du championnat de Colombie de football 2002|Cloture]] || '''[[Independiente Medellín]] (3) || <small> {{drapeau|COL}} Orlando Ballesteros ([[Atlético Bucaramanga]]; 13 buts)<br />{{drapeau|COL}} [[Milton Rodríguez]] ([[Deportivo Pereira]]; 13 buts)</small>
+|- align=center
+| rowspan="2" | 2023 || [[Tournoi d'ouverture du championnat de Colombie de football 2023|Ouverture]] || '''[[Millonarios Fútbol Club|Millonarios]] (16) || <small> {{drapeau|COL}} [[Marco Pérez (Colombian footballer)|Marco Pérez]] ([[Águilas Doradas Rionegro|Águilas Doradas]]; 13 buts)</small>
+|- align=center
+| [[Tournoi de clôture du championnat de Colombie de football 2023|Cloture]] || '''[[Atlético Junior|Junior]] (10) || <small> {{drapeau|COL}} [[Carlos Bacca]] ([[Atlético Junior|Junior]]; 18 buts)</small>
+|}

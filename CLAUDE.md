@@ -48,7 +48,7 @@ python classement.py --test && python historique.py --test && python reconstitut
 python run_ligues.py --date 2026-11-22 --donnees /tmp/donnees [--ligues fl1,pl] [--sans-journees]   # championnats : un jour -> dossier de données (ESPN + Wikipédia)
 python ligues.py --date 2026-11-22 --ligues fl1 --max-matchs 1 --sortie /tmp/l1.json   # collecteur ESPN seul (sans écriture dans le dépôt de données)
 python journees_ordre.py && python journees_wiki.py --test && python tools/inspect_ligues.py /tmp/donnees    # journées Wikipédia (sans réseau) ; résumé des données de championnats
-python notification_jour.py --test && python veille_ligues.py --test && python classement_ligue.py --test && python fiches_ligues.py --test && python encyclo_ligues.py --test && python encyclo_joueurs.py --test && python historique_classements.py --test   # notification commune du jour ; veille de la collecte quotidienne des championnats
+python notification_jour.py --test && python veille_ligues.py --test && python classement_ligue.py --test && python fiches_ligues.py --test && python encyclo_ligues.py --test && python encyclo_joueurs.py --test && python historique_classements.py --test && python champions_wiki.py --test   # notification commune du jour ; veille de la collecte quotidienne des championnats
 python agenda_widgets.py --test                         # agenda des widgets Android (sans réseau ; fixtures tools/fixtures/agenda/) ; réel : --donnees DIR --sortie F
 python direct_clubs.py --test                           # alertes en direct des clubs français (sans réseau) ; --veille : code 0 si un suivi doit tourner
 python notification_jour.py --veille                    # jours prêts à notifier d'après les fichiers PUBLIÉS (lecture seule)
@@ -82,9 +82,10 @@ python distinctions.py --test && python distinctions.py --donnees DIR --coupes .
 python classements_distinctions.py --test              # classements complets des distinctions (toutes langues, contrôle par le palmarès ; sans réseau)
 python fiches_internationales.py --test                 # fiches de nations / clubs du monde / joueurs internationaux (sans réseau ; fixtures réelles : tools/fixtures/fiches_internationales/)
 python fiches_internationales.py --donnees DIR [--coupes DIR] [--budget-joueurs 6] [--sans-wiki]   # internationales/fiches/ d'après les fichiers de jour de DIR (reprenable)
-node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : Éditions passées (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international réduit, PSG -> fiche fusionnée
+node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : onglet Historique (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international, PSG -> fiche fusionnée
 node tools/test_android_pont.js http://localhost:8812   # Playwright : pont de l'appli Android (faux window.Capacitor : un favori posé appelle `enregistrer` ; sans Capacitor, aucun appel ; serveur : python tools/serveur_essai.py 8812)
 python tools/lancer_tests.py [--seulement MOT] [--jobs 4]  # TOUS les essais sans réseau en parallèle (découverte des modules à `--test`, compile, verifier_workflows, parité momentum, veille.sh ; Node absent = parité sautée) ; lancé par `.github/workflows/tests.yml` (push `ccr-*`, PR vers main)
+bash tools/tests_ui.sh [-t S] [-p PORT] [-o DOSSIER] [filtre …]   # TOUS les essais Playwright (tools/test_*_ui.js, test_android_*.js), 2 à la fois, serveur lancé et arrêté par le script ; données : DONNEES_DIR ou ../donnees(-football) ; ~6 à 8 min
 python tools/serveur_essai.py 8795 [cache]             # serveur d'essai : le dépôt + /donnees/ = Pages de donnees-football (cache disque) ; `?donnees=donnees/`
 python histoire_internationale.py --test               # historique des compétitions internationales : finales / poule finale / hôte / bilans sur 19 fixtures réelles (sans réseau)
 python histoire_internationale.py --donnees DIR [--comps cdm,euro,ldn,cdmc,ci] [--budget-min 45] [--cache DIR] [--relire]   # résultats de TOUTES les éditions -> DIR/internationales/historique/ (reprenable, ~77 requêtes, ~1 min) ; --derives : equipes/ + index.json seuls (sans réseau)
@@ -489,6 +490,8 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   « Saisons passées » = vue DÉDIÉE (`#comp-view.histo` masque journées, résultats et classement actuel) : choix de la saison, classement final,
   palmarès repliable ; URL `?c=fl1&vue=histo&saison=1992-93` ; la vue est gardée en passant d'un championnat à l'autre, une coupe la quitte.
   **Titres (22/12/2026)** : `attribuer_titres` n'attribue JAMAIS un titre d'office : égalité au rang 1 = `non_departages` sauf entrée sourcée de `departages_titres.json` (manuel : arg 1932 / 1951, sa 1963-64, sb 1935-36 / 1937-38 / 1986-87) ; saisons à plusieurs poules = seule la poule désignée par son nom compte (sinon `non_departages`, Apertura / Clausura = un titre chacun) ; `illisibles` {n, total, saisons} publié. La page (`generalLigueHtml`) lit `champions` / `clubs` / `illisibles` / `non_departages` (repli sur l'ancien calcul sans ces champs), affiche « N saisons lues sur M » et détaille dans l'info-bulle. Alias en attente : `docs/alias_clubs_a_valider.md`.
+- **Champions = palmarès Wikipédia** (`champions_wiki.py`, 22/12/2026, `docs/historique_classements.md` § Champions) : avec des play-offs le 1er du tableau n'est que le leader de la saison régulière. Palmarès par saison (FR, `action=raw`) -> `championnats/historique/champions/<ligue>.json` (relu tous les 7 jours par `historique_classements.collecter`, jamais bloquant) ; `attribuer_titres` : palmarès d'abord, puis départage manuel, puis tableau SEULEMENT pour `SANS_PLAYOFFS` ; publié : `champions`, `champions_source` (dont `controle` contre le décompte par club de la même page), `ecarts_champion`. Parcours des clubs et palmarès des joueurs : 6e valeur d'une ligne `championnat_hist` = titres de la saison (0 / 1 / 2, None = inconnu : jamais de titre d'après le rang). La page lit les fichiers anciens comme avant. Test : `python champions_wiki.py --test`.
+  Relecture : preuve « champion » (saison, 1er, noms concordants, jamais contre un élément différent) ; champion non relié = titres None (`titre_inconnu`) ; tableau qui n'est pas celui du championnat = `statut: douteux` (`rows_douteux`, hors records / parcours, champion affiché) ; `controle.hors_periode`.
 - **Identité des clubs dans les historiques** (22/12/2026, `docs/historique_classements.md` § Nettoyage et identité) : `historique_classements.assainir_fichier`
   (scories `\xa0` / `&nbsp` / `}}` / flèches / lignes non-clubs) puis `identifier_fichier` pose `cle` + `qid` sur chaque ligne et `clubs` {cle: {nom récent, id, titres}} dans
   chaque fichier ; réunion SEULEMENT sur preuve (espn_id / fm_id / élément Wikidata de l'article, redirections MediaWiki suivies / alias validé `alias_clubs_historique.json`),
@@ -1013,8 +1016,7 @@ Demande du propriétaire (modèle Sofascore / Fotmob) : l'onglet Matchs (vue `ac
   « Aucun match en cours » sinon ; mémorisé mais appliqué seulement aujourd'hui. L'actualisation du module direct (`directDemarrer` -> `mjMajDirect` -> `mjDessiner`, comparaison du HTML pour éviter le scintillement)
   garde états dépliés, défilement et focus.
 - Supprimé : `derniereDate`, `accLigneMatch`, ancien `afficherAccueil`, `prochainsAccueil`, `#direct-accueil`, CSS `.acc-bloc*` / `.direct-comp`. `prochainsMatchs` de la feuille et le module direct restent.
-- Essai : `node tools/test_matchs_ui.js <url> <dossier> donnees/` (horloge Playwright fixée au 11/12/2026, ESPN simulé). `test_accueil_ui.js`, `test_internationales_ui.js` (`#menu-btn`) et `test_direct_ui.js`
-  (`#direct-accueil`) étaient périmés ou le sont devenus.
+- Essai : `node tools/test_matchs_ui.js <url> <dossier> donnees/` (horloge Playwright fixée au 11/12/2026, ESPN simulé).
 
 ## Prochains matchs (onglet de compétition ; l'accueil n'a plus cette section depuis le 11/12/2026, 26/11/2026)
 
@@ -1158,7 +1160,7 @@ Demande du propriétaire : la feuille `#comp-sheet` a 5 onglets glissants (`atta
 - **Historique** : `renderHistLigue(k)` aiguille vers championnat / `renderHistIntl` / `renderHistNat` / `renderHistCoupes` ; entrée **« Général »** en tête du choix (`GENERAL`), CALCULÉE dans la page : championnats = champions (rang 1 de la source), clubs les plus titrés,
   records de points (saisons à 3 points par victoire seulement, `controles.points_victoire`), meilleure attaque / défense PAR MATCH (saisons d'au moins 10 matchs) ; internationales = palmarès + équipes les plus titrées (`equipes[*].titres`) ; coupes d'Europe =
   `clubs/historique/palmares_<c1|c3|lc>.json` (`PALMARES_COUPE`, `chargerPalmares` ; fichier absent = pas d'Historique) ; coupes nationales = éditions disponibles seulement. Aucun meilleur buteur historique (aucune source).
-- Essai : `node tools/test_fiche_competition_ui.js <url> <dossier> [stats_reels] [donnees/]` (Playwright 390 x 844 ; les `stats.json` pas encore publiés sont servis par interception). Les anciens essais Playwright (`test_accueil_ui`, `test_prochains_ui`, `test_histoire_internationale_ui`…) visent l'ancienne feuille : à réécrire après la refonte, décision du propriétaire.
+- Essai : `node tools/test_fiche_competition_ui.js <url> <dossier> [donnees/]` (Playwright 390 x 844 ; lit les `stats.json` publiés). Tous les essais d'interface : `bash tools/tests_ui.sh`.
 
 ## Notes des joueurs (`ratings.py`)
 
