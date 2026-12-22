@@ -96,7 +96,7 @@
       background: rgba(11, 15, 23, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px 0;
+      padding: 12px max(16px, calc((100% - 680px) / 2 + 16px)) 0;   /* contenu aligné sur la colonne de 680 px, fond pleine largeur */
     }
 
     .header-top {
@@ -147,6 +147,7 @@
     .bnav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
       background: var(--nav-bg); border-top: 1px solid var(--nav-line); padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-left: max(0px, calc((100% - 680px) / 2)); padding-right: max(0px, calc((100% - 680px) / 2));
     }
     .bnav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: var(--bnav-h); padding: 6px 2px;
       font-size: .68rem; font-weight: 600; color: var(--nav-tx); text-decoration: none; }
@@ -328,22 +329,24 @@
     .fil-n { flex: none; }
     .n-sec { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
     .fil-res { display: inline-block; min-width: 16px; text-align: center; font-size: 0.62rem; font-weight: 800; border-radius: 4px; padding: 0 3px; color: #fff; }
-    .fil-res.r-V { background: #16a34a; } .fil-res.r-N { background: #64748b; } .fil-res.r-D { background: #dc2626; }
+    .fil-res.r-V { background: #15803d; } .fil-res.r-N { background: #64748b; } .fil-res.r-D { background: #dc2626; }
     .fil-dm { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; white-space: normal; }
     .fil-dm .rating-badge { font-size: 0.68rem; padding: 0 4px; color: #0b1220; }
     .ap-v { min-width: 44px; text-align: center; border-radius: 999px; padding: 3px 9px; font-size: 0.86rem; font-variant-numeric: tabular-nums; flex: none; }
     .mt-s .mj-av { font-style: normal; flex: none; font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--bg-card-hover); color: var(--text-muted); white-space: nowrap; }
-    .mt-s .mj-av.cour { background: var(--c-accent, var(--accent-ucl)); color: #fff; }
+    .mt-s .mj-av.cour { background: var(--c-accent, var(--accent-ucl)); color: #0b0f17; }
     .mt-jour { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); padding: 8px 12px 2px; }
     .mt-rec { padding: 4px 12px; font-size: 0.74rem; color: var(--text-muted); }
     .mt-fr-t { font-size: 0.8rem; font-weight: 700; padding: 8px 12px 2px; }
     .mt-fr { padding: 0 8px 4px; }
     .mt-flot { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 5; border: none; border-radius: 999px; padding: 10px 16px; min-height: 44px;
-      background: var(--c-accent, var(--accent-ucl)); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.4); cursor: pointer; white-space: nowrap; }
+      background: var(--c-accent, var(--accent-ucl)); color: #0b0f17; font: inherit; font-size: 0.82rem; font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,0.4); cursor: pointer; white-space: nowrap; }
     .mt-flot[hidden] { display: none; }
     .gn { padding: 0 0 12px; }
     .gn-bloc { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 10px; overflow: hidden; }
     .gn-bloc h4 { margin: 0; padding: 10px 12px 6px; font-size: 0.9rem; }
+    /* titre + info-bulle ⓘ : le bouton reste à côté du texte (jamais seul sur sa ligne) */
+    .gn-bloc h4, .ps-section h4, h3.cs-grp, h2.section-title { display: flex; align-items: center; gap: 6px; }
     .gn-bloc h4.pw-ep { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; padding-top: 12px; }
     .gn-ligne { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; font-size: 0.85rem; text-align: left; min-height: 44px; }
     .gn-ligne .r, .gn-ligne .s, .gn-ligne .n:first-child { font-weight: 700; color: var(--text-muted); }
@@ -827,7 +830,7 @@
     .eu-b { display: inline-block; margin-left: 5px; padding: 0 5px; border-radius: 4px; font-size: 0.62rem; font-weight: 800; line-height: 1.5;
       vertical-align: middle; color: #0b1220; background: var(--eu-c); border: 1px solid var(--eu-c); white-space: nowrap; }
     .eu-b.ucl { --eu-c: var(--accent-ucl); } .eu-b.uel { --eu-c: var(--accent-uel); } .eu-b.uecl { --eu-c: var(--accent-uecl); }
-    .eu-b.out { background: transparent; color: var(--eu-c); opacity: 0.75; text-decoration: line-through; }
+    .eu-b.out { background: transparent; color: var(--eu-c); border-color: color-mix(in srgb, var(--eu-c) 55%, transparent); text-decoration: line-through; }
     .fr-badge-inline {
       font-size: 0.65rem;
       background: rgba(56, 189, 248, 0.2);
@@ -1164,7 +1167,7 @@
     .player-dot { transition: transform 0.12s ease; }
     .rating-badge { display: inline-block; font-weight: 800; border-radius: 4px; padding: 0 5px; color: #0b0f17; }
     .r-top { background: #38bdf8; } .r-good { background: #22c55e; } .r-mid { background: #eab308; }
-    .r-low { background: #f97316; } .r-bad { background: #ef4444; color: #fff; }
+    .r-low { background: #f97316; } .r-bad { background: #ef4444; }
     /* Fiche joueur */
     .player-backdrop {
       position: fixed; top: 0; left: 0; right: 0; height: var(--app-h); z-index: 60; display: none; align-items: flex-end; justify-content: center;
@@ -1273,7 +1276,7 @@
     #club-tabs, #nation-tabs { grid-template-columns: repeat(5, 1fr); }
     .club-body { padding: 14px 16px 24px; overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
     .club-link { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; font-weight: inherit; text-align: inherit;
-      cursor: pointer; text-decoration: underline dotted rgba(148, 163, 184, 0.7); text-underline-offset: 3px; display: inline; }
+      cursor: pointer; text-decoration: underline dotted rgba(148, 163, 184, 0.7); text-decoration-thickness: 1px; text-underline-offset: 2px; display: inline; }
     .club-link:focus-visible, .plink:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: 2px; }
     .team-name .club-link { display: inline-flex; align-items: center; gap: 6px; }
     .standings-table tr.clickable { cursor: pointer; }
@@ -1288,7 +1291,7 @@
     .cl-form { display: flex; gap: 6px; }
     .form-dot { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
       font-size: 0.74rem; font-weight: 800; color: #0b0f17; }
-    .form-V { background: #22c55e; } .form-N { background: #eab308; } .form-D { background: #ef4444; color: #fff; }
+    .form-V { background: #22c55e; } .form-N { background: #eab308; } .form-D { background: #ef4444; }
     .cl-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: 0.84rem; }
     .cl-facts dt { color: var(--text-muted); } .cl-facts dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
     .cl-facts a, .cl-credit a { color: var(--accent-ucl); }
@@ -1315,6 +1318,7 @@
     .eq-seg button svg { width: 17px; height: 17px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
     .eq-seg button[aria-selected="true"] { color: var(--accent-ucl); border-bottom-color: var(--accent-ucl); }
     .eq-seg.n3 { grid-template-columns: repeat(3, 1fr); } .eq-seg.n3 button { font-size: 0.82rem; gap: 5px; padding-left: 2px; padding-right: 2px; }
+    .tr-chips, .cl-chips { --fg: 0px; --fd: 0px; -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fg), #000 calc(100% - var(--fd)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fg), #000 calc(100% - var(--fd)), transparent); }   /* fondu = il reste des pastilles à faire défiler (posé par defilFondu) */
     .tr-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 12px; scrollbar-width: none; }
     .tr-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 3px 13px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-card);
       color: var(--text-muted); font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -1370,7 +1374,7 @@
     .d-credit { font-size: 0.72rem; color: var(--text-muted); margin: 6px 2px 0; }
     .d-credit a { color: inherit; }
     .d-cl { margin-top: 6px; font-size: 0.8rem; }
-    .d-cl > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 6px 0; min-height: 32px; display: flex; align-items: center; gap: 6px; list-style: none; }
+    .d-cl > summary { cursor: pointer; color: var(--accent-ucl); font-weight: 600; padding: 6px 0; min-height: 32px; display: flex; align-items: center; gap: 6px; list-style: none; }
     .d-cl > summary::-webkit-details-marker { display: none; }
     .d-cl > summary::after { content: '▾'; font-size: 0.75rem; } .d-cl[open] > summary::after { content: '▴'; }
     .d-cl-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -1523,7 +1527,7 @@
     .ch-row .d { color: var(--text-muted); font-size: 0.76rem; }
     .cl-match.pj-m { grid-template-columns: 58px minmax(0, 1fr) auto auto 34px; gap: 6px; }
     .cl-match.pj-m .rating-badge { width: 34px; min-width: 0; padding: 2px 0; text-align: center; }
-    .pj-car { display: grid; grid-template-columns: 82px 1fr auto; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05);
+    .pj-car { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05);
       font-size: 0.82rem; font-variant-numeric: tabular-nums; align-items: baseline; }
     .tm-kpi { display: flex; gap: 18px; margin: 4px 0 8px; } .tm-kpi b { display: block; font-size: 1.15rem; } .tm-kpi small { color: var(--text-muted); font-size: 0.74rem; }
     .tm-graph { position: relative; touch-action: pan-y; } .tm-graph svg { width: 100%; height: auto; display: block; }
@@ -1546,10 +1550,10 @@
     .cl-h5 { font-size: 0.8rem; margin: 10px 0 2px; } .cl-h5 small { color: var(--text-muted); font-weight: 400; }
     .tm-leg { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 2px; font-size: 0.72rem; color: var(--text-muted); } .tm-leg .k { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--accent-ucl); vertical-align: middle; margin-right: 5px; }
     .tm-leg .k.ft { border-top: 2px dashed var(--text-muted); } .tm-src { color: var(--text-muted); font-size: 0.64rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; padding: 0 4px; margin-left: 4px; white-space: nowrap; }
-    .tm-tr { display: grid; grid-template-columns: 82px 1fr auto; gap: 6px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; align-items: center; }
-    .tm-tr .a { color: var(--text-muted); font-size: 0.76rem; } .tm-tr .i { text-align: right; } .tm-tr .i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
-    .tm-nc { color: var(--text-muted); font-size: 0.76rem; } .tm-fl { color: var(--text-muted); }
-    .pj-car .a { color: var(--text-muted); } .pj-car .m { color: var(--text-muted); font-size: 0.74rem; text-align: right; }
+    .tm-tr { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 6px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; align-items: center; }
+    .tm-tr .a { color: var(--text-muted); font-size: 0.76rem; white-space: nowrap; } .tm-tr .c { min-width: 0; } .tm-tr .i { text-align: right; } .tm-tr .i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
+    .tm-nc { color: var(--text-muted); font-size: 0.76rem; white-space: nowrap; } .tm-fl { color: var(--text-muted); }
+    .pj-car .a { color: var(--text-muted); white-space: nowrap; } .pj-car > span { min-width: 0; } .pj-car .m { color: var(--text-muted); font-size: 0.74rem; text-align: right; }
     .ps-credit { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
     .ps-credit a { color: var(--accent-ucl); }
     details.hi-fins, details.hi-dec, details.hi-ed { border-radius: 10px; }
@@ -1982,11 +1986,46 @@
     let soireeIndex = null;        // lignes de l'index (plus récente d'abord) ; null = pas d'index : pas de menu
     const soireeCache = new Map();
 
-    async function fetchJson(url) {
-      try {
-        const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
-        return r.ok ? await r.json() : null;
-      } catch (e) { return null; }
+    // Lecture JSON qui distingue une ABSENCE avérée (HTTP 404 / 410 : null) d'une PANNE (réseau, HTTP 5xx ou autre, JSON illisible : exception)
+    async function fetchJsonBrut(url) {
+      const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+      if (r.ok) return await r.json();
+      if (r.status === 404 || r.status === 410) return null;
+      throw new Error('HTTP ' + r.status);
+    }
+    async function fetchJson(url) {   // absence ET panne donnent null (les appelants qui mettent en cache utilisent fetchJsonBrut)
+      try { return await fetchJsonBrut(url); } catch (e) { return null; }
+    }
+    // Cache de promesses : une absence avérée (null) reste en cache, une panne (rejet de `charger`) retire l'entrée : le prochain appel réessaie
+    function cachePromesses(cache, cle, charger) {
+      if (!cache.has(cle)) {
+        const p = Promise.resolve().then(charger).catch(() => { if (cache.get(cle) === p) cache.delete(cle); return null; });
+        cache.set(cle, p);
+      }
+      return cache.get(cle);
+    }
+
+    // Typographie française : « 1er » pour le premier du mois, pluriel à partir de 2 (0 et 1 = singulier)
+    function premier(t) { return String(t).replace(/(^|\s)1(?= [a-zéèûôîàç])/giu, '$11er'); }
+    const plu = (n) => Number(n) > 1 ? 's' : '';
+    // Classement avec ex æquo (règle UNIQUE des listes classées) : valeur strictement identique = même rang, celui du premier du groupe, suivi de « = »
+    // (1=, 1=, 3) ; à égalité, ordre alphabétique (l'ordre entre groupes est celui de la source).
+    function departagerEx(l, val, nom) {
+      const out = []; let i = 0;
+      while (i < l.length) {
+        let j = i + 1; while (j < l.length && val(l[j]) === val(l[i])) j++;
+        out.push(...l.slice(i, j).sort((a, b) => String(nom(a) || '').localeCompare(String(nom(b) || ''), 'fr')));
+        i = j;
+      }
+      return out;
+    }
+    function rangsEx(l, val) {
+      const v = l.map(val), ok = (x) => x != null && x === x;
+      return v.map((x, i) => { let d = i; while (d > 0 && ok(x) && v[d - 1] === x) d--; return (d + 1) + (ok(x) && (d !== i || v[i + 1] === x) ? '=' : ''); });
+    }
+    function classerEx(l, val, nom, n) {   // -> [[élément, rang affiché], …] pour les n premiers
+      const L = departagerEx(l, val, nom), R = rangsEx(L, val);
+      return L.slice(0, n).map((x, i) => [x, R[i]]);
     }
 
     // ---------- Menu des journées / tours : un par coupe, construit depuis soirees/index.json ----------
@@ -2407,8 +2446,7 @@
     }
     function loadClassementsIntl(k, ed) {
       const cle = k + '|' + ed;
-      if (!intlClassCache.has(cle)) intlClassCache.set(cle, fetchJson(intlBase(k, ed) + 'classements.json'));
-      return intlClassCache.get(cle);
+      return cachePromesses(intlClassCache, cle, () => fetchJsonBrut(intlBase(k, ed) + 'classements.json'));
     }
     // Matchs de phase finale de l'édition (jours dont l'index annonce la phase `finale`) + matchs à venir du programme, pour le tableau final
     async function loadFinaleIntl(k, ed) {
@@ -2569,7 +2607,7 @@
     }
     function infoChampionnats() {
       const cp = coefPays || { source: 'repli' };
-      const quand = cp.source === 'fichier' && cp.maj ? 'mis à jour le ' + new Date(cp.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : 'relevé le 11 décembre 2026';
+      const quand = cp.source === 'fichier' && cp.maj ? 'mis à jour le ' + premier(new Date(cp.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })) : 'relevé le 11 décembre 2026';
       return `<p>Compétitions continentales d'abord, puis un menu par pays : la France en tête, les autres pays dans l'ordre du coefficient UEFA des pays (source UEFA, ${esc(quand)}). Dans un pays : championnat, 2e division, coupe nationale, supercoupe. Les pays dont une seule compétition est suivie sont regroupés sous « Autres championnats ».</p>`;
     }
     // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
@@ -3128,7 +3166,7 @@
         const e = (filJ.joueurs[p.id]) || {};
         const pids = idsJ(e).filter(Boolean).join(',') || (!/^[ci]:/.test(String(p.id || '')) ? String(p.id) : '');
         const u = phUrl(pids, p.photo || e.ph);
-        return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-k="${esc(p.id)}" onclick="joueurOuvrir(this.dataset.k)"
+        return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-k="${esc(p.id)}" data-nom="${esc(p.nom)}" onclick="joueurOuvrir(this.dataset.k)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${p.club ? ', ' + p.club : ''}`)}">
           <span class="et-av"${(!u || !phMap) && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${e.d ? flag({ flag: e.d, country_name: '' }) : ''}<span>${esc(p.court || String(p.nom).split(' ').slice(-1)[0])}</span></span></button>`;
@@ -3192,7 +3230,7 @@
       if (!j) { openClub(e.c, 'effectif'); return; }
       const prec = activeClub;
       activeClub = f;
-      try { openPlayerFromClub(j.id); } finally { if (prec) activeClub = prec; }
+      try { openPlayerFromClub(j.id); } finally { activeClub = prec; }
     }
     // Étoile de la fiche joueur : entrée retrouvée par ses identifiants (favoris, résultats affichés) ou bâtie depuis la fiche ouverte
     function favJDeFiche(M) {
@@ -3239,7 +3277,7 @@
     const D_GROUPES = ['Mondial', 'Continents', 'France'];
     let jVue = 'joueurs', dChoix = null, dTout = false;
     const dCache = {};
-    function dJson(f) { if (!(f in dCache)) dCache[f] = fetchJson(DIST + f).catch(() => null); return dCache[f]; }
+    function dJson(f) { if (!(f in dCache)) { const p = fetchJsonBrut(DIST + f).catch(() => { if (dCache[f] === p) delete dCache[f]; return null; }); dCache[f] = p; } return dCache[f]; }
     function dEntree(cle, nom, d, club) {   // entrée minimale de l'index de recherche, d'après la clé publiée (c:<club>:<joueur> | i:<joueur>)
       if (!cle) return null;
       if (jVus.has(cle)) return jVus.get(cle);
@@ -3273,7 +3311,7 @@
       const e = dEntree(l.cle, l.nom, l.d, l.club);
       const n = e ? `<button type="button" class="club-link" data-k="${esc(l.cle)}" onclick="joueurOuvrir(this.dataset.k)">${nom}</button>` : nom;
       const v = l.valeur != null ? ` <span class="d-v">${esc(String(l.valeur).replace('.', ','))}</span>`
-        : l.points != null ? ` <span class="d-v">${esc(String(l.points))} pts</span>` : l.pct != null ? ` <span class="d-v">${esc(String(l.pct).replace('.', ','))} %</span>` : '';
+        : l.points != null ? ` <span class="d-v">${esc(nf(Number(l.points)))}\u00a0pts</span>` : l.pct != null ? ` <span class="d-v">${esc(String(l.pct).replace('.', ','))}\u00a0%</span>` : '';
       return `<span class="d-l${grand ? ' d-1' : ''}">${dr}${n}${v}${l.club ? `<small>${esc(l.club)}</small>` : ''}</span>`;
     }
     let dEds = [];
@@ -3298,7 +3336,7 @@
         const dr = l.d ? flag({ flag: l.d, country_name: '' }) + ' ' : '';
         const ent = dEntree(l.cle, l.nom, l.d, l.club);
         const nom = ent ? `<button type="button" class="club-link" data-k="${esc(l.cle)}" onclick="joueurOuvrir(this.dataset.k)">${esc(l.nom)}</button>` : esc(l.nom);
-        const v = pts ? (l.points != null ? esc(String(l.points)) : '') : pct ? (l.pct != null ? esc(String(l.pct).replace('.', ',')) + ' %' : '') : '';
+        const v = pts ? (l.points != null ? esc(nf(Number(l.points))) : '') : pct ? (l.pct != null ? esc(String(l.pct).replace('.', ',')) + '\u00a0%' : '') : '';
         return `<tr><td class="d-rg">${rg}</td><td class="d-cl-n">${dr}${nom}${l.club ? `<small>${esc(l.club)}${!l.d && l.pays ? ' · ' + esc(l.pays) : ''}</small>` : (!l.d && l.pays ? `<small>${esc(l.pays)}</small>` : '')}</td>${pts || pct ? `<td class="d-cl-v">${v}</td>` : ''}</tr>`;
       }).join('');
       const s = e.classement_source || {};
@@ -3348,7 +3386,7 @@
       const info = `<p>${esc(D.nom)}${D.info ? ' : ' + esc(D.info) : ''}. Palmarès tel que publié par la page Wikipédia « ${esc(D.page)} » (<a href="${esc(D.url)}" target="_blank" rel="noopener">source</a>, licence ${esc(D.licence)}), relu chaque semaine.${D.unite ? ` Nombre : ${esc(D.unite)}.` : ''}</p><p>Un nom est cliquable quand l'élément Wikidata de l'article est celui d'un joueur suivi par le dashboard.</p>${nCl ? `<p>Classement complet disponible pour ${nCl} édition${nCl > 1 ? 's' : ''} : page de l'édition sur Wikipédia en français, sinon dans une autre langue quand elle est plus complète${autreL ? ' (indiquée sous le classement)' : ''}. Un classement n'est retenu que si son vainqueur et son 2e sont ceux du palmarès ; les places ex æquo sont notées « = ».</p>` : ''}`;
       const lim = dTout ? D.editions.length : Math.min(D.editions.length, 25);
       box.innerHTML = soulier
-        + (top.length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Les plus titrés</h2></div><div class="cs-card d-top">${top.map(t => `<div class="d-ed"><b class="d-an">${t.n}×</b><div class="d-c">${dLaureat(Object.assign({}, t.l, { valeur: null, club: null }), true)}</div></div>`).join('')}</div></section>` : '')
+        + (top.length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Les plus titrés</h2></div><div class="cs-card d-top">${top.map(t => `<div class="d-ed"><b class="d-an">${t.n}×</b><div class="d-c">${dLaureat(Object.assign({}, t.l, { valeur: null, club: null, points: null, pct: null }), true)}</div></div>`).join('')}</div></section>` : '')
         + `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">${esc(D.nom)} <span class="n-sec">${D.editions.length}</span> ${infoBtn(info, 'Source du palmarès')}</h2></div>
           <div class="cs-card d-liste">${D.editions.slice(0, lim).map((e, i) => dEdition(e, D.unite, i)).join('')}</div>
           ${D.editions.length > lim ? `<button type="button" class="pm-plus" onclick="dTout=true;renderJoueurs()">Toutes les éditions (${D.editions.length})</button>` : ''}
@@ -3406,7 +3444,8 @@
     ];
     async function clCharger(c) {
       if (c.id in clCache) return clCache[c.id];
-      const f = await fetchJson(c.fichier);
+      let f;
+      try { f = await fetchJsonBrut(c.fichier); } catch (e) { return null; }   // panne : rien n'est mis en cache, le prochain essai relit le fichier
       const lignes = f && Array.isArray(c.liste ? f[c.liste] : f.lignes) ? (c.liste ? f[c.liste] : f.lignes).filter(l => l && Number.isInteger(l.rang)) : null;
       clCache[c.id] = lignes && lignes.length ? { lignes, publication: f.publication || (f.maj || '').slice(0, 10), saison: f.saison } : null;
       return clCache[c.id];
@@ -3625,16 +3664,24 @@
       return true;
     }
     window.ouvrirLien = ouvrirLien;
+    // Sous-paramètres d'une page de la barre du bas (?vue=, ?d=, ?cl=, ?club=, ?j=) qui ne correspondent plus à l'état affiché
+    function sousParamsChanges(base, u) {
+      if (base === 'joueurs') return (u.vue === 'distinctions' ? 'distinctions' : 'joueurs') !== jVue || !!(u.d && u.d !== dChoix);
+      if (base === 'equipes') return (u.vue === 'classements' ? 'classements' : 'equipes') !== eqVue || !!(u.cl && u.cl !== clChoix);
+      if (base === 'transferts') return (TR_VUES.includes(u.vue) ? u.vue : 'transferts') !== trVue || (/^[A-Za-z0-9_-]{1,40}$/.test(u.club || '') ? u.club : '') !== (trF.club || '');
+      if (base === 'accueil') return (jourValide(u.j) && u.j !== jourParis() ? u.j : null) !== mjJourSel;
+      return false;
+    }
     async function routeBase() {
       const u = urlParams();
       const base = u.p === 'competitions' ? 'competitions' : (u.p === 'equipes' || u.p === 'joueurs' || u.p === 'transferts') ? u.p : 'accueil';
       if (!u.c && !u.soiree) {   // une page de la barre du bas (la feuille d'une compétition éventuellement ouverte se ferme)
-        if (vue === base) { fermerFeuilleComp(); return; }   // retour arrière depuis une feuille : la page dessous est conservée (défilement compris)
+        if (vue === base && !sousParamsChanges(base, u)) { fermerFeuilleComp(); return; }   // retour arrière depuis une feuille : la page dessous est conservée (défilement compris)
         if (base === 'competitions') await afficherCompetitions(); else if (base === 'equipes') await afficherEquipes(); else if (base === 'accueil') await afficherAccueil(); else if (base === 'joueurs') await afficherJoueurs(); else if (base === 'transferts') await afficherTransferts(); else afficherBientot(base);
         return;
       }
       // une compétition : feuille par-dessus la page d'origine ; ouverture directe par URL = page Compétitions dessous
-      if (!vue) afficherCompetitions();
+      if (!vue) await afficherCompetitions();
       if (estLigue(u.c)) {
         ongletDemande = ongletUrl(u);
         if (estNat(u.c)) { if (u.edition && EDITION_OK.test(u.edition)) histNatChoix[u.c] = u.edition; }   // coupe nationale : éditions passées
@@ -3810,7 +3857,7 @@
       if (jour === auj) return 'Aujourd\'hui';
       if (jour === ajouterJours(auj, -1)) return 'Hier';
       if (jour === ajouterJours(auj, 1)) return 'Demain';
-      const base = new Date(jour + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      const base = premier(new Date(jour + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }));
       return jour.slice(0, 4) === auj.slice(0, 4) ? base : base + ' ' + jour.slice(0, 4);
     }
     // Index nécessaires pour savoir quelles compétitions jouent un jour donné (une seule fois) : championnats / coupes nationales (index + programme),
@@ -4183,7 +4230,7 @@
       return { jour, ms };
     }
     function jourProchains(jour) {
-      const t = new Date(jour + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+      const t = premier(new Date(jour + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }));
       return jour === jourParis() ? 'Aujourd\'hui, ' + t : t.replace(/^./, c => c.toUpperCase());
     }
     function pmLigne(m, avecComp) {
@@ -4241,7 +4288,7 @@
           <td class="col-team">${flag(r)} ${equipeLien({ id: r.team_id, country: r.country }, esc(r.team))}${r.is_french ? '<span class="fr-badge-inline">FRA</span>' : ''}</td>
           <td>${esc(r.played)}</td><td>${esc(r.gd)}</td><td style="font-weight:800">${esc(r.points)}</td></tr>`;
       }).join('');
-      return `<details class="grp"${ouvert ? ' open' : ''}><summary>${esc(g.nom)}${fr ? '<span class="grp-fr">FRA</span>' : ''}<small>${(g.lignes || []).length} équipes</small></summary>
+      return `<details class="grp"${ouvert ? ' open' : ''}><summary>${esc(g.nom)}${fr ? '<span class="grp-fr">FRA</span>' : ''}<small>${(g.lignes || []).length} équipe${plu((g.lignes || []).length)}</small></summary>
         <table class="standings-table grp-table"><thead><tr><th>#</th><th class="col-team">Équipe</th><th>MJ</th><th>Diff</th><th>Pts</th></tr></thead><tbody>${lignes}</tbody></table></details>`;
     }
     function renderGroupesIntl(compKey, comp) {
@@ -4251,7 +4298,7 @@
       sec.hidden = !gs.length;
       if (!gs.length) { cont.innerHTML = ''; return; }
       const zones = [...new Set(gs.flatMap(g => (g.lignes || []).map(zoneIntl)).filter(Boolean))];
-      const maj = cl.maj ? new Date(cl.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }) : '';
+      const maj = cl.maj ? premier(new Date(cl.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' })) : '';
       const info = `<p>Classement <b>officiel actuel</b> (ou final si l'édition est terminée) de l'édition ${esc(I.edLib || '')}, source : ${esc(cl.source || 'n.d.')}${maj ? `, relevé le ${esc(maj)}` : ''}. Il n'est pas recalculé à la date du tour affiché : pour un tour passé, il reflète tous les matchs joués depuis.</p>`
         + `<p>MJ : matchs joués · Diff : différence de buts · Pts : points. Un groupe de l'équipe de France porte la pastille FRA et s'ouvre en premier.</p>`
         + (zones.length ? `<div class="legend-bar">${zones.map(z => `<span class="legend-item"><i class="legend-dot" style="background:${ZONES_INTL[z] ? ZONES_INTL[z][1] : 'var(--text-muted)'}"></i>${esc(ZONES_INTL[z] ? ZONES_INTL[z][0] : z)}</span>`).join('')}</div>` : '');
@@ -4942,7 +4989,7 @@
     function tmRecords(k) {
       if (tmRecordsCache.has(k)) return Promise.resolve(tmRecordsCache.get(k));
       if (!tmRecordsProm.has(k)) {
-        tmRecordsProm.set(k, fcJson(TM + 'records/' + encodeURIComponent(k) + '.json').then(d => { tmRecordsCache.set(k, d || null); return d || null; }));
+        tmRecordsProm.set(k, fcJsonE(TM + 'records/' + encodeURIComponent(k) + '.json').then(d => { tmRecordsCache.set(k, d || null); return d || null; }, () => { tmRecordsProm.delete(k); return null; }));
       }
       return tmRecordsProm.get(k);
     }
@@ -4952,10 +4999,11 @@
       const perTxt = per.debut ? ` · depuis ${esc(per.debut)}${per.fin && per.fin !== per.debut ? '–' + esc(per.fin) : ''}` : '';
       const info = infoBtn(tmInfoHtml(R) + `<p>Cumuls calculés sur ${esc(nf(per.matchs || 0))} feuilles de match recensées par Transfermarkt sur cette période.</p>`, 'Source des records');
       const sec = (titre, rowsHtml) => rowsHtml ? `<details class="tm-tab"><summary style="padding:9px 12px;border-top:1px solid var(--border);font-weight:600">${esc(titre)}</summary>${rowsHtml}</details>` : '';
-      const buteurs = (R.buteurs || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} b. · ${esc(r[3])} m.</b></div>`).join('');
-      const passeurs = (R.passeurs || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} pd · ${esc(r[3])} m.</b></div>`).join('');
-      const apparitions = (R.apparitions || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} m. · ${esc(nf(r[3] || 0))}′</b></div>`).join('');
-      const affluences = (R.affluences || []).map((r, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${esc(jourCourt(r[0]))} · ${esc(r[1])} ${esc(r[3])} ${esc(r[2])}${r[4] ? `<small style="display:block;color:var(--text-muted)">${esc(r[4])}</small>` : ''}</span><b>${esc(Number(r[5]).toLocaleString('fr-FR'))}</b></div>`).join('');
+      const clR = (l, v, n) => classerEx(l || [], v, n, (l || []).length);
+      const buteurs = clR(R.buteurs, r => r[2], r => r[1]).map(([r, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} b. · ${esc(r[3])} m.</b></div>`).join('');
+      const passeurs = clR(R.passeurs, r => r[2], r => r[1]).map(([r, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} pd · ${esc(r[3])} m.</b></div>`).join('');
+      const apparitions = clR(R.apparitions, r => r[2], r => r[1]).map(([r, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${esc(r[1])}</span><b>${esc(r[2])} m. · ${esc(nf(r[3] || 0))}′</b></div>`).join('');
+      const affluences = clR(R.affluences, r => r[5], r => `${r[3]} ${r[2]}`).map(([r, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${esc(jourCourt(r[0]))} · ${esc(r[1])} ${esc(r[3])} ${esc(r[2])}${r[4] ? `<small style="display:block;color:var(--text-muted)">${esc(r[4])}</small>` : ''}</span><b>${esc(Number(r[5]).toLocaleString('fr-FR'))}</b></div>`).join('');
       const corps = [sec('Meilleurs buteurs', buteurs), sec('Meilleurs passeurs', passeurs), sec('Plus d\'apparitions', apparitions), sec('Meilleures affluences', affluences)].filter(Boolean).join('');
       if (!corps) return '';
       return `<div class="gn-bloc"><h4>Records (Transfermarkt${perTxt}) ${info}</h4>${corps}</div>`;
@@ -5006,8 +5054,7 @@
       else sa = saisonJuil(dStr) || saisonDe[compKey] || SAISON_LIGUES;
       if (!sa) return null;
       const cle = `${compKey}-${sa}`;
-      if (!tmMatchsCache.has(cle)) tmMatchsCache.set(cle, fcJson(TM + 'matchs/' + encodeURIComponent(cle) + '.json'));
-      const doc = await tmMatchsCache.get(cle);
+      const doc = await cachePromesses(tmMatchsCache, cle, () => fcJsonE(TM + 'matchs/' + encodeURIComponent(cle) + '.json'));
       const ent = doc && doc.matchs && doc.matchs[String(m.match_id)];
       return ent ? { ...ent, _meta: { source: doc.source, version: doc.version, fige: doc.fige } } : null;
     }
@@ -5054,7 +5101,7 @@
         });
       });
       const nom = (id, n) => id ? clubLink(id, esc(n)) : esc(n);
-      const top = [...titres.values()].sort((a, b) => b.n - a.n).slice(0, 5);
+      const top = classerEx([...titres.values()].sort((a, b) => b.n - a.n), t => t.n, t => t.nom, 5);
       // records : une ligne par club et saison
       const lignes = [];
       saisons.forEach(y => { const sv = v.d.saisons[y]; poulesDe(sv).forEach(p => (p.rows || []).forEach(r => lignes.push({ y, sv, r }))); });
@@ -5062,19 +5109,19 @@
       const trois = lignes.filter(l => (l.sv.controles || {}).points_victoire === 3 && num(l.r.pts) && num(l.r.j));
       const recPts = trois.sort((a, b) => b.r.pts - a.r.pts || a.r.j - b.r.j)[0];
       const buts = lignes.filter(l => num(l.r.bp) && num(l.r.bc) && num(l.r.j) && l.r.j >= 10);
-      const att = buts.slice().sort((a, b) => b.r.bp / b.r.j - a.r.bp / a.r.j)[0], def = buts.slice().sort((a, b) => a.r.bc / a.r.j - b.r.bc / a.r.j)[0];
+      const att = buts.slice().sort((a, b) => b.r.bp / b.r.j - a.r.bp / a.r.j)[0], def = buts.slice().sort((a, b) => a.r.bc / a.r.j - b.r.bc / b.r.j)[0];
       const rec = (titre, l, txt) => l ? `<div class="gn-rec"><span class="t">${esc(titre)}</span><b>${esc(txt)}</b><span class="d">${nom(idClub(l.sv, l.r), l.r.club)} · ${esc(l.y)}</span></div>` : '';
       const nbTrois = saisons.filter(y => (v.d.saisons[y].controles || {}).points_victoire === 3).length;
       const info = infoBtn(`<p>Calculé dans la page d'après les <b>classements finaux publiés</b> (voir « Saisons passées »), rien d'autre.</p><p><b>Champions</b> et <b>titres</b> : le club classé 1er dans la source, saison par saison ; les titres retirés ou attribués hors classement ne sont pas pris en compte.</p><p><b>Record de points</b> : seulement parmi les ${nbTrois} saison${nbTrois > 1 ? 's' : ''} à 3 points par victoire (le barème est donné par la source ; les saisons à 2 points ne sont pas comparables, ni celles dont le barème est inconnu).</p><p><b>Meilleure attaque / défense</b> : buts marqués / encaissés par match (saisons de 10 matchs ou plus), le nombre de matchs est indiqué.</p>`, 'Méthode du général');
       return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
-        ${top.length ? `<div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${nom(t.id, t.nom)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
+        ${top.length ? `<div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map(([t, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${nom(t.id, t.nom)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
         ${recPts || att || def ? `<div class="gn-bloc"><h4>Records sur une saison</h4>
           ${rec('Plus de points (victoire à 3 points)', recPts, recPts && `${recPts.r.pts} pts en ${recPts.r.j} matchs`)}
           ${rec('Meilleure attaque (par match)', att, att && `${att.r.bp} buts en ${att.r.j} matchs (${nfx(att.r.bp / att.r.j, 2)} / match)`)}
           ${rec('Meilleure défense (par match)', def, def && `${def.r.bc} buts encaissés en ${def.r.j} matchs (${nfx(def.r.bc / def.r.j, 2)} / match)`)}
           ${!recPts ? '<div class="hs-note">Record de points non affiché : aucune saison à 3 points par victoire dans les données.</div>' : ''}</div>` : ''}
         ${tmRec ? tmRecordsHtml(tmRec) : ''}
-        <div class="gn-bloc"><h4>Champions (${champs.length} saisons)</h4>${champs.map(c => `<div class="hs-ch"><span class="s">${esc(c.y)}</span><span>${nom(c.id, c.r.club)}${c.r.mention ? ` <span style="color:var(--text-muted);font-size:0.74rem">(${esc(c.r.mention)})</span>` : ''}</span></div>`).join('')}</div>
+        <div class="gn-bloc"><h4>Champions (${champs.length} saison${plu(champs.length)})</h4>${champs.map(c => `<div class="hs-ch"><span class="s">${esc(c.y)}</span><span>${nom(c.id, c.r.club)}${c.r.mention ? ` <span style="color:var(--text-muted);font-size:0.74rem">(${esc(c.r.mention)})</span>` : ''}</span></div>`).join('')}</div>
         <div class="hs-note">Club classé 1er dans la source : ce n'est pas une liste officielle des titres.</div></div>`;
     }
     // Coupes d'Europe : palmarès (clubs/historique/palmares_<c1|c2|c3|lc>.json, écrit par palmares_coupes.py d'après les finales UEFA)
@@ -5082,15 +5129,14 @@
     const palmaresCache = new Map();
     function chargerPalmares(k) {
       if (!PALMARES_COUPE[k]) return Promise.resolve(null);
-      if (!palmaresCache.has(k)) palmaresCache.set(k, fetchJson(`clubs/historique/palmares_${PALMARES_COUPE[k]}.json`).then(d => d && Array.isArray(d.editions) && d.editions.length ? d : null));
-      return palmaresCache.get(k);
+      return cachePromesses(palmaresCache, k, () => fetchJsonBrut(`clubs/historique/palmares_${PALMARES_COUPE[k]}.json`).then(d => d && Array.isArray(d.editions) && d.editions.length ? d : null));
     }
     function generalCoupeHtml(k, d, tmRec) {
       const eds = d.editions.slice().sort((a, b) => b.debut - a.debut);
       const cl = (e) => e ? (hasClub(e.id) ? clubLink(e.id, `${flag({ flag: e.dr, country_name: e.pays })} ${esc(e.nom)}`) : `${flag({ flag: e.dr, country_name: e.pays })} ${esc(e.nom)}`) : '';
       const titres = new Map();
       eds.forEach(e => { if (e.vainqueur && e.statut === 'ok') { const t = titres.get(e.vainqueur.id) || { n: 0, e: e.vainqueur }; t.n++; titres.set(e.vainqueur.id, t); } });
-      const top = [...titres.values()].sort((a, b) => b.n - a.n || b.e.nom.localeCompare(a.e.nom)).slice(0, 8);
+      const top = classerEx([...titres.values()].sort((a, b) => b.n - a.n), t => t.n, t => t.e.nom, 8);
       const info = infoBtn(`<p>Vainqueur et finaliste de chaque finale, d'après les matchs officiels de l'UEFA (${esc(d.nom || '')}). Vainqueur <b>calculé</b> : match rejoué = le rejoué décide, match unique = score puis tirs au but, deux manches = cumul puis tirs au but, sinon le vainqueur donné par l'UEFA ; « non déterminé » quand rien ne permet de trancher, jamais deviné.</p><p>Les titres sont comptés sur ces finales.${tmRec ? ' Les meilleurs buteurs, passeurs et apparitions viennent de Transfermarkt depuis 2012-13.' : ' Aucun meilleur buteur historique avant 2012-13.'}</p>`, 'Source du palmarès');
       const ligne = (e) => {
         const sc = (e.manches || []).map(m => `${m.dom ? esc(m.dom) + ' ' : ''}${esc(m.score)}${m.tab ? ' (tab ' + esc(m.tab) + ')' : ''}`).join(' ; ');
@@ -5098,9 +5144,9 @@
         return `<div class="hs-ch"><span class="s">${esc(e.saison)}</span><span>${v}<span class="ie-det">${[e.finaliste ? 'Finaliste : ' + cl(e.finaliste) : '', sc ? 'finale : ' + sc : ''].filter(Boolean).join(' · ')}</span></span></div>`;
       };
       return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
-        <div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${cl(t.e)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>
+        <div class="gn-bloc"><h4>Clubs les plus titrés</h4>${top.map(([t, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${cl(t.e)}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>
         ${tmRec ? tmRecordsHtml(tmRec) : ''}
-        <div class="gn-bloc"><h4>Vainqueurs (${eds.length} éditions)</h4>${eds.map(ligne).join('')}</div></div>`;
+        <div class="gn-bloc"><h4>Vainqueurs (${eds.length} édition${plu(eds.length)})</h4>${eds.map(ligne).join('')}</div></div>`;
     }
     async function renderHistCoupes(k) {
       const sec = document.getElementById('hist-section'), tok = histTok;
@@ -5145,7 +5191,7 @@
       const info = infoBtn(finalesSource(d) + `<p>Nom de la compétition à chaque époque tel qu'écrit par l'article${sel ? ' ; jusqu\'en 1989 (Championnat de la CONCACAF), pas de finale : le vainqueur et le deuxième de la poule finale' : ''}.</p>`, 'Source du palmarès');
       return `<div class="gn"><h3 class="cs-grp">Général ${info}</h3>
         <div class="gn-bloc"><h4>${sel ? 'Sélections' : 'Clubs'} les plus titré${sel ? 'e' : ''}s</h4>${top.map((x, i) => `<div class="gn-ligne"><span class="r">${i && x.t === top[i - 1].t ? '=' : i + 1}</span><span class="n">${eq(x.v)}</span><b>${x.t} titre${x.t > 1 ? 's' : ''}</b></div>`).join('')}</div>
-        <div class="gn-bloc"><h4>Palmarès (${(d.editions || []).length} éditions)</h4>${lignes.join('')}</div></div>`;
+        <div class="gn-bloc"><h4>Palmarès (${(d.editions || []).length} édition${plu((d.editions || []).length)})</h4>${lignes.join('')}</div></div>`;
     }
     async function chargerFinales(cle) {
       if (!(cle in FINALES)) FINALES[cle] = await fetchJson(`${DONNEES}coupes/palmares/${cle}.json`);
@@ -5166,8 +5212,8 @@
       const n = new Map();
       (d.editions || []).forEach(e => { const v = e.vainqueur; if (!v) return; const c = v.qid || v.nom; const x = n.get(c) || { v, t: 0, f: 0 }; x.t++; n.set(c, x); });
       (d.editions || []).forEach(e => { const f = e.finaliste; if (!f) return; const x = n.get(f.qid || f.nom); if (x) x.f++; });
-      const l = [...n.values()].sort((a, b) => b.t - a.t || b.f - a.f).slice(0, 10);
-      return l.map((x, i) => `<div class="gn-ligne"><span class="r">${i && x.t === l[i - 1].t ? '=' : i + 1}</span><span class="n">${finaleClub(x.v)}</span><b>${x.t} titre${x.t > 1 ? 's' : ''}</b></div>`).join('');
+      const l = classerEx([...n.values()].sort((a, b) => b.t - a.t), x => x.t, x => x.v.nom, 10);
+      return l.map(([x, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${finaleClub(x.v)}</span><b>${x.t} titre${x.t > 1 ? 's' : ''}</b></div>`).join('');
     }
     // Fiche de club : finales d'une coupe (menu « Coupe de France », ou bloc des coupes mondiales)
     async function finalesClubHtml(f, cles) {
@@ -5200,7 +5246,7 @@
         const pal = FINALES_NAT.includes(k) ? await chargerFinales(k) : null;
         if (tok !== histTok || currentComp !== k || histNatChoix[k] !== GENERAL) return;
         const palHtml = pal && (pal.editions || []).length ? `<div class="gn-bloc"><h4 style="display:flex;align-items:center;gap:6px">Clubs les plus titrés ${infoBtn(finalesSource(pal), 'Source du palmarès')}</h4>${finalesPlusTitres(pal)}</div>
-          <details class="gn-bloc hn-tour"><summary><span class="tour-t">Palmarès · ${pal.editions.length} finales</span><span class="tour-d">${esc(pal.editions[pal.editions.length - 1].annee)} – ${esc(pal.editions[0].annee)}</span></summary>${finalesLignes(pal)}</details>` : '';
+          <details class="gn-bloc hn-tour"><summary><span class="tour-t">Palmarès · ${pal.editions.length} finale${plu(pal.editions.length)}</span><span class="tour-d">${esc(pal.editions[pal.editions.length - 1].annee)} – ${esc(pal.editions[0].annee)}</span></summary>${finalesLignes(pal)}</details>` : '';
         document.getElementById('hn-corps').innerHTML = palHtml + `<div class="gn"><h3 class="cs-grp">Général ${infoBtn('<p>Éditions dont les résultats détaillés (ESPN) sont disponibles.</p>', 'À propos du général')}</h3>
           <div class="gn-bloc"><h4>Éditions disponibles</h4>${editionsNat(k).map(y => y === saisonDe[k]
             ? `<div class="gn-ligne"><span class="n">${esc(y)}</span><span class="ie-nd">édition en cours</span></div>`
@@ -5290,7 +5336,7 @@
           <select id="hs-sel" onchange="choisirSaisonHist('${esc(k)}', this.value)">${opts}</select></div>
         ${tablesHtml}
         <div class="hs-note">Source : ${src} (${esc(sv.source)})${(sv.controles || {}).points_victoire ? ` · victoire à ${esc(sv.controles.points_victoire)} points` : ''}${ecarts ? `<br>Points différents du barème, tels que publiés (pénalité, bonus…) : ${ecarts}.` : ''}</div>
-        <details class="hs-champ"><summary>Palmarès : 1er de chaque saison (${histSaisons(v.d).length} saisons)</summary>${champions}
+        <details class="hs-champ"><summary>Palmarès : 1er de chaque saison (${histSaisons(v.d).length} saison${plu(histSaisons(v.d).length)})</summary>${champions}
           <div class="hs-note" style="padding:6px 0 0">Club classé 1er dans la source, mention comprise : ce n'est pas une liste officielle des titres (un titre peut avoir été retiré).</div></details>`;
     }
 
@@ -5311,7 +5357,7 @@
       ksa: CRITERES_PTS, kor: CRITERES_PTS, uae: CRITERES_PTS, qat: CRITERES_PTS, ofcpl: CRITERES_PTS, nzl: CRITERES_PTS,
     };
     function classementLigueInfo(k, at) {
-      const d = at ? new Date(at + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      const d = at ? premier(new Date(at + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })) : '';
       return `<p><b>Classement calculé</b> d'après les scores des matchs terminés${d ? ' jusqu\'au ' + esc(d) + ' inclus' : ''} : ESPN ne donne que le classement actuel, jamais celui d'une date passée.</p>
         <p>Départage appliqué, dans l'ordre : ${esc(CRITERES_LIGUE[k] || 'points, différence de buts, buts marqués')}. Les critères suivants du règlement ne sont pas appliqués : les clubs encore à égalité portent le même rang, suivi de =.</p>
         ${['fl1', 'pl', 'liga', 'sa', 'bl'].includes(k) ? '<p>Vérifié : le calcul à la date du jour est identique au classement officiel ESPN des cinq grands championnats.</p><p>' : '<p>'}Les zones (Europe, relégation) ne sont pas indiquées : elles décrivent la fin de saison.</p>`;
@@ -5365,7 +5411,7 @@
 
     // Texte de l'info-bulle d'un classement recalculé : ce qui est appliqué, et ce qui ne l'est pas (voir classement.py)
     function standingsInfoHtml(at) {
-      const d = at ? new Date(at + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      const d = at ? premier(new Date(at + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })) : '';
       return `<p><b>Classement calculé</b> d'après les scores des matchs de phase de ligue terminés${d ? ' jusqu\'au ' + esc(d) + ' inclus' : ''} : l'UEFA ne fournit que le classement actuel, jamais celui d'une date passée.</p>
         <p>Départage appliqué, dans l'ordre : points, différence de buts, buts marqués, buts marqués à l'extérieur, victoires, victoires à l'extérieur, puis points, différence de buts et buts marqués de l'ensemble des adversaires affrontés.</p>
         <p>Non appliqués faute de données à cette date : points disciplinaires et coefficient UEFA. Les clubs encore à égalité portent le même rang, suivi de =.</p>
@@ -5516,7 +5562,7 @@
           return;
         }
         const hasPlayers = m.players && Object.keys(m.players).length > 0;
-        const subs = (list) => list.length ? list.map(p => `${esc(p.number)} ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(Number(p.rating).toFixed(1))}</span>` : ''}`).join(', ') : '—';
+        const subs = (list) => list.length ? list.map(p => `${esc(p.number)} ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(nfx(p.rating, 1))}</span>` : ''}`).join(', ') : '—';
         const valXiHtml = (tm && tm.valeur_xi)
           ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b> ${infoBtn(tmInfoHtml(tm._meta) + `<p>Somme des valeurs marchandes Transfermarkt des titulaires à la date du match (${esc(tm.valeur_xi[2])}/11 et ${esc(tm.valeur_xi[3])}/11 joueurs valorisés).</p>`, 'Source de la valeur des XI')}</div>`
           : '';
@@ -5588,7 +5634,7 @@
         const full = (hasPlayers && m.players[p.id] && m.players[p.id].name) || p.name;
         el.title = full;
         el.innerHTML = `<div class="player-dot ${S.side}${coul[S.side].bord ? ' lis' : ''}">${esc(p.number)}`
-          + (p.rating ? `<span class="pn-rating rating-badge ${ratingClass(p.rating)}">${esc(Number(p.rating).toFixed(1))}</span>` : '')
+          + (p.rating ? `<span class="pn-rating rating-badge ${ratingClass(p.rating)}">${esc(nfx(p.rating, 1))}</span>` : '')
           + `</div><span class="player-label"></span>`
           + (p.subbed_out ? `<span class="pn-out">↓${esc(p.subbed_out)}</span>` : '');
         pitch.appendChild(el);
@@ -6245,8 +6291,7 @@
       const ref = tourRef(k), ed = estIntl(k) ? (ref && ref.edition) : '';
       if (estIntl(k) && !ed) return Promise.resolve(null);
       const cle = k + '|' + ed;
-      if (!statsCache.has(cle)) statsCache.set(cle, fetchJson(statsUrl(k, ed)).then(d => d && Array.isArray(d.classements) ? sansAnonymes(d) : null));
-      return statsCache.get(cle);
+      return cachePromesses(statsCache, cle, () => fetchJsonBrut(statsUrl(k, ed)).then(d => d && Array.isArray(d.classements) ? sansAnonymes(d) : null));
     }
     async function histoDispo(k) {
       try {
@@ -6358,7 +6403,7 @@
       const i = ficheEtat.et, E = L[i];
       const joueur = (p) => {
         const pids = phIdsStr(p), u = phUrl(pids, p.photo);
-        return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
+        return `<button type="button" class="et-j" style="left:${Number(p.x) || 50}%" data-nom="${esc(p.nom)}" data-id="${esc(p.id)}" data-mid="${esc(p.match_id)}" onclick="etOuvrir(this)"
           aria-label="${esc(`${p.nom}, note ${nfx(p.note, 1)}${clubNom(k, S, p.club) ? ', ' + clubNom(k, S, p.club) : ''}`)}">
           <span class="et-av"${(!u || !phMap) && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span><span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${ecusson(k, S, p.club)}<span>${esc(p.court || p.nom)}</span></span></button>`;
@@ -6434,7 +6479,7 @@
       });
     }
     // Résumé des statistiques individuelles (modèle Fotmob) : 3 premières lignes de la catégorie ; « Voir plus » = onglet Statistiques
-    const RESUME_STATS = [['note', 'Meilleures notes', '#8b5cf6', '#fff'], ['buts', 'Meilleurs buteurs', '#ef4444', '#fff'], ['passes', 'Passes décisives', '#eab308', '#1a1300']];
+    const RESUME_STATS = [['note', 'Meilleures notes', '#7c3aed', '#fff'], ['buts', 'Meilleurs buteurs', '#dc2626', '#fff'], ['passes', 'Passes décisives', '#eab308', '#1a1300']];
     function resumeStatsHtml(k, S) {
       const cartes = RESUME_STATS.map(([cle, titre, bg, fg]) => {
         const c = (S.classements || []).find(x => x.cle === cle && x.cible === 'joueurs');
@@ -6603,7 +6648,7 @@
       v = Number(v);
       if (!isFinite(v)) return '';
       const u = String(unite || '');
-      if (u === '%') return nfx(v, 1) + ' %';
+      if (u === '%') return nfx(v, 1) + '\u00a0%';
       if (u === 'note' || /xG|xA/.test(u)) return nfx(v, 2);
       if (Number.isInteger(v)) return nfx(v, 0);
       return nfx(v, /buts/.test(u) ? 2 : 1);
@@ -6645,7 +6690,7 @@
       if (!j) { if (estIntl(k)) openJoueurIntl(pid); else openClub(id, 'effectif'); return; }
       const prec = activeClub;
       activeClub = f;
-      try { openPlayerFromClub(pid); } finally { if (prec) activeClub = prec; }
+      try { openPlayerFromClub(pid); } finally { activeClub = prec; }
     }
     function csLigne(k, S, c, r, i, L) {
       const tie = (L[i - 1] && L[i - 1].rang === r.rang) || (L[i + 1] && L[i + 1].rang === r.rang);
@@ -6675,7 +6720,7 @@
     }
     function renderStatsOnglet(k) {
       const S = ficheEtat.S, cl = S.classements || [];
-      const maj = S.maj ? new Date(S.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '';
+      const maj = S.maj ? premier(new Date(S.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })) : '';
       const info = infoBtn(`<p>Source : <b>${esc(S.source || 'n.d.')}</b>${maj ? `, relevé le ${esc(maj)}` : ''}. Toutes les valeurs sont des <b>sommes ou moyennes des matchs terminés</b> de la compétition (${S.matchs != null ? esc(S.matchs) + ' matchs' : 'matchs terminés'}${S.derniere_date ? ', jusqu\'au ' + esc(jourCourt(S.derniere_date)) : ''}) ; une statistique que la source ne donne pas pour un match n'est jamais complétée.</p><p>Les ex æquo portent le même rang, suivi de =. Joueurs : seuls les joueurs qui ont des minutes jouées ; la note moyenne est celle des matchs notés.</p>`, 'Source et méthode des statistiques');
       const groupe = (cible, titre) => { const cs = cl.filter(c => c.cible === cible).map(c => csCarte(k, S, c)).join(''); return cs ? `<h3 class="cs-grp">${titre}</h3>${cs}` : ''; };
       idv('cp-stats').innerHTML = `<div class="section-header"><h2 class="section-title">Statistiques ${info}</h2><span class="section-sub">${esc(S.edition || '')}</span></div>${groupe('joueurs', 'Joueurs')}${groupe('equipes', 'Équipes')}`;
@@ -6697,7 +6742,7 @@
       const ouvertes = SHEET_IDS.map(id => document.getElementById(id)).filter(el => el.classList.contains('open'));
       if (!ouvertes.length) return;
       const haut = ouvertes.reduce((a, b) => Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a);
-      if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else if (haut.id === 'notif-modal') { if (window.ntfFermer) window.ntfFermer(); } else closeMatchModal();
+      if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else if (haut.id === 'notif-modal') { if (window.ntfFermer) window.ntfFermer(); } else if (haut.id === 'compte-modal') { if (window.cptFermer) window.cptFermer(); } else closeMatchModal();
     }
     let toastTimer = null;
     function toast(msg) {
@@ -6711,7 +6756,7 @@
     function dateEnToutesLettres(txt) {
       return String(txt).replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, (m, a, b, c) => {
         const d = new Date(`${a}-${b}-${c}T12:00:00Z`);
-        return isNaN(d) ? m : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+        return isNaN(d) ? m : premier(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }));
       });
     }
 
@@ -6762,11 +6807,12 @@
     // IDENTIFIANTS prouvés (code de sélection, id ESPN / FIFA / UEFA publiés dans les correspondances), jamais sur un nom.
     const IF = 'internationales/fiches/', IH = 'internationales/historique/';
     const frCache = new Map();
-    function fcJson(p) {
+    function fcJsonE(p) {   // comme fcJson, mais REJETTE sur une panne (réseau, HTTP 5xx) : l'appelant ne doit pas la mettre en cache
       let v = frCache.get(p);
-      if (!v) { v = fetchJson(DONNEES + p).then(d => { if (!d) frCache.delete(p); return d; }); frCache.set(p, v); }
+      if (!v) { v = fetchJsonBrut(DONNEES + p).then(d => { if (!d) frCache.delete(p); return d; }, e => { frCache.delete(p); throw e; }); frCache.set(p, v); }
       return v;
     }
+    function fcJson(p) { return fcJsonE(p).catch(() => null); }
     let nationIdx = new Map(), histIdx = null;
     const corrIntl = new Map(), fifaEspn = new Map(), espnFifa = new Map();
     function lierFifa(fifa, espn) { if (fifa != null && espn) { fifaEspn.set(String(fifa), String(espn)); espnFifa.set(String(espn), String(fifa)); } }
@@ -6929,11 +6975,11 @@
             `<tr><td class="rank-cell">${esc(r[1])}${r[2] ? '=' : ''}</td><td class="col-team club">${ieNom(k, E, r[0])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}-${esc(r[5])}-${esc(r[6])}</td><td>${esc(r[7])}:${esc(r[8])}</td><td style="font-weight:800">${esc(r[9])}</td></tr>`).join('')}</tbody></table>`;
         };
         sec.push(`<div class="cl-sec"><h4>${ids.length > 1 ? 'Groupes' : 'Phase de groupes'} ${infoG}</h4>${ids.map((g, i) =>
-          `<details class="grp"${ids.length <= 2 && i === 0 ? ' open' : ''}><summary>${esc(g == null ? (E.tours[gr[0].tour] || 'Phase de groupes') : E.groupes[g])}<small>${gr.filter(m => m.grp === g).length} matchs</small></summary>
+          `<details class="grp"${ids.length <= 2 && i === 0 ? ' open' : ''}><summary>${esc(g == null ? (E.tours[gr[0].tour] || 'Phase de groupes') : E.groupes[g])}<small>${gr.filter(m => m.grp === g).length} match${plu(gr.filter(m => m.grp === g).length)}</small></summary>
             ${tblGrp(g)}<div class="ie-list">${gr.filter(m => m.grp === g).sort((a, b) => a.date.localeCompare(b.date)).map(m => ieMatchHtml(k, E, m, false)).join('')}</div></details>`).join('')}</div>`);
       }
       const q = ms.filter(m => m.ph === 'q');
-      if (q.length) sec.push(`<div class="cl-sec"><details class="grp" data-k="${esc(k)}" data-ed="${esc(E.edition)}" ontoggle="histQToggle(this)"><summary>Éliminatoires et barrages<small>${q.length} matchs</small></summary><div class="ie-list"></div></details></div>`);
+      if (q.length) sec.push(`<div class="cl-sec"><details class="grp" data-k="${esc(k)}" data-ed="${esc(E.edition)}" ontoggle="histQToggle(this)"><summary>Éliminatoires et barrages<small>${q.length} match${plu(q.length)}</small></summary><div class="ie-list"></div></details></div>`);
       if (!sec.length) sec.push('<div class="empty-state">Aucun match publié pour cette édition.</div>');
       return sec.join('');
     }
@@ -6954,12 +7000,12 @@
       const opts = `<option value="${GENERAL}"${!E ? ' selected' : ''}>Général</option>` + eds.map(e => `<option value="${esc(e.edition)}"${e === E ? ' selected' : ''}>${esc(e.libelle || e.edition)}${e.en_cours ? ' (en cours)' : ''}</option>`).join('');
       const info = infoBtn(`<p><b>Résultats seuls</b> de toutes les éditions (source : ${esc(d.source || 'FIFA / UEFA')}). Vainqueur <b>calculé</b> d'après le score de la finale (tirs au but compris ; match rejoué : le rejoué décide) et contrôlé contre la source ; « ? non déterminé » quand les données ne permettent pas de trancher, jamais deviné. Les équipes d'autrefois (RFA, URSS, Yougoslavie…) gardent leur nom et leur drapeau d'époque ; leur lien avec l'équipe actuelle est indiqué mais les bilans ne sont pas fusionnés.</p>`, 'À propos des éditions passées');
       if (!E) {   // Général : palmarès de toutes les éditions + équipes les plus titrées (titres de l'index de l'historique)
-        const titres = Object.entries((histIdx && histIdx.equipes) || {}).map(([c, e]) => ({ c, nom: e.nom, dr: e.drapeau, n: (e.titres || {})[k] || 0 })).filter(t => t.n > 0).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom)).slice(0, 8);
+        const titres = classerEx(Object.entries((histIdx && histIdx.equipes) || {}).map(([c, e]) => ({ c, nom: e.nom, dr: e.drapeau, n: (e.titres || {})[k] || 0 })).filter(t => t.n > 0).sort((a, b) => b.n - a.n), t => t.n, t => t.nom, 8);
         return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Édition</label><select id="hs-sel" onchange="choisirEditionHist('${esc(k)}', this.value)">${opts}</select></div>
           <div class="gn"><h3 class="cs-grp">Général ${info}</h3>
-          ${titres.length ? `<div class="gn-bloc"><h4>Équipes les plus titrées</h4>${titres.map((t, i) => `<div class="gn-ligne"><span class="r">${i + 1}</span><span class="n">${flag({ flag: t.dr, country_name: t.nom })} ${nationLink(t.c, esc(t.nom))}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
+          ${titres.length ? `<div class="gn-bloc"><h4>Équipes les plus titrées</h4>${titres.map(([t, rg]) => `<div class="gn-ligne"><span class="r">${rg}</span><span class="n">${flag({ flag: t.dr, country_name: t.nom })} ${nationLink(t.c, esc(t.nom))}</span><b>${t.n} titre${t.n > 1 ? 's' : ''}</b></div>`).join('')}</div>` : ''}
           ${tmRec ? tmRecordsHtml(tmRec) : ''}
-          <div class="gn-bloc"><h4>Vainqueurs (${eds.length} éditions)</h4>${eds.map(e => iePalmaresLigne(k, e)).join('')}</div></div>`;
+          <div class="gn-bloc"><h4>Vainqueurs (${eds.length} édition${plu(eds.length)})</h4>${eds.map(e => iePalmaresLigne(k, e)).join('')}</div></div>`;
       }
       return `<div class="hs-bar"><label for="hs-sel" class="section-sub">Édition</label><select id="hs-sel" onchange="choisirEditionHist('${esc(k)}', this.value)">${opts}</select></div>
         <details class="hs-champ"><summary>Palmarès : toutes les éditions (${eds.length}) ${info}</summary>${eds.map(e => iePalmaresLigne(k, e)).join('')}</details>
@@ -7046,7 +7092,7 @@
     }
     attachTabSwipe({ zone: () => document.getElementById('nation-body'), stop: () => document.getElementById('nation-sheet'),
       tabs: () => NATION_VIEWS, current: () => currentNationView, go: switchNationView });
-    const dateLongue = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    const dateLongue = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })) : '';
     function creditWiki(wp) {
       return `<div class="cl-credit">Source : ${lienSur(wp.url) ? `<a href="${esc(wp.url)}" target="_blank" rel="noopener noreferrer">Wikipédia</a>` : 'Wikipédia'} (${esc(wp.licence || 'CC BY-SA 4.0')})
         ${infoBtn(`<p>Extrait de l'article « ${esc(wp.titre || '')} » de Wikipédia en français, sous licence <a href="${esc(wp.licence_url || 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr')}" target="_blank" rel="noopener noreferrer">${esc(wp.licence || 'CC BY-SA 4.0')}</a>. Auteurs : voir l'historique de l'article.</p>`, 'Source de l\'extrait')}</div>`;
@@ -7067,7 +7113,7 @@
       s.push(prochainIntlHtml(f.prochain, advLien(f.prochain && f.prochain.adversaire, f.prochain && f.prochain.comp)));
       const b = f.bilan;
       if (b) s.push(`<div class="cl-sec"><h4>Bilan des matchs suivis ${infoBtn('<p>Matchs terminés des compétitions et éditions couvertes par le dashboard (Coupe du monde, Euro, Ligue des nations, éliminatoires compris) ; <b>calculés</b> d\'après les scores. Pour toute l\'histoire des phases finales, voir l\'onglet Histoire.</p>', 'Méthode du bilan')}</h4>
-        <p class="momentum-note" style="margin:0">${esc(b.matchs)} matchs · ${esc(b.vnd.v)} V · ${esc(b.vnd.n)} N · ${esc(b.vnd.d)} D · buts ${esc(b.buts.pour)}-${esc(b.buts.contre)}</p></div>`);
+        <p class="momentum-note" style="margin:0">${esc(b.matchs)} match${plu(b.matchs)} · ${esc(b.vnd.v)} V · ${esc(b.vnd.n)} N · ${esc(b.vnd.d)} D · buts ${esc(b.buts.pour)}-${esc(b.buts.contre)}</p></div>`);
       const faits = [];
       if (wd.confederation) faits.push(['Confédération', esc(wd.confederation.code)]);
       if (wd.federation && wd.federation.nom) faits.push(['Fédération', esc(wd.federation.nom) + (wd.federation.fondation_annee ? ` (fondée en ${esc(wd.federation.fondation_annee)})` : '')]);
@@ -7078,7 +7124,7 @@
       if (wp && wp.extrait) s.push(`<div class="cl-sec"><h4>Présentation</h4><p class="cl-extract">${esc(wp.extrait)}</p>${creditWiki(wp)}</div>`);
       const li = lignee(n.code);
       if (li) s.push(`<div class="cl-sec"><h4>Lignée</h4><p class="momentum-note" style="margin:0">${esc(li)}</p></div>`);
-      return s.join('') + (f.maj ? `<p class="momentum-note">Fiche mise à jour le ${esc(new Date(f.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }))}.</p>` : '');
+      return s.join('') + (f.maj ? `<p class="momentum-note">Fiche mise à jour le ${esc(premier(new Date(f.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })))}.</p>` : '');
     }
     // Ouvre la fiche d'un match international d'après le fichier de jour publié
     async function openMatchIntl(comp, edition, jour, matchId) {
@@ -7171,7 +7217,7 @@
           return `<button type="button" class="cl-eff-row" onclick="openJoueurIntl('${esc(j.id)}')"><span class="num">${esc(j.numero || '')}</span>
             ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy"${!phMap && idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''} onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
             <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: j.nationalite }) : ''}${esc(j.nationalite || '')}</small></span>
-            <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(Number(j.note_moyenne).toFixed(1))}</span>` : ''}</span></button>`;
+            <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(nfx(j.note_moyenne, 1))}</span>` : ''}</span></button>`;
         }).join('')).join('');
     }
     // Histoire d'une sélection : bilans, palmarès, finales (historique/equipes/<code>.json) + lignée
@@ -7346,8 +7392,8 @@
         clubLien: lien ? clubBtn(lien, esc(((j.liens || []).find(l => String(l.club_id) === lien) || {}).club || 'Club')) : '' });
     }
 
-    const jourCourt = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
-    const jourLong = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    const jourCourt = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })) : '';
+    const jourLong = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })) : '';
     const heureParis = (isoUtc) => isoUtc ? new Date(isoUtc).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
     const nf = (v) => (typeof v === 'number') ? v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : v;
     const lienSur = (u) => /^https?:\/\//i.test(u || '') ? u : '';
@@ -7529,7 +7575,7 @@
       const tid = String(T.id), pays = (c) => c && c.nom ? (c.fiche && hasClub(String(c.fiche)) ? clubBtn(String(c.fiche), esc(c.nom)) : esc(c.nom)) : '?';
       const typ = (m) => m.type === 'pret' ? 'Prêt' : m.type === 'libre' ? 'Libre' : m.type === 'fin_pret' ? 'Fin de prêt' : '';
       const ind = (m) => m.montant ? `<b>${esc(euros(m.montant))}</b>${m.type === 'pret' ? '<small>prêt</small>' : ''}` : (typ(m) ? `<span class="tm-nc">${esc(typ(m))}</span>` : '<span class="tm-nc">non communiqué</span>');
-      const ligne = (m, arrivee) => `<div class="tm-tr"><span class="a">${esc(pjDate(m.date))}</span>
+      const ligne = (m, arrivee) => `<div class="tm-tr"><span class="a">${esc(pjDateCourte(m.date))}</span>
         <span class="c"><b>${esc((m.joueur || {}).nom || '?')}</b>${(m.joueur || {}).poste ? ` <small class="tm-poste">${esc(m.joueur.poste)}</small>` : ''}<small class="tm-de">${arrivee ? 'de ' + pays(m.de) : 'vers ' + pays(m.vers)}</small></span><span class="i">${ind(m)}</span></div>`;
       const arr = T.mouvements.filter(m => m.vers && String(m.vers.id) === tid).sort((a, b) => b.date.localeCompare(a.date));
       const dep = T.mouvements.filter(m => m.de && String(m.de.id) === tid).sort((a, b) => b.date.localeCompare(a.date));
@@ -7669,13 +7715,14 @@
         <div class="et-pitch ec-pitch" style="--n:${lignes.length}">${lignes.map(ligne).join('')}</div></div>`;
     }
     // Noms de l'équipe type : le plus long qui tient dans la place d'un joueur de sa ligne (nom court, initiale + nom, dernier mot, puis police réduite, puis ellipse)
-    function equipeTypeAjuster(root) {
-      (root || document).querySelectorAll('.ec-pitch .et-row').forEach(row => {
+    function equipeTypeAjuster(root, nouveaux) {
+      (root || document).querySelectorAll(nouveaux ? '.et-pitch .et-row:not([data-aj])' : '.et-pitch .et-row').forEach(row => {
         const btns = [...row.querySelectorAll('.et-j')], W = row.clientWidth;
         if (!btns.length || !W) return;
+        row.dataset.aj = '1';
         const maxW = Math.floor(Math.min(72, W / (btns.length + 1) - 4));
         btns.forEach(b => {
-          const lab = b.querySelector('.et-nom span'), nom = b.dataset.nom || '', court = lab.textContent;
+          const lab = b.querySelector('.et-nom > span:last-child'), lim = maxW - (lab.previousElementSibling ? 17 : 0), nom = b.dataset.nom || '', court = lab.dataset.court || (lab.dataset.court = lab.textContent);
           b.style.width = maxW + 'px'; lab.parentElement.style.maxWidth = maxW + 'px';
           const w = nom.trim().split(/\s+/), cands = [court];
           if (w.length > 1) { cands.push(w[0][0] + '. ' + w.slice(1).join(' '), w[0][0] + '. ' + w[w.length - 1], w[w.length - 1]); }
@@ -7683,11 +7730,30 @@
           if (/\S-\S/.test(dernier)) cands.push(dernier.replace(/-(\S)\S*$/, '-$1.'));
           lab.style.fontSize = ''; lab.style.maxWidth = '';
           let ok = false;
-          for (const c of cands) { lab.textContent = c; if (lab.scrollWidth <= maxW) { ok = true; break; } }
-          if (!ok) { lab.textContent = cands[0]; lab.style.fontSize = '0.57rem'; if (lab.scrollWidth > maxW) { lab.style.fontSize = ''; lab.textContent = dernier; lab.style.maxWidth = maxW + 'px'; } }
+          for (const c of cands) { lab.textContent = c; if (lab.scrollWidth <= lim) { ok = true; break; } }
+          if (!ok) { lab.textContent = cands[0]; lab.style.fontSize = '0.57rem'; if (lab.scrollWidth > lim) { lab.style.fontSize = ''; lab.textContent = dernier; lab.style.maxWidth = lim + 'px'; } }
         });
       });
     }
+    // Les équipes types (fiche de club, fil des joueurs, compétition) sont ajustées dès qu'elles sont dans la page (une seule fois par rangée visible)
+    { let raf = 0;
+      const FONDU = '.tr-chips, .cl-chips';
+      new MutationObserver(() => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          if (document.querySelector('.et-pitch .et-row:not([data-aj])')) equipeTypeAjuster(document, true);
+          document.querySelectorAll(FONDU).forEach(defilFondu);
+        });
+      }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }); }
+    // Rangées de pastilles à défilement horizontal : fondu au bord où il reste des pastilles cachées
+    function defilFondu(el) {
+      const max = el.scrollWidth - el.clientWidth, x = el.scrollLeft;
+      el.style.setProperty('--fg', max > 2 && x > 2 ? '28px' : '0px');
+      el.style.setProperty('--fd', max > 2 && x < max - 2 ? '28px' : '0px');
+    }
+    document.addEventListener('scroll', (e) => { const t = e.target; if (t && t.matches && t.matches('.tr-chips, .cl-chips')) defilFondu(t); }, { capture: true, passive: true });
+    window.addEventListener('resize', () => document.querySelectorAll('.tr-chips, .cl-chips').forEach(defilFondu));
     function clubApercuHtml(f) {
       const wd = f.wikidata || {}, wp = f.wikipedia || null, st = f.stade || null;
       const sections = [];
@@ -7738,7 +7804,7 @@
           <div class="cl-credit">Source : ${lienSur(wp.url) ? `<a href="${esc(wp.url)}" target="_blank" rel="noopener noreferrer">Wikipédia</a>` : 'Wikipédia'} (${esc(wp.licence || 'CC BY-SA 4.0')})
           ${infoBtn(`<p>Extrait de l'article « ${esc(wp.titre || '')} » de Wikipédia en français, sous licence <a href="${esc(wp.licence_url || 'https://creativecommons.org/licenses/by-sa/4.0/deed.fr')}" target="_blank" rel="noopener noreferrer">${esc(wp.licence || 'CC BY-SA 4.0')}</a>. Auteurs : voir l'historique de l'article. Relu au plus une fois par mois.</p>`, 'Crédit Wikipédia')}</div></div>`);
       }
-      return sections.join('') + (f.maj ? `<p class="momentum-note">Fiche mise à jour le ${esc(new Date(f.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }))}.</p>` : '');
+      return sections.join('') + (f.maj ? `<p class="momentum-note">Fiche mise à jour le ${esc(premier(new Date(f.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })))}.</p>` : '');
     }
 
     // --- Matchs : tous les matchs de la saison dans les compétitions UEFA, groupés par tour
@@ -7807,8 +7873,7 @@
       for (const k of NAT_KEYS) {
         for (const ed of editionsNat(k).slice(0, 2)) {
           const ck = k + '|' + ed;
-          if (!natClubsCache.has(ck)) natClubsCache.set(ck, fetchJson(`${DONNEES}coupes/${k}/${ed}/clubs.json`).catch(() => null));
-          const d = await natClubsCache.get(ck);
+          const d = await cachePromesses(natClubsCache, ck, () => fetchJsonBrut(`${DONNEES}coupes/${k}/${ed}/clubs.json`));
           const l = d && d.clubs && ids.map(i => d.clubs[i]).find(Boolean);
           (l || []).filter(x => String(x.date || '') >= debut).forEach(x => out.push({ ...x, edition: ed }));
         }
@@ -7899,7 +7964,7 @@
         + (monde.length || finMonde ? menuClm('Coupes mondiales', `Coupe du monde des clubs, Coupe intercontinentale${monde.length ? ` · ${monde.length} match${monde.length > 1 ? 's' : ''}` : ''}`,
           String(finMonde) + (!monde.length ? '' : `<div style="display:flex;justify-content:flex-end">${infoBtn('<p>Matchs des éditions passées de la Coupe du monde des clubs et de la Coupe intercontinentale (FIFA), rattachés à la fiche par identifiant. Un score encadré ouvre la fiche du match quand elle existe ; sinon résultat seul (historique publié).</p>', 'Source des coupes mondiales')}</div>` + matchsClubIntlHtml(f, monde)), false) : '');
     }
-    const hiDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+    const hiDate = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })) : '';
     const hiPlur = (n, s, p) => `${n} ${n > 1 ? (p || s + 's') : s}`;
     function hiAdv(h, id) {
       const a = h.adv[id] || ['Adversaire inconnu', '', ''];
@@ -7996,7 +8061,7 @@
           }).join('')}</details>`;
       }).join('');
       sec.push(`<div class="cl-sec"><h4>Saisons européennes ${infoSaisons}</h4>${html}</div>`);
-      sec.push(`<p class="momentum-note">Historique mis à jour le ${esc(new Date(h.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }))}.</p>`);
+      sec.push(`<p class="momentum-note">Historique mis à jour le ${esc(premier(new Date(h.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })))}.</p>`);
       return sec.join('');
     }
     // Ouverture d'une édition : ses matchs sont rendus une seule fois, groupés par tour
@@ -8188,7 +8253,8 @@
     // sans bloquer : fiche du club (effectif, par identifiant), fiche internationale (même identifiant). Rien n'est deviné : un onglet sans donnée n'est pas affiché.
     const PJ_VUES = [['apercu', 'Aperçu'], ['matchs', 'Matchs'], ['stats', 'Stats'], ['carriere', 'Carrière'], ['palmares', 'Palmarès']];
     let pjM = null, pjVue = 'apercu', pjJeton = 0;
-    const pjDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    const pjDateCourte = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })) : '';
+    const pjDate = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })) : '';
     function pjVues(M) {
       const intl = M.intl, j = M.j || {};
       const ok = {
@@ -8224,8 +8290,8 @@
       const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : (M.intl && M.intl.nationalite)) || '';
       const natDr = p ? p.flag : j.drapeau || (M.intl && M.intl.drapeau);
       const age = (p && p.age) || j.age;
-      const note = M.match ? (p.rating != null ? `<span class="rating-badge ${ratingClass(p.rating)}">${esc(Number(p.rating).toFixed(1))}</span><small>ce match</small>` : '<small>non noté<br>(moins de 10 min)</small>')
-        : (M.moy != null ? `<span class="rating-badge ${ratingClass(M.moy)}">${esc(M.moy.toFixed(1))}</span><small>note moy.</small>` : '');
+      const note = M.match ? (p.rating != null ? `<span class="rating-badge ${ratingClass(p.rating)}">${esc(nfx(p.rating, 1))}</span><small>ce match</small>` : '<small>non noté<br>(moins de 10 min)</small>')
+        : (M.moy != null ? `<span class="rating-badge ${ratingClass(M.moy)}">${esc(nfx(M.moy, 1))}</span><small>note moy.</small>` : '');
       const fv = favJEtat(M);
       return `<div class="modal-close-row"><span class="section-sub">${M.sous || ''}</span><button type="button" id="ps-star" class="star${fv ? ' on' : ''}" aria-pressed="${fv}" aria-label="${fv ? 'Retirer de mes joueurs' : 'Ajouter à mes joueurs'}" onclick="favJFiche()">${ETOILE}</button><button class="btn-close" onclick="closePlayer()" aria-label="Fermer">✕</button></div>
         <div class="ps-head">${photo}<div>
@@ -8243,7 +8309,7 @@
       }
       pjRendre(true);
       const mod = document.getElementById('player-modal');
-      mod.classList.add('open'); bringToFront(mod);
+      mod.classList.add('open'); bringToFront(mod); syncBodyLock();
       const pb = document.getElementById('player-body');
       pb.dataset.pid = String(M.ids[0] || '');
       pjCompleter(M);
@@ -8324,7 +8390,7 @@
       const det = `${esc(m.minutes ?? '')}′${m.buts ? ' · ⚽' + (m.buts > 1 ? '×' + esc(m.buts) : '') : ''}${m.passes ? ' · 🅰' : ''}${m.jaunes ? ' · 🟨' : ''}`;
       const inner = `<span class="cl-date">${esc(jourCourt(m.date))}</span><span class="cl-opp"><span class="cl-loc">${m.domicile ? 'D' : 'E'}</span><span class="nm">${esc(m.adversaire || '')}</span></span>
         <span class="cl-score">${esc(m.score || '')}</span><span style="font-size:0.75rem;color:var(--text-muted)">${det}</span>
-        ${m.note != null ? `<span class="rating-badge ${ratingClass(m.note)}">${esc(Number(m.note).toFixed(1))}</span>` : '<span></span>'}`;
+        ${m.note != null ? `<span class="rating-badge ${ratingClass(m.note)}">${esc(nfx(m.note, 1))}</span>` : '<span></span>'}`;
       return m.ouvrir ? `<button type="button" class="cl-match pj-m" style="width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left" onclick="${m.ouvrir}">${inner}</button>` : `<div class="cl-match pj-m">${inner}</div>`;
     };
     // Matchs de la saison : championnat / coupes (fiche du club) + sélection (fiche internationale), saison = depuis le 1er juillet
@@ -8450,7 +8516,7 @@
       const lignes = Object.entries(j.stats || {}).map(([comp, s]) => `<tr><td>${esc(nomCompetition(comp) || COMP_FULL[comp] || comp)}</td>
         <td>${esc(nf(s.matches_appearance || 0))}</td><td>${esc(nf(s.minutes_played_official || 0))}</td>
         <td>${esc(nf(g ? (s.clean_sheet || 0) : (s.goals || 0)))}</td><td>${esc(nf(g ? (s.goals_conceded || 0) : (s.assists || 0)))}</td>
-        <td><b>${s.note_moyenne != null ? esc(Number(s.note_moyenne).toFixed(1)) : '–'}</b></td></tr>`);
+        <td><b>${s.note_moyenne != null ? esc(nfx(s.note_moyenne, 1)) : '–'}</b></td></tr>`);
       const intl = M.intl;
       const debJ = debutSaisonClub(), parEd = new Map();   // sélection : lignes CALCULÉES sur ses matchs de la saison (depuis le 1er juillet)
       ((intl && intl.matchs) || []).filter(m => String(m.jour || '') >= debJ && (m.minutes || 0) > 0).forEach(m => {
@@ -8460,7 +8526,7 @@
       parEd.forEach(x => {
         const note = x.n.length ? x.n.reduce((t, v) => t + v, 0) / x.n.length : null;
         lignes.push(`<tr><td>${esc((nomCompetition(x.comp) || x.comp) + ' ' + x.ed)}</td><td>${x.m}</td><td>${esc(nf(x.min))}</td><td>${esc(g ? '–' : x.b)}</td><td>${esc(g ? '–' : x.p)}</td>
-          <td><b>${note != null ? esc(note.toFixed(1)) : '–'}</b></td></tr>`);
+          <td><b>${note != null ? esc(nfx(note, 1)) : '–'}</b></td></tr>`);
       });
       if (lignes.length) {
         const info = infoBtn('<p>Saison en cours. Championnat et sélection : statistiques <b>calculées</b> sur les matchs collectés (note moyenne = moyenne des notes de ses matchs d\'au moins 10 minutes) ; coupes d\'Europe : cumuls officiels UEFA. Gardiens : matchs sans encaisser (CS) et buts encaissés (BE).</p>', 'Aide des statistiques');
@@ -8472,7 +8538,7 @@
       const anc = Object.entries((intl && intl.cumuls) || {}).sort((a, b) => b[0].localeCompare(a[0]));
       if (M.tm && (M.tm.saisons || []).length) parts.push(tmSaisonsHtml(M.tm));
       if (anc.length) parts.push(menuClm('Sélection : toutes les éditions collectées', `${anc.length} édition${anc.length > 1 ? 's' : ''}`, anc.map(([k, c]) =>
-        `<div class="pj-car"><span class="a">${esc(k.replace('-', ' '))}</span><span>${esc(c.matchs)} m. · ${esc(nf(c.minutes || 0))}′${c.buts ? ' · ' + esc(c.buts) + ' b.' : ''}</span><span class="m">${c.note_moyenne != null ? 'note ' + esc(Number(c.note_moyenne).toFixed(1)) : ''}</span></div>`).join(''), false));
+        `<div class="pj-car"><span class="a">${esc(k.replace('-', ' '))}</span><span>${esc(c.matchs)} m. · ${esc(nf(c.minutes || 0))}′${c.buts ? ' · ' + esc(c.buts) + ' b.' : ''}</span><span class="m">${c.note_moyenne != null ? 'note ' + esc(nfx(c.note_moyenne, 1)) : ''}</span></div>`).join(''), false));
       return parts.join('') || '<div class="empty-state">Aucune statistique.</div>';
     }
     function pjCarriere(M) {
@@ -8544,9 +8610,9 @@
     }
     function euros(v) {
       if (v == null) return '';
-      if (v >= 1e6) return (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: v >= 1e7 ? 0 : 1 }) + ' M€';
-      if (v >= 1e3) return (v / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' k€';
-      return v.toLocaleString('fr-FR') + ' €';
+      if (v >= 1e6) return (v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: v >= 1e7 ? 0 : 1 }) + '\u00a0M€';
+      if (v >= 1e3) return (v / 1e3).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + '\u00a0k€';
+      return v.toLocaleString('fr-FR') + '\u00a0€';
     }
     const tmMois = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { month: 'short', year: 'numeric', timeZone: 'UTC' });
     // ----- Transferts et valeurs FotMob (championnats/transferts/, écrit par transferts_fotmob.py) -----
@@ -8745,8 +8811,8 @@
       };
       const nomFt = (c) => !c ? '?' : (c.fiche && hasClub(String(c.fiche)) ? clubBtn(String(c.fiche), esc(c.nom || '?')) : esc(c.nom || '?'));   // cliquable seulement si la fiche est prouvée
       const ligne = (e) => e.src === 'tm'
-        ? `<div class="tm-tr"><span class="a">${esc(pjDate(e.x[0]))}</span><span class="c">${esc(e.x[2] || '?')} <span class="tm-fl">→</span> ${esc(e.x[3] || '?')}</span><span class="i">${ind(e.x)}${e.x[5] != null ? `<small>valeur ${esc(euros(e.x[5]))}</small>` : ''}</span></div>`
-        : `<div class="tm-tr"><span class="a">${esc(pjDate(e.date))}</span><span class="c">${nomFt(e.m.de)} <span class="tm-fl">→</span> ${nomFt(e.m.vers)} <small class="tm-src">FotMob</small></span><span class="i">${indFt(e.m)}</span></div>`;
+        ? `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.x[0]))}</span><span class="c">${esc(e.x[2] || '?')} <span class="tm-fl">→</span> ${esc(e.x[3] || '?')}</span><span class="i">${ind(e.x)}${e.x[5] != null ? `<small>valeur ${esc(euros(e.x[5]))}</small>` : ''}</span></div>`
+        : `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.date))}</span><span class="c">${nomFt(e.m.de)} <span class="tm-fl">→</span> ${nomFt(e.m.vers)} <small class="tm-src">FotMob</small></span><span class="i">${indFt(e.m)}</span></div>`;
       const info = infoBtn((T && (T.transferts || []).length ? tmInfoHtml(T._meta) + '<p>Type ou indemnité publiée par Transfermarkt (Prêt, Fin de prêt, Libre lorsque la source l\'indique) ; « libre ou prêt » lorsque la source ne donne que 0 € sans précision ; « non communiqué » : montant inconnu. Valeur : valeur marchande du joueur à la date du transfert.</p>' : '')
         + (ftL.length ? '<p>Transferts plus récents : <b>FotMob</b> (page Transferts de l\'équipe, relevée régulièrement). Type (prêt, libre, transfert) et montant seulement quand FotMob les donne ; un transfert déjà présent chez Transfermarkt (même date à 3 jours près, clubs concordants) n\'est pas répété. Un club est cliquable quand sa fiche est prouvée.</p>' : ''), 'Source des transferts');
       return `<div class="ps-section"><h4>Transferts ${info}</h4>${l.map(ligne).join('')}</div>`;
@@ -8782,7 +8848,7 @@
     const TR_TM_ECUSSON = 'https://tmssl.akamaized.net/images/wappen/head/';
     const trLogoFm = (id) => `https://images.fotmob.com/image_resources/logo/teamlogo/${encodeURIComponent(id)}_small.png`;
     const trIso = (d) => d.toISOString().slice(0, 10);
-    const trDate = (iso) => iso ? new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+    const trDate = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })) : '';
     const trMoisLong = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
     // Même découpage que transferts_flux.periode : saison de transferts du 1er juin au 31 mai ; mercato d'été 1er juin - 30 septembre, d'hiver 1er octobre - 31 mars
     function trPeriode(d) {
@@ -8868,7 +8934,7 @@
     }
     // Logo d'un club, par ordre : fiche prouvée (index des fiches) -> logo FotMob du mouvement -> écusson Transfermarkt (identifiant numérique) -> rien
     function trLogoUrl(c, f) {
-      const e = f && clubIndex.get(f);
+      const e = f && clubIndex && clubIndex.get(f);
       if (e && e.logos && (e.logos['70'] || e.logos['240'])) return e.logos['70'] || e.logos['240'];
       if (c.i) return trLogoFm(c.i);
       return /^\d{1,8}$/.test(String(c.t || '')) ? TR_TM_ECUSSON + c.t + '.png' : '';
@@ -8896,7 +8962,7 @@
       if (r.t === 'fin_pret') return '<span class="tm-nc">Fin de prêt</span>';
       if (r.t === 'libre') return '<span class="tm-nc">Libre</span>';
       if (r.t === 'libre_ou_pret') return '<span class="tm-nc">Libre ou prêt</span>';
-      if (r.t === 'transfert') return m ? `<b>${m}</b>` : '<span class="tm-nc">Montant non communiqué</span>';
+      if (r.t === 'transfert') return m ? `<b>${m}</b>` : '<span class="tm-nc">Non communiqué</span>';
       return m ? `<b>${m}</b>` : '<span class="tm-nc">Type non précisé</span>';
     }
     const TR_SRC_VAL = { t: 'Transfermarkt', h: 'Transfermarkt (relevé Hugging Face)', f: 'FotMob (estimation SciSports)' };
@@ -8951,7 +9017,7 @@
     // ---------- Onglet Transferts ----------
     const TR_INFO = '<p>Mouvements de joueurs, du plus récent au plus ancien. Sources : <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (page Transferts de chaque équipe, fenêtre glissante conservée depuis le 15/12/2025).</p>'
       + '<p>Un mouvement présent dans les deux sources (même joueur, date à 3 jours près, clubs concordants) n\'est affiché qu\'une fois : montant et valeur de Transfermarkt, clubs (logos, fiches) et type de FotMob.</p>'
-      + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Montant non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. La valeur du joueur est celle du mouvement (Transfermarkt) ou le point le plus proche de sa série (à 200 jours près), la source est indiquée ; « FotMob » = estimation mensuelle SciSports, pas un montant de transfert.</p>'
+      + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. La valeur du joueur est celle du mouvement (Transfermarkt) ou le point le plus proche de sa série (à 200 jours près), la source est indiquée ; « FotMob » = estimation mensuelle SciSports, pas un montant de transfert.</p>'
       + '<p>Un club est cliquable seulement si sa fiche est prouvée (par FotMob, ou par Transfermarkt : au moins 3 joueurs reliés et 50 % de l\'effectif) ; son logo vient de la fiche, sinon de FotMob, sinon de l\'écusson Transfermarkt. Le drapeau devant le joueur est sa nationalité (fiche, sinon Transfermarkt) ; absent = inconnue.</p>'
       + '<p>Le filtre <b>Championnat</b> garde un mouvement si au moins un des deux clubs (départ ou arrivée) en fait partie. Le championnat d\'un club est son championnat <b>actuel</b> : celui de sa fiche, sinon sa compétition nationale actuelle chez Transfermarkt ; il n\'est pas celui de l\'époque du transfert. Les mouvements annoncés pour dans plus d\'un mois sont ignorés.</p>';
     function trOptionsPeriode(meta) {
@@ -9062,9 +9128,10 @@
     function trTopSet(k, v) { trTopF[k] = v; trRenduTop(); }
     function trMajTop(T) {
       const f = trTopF;
-      const l = T.joueurs.filter(x => (!f.po || x.po === f.po) && (!f.lg || x.g === f.lg) && (!f.fr || x.fr || x.d === 'fr')
-        && (!f.u21 || (trAge(x.nais) != null && trAge(x.nais) <= 21))).slice(0, 100);
-      const lignes = l.map((x, i) => {
+      const L = classerEx(T.joueurs.filter(x => (!f.po || x.po === f.po) && (!f.lg || x.g === f.lg) && (!f.fr || x.fr || x.d === 'fr')
+        && (!f.u21 || (trAge(x.nais) != null && trAge(x.nais) <= 21))), x => x.v, x => x.n, 100);
+      const l = L.map(z => z[0]);
+      const lignes = L.map(([x, rg]) => {
         const e = x.f ? (x.f.c ? { n: x.n, c: String(x.f.c), p: String(x.f.p) } : { n: x.n, i: String(x.f.i) }) : null;
         let nom = esc(x.n);
         if (e) { const k = cleJ(e); if (!jVus.has(k)) jVus.set(k, e); nom = `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`; }
@@ -9073,7 +9140,7 @@
         const sous = [club, x.po ? esc(POSTE_J[x.po]) : '', age != null ? age + ' ans' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('<span class="tm-fl">·</span>');
         nom = trFlagJ(x.d) + nom;
         const src = (T.sources || TR_SRC_VAL)[x.vs] || '';
-        return `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: x.n, ids: x.ph ? [x.ph] : [] }, 'tr-av')}`
+        return `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${avatarJoueur({ nom: x.n, ids: x.ph ? [x.ph] : [] }, 'tr-av')}`
           + `<div class="tr-c"><b class="tr-n">${nom}</b><span class="tr-cl">${sous}</span><small class="tr-d">${esc(src)} · ${esc(tmMois(x.vd))}${x.vs === 'f' ? ' <small class="tm-src">estimation</small>' : ''}</small></div>`
           + `<div class="tr-i"><b>${esc(euros(x.v))}</b></div></div>`;
       }).join('');
@@ -9104,21 +9171,22 @@
       const selPer = trSelect('tr-r-p', 'Période', ordre.map(p => [p.id, p.libelle]), trRecF.per, 'trRecSet.bind(null, \'per\')');
       const clubL = (x, valeur, aide) => `<div class="tr-l tr-club-l"><span class="tr-r">${aide.rang}</span><div class="tr-c"><b class="tr-n">${trClubHtml(x)}</b><small class="tr-d">${esc(aide.sous)}</small></div><div class="tr-i">${valeur}</div></div>`;
       const sansM = (x, sens) => x[sens + '_nm'] ? ` · ${x[sens + '_nm']} sans montant` : '';
-      const liste = (l, fn) => l && l.length ? l.map(fn).join('') : '<div class="empty-state">Aucune donnée pour cette période.</div>';
-      const dep = liste((per.depensiers || []).filter(x => !lg || x.g === lg).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.in_m))}</b>`, { rang: i + 1, sous: `${x.in_n || 0} transfert${(x.in_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'in')}` }));
-      const ven = liste((per.vendeurs || []).filter(x => !lg || x.g === lg).slice(0, 10), (x, i) => clubL(x, `<b>${esc(euros(x.out_m))}</b>`, { rang: i + 1, sous: `${x.out_n || 0} vente${(x.out_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'out')}` }));
+      const liste = (l, fn) => l && l.length ? l.map(([x, rg]) => fn(x, rg)).join('') : '<div class="empty-state">Aucune donnée pour cette période.</div>';
+      const nomC = (x) => x.n, nomJ = (x) => (x.j || {}).n;
+      const dep = liste(classerEx((per.depensiers || []).filter(x => !lg || x.g === lg), x => x.in_m, nomC, 10), (x, rg) => clubL(x, `<b>${esc(euros(x.in_m))}</b>`, { rang: rg, sous: `${x.in_n || 0} transfert${(x.in_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'in')}` }));
+      const ven = liste(classerEx((per.vendeurs || []).filter(x => !lg || x.g === lg), x => x.out_m, nomC, 10), (x, rg) => clubL(x, `<b>${esc(euros(x.out_m))}</b>`, { rang: rg, sous: `${x.out_n || 0} vente${(x.out_n || 0) > 1 ? 's' : ''} avec montant${sansM(x, 'out')}` }));
       const soldeTxt = (x) => `<b class="${x.solde < 0 ? 'tr-neg' : 'tr-pos'}">${x.solde > 0 ? '+' : '−'}${esc(euros(Math.abs(x.solde)))}</b>`;
       const sd = per.soldes || {};
-      const defi = liste((sd.deficit || []).filter(x => x.solde < 0 && (!lg || x.g === lg)).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
-      const exce = liste((sd.excedent || []).filter(x => !lg || x.g === lg).slice(0, 10), (x, i) => clubL(x, soldeTxt(x), { rang: i + 1, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
+      const defi = liste(classerEx((sd.deficit || []).filter(x => x.solde < 0 && (!lg || x.g === lg)), x => x.solde, nomC, 10), (x, rg) => clubL(x, soldeTxt(x), { rang: rg, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
+      const exce = liste(classerEx((sd.excedent || []).filter(x => !lg || x.g === lg), x => x.solde, nomC, 10), (x, rg) => clubL(x, soldeTxt(x), { rang: rg, sous: `dépenses ${euros(x.in_m || 0)} · recettes ${euros(x.out_m || 0)}` }));
       const totalTxt = per.total_m ? `<p class="tr-note">${esc(euros(per.total_m))} de montants connus sur ${per.n_payants || 0} transferts payants ; ${per.n_sans_montant || 0} transfert${(per.n_sans_montant || 0) > 1 ? 's' : ''} sans montant publié (non additionnés).</p>` : '';
       const pc = (R.par_championnat || {})[lg] || {};
-      const chers = (lg ? (pc.plus_chers || []) : (R.plus_chers || [])).slice(0, 20).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('');
-      const pv = (R.plus_values || []).filter(x => !lg || [x.club, (x.achat || {}).de, (x.vente || {}).a].some(c => c && c.g === lg)).slice(0, 15).map((x, i) => `<div class="tr-l tr-rang"><span class="tr-r">${i + 1}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
+      const chers = classerEx(lg ? (pc.plus_chers || []) : (R.plus_chers || []), x => x.m, nomJ, 20).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, rg)).join('');
+      const pv = classerEx((R.plus_values || []).filter(x => !lg || [x.club, (x.achat || {}).de, (x.vente || {}).a].some(c => c && c.g === lg)), x => x.plus_value, nomJ, 15).map(([x, rg]) => `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
         + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(x.j)}</b><span class="tr-cl">${trClubHtml(x.club)}</span><small class="tr-d">acheté ${esc(euros(x.achat.m))} (${esc(x.achat.d.slice(0, 4))}) → vendu ${esc(euros(x.vente.m))} (${esc(x.vente.d.slice(0, 4))})</small></div>`
         + `<div class="tr-i"><b class="tr-pos">+${esc(euros(x.plus_value))}</b></div></div>`).join('');
       const tot = (pc.periodes || {})[trRecF.per] || {};
-      const ligueL = (l, titre) => (l || []).length ? `<h5 class="cl-h5">${esc(titre)}</h5>${l.slice(0, 5).map((x, i) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, i + 1)).join('')}` : '';
+      const ligueL = (l, titre) => (l || []).length ? `<h5 class="cl-h5">${esc(titre)}</h5>${classerEx(l, x => x.m, nomJ, 5).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: x.v || 0, vs: x.vs || '', vd: '', s: '' }, rg)).join('')}` : '';
       const ligueCorps = !lg ? '<div class="empty-state">Choisis un championnat dans la pastille en tête pour voir ses records.</div>' : (((tot.in_m || tot.out_m) ? `<p class="tr-note">${esc((ordre.find(p => p.id === trRecF.per) || {}).libelle || '')} : ${esc(euros(tot.in_m || 0))} dépensés (${tot.in_n || 0} arrivées avec montant${tot.in_nm ? `, ${tot.in_nm} sans montant` : ''}), ${esc(euros(tot.out_m || 0))} encaissés (${tot.out_n || 0} départs avec montant${tot.out_nm ? `, ${tot.out_nm} sans montant` : ''}).</p>` : '')
         + ligueL(pc.achats, 'Plus gros achats (tous temps)') + ligueL(pc.ventes, 'Plus grosses ventes (tous temps)'));
       trCadre(`<div class="tr-chips" data-noswipe>${trChipLigue('tr-r-l', lg, ligues, 'trRecSet.bind(null, \'lg\')')}</div>`
@@ -9219,6 +9287,7 @@
 
     function closePlayer() {
       document.getElementById('player-modal').classList.remove('open');
+      syncBodyLock();
     }
 
     document.addEventListener('keydown', e => {
@@ -10133,6 +10202,7 @@
         if (ouvert) rendre();
       }
       function fermer() { ouvert = false; confirmSuppr = false; note = ''; modal.classList.remove('open'); syncBodyLock(); }
+      window.cptFermer = fermer;
 
       function texteStatut() {
         if (statut === 'sync') return 'Synchronisation…';

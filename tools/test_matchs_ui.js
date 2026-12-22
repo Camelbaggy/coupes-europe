@@ -129,12 +129,12 @@ const { chromium, devices } = require('playwright');
   S = await sections(A);
   ok(S.some(s => s.k === 'ucl' && /Journée 7/.test(s.sous)), 'Ligue des champions J7 (programme UEFA du 19/01/2027) : ' + S.map(s => s.nom).join(', '));
   // Aucune borne : très loin dans le passé et dans le futur
-  await A.fill('#mj-input', '1999-01-01'); await attendreJour(A, 'ven. 1 janv. 1999'); await attendreListe(A);
+  await A.fill('#mj-input', '1999-01-01'); await attendreJour(A, 'ven. 1er janv. 1999'); await attendreListe(A);
   ok(/Aucun match ce jour-là/.test(await A.$eval('#mj-liste', e => e.textContent)), '1999-01-01 : « Aucun match ce jour-là »');
   await A.fill('#mj-input', '2099-12-31'); await attendreJour(A, 'jeu. 31 déc. 2099'); await attendreListe(A);
   ok(/Aucun match ce jour-là/.test(await A.$eval('#mj-liste', e => e.textContent)), '2099-12-31 : « Aucun match ce jour-là »');
-  await A.click('#mj-suiv'); await attendreJour(A, 'ven. 1 janv. 2100');
-  ok(await lib(A) === 'ven. 1 janv. 2100', 'les flèches franchissent les siècles (aucune borne)');
+  await A.click('#mj-suiv'); await attendreJour(A, 'ven. 1er janv. 2100');
+  ok(await lib(A) === 'ven. 1er janv. 2100', 'les flèches franchissent les siècles (aucune borne)');
   await A.fill('#mj-input', '2026-12-11'); await attendreJour(A, 'Aujourd\'hui');
   ok(jourUrl(A) === null && await A.isVisible('#mj-direct'), 'date du jour choisie : libellé « Aujourd\'hui », pastille revenue');
   // Sélecteur natif : showPicker appelé au toucher du libellé
