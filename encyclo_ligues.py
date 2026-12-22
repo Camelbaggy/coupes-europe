@@ -799,9 +799,9 @@ def _test() -> None:
     assert "espn-5" not in ok and "espn-6" not in ok and any("Q4" in c for c in conflits), conflits                            # un élément, deux identifiants : aucune preuve
     prouves = {"espn-929": "Q1"}
     fx_ksa = {"929": {"id": "espn-929", "nom": "Al Hilal"}}
-    lk = parcours_championnat(fx_ksa, h_pr["ksa"], dict(cp), "2026-12-22T00:00:00Z", prouves=prouves)
+    lk = parcours_championnat(fx_ksa, h_pr["ksa"], dict(cp), "2026-12-22T00:00:00Z", prouves=prouves, get=lambda u: None)   # `get` simulé : le test ne doit JAMAIS appeler Wikipédia
     assert lk == {"Al-Hilal FC": "espn-929", "Al Hilal SFC": "espn-929"} and fx_ksa["929"]["championnat_hist"]["saisons"][0][0] == "2010-11", (lk, fx_ksa)
-    assert parcours_championnat({"929": {"id": "espn-929"}}, h_pr["ksa"], dict(cp), "2026-12-22T00:00:00Z") == {"Al-Hilal FC": "espn-929", "Al Hilal SFC": "espn-929"}   # l'identifiant seul relie les lignes qui le portent
+    assert parcours_championnat({"929": {"id": "espn-929"}}, h_pr["ksa"], dict(cp), "2026-12-22T00:00:00Z", get=lambda u: None) == {"Al-Hilal FC": "espn-929", "Al Hilal SFC": "espn-929"}   # l'identifiant seul relie les lignes qui le portent
     # historiques
     import tempfile
     with tempfile.TemporaryDirectory() as d:
