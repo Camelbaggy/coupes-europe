@@ -64,6 +64,8 @@ sombres (analyse au fil des collectes) ; saisons sans champion connu (crc, hon, 
 
 Décisions du propriétaire (22/12/2026) : alias de clubs confirmés ACTIVÉS (39 noms, `alias_clubs_historique.json`), sauf Shabab Al-Ahli (laissé dans
 `_a_valider`) ; zoom à deux doigts laissé bloqué (`user-scalable=no`, ne pas le reproposer) ; légende des zones du classement rangée dans l'info-bulle du titre.
+Fiches de club : le bloc « En championnat » lit aussi l'identité prouvée `cle` des lignes (avant : identifiant de source ou article seulement).
+À corriger : Burgos (ll2), les saisons 1956-1982 du Burgos CF dissous en 1983 portent l'identifiant ESPN du club actuel (nom identique) ; chercher les cas semblables.
 
 ## Chantier en cours : Coupe de France et Trophée des champions (11/12/2026, collecte et interface livrées)
 

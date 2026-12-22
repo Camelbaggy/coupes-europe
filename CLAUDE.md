@@ -495,7 +495,7 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
 - **Identité des clubs dans les historiques** (22/12/2026, `docs/historique_classements.md` § Nettoyage et identité) : `historique_classements.assainir_fichier`
   (scories `\xa0` / `&nbsp` / `}}` / flèches / lignes non-clubs) puis `identifier_fichier` pose `cle` + `qid` sur chaque ligne et `clubs` {cle: {nom récent, id, titres}} dans
   chaque fichier ; réunion SEULEMENT sur preuve (espn_id / fm_id / élément Wikidata de l'article, redirections MediaWiki suivies / alias validé `alias_clubs_historique.json`),
-  jamais sur le nom ; `encyclo_ligues.qids_prouves` -> `championnats/clubs/qid_historique.json` (éléments des clubs hors `PAGES`) ; `finales_wiki.unifier_titres`. La page doit lire `r.cle` / `clubs[cle]`.
+  jamais sur le nom ; `encyclo_ligues.qids_prouves` -> `championnats/clubs/qid_historique.json` (éléments des clubs hors `PAGES`) ; `finales_wiki.unifier_titres`. La page doit lire `r.cle` / `clubs[cle]`. Les fiches aussi (`_resoudre_cid_ligne`, repli sur `cle`, 22/12/2026 : +900 saisons pour 51 clubs), sauf `CLE_NON_RATTACHEES` (Shabab Al-Ahli, Burgos).
 - **Ligue 2** (`fl2`, ESPN `fra.2`, décision du 26/11/2026) : ESPN n'en publie que les actions CLÉS (buts, cartons, remplacements : 15-22 par match),
   ~33 stats d'équipe sans xG, ~12 stats par joueur. `ligues.LIGUES["fl2"]["flux"] = "reduit"` (`flux_reduit`) : ni momentum, ni stats par
   mi-temps, ni notes (valeurs calculées sur ces données = fausses) ; le match porte `flux: "reduit"` et `source: "ESPN"`, la fiche l'explique.
