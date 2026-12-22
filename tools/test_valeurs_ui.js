@@ -27,7 +27,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
       if (!j) throw new Error('joueur absent : ' + n);
       openPlayerFromClub(j.id);
     }, [club, nom]);
-    await page.waitForSelector('#player-body .vj-l, #player-body .vj-p', { timeout: 20000 }).catch(() => null);
+    await page.waitForSelector('#player-body .vj-l, #player-body .vj-p, #player-body .tm-graph', { timeout: 20000 }).catch(() => null);
   };
   let page = await nouvelle();
   await aller(page, 'p=equipes'); await page.waitForTimeout(1500);
@@ -48,7 +48,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
       ok(/€/.test(await page.$eval('.tm-graph .tm-bulle', e => e.innerText)), 'survol : valeur à la date');
       await page.click('.ps-section:has(.tm-kpi) h4 .info-btn'); await page.waitForTimeout(200);
       const info = await page.$eval('#info-pop', e => e.innerText);
-      ok(/Aucune valeur marchande de Transfermarkt ou de FotMob/.test(info) && /transferts jamais vus/.test(info), 'info-bulle : méthode et contrôle');
+      ok(/Aucune valeur marchande de Transfermarkt ou de FotMob n'entre dans ce calcul/.test(info) && /transferts jamais vus/.test(info), 'info-bulle : méthode et contrôle');
       await page.screenshot({ path: `${DOS}/joueur-info.png` });
       await page.keyboard.press('Escape');
       await page.evaluate(() => pjAller('carriere')); await page.waitForTimeout(400);
@@ -64,14 +64,28 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
   page = await nouvelle();
   await aller(page, 'p=transferts&vue=valeurs'); await page.waitForSelector('.tr-l'); await page.waitForTimeout(500);
   const top = await page.$eval('#tr-res', e => e.innerText);
-  ok(/fourchette/.test(top) && /calculées par notre modèle/.test(top) && !/SciSports|Hugging/.test(top), 'top valeurs : modèle et fourchette');
+  ok(/fourchette/.test(top) && /calculées par notre modèle/.test(top), 'top valeurs : modèle et fourchette');
   ok(await debord(page, 'body') <= 0, 'top valeurs : aucun débordement');
   await page.screenshot({ path: `${DOS}/top.png` });
   await aller(page, 'p=transferts'); await page.waitForSelector('.tr-l'); await page.waitForTimeout(500);
   ok(/valeur \d/.test(await page.$eval('#tr-res', e => e.innerText)), 'transferts : valeur estimée à la date');
   await page.screenshot({ path: `${DOS}/transferts.png` });
   ok(!page.err.length, 'aucune erreur de page ' + page.err.join(' ; '));
-  // Avant la première publication : valeurs absentes et anciens fichiers (sources Transfermarkt / FotMob) -> rien d'affiché, aucune erreur
+  // Repli : joueurs que le modèle n'évalue pas ; FotMob = trait continu sans points
+  page = await nouvelle();
+  await aller(page, 'p=equipes'); await page.waitForTimeout(1500);
+  for (const [club, nom, cas] of [['fm-101898', 'Róger Guedes', 'fm'], ['fm-1552577', 'Haris Seferović', 'mixte']]) {
+    await ouvrirJoueur(page, club, nom).catch(e => ok(false, String(e)));
+    const r = await page.evaluate(() => { const b = document.getElementById('player-body'), ft = b.querySelector('.tm-ft');
+      return { m: /Valeur estimée/i.test(b.innerText), n: b.querySelectorAll('.tm-graph .tm-ligne').length, ft: ft && getComputedStyle(ft).strokeDasharray, pts: b.querySelectorAll('.tm-dot').length, kpi: (b.querySelector('.tm-kpi') || {}).innerText }; });
+    ok(!r.m && r.ft === 'none' && (cas === 'mixte' ? r.n === 2 && r.pts > 0 : r.n === 1 && r.pts === 0), `${nom} (repli ${cas}) : trait FotMob continu, sans points`);
+    ok(/FotMob/.test(r.kpi) && await debord(page, '#player-body') <= 0, `${nom} : source indiquée, aucun débordement`);
+    await page.$eval('#player-body .tm-kpi', e => e.scrollIntoView({ block: 'center' })).catch(() => null); await page.waitForTimeout(300);
+    await page.screenshot({ path: `${DOS}/repli-${cas}.png` });
+    await page.evaluate(() => closePlayer());
+  }
+  ok(!page.err.length, 'repli : aucune erreur de page ' + page.err.join(' ; '));
+  // Avant la première publication : valeurs absentes et anciens fichiers (sources Transfermarkt / FotMob) -> fiche joueur en repli, listes sans valeur, aucune erreur
   const vieux = async (p) => {
     await p.route(/championnats\/valeurs\//, r => r.fulfill({ status: 404, body: '' }));
     await p.route(/transferts\/flux\/[a-z_]+\.json/, async r => { const rep = await r.fetch(), d = await rep.json(); delete d.source; delete d.valeurs; r.fulfill({ json: d }); });
@@ -79,11 +93,11 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
   page = await nouvelle(vieux);
   await aller(page, 'p=equipes'); await page.waitForTimeout(1500);
   await ouvrirJoueur(page, 'espn-160', 'Ousmane Dembélé').catch(e => ok(false, String(e)));
-  ok(!/Valeur estimée|Valeur marchande/i.test(await page.$eval('#player-body', e => e.innerText)), 'non publié : aucune valeur dans la fiche joueur');
+  ok(await page.$eval('#player-body', e => !/Valeur estimée/i.test(e.innerText) && /Valeur marchande/i.test(e.innerText)), 'non publié : valeur Transfermarkt / FotMob dans la fiche joueur');
   await page.evaluate(() => closePlayer());
   ok(!/Valeur d.effectif/i.test(await page.$eval('#club-sheet', e => e.innerText)), 'non publié : aucune valeur d\'effectif');
   await aller(page, 'p=transferts'); await page.waitForSelector('.tr-l');
-  ok(!/valeur /.test(await page.$eval('#tr-res', e => e.innerText)), 'non publié : transferts sans valeur');
+  ok(!/valeur /.test(await page.$eval('#tr-res', e => e.innerText)), 'ancien fichier de flux : transferts sans valeur');
   ok(!page.err.length, 'non publié : aucune erreur de page ' + page.err.join(' ; '));
   await nav.close();
   console.log(ko ? `[KO] ${ko} échec(s)` : '[OK] valeurs : tout passe'); process.exit(ko ? 1 : 0);

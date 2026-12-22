@@ -4,13 +4,12 @@ Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
-## Valeurs des joueurs : notre modèle (22/12/2026, branche `claude/jolly-gauss-dvefcd`, à fusionner)
+## Valeurs des joueurs : notre modèle (22/12/2026, fusionné)
 
-Remplace partout les valeurs Transfermarkt / FotMob (fiche joueur, Carrière, effectifs, onze, page Transferts). Méthode, mesures et limites : `docs/valeur_joueurs.md`.
-- **Après fusion** : lancer `transferts_fotmob.yml` dans donnees-football (sinon passage quotidien de 3 h 23 UTC) ; d'ici là la page n'affiche aucune valeur. Valeur des onze : à la relecture suivante de Transfermarkt.
+Remplace partout les valeurs Transfermarkt / FotMob, gardées en repli (source affichée) pour les joueurs que le modèle n'évalue pas (fiche joueur, Carrière, effectifs, onze, page Transferts). Méthode, mesures et limites : `docs/valeur_joueurs.md`.
+- **Après fusion** : lancer `transferts_fotmob.yml` dans donnees-football (sinon passage quotidien de 3 h 23 UTC) ; d'ici là les listes n'ont pas de valeur, la fiche joueur affiche le repli. Valeur des onze : à la relecture suivante de Transfermarkt.
 - **À vérifier** : durée et mémoire du premier passage réel ; un joueur de chaque type (star, jeune, fin de contrat, Ligue 2).
 - **À faire** : réapprentissage après chaque mercato (`tools/entrainer_valeurs.py`) ; dès que le recensement Transfermarkt sera rafraîchi, les contrats récents seront connus.
-- Connu, sans rapport : `tools/test_club_apercu_ui.js` échoue sur « Annecy : prochain match » (match passé, essai dépendant de la date).
 
 ## Où on en est
 

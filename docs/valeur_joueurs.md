@@ -8,7 +8,7 @@ Demande du propriétaire (22/12/2026) : remplacer les valeurs marchandes Transfe
 **Ce qu'un club devrait payer aujourd'hui pour le joueur**, risque de départ gratuit compris. Ce n'est ni sa qualité, ni le prix demandé par son club. Un joueur de 29 ans et
 plus ou en fin de contrat vaut donc peu, même excellent (Dembélé : 22 M€).
 
-**Aucune valeur marchande n'est lue**, ni pour apprendre ni pour calculer. Faits utilisés : indemnités, dates et clubs des transferts (Transfermarkt, FotMob), feuilles de match
+**Aucune valeur marchande n'entre dans le modèle**, ni pour apprendre ni pour calculer. Faits utilisés : indemnités, dates et clubs des transferts (Transfermarkt, FotMob), feuilles de match
 des 14 championnats recensées depuis 2012 et des coupes (jeu `transfermarkt-datasets`), matchs collectés par le projet, naissance, poste, contrat, sélections.
 Les montants payés restent ceux des sources ; ils ne sont jamais estimés.
 
@@ -24,9 +24,17 @@ Les montants payés restent ceux des sources ; ils ne sont jamais estimés.
 6. **Facteurs** : effet de chaque famille de variables sur le prix estimé (`× 2`, `÷ 1,8`), par rapport au transfert moyen. Associations, pas causes.
 7. **Comparables** : les 3 transferts réels les plus proches (information seulement).
 
-**Qui est évalué** : les joueurs qui ont au moins un transfert connu ou 90 minutes dans un championnat recensé. Les autres n'ont pas de valeur (l'âge et le club ne suffisent
-pas). `p: 1` = **estimation fragile** : matchs récents pas tous recensés ; affichée comme telle.
+**Qui est évalué** : les joueurs qui ont au moins un transfert connu ou 90 minutes dans un championnat recensé. Pour les autres (l'âge et le club ne suffisent
+pas) : repli ci-dessous. `p: 1` = **estimation fragile** : matchs récents pas tous recensés ; affichée comme telle.
 Les matchs de Ligue 2, Ligue 3… connus depuis peu ne sont pas comptés comme des minutes de première division (le modèle les confondait).
+
+## Repli : Transfermarkt puis FotMob (décision du propriétaire du 22/12/2026)
+
+Un joueur que le modèle n'évalue pas garde sa valeur **Transfermarkt**, puis l'estimation **FotMob** (SciSports) strictement après le dernier point Transfermarkt. La source est toujours
+affichée. Fiche joueur : « Valeur marchande », trait bleu à points = Transfermarkt, trait orange **continu, sans points** = FotMob. Listes, effectifs, top : dernier point de moins de
+12 mois ; transferts : valeur du mouvement, sinon point le plus proche à 200 jours près ; onze : valeur Transfermarkt à la date du match, joueurs comptés (`valeur_xi[4]`).
+Un repli sans fiche n'entre pas dans le top (le même joueur peut y être évalué sous un nom écrit autrement : Kostoulas, Yarmolyuk).
+Mesuré : 13 792 joueurs évalués par le modèle, 5 980 par le repli (4 771 FotMob, 1 209 Transfermarkt).
 
 ## Mesures (22/12/2026)
 
@@ -56,7 +64,7 @@ Contrôle : 7 793 transferts payants depuis juin 2023, estimés par des modèles
   modèle change ; ~55 s, 1,5 Go de mémoire, bibliothèque standard seulement. Puis `transferts_flux.py` écrit le top, les transferts et les valeurs d'effectif.
 - **Sortie** `championnats/valeurs/` (~6 Mo) : `<n>.json` (n = crc32(id) mod 128) `{id: {v (k€, alignée sur la fin de etat.json.dates), b, h, f, ct?, p?, c} | "id principal"}`, `comparables.json`, `etat.json`.
 - **Valeur des onze** (`transfermarkt_matchs.py`) : recalculée quand Transfermarkt est relu ; le fichier porte alors `valeurs: "projet"`. La page n'affiche jamais une valeur d'un fichier sans cette marque
-  (`VJ_SRC` pour les fichiers de `flux/`) : avant la première publication, aucune valeur.
+  (`VJ_SRC` pour les fichiers de `flux/`) : avant la première publication, ces listes n'ont pas de valeur (la fiche joueur affiche le repli).
 - **Réapprentissage** (1 à 2 fois par an, après un mercato ; scikit-learn requis sur la machine, ~1 min) : `python tools/entrainer_valeurs.py --donnees DIR --cache DIR`, comparer `controle`, committer `valeur_modele.json`.
-- `transfermarkt.py` enregistre encore ses `valeurs` (et le relevé Hugging Face) et l'ancien dossier `championnats/transferts/valeurs/` (FotMob) existe toujours : plus lus par personne.
+- Repli : `transfermarkt.py` (`valeurs`, relevé Hugging Face compris) et `transferts_fotmob.collecter_valeurs` (`championnats/transferts/valeurs/`, joueurs sans valeur du modèle seulement).
 - Essais : `python valeur_joueurs.py --test` ; `node tools/test_valeurs_ui.js <url> <dossier> donnees/`.
