@@ -159,6 +159,16 @@
    "id": "fm-102124",
    "valide_le": "2026-12-22",
    "preuve": "Wikipédia FR « Sharjah Football Club » : noms précédents Al-Orouba (1966-1974) ; « Sharjah SC » / « Sharjah Cultural Club » = même club, 0 saison commune"
+  },
+  "Al Ahli": {
+   "id": "fm-102119",
+   "valide_le": "2026-12-22",
+   "preuve": "Wikipédia EN « Shabab Al Ahli Club » : « In 2017, the Dubai CSC and Al Shabab merged within Al Ahli, at which point the club renamed itself to Shabab Al Ahli » (fondation 1958 conservée, palmarès continu) ; FR : « fruit de la fusion de Al Wehdah, Al Shabab et Al Najah » (1958) : continuation, réunion décidée par le propriétaire"
+  },
+  "Al Ahly Dubaï": {
+   "id": "fm-102119",
+   "valide_le": "2026-12-22",
+   "preuve": "Wikipédia EN « Shabab Al Ahli Club » : « In 2017, the Dubai CSC and Al Shabab merged within Al Ahli, at which point the club renamed itself to Shabab Al Ahli » (fondation 1958 conservée, palmarès continu) ; FR : « fruit de la fusion de Al Wehdah, Al Shabab et Al Najah » (1958) : continuation, réunion décidée par le propriétaire"
   }
  },
  "cyp": {
@@ -219,16 +229,5 @@
    "preuve": "Wikipédia FR « Football Club Copenhague » : « Championnat du Danemark (16) » : 1993, 2001, 2003, 2004, 2006, 2007, 2009, 2010, 2011, 2013, 2016, 2017, 2019, 2022, 2023, 2025 ; fiche « København » (espn-909, = F.C. København) : mêmes saisons réparties entre les deux noms de la source, 0 saison commune"
   }
  },
- "_a_valider": {
-  "uae": {
-   "Al Ahli": {
-    "id": "fm-102119",
-    "preuve": "Wikipédia EN « Shabab Al Ahli Club » : « In 2017, the Dubai CSC and Al Shabab merged within Al Ahli, at which point the club renamed itself to Shabab Al Ahli » (fondation 1958 conservée, palmarès continu) ; FR : « fruit de la fusion de Al Wehdah, Al Shabab et Al Najah » (1958) : continuation, mais la fusion de 2017 reste une décision du propriétaire"
-   },
-   "Al Ahly Dubaï": {
-    "id": "fm-102119",
-    "preuve": "Wikipédia EN « Shabab Al Ahli Club » : « In 2017, the Dubai CSC and Al Shabab merged within Al Ahli, at which point the club renamed itself to Shabab Al Ahli » (fondation 1958 conservée, palmarès continu) ; FR : « fruit de la fusion de Al Wehdah, Al Shabab et Al Najah » (1958) : continuation, mais la fusion de 2017 reste une décision du propriétaire"
-   }
-  }
- }
+ "_a_valider": {}
 }
