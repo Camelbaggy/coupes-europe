@@ -56,8 +56,8 @@ Rapport d'audit Antigravity relu, puis traité par lots (PR #168 à #177 ici, #2
 À vérifier : actualisation et marges d'encoche sur un vrai téléphone ; `championnats/jpn/2025-26/stats.json` après la prochaine journée japonaise ; logos
 sombres (analyse au fil des collectes) ; saisons sans champion connu (crc, hon, gua, alg, eng2, nzl, uae…) ; confédération absente pour GLP, GUF, SMN, TUN.
 
-En attente du propriétaire : alias de clubs (`docs/alias_clubs_a_valider.md`, aucun activé) ; zoom bloqué (`user-scalable=no`) ; légende du classement
-(`#standings-legend`) à ranger ou non dans l'info-bulle.
+Décisions du propriétaire (22/12/2026) : alias de clubs confirmés ACTIVÉS (39 noms, `alias_clubs_historique.json`), sauf Shabab Al-Ahli (laissé dans
+`_a_valider`) ; zoom à deux doigts laissé bloqué (`user-scalable=no`, ne pas le reproposer) ; légende des zones du classement rangée dans l'info-bulle du titre.
 
 ## Chantier en cours : Coupe de France et Trophée des champions (11/12/2026, collecte et interface livrées)
 
