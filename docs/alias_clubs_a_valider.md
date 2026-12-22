@@ -8,6 +8,8 @@ figurent dans le classement d'un même championnat (un même club n'apparaît ja
 Preuve = ce qui reste à lire ; le critère 0 saison commune est nécessaire, jamais suffisant. Format d'une entrée à activer :
 `{"<ligue>": {"<nom publié>": {"vers": "<nom publié canonique>", "source": "<URL>", "valide_le": "AAAA-MM-JJ"}}}` (voir l'en-tête du fichier).
 
+**Réserve** : les pages Wikipédia citées n'ont pas été relues ligne à ligne ici (seul le critère « 0 saison commune » est mesuré) ; les « palmarès » entre parenthèses sont ceux que je connais et doivent être confirmés sur la page. Seuls Anderlecht (34), Genk (4) et l'Espérance (33) recoupent un total connu.
+
 ## A. Propositions (même club, changement d'écriture ou de nom)
 
 | Ligue | Noms publiés réunis (titres) | Saisons | Preuve à vérifier | Total obtenu |
@@ -20,7 +22,7 @@ Preuve = ce qui reste à lire ; le critère 0 saison commune est nécessaire, ja
 | bel | DARING CB (2), DARING CB SR (3), Daring CB (1) | 1904-05 → 1936-37, 0 commune | https://fr.wikipedia.org/wiki/Daring_Club_de_Bruxelles (fusionné en 1973 dans le RWDM : le RWDM reste un club distinct) | 6 (palmarès : 6) |
 | bel | CS BRUGEOIS (1), R. CS BRUGEOIS (2) | 1910-11 → 1929-30, 0 commune | https://fr.wikipedia.org/wiki/Cercle_Bruges_KSV (Cercle Brugge, ex « Cercle Sportif Brugeois ») | 3 (palmarès : 3) |
 | bel | FC LIEGEOIS (1), R. FC LIÉGEOIS (2) | 1895-96 → 1952-53 | https://fr.wikipedia.org/wiki/Royal_Football_Club_Li%C3%A9geois (**RFC Liège, pas le Standard**) | 3 (palmarès : 3) |
-| bel | K. LIERSCHE SK (1), K. Liersche SK (1) | 1931-32 → 1946-47 | https://fr.wikipedia.org/wiki/Lierse_SK | 2 (palmarès : 4 dont 1931-32 / 1941-42 / 1931-32…, à contrôler) |
+| bel | K. LIERSCHE SK (1), K. Liersche SK (1) | 1931-32 → 1946-47 | https://fr.wikipedia.org/wiki/Lierse_SK | 2 sur les saisons lues (Lierse : 4 titres au total ; saisons manquantes ou non lues, à contrôler) |
 | bel | RACING CB (1), Racing CB (2) | 1895-96 → 1920-21 | https://fr.wikipedia.org/wiki/Racing_Club_de_Bruxelles | écriture seule (majuscules) ; voir § B pour « Rés. Racing CB » |
 | hon | Olimpia (22) + Club Deportivo Olimpia (10) ; Motagua (9) + FC Motagua (2) ; Marathón (1) + Club Deportivo Marathón (2) | 1967-68 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Club_Deportivo_Olimpia ; https://fr.wikipedia.org/wiki/Fútbol_Club_Motagua ; https://fr.wikipedia.org/wiki/Club_Deportivo_Marath%C3%B3n | Olimpia 32, Motagua 11, Marathón 3 |
 | tun | Espérance de Tunis (25) + Espérance (8) | 1956-57 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Esp%C3%A9rance_sportive_de_Tunis | **33** (palmarès officiel : 33) |
