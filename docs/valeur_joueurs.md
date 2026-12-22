@@ -80,3 +80,14 @@ FotMob en décembre 2026, sur 12 482 joueurs : -19 % avant, -7 % après. Les mon
   nouvelles / anciennes entre 0,8 et 1,25, corrélation avec les valeurs en place d'au moins 0,93. Refus = ancien modèle conservé, alerte ntfy le 14. Essai sans publication : lancer le workflow à la main.
 - Repli : `transfermarkt.py` (`valeurs`, relevé Hugging Face compris) et `transferts_fotmob.collecter_valeurs` (`championnats/transferts/valeurs/`, joueurs sans valeur du modèle seulement).
 - Essais : `python valeur_joueurs.py --test` ; `node tools/test_valeurs_ui.js <url> <dossier> donnees/`.
+
+## Sources d'indemnités examinées (22/12/2026)
+
+Question du propriétaire : plus complet que FotMob, plus réactif que Transfermarkt (jeu ouvert figé). Conclusion : rien de gratuit et d'accessible ne fait mieux, **FotMob reste la source des nouveaux transferts**.
+
+- **FotMob** : transferts secs de l'été 2026 avec montant : Premier League 121/122, Serie A 91/91, Bundesliga 65/68, Liga 56/59, Ligue 1 55/62 ; plus faible pour l'Arabie saoudite (28/47), la Tchéquie (22/43), les Émirats (13/31).
+  Hiver 2025-26, joueurs avec un montant dans au moins une source (689) : 588 chez FotMob, 570 chez Transfermarkt.
+- **Wikipédia EN** (« List of … football transfers », CC BY-SA) : montants presque seulement pour l'Angleterre (138 à l'été 2026, dont 16 au plus manquants chez nous ; montants concordants, écart médian 0 %). Italie 6, France / Allemagne / Pays-Bas 0.
+- **ESPN** (pages Transfers) : vides pour 2026. **FootballTransfers, Sofascore** : accès automatisé refusé (HTTP 403), non contourné.
+- **Jeux ouverts** (Kaggle, Hugging Face) : dérivés de Transfermarkt (`dcaribou` : 155 montants depuis juillet 2026, collecte à l'arrêt) ou de Wikipédia (`kaitoland`).
+- **API payantes** (Sportmonks, API-Football) : non essayées (clé requise), couverture des montants inconnue.
