@@ -5,8 +5,6 @@ name: Réentraînement du modèle de valeur des joueurs
 # panne : ils ne font rien si le modèle est récent. Les valeurs sont recalculées la nuit suivante par transferts_fotmob.yml (donnees-football), qui voit
 # que le modèle a changé.
 on:
-  push:   # PROVISOIRE
-    branches: ['claude/jolly-gauss-dvefcd']
   schedule:
     - cron: '37 13 12-14 2,9 *'
   workflow_dispatch:

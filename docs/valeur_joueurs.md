@@ -75,6 +75,8 @@ FotMob en décembre 2026, sur 12 482 joueurs : -19 % avant, -7 % après. Les mon
 - **Sortie** `championnats/valeurs/` (~6 Mo) : `<n>.json` (n = crc32(id) mod 128) `{id: {v (k€, alignée sur la fin de etat.json.dates), b, h, f, ct?, p?, c} | "id principal"}`, `comparables.json`, `etat.json`.
 - **Valeur des onze** (`transfermarkt_matchs.py`) : recalculée quand Transfermarkt est relu ; le fichier porte alors `valeurs: "projet"`. La page n'affiche jamais une valeur d'un fichier sans cette marque
   (`VJ_SRC` pour les fichiers de `flux/`) : avant la première publication, ces listes n'ont pas de valeur (la fiche joueur affiche le repli).
-- **Réapprentissage** (1 à 2 fois par an, après un mercato ; scikit-learn requis sur la machine, ~1 min) : `python tools/entrainer_valeurs.py --donnees DIR --cache DIR`, comparer `controle`, committer `valeur_modele.json`.
+- **Réapprentissage** : automatique après chaque mercato (`.github/workflows/entrainer_valeurs.yml`, 12 février et 12 septembre, secours les 13 et 14). Le nouveau modèle n'est publié que si
+  `tools/controler_modele.py` l'accepte : pas moins de transferts appris, R² et part « entre la moitié et le double » en recul de 0,04 au plus, somme attendue / payée et somme des valeurs
+  nouvelles / anciennes entre 0,8 et 1,25, corrélation avec les valeurs en place d'au moins 0,93. Refus = ancien modèle conservé, alerte ntfy le 14. Essai sans publication : lancer le workflow à la main.
 - Repli : `transfermarkt.py` (`valeurs`, relevé Hugging Face compris) et `transferts_fotmob.collecter_valeurs` (`championnats/transferts/valeurs/`, joueurs sans valeur du modèle seulement).
 - Essais : `python valeur_joueurs.py --test` ; `node tools/test_valeurs_ui.js <url> <dossier> donnees/`.

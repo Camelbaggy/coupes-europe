@@ -22,6 +22,7 @@ RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXPLICITES = [
     ("journees_ordre.py", []), ("afc.py", []), ("lfp_matchs.py", []),
     ("tools/preparer_transfermarkt.py", ["--test"]),
+    ("tools/controler_modele.py", ["--test"]),
     ("tools/verifier_workflows.py", []),
     ("tools/test_momentum_parite.py", []),     # Node requis (bloc MOMENTUM d'index.html exécuté avec Node)
     ("tools/test_veille.sh", []),              # bash, faux `gh`
