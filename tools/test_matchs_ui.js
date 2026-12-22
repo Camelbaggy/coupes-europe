@@ -2,6 +2,8 @@
 // Usage : node tools/test_matchs_ui.js http://localhost:8803 /tmp/caps_matchs [donnees/]
 // Le serveur sert le dépôt + /donnees/ (python tools/serveur_essai.py 8803 [cache]). « Aujourd'hui » est fixé par l'horloge de Playwright
 // (setFixedTime : 2026-12-11 20:30 Paris pour la plupart des contrôles, 2026-12-17 pour le rapprochement des coupes d'Europe) ; ESPN est simulé par interception.
+// Indépendance de la date réelle (22/12/2026) : les jours PASSÉS contrôlés sont des fichiers publiés immuables (soirées, jours de championnat) ; les jours À VENIR
+// (programmes, qui perdent leurs matchs passés) sont CHOISIS dynamiquement dans les programmes publiés (`prochainJour`), jamais figés dans l'essai.
 // Contrôles : libellés (Aujourd'hui / Hier / Demain / date, année si autre année), flèches, glissement (seuils), sélecteur de date (aucune borne :
 // date lointaine passée ou future, « Aucun match ce jour-là »), ?j= sans entrée d'historique, sections enroulées par défaut puis dépliées, ordre (favoris),
 // jours futurs (programmes), fiches de match terminées depuis un jour passé (coupes d'Europe, championnat, Coupe de France, Ligue des nations),
@@ -43,6 +45,11 @@ const { chromium, devices } = require('playwright');
     await page.waitForSelector('#mj-liste .mj-comp, #mj-liste .empty-state', { timeout: 40000 });
     await sleep(500);
   };
+  const get = async (chemin) => { try { const r = await fetch(`${base}/${chemin}`); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const aujourdhuiReel = new Date().toISOString().slice(0, 10);
+  // Premier jour À VENIR (>= date réelle) d'un programme publié : { jour, tour } ou null
+  const prochainJour = (matchs) => { const m = (matchs || []).filter(x => x.date && x.date.slice(0, 10) >= aujourdhuiReel).sort((a, b) => (a.debut || a.date).localeCompare(b.debut || b.date))[0]; return m ? { jour: m.date.slice(0, 10), tour: m.tour || '' } : null; };
+  const attendreDate = (page, iso) => page.waitForFunction((j) => new URL(location.href).searchParams.get('j') === j && !document.getElementById('mj-liste').getAttribute('aria-busy') && !document.querySelector('#mj-liste .mj-sk'), iso, { timeout: 25000 });
   const lib = (page) => page.$eval('#mj-lib-t', e => e.textContent.trim());
   const jourUrl = (page) => new URL(page.url()).searchParams.get('j');
   const sections = (page) => page.$$eval('#mj-liste .mj-comp', s => s.map(x => ({ k: x.dataset.k, nom: x.querySelector('.mj-txt b').textContent.trim(), sous: (x.querySelector('.mj-txt small') || {}).textContent || '',
@@ -76,7 +83,7 @@ const { chromium, devices } = require('playwright');
   ok(S.every(s => !s.ouvert), 'toutes les sections sont enroulées par défaut');
   ok(await A.$$eval('#mj-liste .mj-comp [role="group"]', g => g.every(x => x.hidden)), 'contenu des sections masqué (hidden)');
   ok(S.some(s => s.k === 'fl1') && /Journée 14/.test(S.find(s => s.k === 'fl1').sous), 'Ligue 1 : tour « Journée 14 » dans l\'en-tête (' + (S.find(s => s.k === 'fl1') || {}).sous + ')');
-  const hom = S.filter(s => /Bundesliga/.test(s.nom));
+  const hom = S.filter(s => /^Bundesliga$/.test(s.nom));   // « 2. Bundesliga » n'est pas un homonyme : seules les deux « Bundesliga » (Allemagne, Autriche) portent le pays
   ok(hom.length < 2 || hom.every(s => /Allemagne|Autriche/.test(s.sous)), 'deux Bundesliga : le pays précède le tour (' + hom.map(s => s.nom + ' / ' + s.sous).join(' | ') + ')');
   ok(await A.$eval('#mj-liste .mj-comp-h', h => h.getBoundingClientRect().height) >= 44, 'en-tête de section >= 44 px');
   ok(await A.$$eval('#mj-liste .mj-comp-h .mj-marque img', i => i.length) >= S.length - 1, 'logo / drapeau de chaque compétition (marqueComp)');
@@ -87,8 +94,8 @@ const { chromium, devices } = require('playwright');
   ok(await A.$eval('#mj-liste .mj-comp[data-k="fl2"] .mj-comp-h', h => h.getAttribute('aria-expanded')) === 'true' && await A.isVisible('#mj-c-fl2 .mj-m'), 'clic sur l\'en-tête : section dépliée (aria-expanded)');
   const lignesFl2 = await A.$$eval('#mj-c-fl2 .mj-m', l => l.map(x => ({ t: x.textContent.replace(/\s+/g, ' ').trim(), tag: x.tagName, h: x.getBoundingClientRect().height })));
   ok(lignesFl2.length === S.find(s => s.k === 'fl2').n && lignesFl2.every(l => l.h >= 44), 'Ligue 2 : ' + lignesFl2.length + ' lignes >= 44 px (' + lignesFl2[0].t + ')');
-  ok(lignesFl2.every(l => l.tag === 'DIV'), 'match à venir : pas un lien (div, aucune action)');
-  ok(/^\d\d:\d\d/.test(lignesFl2[0].t), 'match à venir : heure de Paris en tête (' + lignesFl2[0].t.slice(0, 12) + ')');
+  ok(lignesFl2.every(l => (l.tag === 'BUTTON') === /Terminé/.test(l.t)), 'Ligue 2 : bouton si le match est terminé, sinon div sans action');
+  ok(lignesFl2.every(l => /Terminé|^\d\d:\d\d|^\d+'/.test(l.t)), 'Ligue 2 : statut ou heure de Paris en tête (' + lignesFl2.map(l => l.t.slice(0, 8)).join(' | ') + ')');
   ok(await A.$$eval('#mj-c-fl2 .mj-eq img.logo-club', i => i.length) > 0, 'championnat : logos de clubs');
   await A.screenshot({ path: `${out}/02-section-depliee.png` });
   await A.click('#mj-liste .mj-comp[data-k="fl2"] .mj-comp-h');
@@ -115,19 +122,37 @@ const { chromium, devices } = require('playwright');
   S = await sections(A);
   ok(S.some(s => s.k === 'ucl'), '9 décembre : Ligue des champions (soirée 2026-12-09)');
   ok(await A.$eval('#mj-input', e => e.value) === '2026-12-09', 'sélecteur natif : valeur = jour affiché');
-  // Matchs à venir d'un jour futur (programmes) : coupes d'Europe, internationales ; année affichée hors année en cours
-  await A.fill('#mj-input', '2027-03-25'); await attendreJour(A, 'jeu. 25 mars 2027'); await attendreListe(A);
-  S = await sections(A);
-  ok(await lib(A) === 'jeu. 25 mars 2027' && S.some(s => s.k === 'ldn'), 'date d\'une autre année : « jeu. 25 mars 2027 » + Ligue des nations (programme) : ' + S.map(s => s.nom + ' ' + s.n).join(', '));
-  ok(jourUrl(A) === '2027-03-25', 'URL ?j=2027-03-25');
-  await A.click('#mj-liste .mj-comp[data-k="ldn"] .mj-comp-h');
-  const ldn = await A.$$eval('#mj-c-ldn .mj-m', l => l.map(x => ({ tag: x.tagName, t: x.textContent.replace(/\s+/g, ' ').trim() })));
-  ok(ldn.length >= 1 && ldn.every(l => l.tag === 'DIV'), 'Ligue des nations : matchs à venir sans lien (' + ldn[0].t + ')');
-  ok(/Barrages/.test((S.find(s => s.k === 'ldn') || {}).sous), 'tour du programme : ' + (S.find(s => s.k === 'ldn') || {}).sous);
-  await A.screenshot({ path: `${out}/04-futur-2027.png` });
-  await A.fill('#mj-input', '2027-01-19'); await attendreJour(A, 'mar. 19 janv. 2027'); await attendreListe(A);
-  S = await sections(A);
-  ok(S.some(s => s.k === 'ucl' && /Journée 7/.test(s.sous)), 'Ligue des champions J7 (programme UEFA du 19/01/2027) : ' + S.map(s => s.nom).join(', '));
+  // Matchs à venir d'un jour futur (programmes) : jour choisi dans les programmes publiés (coupes d'Europe, Ligue des nations)
+  const progUcl = await get('clubs/programme.json');
+  const jUcl = prochainJour(progUcl && progUcl.competitions && progUcl.competitions.ucl);
+  ok(!!jUcl, 'programme UEFA publié : prochain jour de Ligue des champions ' + (jUcl ? jUcl.jour + ' (' + jUcl.tour + ')' : 'introuvable'));
+  if (jUcl) {
+    await A.fill('#mj-input', jUcl.jour); await attendreDate(A, jUcl.jour);
+    S = await sections(A);
+    const sUcl = S.find(s => s.k === 'ucl');
+    ok(sUcl && (!/^J\d+$/.test(jUcl.tour) || new RegExp(jUcl.tour.replace(/^J(\d+)$/, 'Journée $1')).test(sUcl.sous || '')), 'Ligue des champions ' + jUcl.jour + ' (programme UEFA) : tour « ' + jUcl.tour + ' » : ' + S.map(s => s.nom + ' ' + s.n).join(', '));
+    await A.click('#mj-liste .mj-comp[data-k="ucl"] .mj-comp-h');
+    const lUcl = await A.$$eval('#mj-c-ucl .mj-m', l => l.map(x => ({ tag: x.tagName, t: x.textContent.replace(/\s+/g, ' ').trim() })));
+    ok(lUcl.length >= 1 && lUcl.every(l => l.tag === 'DIV'), 'match à venir : pas un lien (div, aucune action) : ' + lUcl.length + ' lignes');
+    ok(lUcl.every(l => /^\d\d:\d\d/.test(l.t)), 'match à venir : heure de Paris en tête (' + lUcl[0].t.slice(0, 12) + ')');
+    ok(await jourUrl(A) === jUcl.jour, 'URL ?j=' + jUcl.jour);
+    await A.screenshot({ path: `${out}/04-futur-ucl.png` });
+  }
+  const indexIntl = await get(donnees + 'internationales/index.json');
+  const edLdn = indexIntl && indexIntl.competitions && indexIntl.competitions.ldn && indexIntl.competitions.ldn.editions.find(e => e.a_venir > 0);
+  const progLdn = edLdn && await get(`${donnees}internationales/ldn/${edLdn.edition}/programme.json`);
+  const jLdn = progLdn && prochainJour(progLdn.matchs);
+  if (!jLdn) console.log('[INFO] aucun match de Ligue des nations à venir dans les données publiées : contrôle du programme international non joué');
+  else {
+    await A.fill('#mj-input', jLdn.jour); await attendreDate(A, jLdn.jour);
+    S = await sections(A);
+    ok(S.some(s => s.k === 'ldn'), 'Ligue des nations ' + jLdn.jour + ' (programme international) : ' + S.map(s => s.nom + ' ' + s.n).join(', '));
+    await A.click('#mj-liste .mj-comp[data-k="ldn"] .mj-comp-h');
+    const ldn = await A.$$eval('#mj-c-ldn .mj-m', l => l.map(x => ({ tag: x.tagName, t: x.textContent.replace(/\s+/g, ' ').trim() })));
+    ok(ldn.length >= 1 && ldn.every(l => l.tag === 'DIV'), 'Ligue des nations : matchs à venir sans lien (' + ldn[0].t + ')');
+    if (jLdn.tour) ok((S.find(s => s.k === 'ldn') || {}).sous.includes(jLdn.tour.split(' · ')[0]), 'tour du programme : ' + (S.find(s => s.k === 'ldn') || {}).sous);
+    await A.screenshot({ path: `${out}/04-futur-ldn.png` });
+  }
   // Aucune borne : très loin dans le passé et dans le futur
   await A.fill('#mj-input', '1999-01-01'); await attendreJour(A, 'ven. 1er janv. 1999'); await attendreListe(A);
   ok(/Aucun match ce jour-là/.test(await A.$eval('#mj-liste', e => e.textContent)), '1999-01-01 : « Aucun match ce jour-là »');
@@ -197,8 +222,8 @@ const { chromium, devices } = require('playwright');
   await B.keyboard.press('Escape'); await sleep(300);
   // « Voir la compétition » : feuille de la compétition au tour du jour
   await B.click(`#mj-c-${kChamp} .mj-voir`);
-  await B.waitForSelector('#comp-modal.open #matches-grid-container .match-tile', { timeout: 25000 });
-  ok(new URL(B.url()).searchParams.get('c') === kChamp, '« Voir la compétition › » ouvre la feuille ?c=' + kChamp + ' (' + await B.$eval('#tour-btn .tour-t', e => e.textContent.trim()) + ')');
+  await B.waitForSelector('#comp-modal.open #comp-tabs .subtab-btn.active', { timeout: 25000 });
+  ok(new URL(B.url()).searchParams.get('c') === kChamp && /^j\d+$/.test(new URL(B.url()).searchParams.get('tour') || ''), '« Voir la compétition › » ouvre la feuille ?c=' + kChamp + ' au tour du jour (?tour=' + new URL(B.url()).searchParams.get('tour') + ')');
   await B.evaluate(() => closeComp()); await sleep(600);
   ok(await lib(B) === 'sam. 28 nov.' && jourUrl(B) === '2026-11-28', 'retour de la feuille : même jour (' + await lib(B) + ')');
   await B.close();

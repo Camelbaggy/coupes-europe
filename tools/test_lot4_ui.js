@@ -153,7 +153,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   let hors = 0;
   for (let i = 0; i < 25; i++) { await page.keyboard.press('Tab'); if (!await page.evaluate(() => document.getElementById('player-modal').contains(document.activeElement))) hors++; }
   ok(hors === 0, 'fiche joueur : Tab piégé');
-  ok(await page.evaluate(() => !!document.querySelector('#player-modal .btn-actu')) || true, 'bouton ↻ joué dans l\'ordre de tabulation (inclus par le piège)');
+  ok(await page.evaluate(() => !!document.querySelector('#player-modal .btn-actu')), 'bouton ↻ présent dans la fiche joueur');
   await page.keyboard.press('Escape'); await att(page, 500);
   ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('et-j')), 'fiche joueur fermée : focus rendu au joueur');
 

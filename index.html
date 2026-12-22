@@ -6652,6 +6652,11 @@
       const cle = (t) => (t.dates && t.dates[0]) || t.fin || '';
       return l.sort((a, b) => cle(a).localeCompare(cle(b)) || (a.n || 0) - (b.n || 0) || rangTour(a.tour) - rangTour(b.tour));
     }
+    // Tour de référence VRAIMENT en cours : il joue aujourd'hui ou il lui reste des matchs (hors reports) ; un tour terminé n'a pas de badge
+    function mtEnCours(t) {
+      const auj = jourParis();
+      return !t.futur && ([...(t.dates || []), ...(t.datesProg || [])].includes(auj) || (t.avenir || []).some(x => !/report|annul/i.test(x.statut || '')));
+    }
     function mtRendre(k) {
       const E = ficheEtat, cont = idv('mt-liste');
       E.tours = mtTours(k);
@@ -6661,7 +6666,7 @@
       cont.innerHTML = E.tours.map((t, i) => `<section class="mj-comp mt-s" id="mt-s-${i}" style="--c-accent: var(--accent-${esc(k)})">
         <h2><button type="button" class="mj-comp-h" aria-expanded="false" aria-controls="mt-c-${i}" onclick="mtBascule(${i})">
           <span class="mj-txt"><b>${esc(t.titre)}</b><small>${esc(tourSousTitre(t))}</small></span>
-          ${t.futur ? '<i class="mj-av">à venir</i>' : ''}${i === E.cour ? '<i class="mj-av cour">en cours</i>' : ''}${CHEVRON_MJ}</button></h2>
+          ${t.futur ? '<i class="mj-av">à venir</i>' : ''}${i === E.cour && mtEnCours(t) ? '<i class="mj-av cour">en cours</i>' : ''}${CHEVRON_MJ}</button></h2>
         <div id="mt-c-${i}" role="group" aria-label="${esc(t.titre)}" hidden></div></section>`).join('');
       const i0 = Math.max(0, E.tours.findIndex(t => t.id === ref));
       mtOuvrir(ref ? i0 : Math.max(0, E.cour), true);
@@ -7855,11 +7860,12 @@
       (f.effectif || []).forEach(j => {
         const poste = EQ_POSTE[j.poste];
         if (!poste || joueurParti(f, j)) return;
-        const comps = new Set([...Object.keys(j.stats || {}), ...(j.matchs || []).map(m => m.comp)]);
+        const matchs = Array.isArray(j.matchs) ? j.matchs : [];   // fiche d'un club du monde : `matchs` y est un NOMBRE (cumul, sans date : pas d'équipe type)
+        const comps = new Set([...Object.keys(j.stats || {}), ...matchs.map(m => m.comp)]);
         let min = 0, sn = 0, nn = 0;
         const utilises = [];
         comps.forEach(c => {
-          const s = (j.stats || {})[c] || {}, ms = (j.matchs || []).filter(m => m.comp === c && String(m.date || '') >= deb);
+          const s = (j.stats || {})[c] || {}, ms = matchs.filter(m => m.comp === c && String(m.date || '') >= deb);
           const mn = s.minutes_played_official != null ? Number(s.minutes_played_official) : ms.reduce((t, m) => t + (Number(m.minutes) || 0), 0);
           if (!(mn > 0)) return;
           min += mn; utilises.push(c);

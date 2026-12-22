@@ -2,10 +2,9 @@
 // Usage : node tools/test_coupes_nationales_ui.js http://localhost:8801 /tmp/caps_cdf [donnees/]
 // Le serveur sert le dépôt + /donnees/ (python tools/serveur_essai.py 8801 [cache] : Pages de donnees-football, coupes/ comprises) ;
 // le troisième argument est la valeur de ?donnees= (par défaut « donnees/ »).
-// Contrôles : coupes nationales en bas de la section Championnats de la page Compétitions, feuilles ?c=cdf / ?c=tdc (
-// menu des tours du plus récent au plus ancien, tours à venir, résultats, pas de classement ni de focus, fiche de match en flux réduit),
-// barre « Cette édition | Éditions passées » (Trophée seulement), accueil (derniers résultats), direct (ESPN simulé : bloc, pastilles, pas d'appel
-// à l'API core pour le momentum), 0 débordement horizontal, 0 erreur console (hors 404).
+// Contrôles : coupes nationales dans le sous-menu France de la page Compétitions, feuilles ?c=cdf / ?c=tdc (onglet Matchs : sections par tour, résultats,
+// niveaux, pas de classement ni de focus, fiche de match en flux réduit), onglet Historique du Trophée (édition passée), onglet Matchs par jour, direct
+// (ESPN simulé : bloc, pastilles, pas d'appel à l'API core pour le momentum), 0 débordement horizontal, 0 erreur console (hors 404).
 const { chromium, devices } = require('playwright');
 
 (async () => {
@@ -41,6 +40,8 @@ const { chromium, devices } = require('playwright');
   ok(await debord() <= 0, 'page Compétitions : pas de débordement horizontal');
   await page.screenshot({ path: `${out}/01-competitions.png` });
   await page.click('.menu-ligne[data-k="cdf"]');
+  await page.waitForSelector('#comp-tabs .subtab-btn.active', { timeout: 25000 });
+  await page.click('#comp-tabs [data-cp=matchs]');   // l'Aperçu (notes, équipe type) est l'onglet par défaut quand le fichier le permet
   await page.waitForSelector('#mt-liste .mj-m', { timeout: 25000 });
   ok(new URL(page.url()).searchParams.get('c') === 'cdf' && await page.evaluate(() => feuilleOuverte()), 'clic Coupe de France -> ?c=cdf, feuille ouverte');
 
@@ -150,7 +151,8 @@ const { chromium, devices } = require('playwright');
   // 5. En direct : ESPN simulé (Coupe de France)
   const dir = await nouvelle();
   const appelsCore = [];
-  const maintenant = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  await dir.clock.setFixedTime(new Date('2026-12-23T19:00:00Z'));
+  const maintenant = '2026-12-23T18:25:00Z';
   const evenement = { id: '99999', date: maintenant, status: { displayClock: "34'", type: { state: 'in', name: 'STATUS_FIRST_HALF', completed: false } },
     competitions: [{ competitors: [
       { homeAway: 'home', score: '1', team: { id: '111', displayName: 'Club Alpha', shortDisplayName: 'Alpha', abbreviation: 'ALP' } },
@@ -168,6 +170,8 @@ const { chromium, devices } = require('playwright');
   ok(await dir.$('.menu-ligne[data-k="tdc"] .live-badge') === null, 'pas de pastille ailleurs');
   await dir.screenshot({ path: `${out}/14-competitions-direct.png` });
   await dir.click('.menu-ligne[data-k="cdf"]');
+  await dir.waitForSelector('#comp-tabs .subtab-btn.active', { timeout: 25000 });
+  await dir.click('#comp-tabs [data-cp=matchs]');   // le bloc en direct est en tête de l'onglet Matchs
   await dir.waitForSelector('#direct-section .acc-m', { timeout: 25000 });
   await dir.screenshot({ path: `${out}/15-cdf-direct.png` });
   const mom = await dir.evaluate(async () => {
