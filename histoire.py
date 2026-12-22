@@ -289,6 +289,7 @@ def construire_editions(recs: List[Dict[str, Any]], club_id: str, noms: Optional
     noms = noms if noms is not None else []
     tours = tours if tours is not None else []
     adv = adv if adv is not None else {}
+    adv_date: Dict[str, str] = {}
 
     def idx(liste: List[str], v: str) -> int:
         if v not in liste:
@@ -337,7 +338,12 @@ def construire_editions(recs: List[Dict[str, Any]], club_id: str, noms: Optional
             ed["i"] = "?"
         matchs = []
         for x in ms:
-            adv.setdefault(x["adv"]["id"], [x["adv"]["nom"], x["adv"]["dr"], x["adv"]["pays"]])
+            # nom / drapeau / pays de l'adversaire d'après son match le PLUS RÉCENT (un changement de nom ou de pays ne laisse pas l'ancien) ;
+            # `adv_date` = date du match retenu, par identifiant, pour ce passage (une entrée d'un fichier précédent est toujours remplacée :
+            # les matchs ajoutés en mise à jour sont postérieurs à ceux déjà publiés)
+            if x["adv"]["id"] not in adv_date or x["date"] >= adv_date[x["adv"]["id"]]:
+                adv_date[x["adv"]["id"]] = x["date"]
+                adv[x["adv"]["id"]] = [x["adv"]["nom"], x["adv"]["dr"], x["adv"]["pays"]]
             ligne: List[Any] = [x["date"], idx(tours, x["tour"]), x["adv"]["id"],
                                 2 if x["neutre"] else (1 if x["dom"] else 0), x.get("pour"), x.get("contre")]
             extra: Dict[str, Any] = {}
@@ -583,6 +589,16 @@ def _tests() -> None:
     assert debut_saison_match("2019-08-14", "SE", "FINAL", 2019) == 2019                   # la Supercoupe n'est jamais déplacée
     assert nom_epoque("C1", 1991) == "Coupe des clubs champions" and nom_epoque("C1", 1992) == "Ligue des champions"
     assert nom_epoque("C3", 2008) == "Coupe UEFA" and nom_epoque("C3", 2009) == "Ligue Europa"
+
+    # --- adversaire : nom / drapeau / pays du match le plus récent (et non du plus ancien)
+    def rm(date, ident, nom, dr, pays, tour="Phase de groupes"):
+        return {"id": ident + date, "date": date, "comp": "C1", "sy": int(date[:4]) + (1 if int(date[5:7]) > 6 else 0), "tour": tour, "tour_type": "GROUP",
+                "type": "SINGLE", "adv": {"id": "9", "nom": nom, "dr": dr, "pays": pays}, "dom": True, "neutre": False, "pour": 1, "contre": 0}
+    _, _, _, adv_t = construire_editions([rm("1998-10-01", "a", "Dinamo Zagreb (ancien nom)", "yu", "YUG"),
+                                          rm("2019-10-01", "b", "Dinamo Zagreb", "hr", "CRO"), rm("2008-10-01", "c", "Croatia Zagreb", "hr", "CRO")], "1")
+    assert adv_t["9"] == ["Dinamo Zagreb", "hr", "CRO"], adv_t
+    _, _, _, adv_m = construire_editions([rm("2021-10-01", "d", "Dinamo Zagreb", "hr", "CRO")], "1", [], [], {"9": ["vieux", "yu", "YUG"]})
+    assert adv_m["9"][0] == "Dinamo Zagreb", adv_m
 
     # --- résolution de finales sur des cas fictifs
     def leg(date, pour, contre, tab=None, typ="SINGLE", wm=None, wa=None, ident=None):
