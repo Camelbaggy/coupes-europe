@@ -12,5 +12,7 @@
   "espn-382": {"code": "ENG", "nom": "Manchester City", "preuve": "FIFA, Coupe du monde des clubs 2025 : « Manchester City », IdCountry ENG"},
   "espn-7279": {"code": "NZL", "nom": "Auckland City", "preuve": "FIFA, Ligue des champions de l'OFC 2026 : « Auckland City FC », IdCountry NZL"},
   "espn-790": {"code": "UAE", "nom": "Shabab Al Ahli", "preuve": "Wikidata Q424943 « Shabab AlAhli Dubai Club », club de football émirien (Dubaï)"},
-  "espn-86": {"code": "ESP", "nom": "Real Madrid", "preuve": "FIFA, Coupe intercontinentale 2024 : « Real Madrid C.F. », IdCountry ESP"}
+  "espn-86": {"code": "ESP", "nom": "Real Madrid", "preuve": "FIFA, Coupe intercontinentale 2024 : « Real Madrid C.F. », IdCountry ESP"},
+  "espn-20853": {"code": "ALG", "nom": "CR Belouizdad", "preuve": "FIFA, Coupe de la Confédération CAF 2026-27 : « CR Belouizdad » (IdCountry ALG) au 2e tour préliminaire contre le vainqueur AS Douanes - Hafia, ESPN : Belouizdad - AS Douanes les 23/11 et 1/12/2026 ; Wikidata Q679638, pays (P17) Algérie (Q262)"},
+  "espn-7998": {"code": "SIN", "nom": "Tampines Rovers", "preuve": "AFC, Ligue des champions Two 2026-27 : « Tampines Rovers FC » ; Wikidata Q1536543, pays (P17) Singapour (Q334), siège Singapour ; code FIFA / AFC « SIN » (et non le code ISO « SGP »)"}
 }
