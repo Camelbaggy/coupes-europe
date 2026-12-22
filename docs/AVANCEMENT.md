@@ -1,6 +1,6 @@
 # Avancement du projet Coupes d'Europe + championnats (point de reprise)
 
-Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par notre modèle**, voir juste dessous ; auparavant : portraits complémentaires des joueurs via accords ligues / Transfermarkt `salimt` / FotMob + pont CC0 Reep v1 ; enrichissement des matchs Ligue 2 et compétitions sans notes/momentum/xG via `enrichir_matchs.py` avec notes et momentum calculés en interne). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
+Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par notre modèle** et chantier d'audit, sections ci-dessous). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
@@ -41,6 +41,23 @@ Tout ce qui suit est fusionné sur `main` et en ligne (https://camelbaggy.github
 « En direct · N » sur les tuiles et point rouge sur les onglets. Pas encore vu sur un vrai match en cours (premier soir : 26/11).
 - 26/11 (améliorations direct & tour du jour) : (1) drapeaux pays obligatoires sur les matchs internationaux/européens en direct (jamais de logo club, logos conservés en championnat, chargement optionnel de `internationales/fiches/clubs/index.json` + résolution renforcée par `espn_id` / nom exact / recoupement sans ambiguïté) ; (2) matchs internationaux impliquant une équipe française remontés en tête du bloc « En direct » (accueil et onglet de compétition) avec `.is-fr` ; (3) `defaultTour` / `defaultTourIntl` ouvrent par défaut la journée ou phase du jour même lorsqu'il y a des matchs programmés ce jour-là (même si > 150 min après coup d'envoi avant collecte) ; (4) masquage immédiat des matchs `Terminé · provisoire` (`directDejaCollecte`) dès que leurs résultats définitifs sont publiés dans le cache ou les index (`soireeIndex`, `ligueIndex`, `intlEds`).
 - 11/12 : **momentum en direct** (étape 2 du suivi en direct) : bloc `MOMENTUM` d'`index.html` (port JS de `uefa.compute_momentum` + conversion des actions Opta de `ligues.lire_actions`), actions lues dans l'API core d'ESPN (CORS « * » vérifié, résumé insuffisant : ~100 actions), flux réduit = message ; parité Python / JS `python tools/test_momentum_parite.py` (écart 0), rendu `node tools/test_momentum_ui.js`. À voir sur un vrai match en cours (cache CDN de l'API core ~5 min contourné par un paramètre `t`, effet réel à confirmer).
+
+## Chantier d'audit (22/12/2026, terminé et en ligne)
+
+Rapport d'audit Antigravity relu, puis traité par lots (PR #168 à #177 ici, #22 dans donnees-football) :
+- **Faux xG 0,0 / 0,0** retirés partout (0 restant dans les fichiers publiés), jamais réenregistrés.
+- **Lots 1, 3 et 4** : interface (feuilles, contrastes, décimales, ex æquo), fiche joueur (logos et liens prouvés), accessibilité, marges d'encoche.
+- **Actualisation** : tirer vers le bas sur les pages principales, bouton ↻ dans les feuilles, retour dans l'appli après 10 min.
+- **Lot 2 et 2 bis** : clubs réunis par preuve dans les historiques ; champions lus dans le palmarès Wikipédia (`champions_wiki.py`), et non plus d'après le
+  1er du tableau (faux avec des play-offs) ; tableaux qui ne sont pas ceux du championnat écartés (`douteux`).
+- **Lot 5** : photos Serie A, logos sombres, confédérations, tests automatiques (`tools/lancer_tests.py`, CI `tests.yml`) et 25 essais d'interface remis au vert
+  (`tools/tests_ui.sh`).
+
+À vérifier : actualisation et marges d'encoche sur un vrai téléphone ; `championnats/jpn/2025-26/stats.json` après la prochaine journée japonaise ; logos
+sombres (analyse au fil des collectes) ; saisons sans champion connu (crc, hon, gua, alg, eng2, nzl, uae…) ; confédération absente pour GLP, GUF, SMN, TUN.
+
+En attente du propriétaire : alias de clubs (`docs/alias_clubs_a_valider.md`, aucun activé) ; zoom bloqué (`user-scalable=no`) ; légende du classement
+(`#standings-legend`) à ranger ou non dans l'info-bulle.
 
 ## Chantier en cours : Coupe de France et Trophée des champions (11/12/2026, collecte et interface livrées)
 
