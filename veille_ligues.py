@@ -51,6 +51,7 @@ WF_COUPES_NATIONALES = "collecte_coupes_nationales.yml"
 ETAT_COUPES_NATIONALES = "etat_coupes_nationales.json"
 COUPES_NATIONALES = ["cdf", "tdc", "fac", "dfb", "cit", "cdr"]
 WF_AGENDA = "agenda_widgets.yml"
+WF_TRANSFERTS = "transferts_recents.yml"   # alertes de transferts (alertes_transferts.py)
 FICHIER_AGENDA = "agenda/agenda.json"
 API = "https://api.github.com"
 
@@ -234,6 +235,28 @@ def passage_agenda(repo: str, wf: str, maintenant: Optional[dt.datetime] = None)
         print("[VEILLE-LIGUES] agenda des widgets lancé")
 
 
+def transferts_a_lancer(runs: Optional[List[Dict[str, Any]]], maintenant: dt.datetime) -> Tuple[bool, str]:
+    """Décision pure : relancer le relevé des transferts récents (alertes de l'appli) ? Cadence : `alertes_transferts.delai_min`."""
+    import alertes_transferts
+    if runs is None:
+        return False, "transferts : liste des passages illisible"
+    if any(r.get("status") != "completed" for r in runs):
+        return False, "transferts : un passage est en file ou en cours"
+    delai = alertes_transferts.delai_min(maintenant)
+    if runs:
+        age = (maintenant - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))).total_seconds() / 60
+        if age < delai - 5:   # la veille passe toutes les 10 min : sans marge, 60 min deviendraient 70
+            return False, f"transferts : dernier relevé il y a {age:.0f} min (< {delai})"
+    return True, f"transferts : relevé nécessaire (délai {delai} min)"
+
+
+def passage_transferts(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> None:
+    ok, raison = transferts_a_lancer(passages(repo, wf), maintenant or dt.datetime.now(dt.timezone.utc))
+    print(f"[VEILLE-LIGUES] {raison}")
+    if ok and lancer(repo, wf, {}):
+        print("[VEILLE-LIGUES] relevé des transferts lancé")
+
+
 def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> None:
     """Un passage pour chaque famille (principaux : `wf`, alerte d'échec ; secondaires : collecte_secondaires.yml, sans alerte)."""
     import ligues
@@ -259,6 +282,11 @@ def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> 
         passage_agenda(repo, os.environ.get("WF_AGENDA", WF_AGENDA), maintenant)
     except Exception as e:
         print(f"[VEILLE-LIGUES] agenda : passage en erreur ({e})")
+    print("[VEILLE-LIGUES] — transferts récents —")
+    try:
+        passage_transferts(repo, os.environ.get("WF_TRANSFERTS", WF_TRANSFERTS), maintenant)
+    except Exception as e:
+        print(f"[VEILLE-LIGUES] transferts : passage en erreur ({e})")
 
 
 def prets_internationaux(entrees: List[Dict[str, Any]], maintenant: dt.datetime) -> int:
@@ -457,6 +485,11 @@ def _test() -> None:
     assert agenda_a_lancer(ag, [run(5, 0)], dt.datetime(2026, 12, 15, 8, 30, tzinfo=u))[0] is True
     assert agenda_a_lancer({}, [], t0)[0] is True and agenda_a_lancer(ag, None, t0)[0] is False   # premier passage ; liste illisible
     assert WF_AGENDA == "agenda_widgets.yml"
+    # transferts récents : 60 min en mercato (marge de 5), 6 h hors mercato, jamais deux passages à la fois
+    assert transferts_a_lancer([run(20, 5)], dt.datetime(2026, 12, 15, 21, 0, tzinfo=u))[0] is True
+    assert transferts_a_lancer([run(20, 5)], dt.datetime(2026, 12, 15, 20, 55, tzinfo=u))[0] is False
+    assert transferts_a_lancer([run(20, 5, "in_progress")], dt.datetime(2026, 12, 15, 23, 0, tzinfo=u))[0] is False
+    assert transferts_a_lancer([], t0)[0] is True and transferts_a_lancer(None, t0)[0] is False
     print("[OK] veille_ligues : tests passés")
 
 

@@ -19,7 +19,7 @@ const fs = require('fs');
     try {
       localStorage.setItem('favoris-competitions', JSON.stringify(['ucl', 'fl1', 'fl3', 'inconnue']));
       localStorage.setItem('favoris-equipes', JSON.stringify(['c:52747', 'c:52277', 'c:fm-1001', 'n:FRA']));
-      localStorage.setItem('favoris-joueurs', JSON.stringify([{ n: 'Joueur Un', c: '52747', p: 'espn-1234', ids: ['espn-1234'] }, { n: 'Joueur Sans', c: '52747', p: 'fm-9' }]));
+      localStorage.setItem('favoris-joueurs', JSON.stringify([{ n: 'Joueur Un', c: '52747', p: 'espn-1234', ids: ['espn-1234', { id: '250001', source: 'UEFA' }] }, { n: 'Joueur Sans', c: '52747', p: 'fm-9' }]));
     } catch (e) {}
     const rep = (nom, v) => { window.__notifs.push([nom, v]); return Promise.resolve(v); };
     window.Capacitor = { isNativePlatform: () => ${natif}, Plugins: {
@@ -117,6 +117,18 @@ const fs = require('fs');
     ok(doc.regles.find(r => r.comp === 'pl').niveau === 'score_final' && !doc.regles.find(r => r.comp === 'pl').evenements, 'Premier League : Score final (sans événements)');
     ok(doc.regles.find(r => r.comp === 'fl2').niveau === 'aucune', 'Ligue 2 : Aucune');
     ok(doc.silence && doc.silence.debut === '23:00' && doc.silence.fin === '07:00', 'heures de silence 23:00-07:00');
+    // Alertes de transferts : absentes par défaut, puis identifiants des clubs (pas des sélections) et de tous les identifiants des joueurs favoris
+    ok(doc.transferts === undefined, 'transferts : aucun champ envoyé tant que rien n\'est coché');
+    await page.click('label[for="ntf-tr-eq"]'); await page.click('label[for="ntf-tr-jo"]');
+    await page.locator('#ntf-c-transferts').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: dossier + '/notifs-transferts.png' });
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page); v = validerReglages(doc);
+    ok(v.ok && JSON.stringify(doc.transferts) === JSON.stringify({ equipes: ['52747', '52277', 'fm-1001'], joueurs: ['espn-1234', '250001', 'fm-9'] }), 'transferts envoyés et acceptés : ' + JSON.stringify(doc.transferts));
+    ok(await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('notifs-prefs')); return p.transferts.eq && p.transferts.jo; }), 'choix des transferts enregistré');
+    await page.click('label[for="ntf-tr-jo"]'); await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    ok(doc.transferts.equipes.length === 3 && doc.transferts.joueurs.length === 0, 'joueurs décochés : clubs seuls');
     // Décocher une équipe du groupe
     await page.click('label[for="ntf-f-c_52747"]');
     await page.waitForTimeout(1800);

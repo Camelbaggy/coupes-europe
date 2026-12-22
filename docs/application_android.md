@@ -338,3 +338,10 @@ cd android-app && npm ci && npx cap sync android
 export ANDROID_HOME=<SDK avec platforms;android-36 et build-tools>   # puis android/local.properties : sdk.dir=…
 cd android && ./gradlew assembleDebug        # android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Alertes de transferts (22/12/2026)
+
+`alertes_transferts.py` (`--test`, fixture `tools/fixtures/transferts_fotmob/ligue_fl1.json`) lit `https://www.fotmob.com/leagues/<id>/transfers/x` (100 derniers mouvements ANNONCÉS d'un championnat, ni rumeurs ni prolongations ; ~45 pages, ~2 min)
+-> donnees-football `championnats/transferts/alertes.json` (mouvements vus depuis 48 h : `ids` PROUVÉS des clubs et du joueur, `e` = date d'effet, `m` seulement si publié), `recents.json` (10 jours, ajoutés en tête de la page Transferts par `trAjouterRecents`) et `alertes_vus.json` (mémoire : premier relevé d'un championnat = rien d'annoncé ; mouvement annoncé depuis plus de 7 jours = noté, pas annoncé).
+Workflow `transferts_recents.yml` (donnees-football) lancé par `veille_ligues.passage_transferts` : 60 min en mercato, 30 min les derniers jours, sinon 6 h (`delai_min`, fenêtres `MERCATOS` / `FINS`). Serveur : champ FACULTATIF `transferts: {equipes[], joueurs[]}` du document v2 (identifiants de fiche), `src/transferts.js` lit `alertes.json` toutes les 10 min, compare des identifiants (jamais un nom),
+clé d'envoi `transfert:<id>` = une seule fois par appareil, silence = reporté à la fin, plus de 4 d'un coup = une notification groupée, mouvement vu plus de 2 h avant le dernier réglage = rien, lien `?p=transferts&club=<fiche>`, canal Android `evenements_match` (aucun nouvel APK). Page : section « Transferts » des réglages (`prefs.transferts {eq, jo}`, suivie par le compte), `ciblesTransferts`.

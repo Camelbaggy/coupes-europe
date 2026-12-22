@@ -128,6 +128,24 @@ const { chromium, devices } = require('playwright');
   await page.click('.tr-raz'); await attente();
   ok(await page.$eval('.tr-chip:has-text("Mes équipes")', e => e.getAttribute('aria-pressed')) === 'false', 'Réinitialiser les filtres : « Mes équipes » retiré');
 
+  // Mouvements récents du relevé des alertes (recents.json) : ajoutés en tête, sans doubler ceux du flux quotidien ; fichier absent = page inchangée
+  {
+    const jour = new Date().toISOString().slice(0, 10);
+    const dernier = await page.evaluate(async () => { const d = await (await fetch('donnees/championnats/transferts/flux/flux.json')).json(); const r = d.rows.find(x => d.clubs[x.de].i && d.clubs[x.a].i && x.d <= new Date().toISOString().slice(0, 10)); return { d: r.d, j: d.joueurs[r.j], de: d.clubs[r.de], a: d.clubs[r.a] }; });
+    const nouveau = { id: '1:2:3', vu: jour + 'T00:00:00Z', d: jour, t: 'transfert', m: 2500000, j: { n: 'Zzessai Nouveau', ids: ['fm-1'] }, de: { n: 'Lyon', ids: ['espn-167'], i: '9748', f: 'espn-167', g: 'fl1' }, a: { n: 'Club Sans Fiche', ids: ['fm-3'], i: '3' } };
+    const compte = async () => parseInt((await resume()).replace(/\D/g, ''), 10);
+    await page.route(/transferts\/recents\.json/, r => r.fulfill({ status: 404, body: '' }));
+    await aller(''); const sans = await compte();
+    await page.unroute(/transferts\/recents\.json/); await page.route(/transferts\/recents\.json/, r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ v: 1, mouvements: [nouveau, { ...dernier, id: 'x', vu: jour }] }) }));
+    await aller(''); ok(await compte() === sans + 1, `récents : 1 mouvement ajouté, le doublon du flux ignoré (${sans} -> ${await compte()})`);
+    await aller('club=espn-167');
+    const l = await page.$$eval('#tr-res .tr-l', e => e.map(x => x.textContent));
+    ok(l.some(t => /Zzessai Nouveau/.test(t) && /2,5/.test(t) && /Club Sans Fiche/.test(t)), 'récents : visible dans les transferts du club (lien de la notification)');
+    await cap('07b-recents');
+    await page.unroute(/transferts\/recents\.json/);
+    await aller('');
+  }
+
   // ----- 2. Top valeurs
   await page.click('.eq-seg button:has-text("Top valeurs")'); await attente();
   ok(await vueTr() === 'valeurs' && /vue=valeurs/.test(page.url()), 'onglet Top valeurs, URL ?vue=valeurs');
