@@ -25,6 +25,14 @@ de l'époque (`points_victoire`) : un écart est CONSERVÉ tel que publié et li
 titre retiré…). Statut : `ok` / `ecarts_points` (structure saine, points publiés différents du barème pour certains clubs) /
 `illisible` (aucun tableau, structure incohérente, plusieurs poules non autorisées) : une saison illisible n'a pas de lignes.
 
+Nettoyage et IDENTITÉ des clubs (Lot 2 de l'audit du 22/12/2026) : `assainir_fichier` retire les scories de Wikipédia (`\\xa0`, `&nbsp`,
+`}}`, `[[…]]`, flèches, modèles ; une ligne qui n'est pas un club est écartée et listée) sans toucher au rang, à l'ordre ni aux chiffres ;
+`identifier_fichier` pose sur chaque ligne `cle` (identité stable) et `qid`, et `clubs` (nom le plus récent, titres) au niveau du fichier.
+Réunion SEULEMENT sur preuve : même `espn_id` / `fm_id`, même élément Wikidata de l'article (redirections suivies par MediaWiki), même titre
+d'article, pont `liens_historique.json`, redirection Wikipédia d'un nom nu vers un club déjà établi dans le championnat, alias manuel validé
+(`alias_clubs_historique.json`) ; jamais sur la ressemblance de noms. Exécuté à la fin de chaque collecte (jamais bloquant) ou seul :
+    python historique_classements.py --donnees DIR --identifier [--ligues fl1,pl] [--sans-reseau]
+
     python historique_classements.py --donnees DIR [--ligues fl1,pl] [--budget-min 40]
     python historique_classements.py --test
     python historique_classements.py --valider [--ligues …]   # recouvrement ESPN / Wikipédia 2002-2010 (réseau)
@@ -631,21 +639,28 @@ def tables_sports_table(w: str, sections_mode: str = "d1") -> List[List[Dict[str
     return [rows for _, rows in tables_sports_table_sections(w, sections_mode=sections_mode)]
 
 
+_LIEN_IMAGE = re.compile(r"\[\[\s*(?:Fichier|File|Image)\s*:[^\]]*\]\]", re.I)
+
+
 def _club(cellule: str) -> Tuple[str, str, str]:
-    """(nom affiché, cible du lien, mentions) d'une cellule de club ; mentions = texte hors lien (« déclassé »…)."""
+    """(nom affiché, cible du lien, mentions) d'une cellule de club ; mentions = texte hors lien (« déclassé »…). Les liens d'IMAGE
+    (`[[Fichier:…|12px]]`, drapeau ou maillot) ne sont jamais le club ; nom et mentions sont nettoyés (`nettoyer_nom`, `nettoyer_mention`)."""
+    cellule = _LIEN_IMAGE.sub("", cellule)
     m = _LIEN.search(cellule)
     if m:
-        cible = m.group(1).strip()
+        cible = nettoyer_texte(m.group(1))
         nom = (m.group(2) or m.group(1)).strip()
         reste = cellule[:m.start()] + cellule[m.end():]
     elif re.search(r"\{\{\s*Calcio ", cellule):
         mc = re.search(r"\{\{\s*Calcio ([^|}]+)[^}]*\}\}", cellule)
         cible, nom, reste = "", mc.group(1).strip(), cellule[:mc.start()] + cellule[mc.end():]
     else:
-        cible, nom, reste = "", re.sub(r"\{\{[^}]*\}\}", "", cellule), ""
-    nom = re.sub(r"'''?|<[^>]+>", "", nom).strip()
+        cible, nom, reste = "", cellule, ""
+    nom = re.sub(r"'''?|<[^>]+>", "", nom)
     reste = re.sub(r"\{\{[^}]*\}\}|'''?|<[^>]+>|[,;()]", " ", reste)
-    return nom, cible, " ".join(reste.split())
+    nom, fleches = nettoyer_nom(nom)
+    mention = nettoyer_mention(" ".join(filter(None, [reste, fleches])))
+    return nom, cible, mention
 
 
 def _nombre(s: str) -> Optional[int]:
@@ -1061,6 +1076,546 @@ def index_noms_fm(fichier: Dict[str, Any]) -> Dict[str, str]:
 
 
 # ------------------------------------------------------------------------------
+# Nettoyage des noms et des mentions (scories du wikicode) : l'identité d'un club ne repose JAMAIS sur le nom, mais un nom propre évite
+# qu'une espace insécable ou un fragment de modèle fasse deux « clubs » dans l'affichage. Rien n'est inventé : on retire ce qui n'est pas du texte.
+# ------------------------------------------------------------------------------
+_NBSP = re.compile(r"&nbsp;?|&#160;?|&#xa0;?", re.I)
+_BLANCS = re.compile(r"[\s\u00a0\u2007\u2009\u200a\u200b\u202f]+")
+_FLECHES = "↓↑⇓⇑⬇⬆▼▲"
+_ORDINAL = re.compile(r"\{\{\s*(\d+\s*(?:er|re|ère|e|è|ᵉ|ème)|[IVX]+\s*(?:er|re)?)\s*\}\}", re.I)   # {{1er}} = « 1er » (Naval 1er Mai)
+_LIEN_TXT = re.compile(r"\[\[([^\]|]*)(?:\|([^\]]*))?\]\]")
+_CLE_FILE = re.compile(r"^(?:fichier|file|image)\s*:", re.I)
+LONGUEUR_MAX_CLUB = 70       # mesuré : le plus long nom de club publié = 47 caractères ; au-delà, c'est une note de bas de page
+
+
+def nettoyer_texte(s: Any) -> str:
+    """Espaces insécables (caractère ou `&nbsp` avec / sans « ; »), blancs doubles et de bord."""
+    return _BLANCS.sub(" ", _NBSP.sub(" ", str(s or ""))).strip()
+
+
+def nettoyer_nom(nom: Any) -> Tuple[str, str]:
+    """(nom propre, flèches). Retire les liens `[[a|b]]` (garde le texte affiché), les modèles (`{{1er}}` garde « 1er »), les flèches de
+    promotion / relégation (rendues à part : elles sont une MENTION), les blancs en trop. Un fragment non fermé (`}}`) reste : la ligne
+    n'est alors pas un club (`est_un_club`)."""
+    s = _LIEN_TXT.sub(lambda m: m.group(2) if m.group(2) is not None else m.group(1), str(nom or ""))
+    s = _ORDINAL.sub(lambda m: m.group(1), s)
+    s = re.sub(r"\{\{[^{}]*\}\}", "", s)
+    fleches = "".join(c for c in s if c in _FLECHES)
+    s = "".join(c for c in s if c not in _FLECHES and c not in "→←")
+    return nettoyer_texte(s), fleches
+
+
+def nettoyer_mention(m: Any) -> str:
+    """Mention d'une cellule de club sans scories (liens, modèles, `&nbsp`, `|…}}`, apostrophes isolées, ponctuation seule). Les vraies
+    mentions (P promu, T tenant du titre, C vainqueur de coupe, ↓ relégué, « déclassé », -3 points…) sont conservées telles quelles."""
+    s = _LIEN_TXT.sub(lambda t: t.group(2) if t.group(2) is not None else t.group(1), str(m or ""))
+    s = re.sub(r"\{\{[^{}]*\}\}", " ", s)
+    s = s.replace("{{", " ").replace("}}", " ")
+    s = nettoyer_texte(s)
+    s = re.sub(r"^[|.\s]+", "", s)                 # « |Issu de DDR-Oberliga » : paramètre de modèle resté en tête
+    s = " ".join(t for t in s.split(" ") if t not in ("'", "''", "|", "-", "–", "."))
+    return nettoyer_texte(s)
+
+
+def est_un_club(nom: str) -> bool:
+    """Faux pour une ligne qui n'est pas un club (note de bas de page prise pour un nom : « se retire du championnat… }} »)."""
+    return bool(nom) and len(nom) <= LONGUEUR_MAX_CLUB and not re.search(r"[{}|\[\]]", nom)
+
+
+def _tableaux_saison(sv: Dict[str, Any]) -> List[List[Dict[str, Any]]]:
+    """Les tableaux d'une saison : `rows` s'il existe, puis chaque poule (liste de lignes)."""
+    out = [sv["rows"]] if sv.get("rows") else []
+    out += [p["rows"] for p in sv.get("poules") or [] if p.get("rows")]
+    return out
+
+
+def _tableaux_page(sv: Dict[str, Any]) -> List[List[Dict[str, Any]]]:
+    """Les tableaux que la page affiche d'une saison : les poules non vides s'il y en a (`poulesDe`), sinon `rows`."""
+    poules = [p["rows"] for p in sv.get("poules") or [] if p.get("rows")]
+    return poules if poules else ([sv["rows"]] if sv.get("rows") else [])
+
+
+def assainir_fichier(fichier: Dict[str, Any]) -> Dict[str, int]:
+    """Nettoie EN PLACE les lignes déjà publiées (idempotent) : noms, `club_wiki`, mentions ; un lien d'image pris pour le club
+    (`club: "12px"`, `club_wiki: "Fichier:…"`, vrai club dans la mention : nzl 2014) est remis en ordre ; une ligne qui n'est pas un club
+    est ÉCARTÉE du tableau (notée dans `controles.lignes_ecartees`, jamais perdue en silence). Rang, ordre, points et buts ne sont jamais
+    touchés. Renvoie des compteurs."""
+    n = {"noms": 0, "mentions": 0, "wiki": 0, "images": 0, "ecartees": 0}
+    for sv in (fichier.get("saisons") or {}).values():
+        ecartees: List[Dict[str, Any]] = []
+        for tab_cle in ["rows"] + [("poule", i) for i in range(len(sv.get("poules") or []))]:
+            lignes = sv.get("rows") if tab_cle == "rows" else sv["poules"][tab_cle[1]].get("rows")
+            if not lignes:
+                continue
+            gardees = []
+            for r in lignes:
+                avant_nom, avant_m, avant_w = r.get("club"), r.get("mention"), r.get("club_wiki")
+                nom, fleches = nettoyer_nom(r.get("club"))
+                mention = nettoyer_mention(" ".join(filter(None, [r.get("mention"), fleches])))
+                wiki = nettoyer_texte(r.get("club_wiki")) if r.get("club_wiki") else ""
+                if wiki and _CLE_FILE.match(wiki):
+                    avant_m = _LIEN_IMAGE.sub("", str(avant_m or "")).strip()                    # l'image (drapeau, maillot) a pris la place du club
+                    lien = _LIEN_TXT.fullmatch(str(avant_m or "").strip())
+                    if lien:                                           # le vrai club est le lien de la mention
+                        nom, wiki, mention = nettoyer_texte(lien.group(2) if lien.group(2) is not None else lien.group(1)), nettoyer_texte(lien.group(1)), ""
+                    elif nom.endswith("px") or not nom:                # texte seul : c'est le nom, sans article
+                        nom, wiki, mention = nettoyer_texte(avant_m), "", ""
+                    else:
+                        wiki = ""
+                    n["images"] += 1
+                if not est_un_club(nom):
+                    ecartees.append({"rang": r.get("rang"), "texte": nettoyer_texte(avant_nom)[:160]})
+                    n["ecartees"] += 1
+                    continue
+                if nom != avant_nom:
+                    r["club"] = nom
+                    n["noms"] += 1
+                if (mention or None) != (avant_m or None):
+                    if mention:
+                        r["mention"] = mention
+                    else:
+                        r.pop("mention", None)
+                    n["mentions"] += 1
+                if wiki != (avant_w or ""):
+                    if wiki:
+                        r["club_wiki"] = wiki
+                    else:
+                        r.pop("club_wiki", None)
+                    n["wiki"] += 1
+                gardees.append(r)
+            if len(gardees) != len(lignes):
+                if tab_cle == "rows":
+                    sv["rows"] = gardees
+                else:
+                    sv["poules"][tab_cle[1]]["rows"] = gardees
+        if ecartees:
+            sv.setdefault("controles", {})["lignes_ecartees"] = ecartees[:10]
+    return n
+
+
+# ------------------------------------------------------------------------------
+# Identité d'un club dans un historique : une clé STABLE (`cle`) par ligne, jamais déduite d'une ressemblance de noms
+# ------------------------------------------------------------------------------
+JOURS_QID = 180            # un article relu après 180 jours (30 pour un article sans élément Wikidata)
+PAUSE_API = 2.2
+
+
+def langue_source(source: Any) -> str:
+    """« Wikipédia FR » -> « fr » ; ESPN / FotMob / inconnu -> « » (pas d'article)."""
+    s = str(source or "")
+    return s.split()[-1].lower() if s.startswith("Wikipédia ") else ""
+
+
+def titre_utilisable(titre: str) -> bool:
+    """Un titre avec ancre (`Club#Section`) désigne une section d'un AUTRE article : jamais un élément de club."""
+    return bool(titre) and "#" not in titre and not _CLE_FILE.match(titre)
+
+
+def parse_qids(rep: Any, titres: List[str]) -> Dict[str, Dict[str, Any]]:
+    """Réponse MediaWiki `prop=pageprops&redirects=1` -> {titre demandé: {qid | None, titre: titre FINAL après redirections}}.
+    Un titre dont la page n'existe pas (`missing`) ou sans `wikibase_item` : qid None."""
+    q = (rep or {}).get("query") or {}
+    suite = {r.get("from"): r.get("to") for liste in (q.get("normalized") or [], q.get("redirects") or []) for r in liste}
+    pages = {p.get("title"): p for p in q.get("pages") or [] if isinstance(p, dict)}
+    out: Dict[str, Dict[str, Any]] = {}
+    for t in titres:
+        c, k = t, 0
+        while c in suite and k < 5:
+            c, k = suite[c], k + 1
+        p = pages.get(c) or {}
+        qid = (p.get("pageprops") or {}).get("wikibase_item")
+        out[t] = {"qid": qid if isinstance(qid, str) and re.fullmatch(r"Q\d+", qid) else None, "titre": c}
+    return out
+
+
+def interroger_qids(lang: str, titres: List[str], get: Any = None) -> Optional[Dict[str, Dict[str, Any]]]:
+    """Titres d'articles -> élément Wikidata, 50 titres par requête MediaWiki (redirections suivies), pause entre requêtes et attente du
+    `Retry-After` en cas de 429 (`_http_json`). None si une requête échoue (rien n'est alors enregistré pour cette langue)."""
+    get = get or _http_json
+    out: Dict[str, Dict[str, Any]] = {}
+    for k in range(0, len(titres), 50):
+        lot = titres[k:k + 50]
+        time.sleep(PAUSE_API)
+        REQUETES["wiki"] += 1
+        q = urllib.parse.urlencode({"action": "query", "prop": "pageprops", "ppprop": "wikibase_item", "redirects": "1",
+                                    "format": "json", "formatversion": "2", "titles": "|".join(lot)})
+        d = get(f"https://{lang}.wikipedia.org/w/api.php?{q}")
+        if d is None:
+            return None
+        out.update(parse_qids(d, lot))
+    return out
+
+
+def titres_a_resoudre(fichiers: List[Dict[str, Any]], cache: Dict[str, Dict[str, Any]], aujourdhui: dt.date) -> Dict[str, List[str]]:
+    """{langue: titres} absents du cache `wiki_qid.json` (ou périmés) pour les lignes de Wikipédia des historiques."""
+    besoin: Dict[str, set] = {}
+    for f in fichiers:
+        for sv in (f.get("saisons") or {}).values():
+            lang = langue_source(sv.get("source"))
+            if not lang:
+                continue
+            for tab in _tableaux_saison(sv):
+                for r in tab:
+                    t = r.get("club_wiki")
+                    if not t or not titre_utilisable(t):
+                        continue
+                    c = cache.get(f"{lang}|{t}")
+                    if not c:
+                        besoin.setdefault(lang, set()).add(t)
+                        continue
+                    try:
+                        age = (aujourdhui - dt.date.fromisoformat(str(c.get("maj"))[:10])).days
+                    except ValueError:
+                        age = 9999
+                    if age >= (30 if c.get("qid") is None else JOURS_QID):
+                        besoin.setdefault(lang, set()).add(t)
+    return {lang: sorted(t) for lang, t in besoin.items()}
+
+
+def completer_cache_qids(fichiers: List[Dict[str, Any]], cache: Dict[str, Dict[str, Any]], aujourdhui: dt.date,
+                         budget_s: float = 240.0, get: Any = None) -> Dict[str, int]:
+    """Résout dans `cache` (format de `championnats/clubs/wiki_qid.json` : {"lang|titre": {qid, maj, titre?}}) les articles qui manquent,
+    dans la limite de `budget_s` ; un échec garde l'entrée précédente. Jamais bloquant."""
+    debut = time.monotonic()
+    n = {"resolus": 0, "restants": 0}
+    maintenant = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for lang, titres in titres_a_resoudre(fichiers, cache, aujourdhui).items():
+        for k in range(0, len(titres), 50):
+            if time.monotonic() - debut > budget_s:
+                n["restants"] += len(titres) - k
+                break
+            lot = titres[k:k + 50]
+            res = interroger_qids(lang, lot, get)
+            if res is None:
+                print(f"[WARN] Historique des classements : Wikipédia {lang} illisible, éléments précédents conservés")
+                n["restants"] += len(titres) - k
+                break
+            for t in lot:
+                x = res.get(t) or {}
+                cache[f"{lang}|{t}"] = {"qid": x.get("qid"), "maj": maintenant, **({"titre": x["titre"]} if x.get("titre") and x["titre"] != t else {})}
+                n["resolus"] += 1
+    return n
+
+
+def identifier_fichier(fichier: Dict[str, Any], cache: Dict[str, Dict[str, Any]], liens: Optional[Dict[str, str]] = None,
+                       alias: Optional[Dict[str, Dict[str, Any]]] = None,
+                       redirections: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """Pose sur chaque ligne d'un historique une identité de club STABLE (`cle`) et, quand l'article de la ligne a un élément Wikidata, `qid`.
+    Deux lignes ne sont réunies que sur une PREUVE : même `espn_id`, même `fm_id`, même élément Wikidata de l'article (`cache` : redirections
+    déjà suivies par MediaWiki, `pageprops.wikibase_item`) ou même titre d'article dans la même langue. Jamais sur la ressemblance des noms ;
+    deux lignes sans identifiant ne se réunissent que si leur nom est IDENTIQUE (comme avant). Gardes : un élément Wikidata porté par deux
+    lignes d'un MÊME tableau (page de ville, article commun…) n'est pas utilisé ; une réunion qui donnerait deux `espn_id`, deux `fm_id` ou
+    deux éléments à un même club est refusée et listée. Les clubs successeurs / refondés (éléments distincts) restent distincts.
+    `liens` = {article: fiche « espn-<id> » / « fm-<id> »} de `championnats/clubs/liens_historique.json` (même élément Wikidata que la fiche : preuve
+    déjà établie par `encyclo_ligues`) : une ligne qui n'a pas d'identifiant de source en reçoit celui de sa fiche.
+    `alias` = {nom publié EXACT: {id: « espn-<id> » / « fm-<id> », valide_le, preuve}} du championnat (`alias_clubs_historique.json`, MANUEL,
+    chaque entrée sourcée) : seule autre façon de réunir des lignes sans identifiant.
+    `redirections` = {nom écrit en clair: QID} (`resoudre_noms_nus` : le NOM EXACT est une redirection Wikipédia vers un article dont l'élément est
+    un club de football) : appliqué à une ligne sans identifiant NI article SEULEMENT si cet élément est déjà porté par des lignes liées du même
+    championnat (la redirection ne fait que relier la ligne nue à un club déjà établi ; jamais d'élément nouveau). Preuve « redirection ».
+    Clé : `espn-<id>`, sinon `fm-<id>`, sinon l'élément Wikidata (`Q…`), sinon `wiki:<langue>:<article>`, sinon `nom:<nom>`.
+    Pose aussi `clubs` {cle: {nom (le plus récent), noms[] si plusieurs, id, qid, wiki[], titres}} pour les clubs classés 1er.
+    Renvoie un compte rendu {clubs, fusions[], conflits[], collisions[]} (les listes servent au contrôle humain)."""
+    saisons = fichier.get("saisons") or {}
+    ordre = sorted(saisons)                                            # ancien -> récent (clés « AAAA-AA » : tri alphabétique = chronologique)
+    lignes: List[Tuple[str, int, Dict[str, Any], str]] = []          # (saison, n° de tableau, ligne, langue)
+    qid_de: Dict[Tuple[str, str], Optional[str]] = {}
+    for s in ordre:
+        sv = saisons[s]
+        lang = langue_source(sv.get("source"))
+        for i, tab in enumerate(_tableaux_saison(sv)):
+            for r in tab:
+                lignes.append((s, i, r, lang))
+                r.pop("cle", None)
+                r.pop("qid", None)
+                r.pop("qid_preuve", None)
+                t = r.get("club_wiki")
+                if lang and t and titre_utilisable(t):
+                    q = (cache.get(f"{lang}|{t}") or {}).get("qid")
+                    if q:
+                        qid_de[(lang, t)] = q
+    # garde : un élément porté par deux lignes d'un même tableau n'identifie pas un club
+    par_tableau: Dict[Tuple[str, int, str], List[Dict[str, Any]]] = {}
+    for s, i, r, lang in lignes:
+        q = qid_de.get((lang, r.get("club_wiki") or ""))
+        if q:
+            par_tableau.setdefault((s, i, q), []).append(r)
+    suspects = {q for (s, i, q), rs in par_tableau.items() if len(rs) > 1}
+    etablis = {q for q in qid_de.values() if q not in suspects}
+    collisions = sorted({f"{q} ({s})" for (s, i, q), rs in par_tableau.items() if len(rs) > 1})
+
+    parent: Dict[Any, Any] = {}
+    ids: Dict[Any, Dict[str, set]] = {}
+
+    def trouver(x: Any) -> Any:
+        parent.setdefault(x, x)
+        ids.setdefault(x, {"e": set(), "f": set(), "q": set()})
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    conflits: List[Dict[str, Any]] = []
+
+    def unir(a: Any, b: Any, ctx: str) -> bool:
+        ra, rb = trouver(a), trouver(b)
+        if ra == rb:
+            return True
+        for k in "efq":
+            if len(ids[ra][k] | ids[rb][k]) > 1:
+                conflits.append({"contexte": ctx, "genre": {"e": "espn_id", "f": "fm_id", "q": "qid"}[k], "valeurs": sorted(ids[ra][k] | ids[rb][k])})
+                return False
+        parent[rb] = ra
+        for k in "efq":
+            ids[ra][k] |= ids[rb][k]
+        return True
+
+    def jeton(genre: str, valeur: str) -> Any:
+        x = (genre, valeur)
+        r = trouver(x)
+        if genre in "efq":
+            ids[r][genre].add(valeur)
+        return x
+
+    for s, i, r, lang in lignes:
+        noeud = ("ligne", id(r))
+        trouver(noeud)
+        ctx = f"{s} {r.get('club')}"
+        a_id = False
+        if r.get("espn_id"):
+            unir(noeud, jeton("e", str(r["espn_id"])), ctx); a_id = True
+        if r.get("fm_id"):
+            unir(noeud, jeton("f", str(r["fm_id"])), ctx); a_id = True
+        q = qid_de.get((lang, r.get("club_wiki") or ""))
+        if q and q not in suspects:
+            r["qid"] = q
+            if unir(noeud, jeton("q", q), ctx):
+                a_id = True
+            else:
+                r.pop("qid", None)                                      # réunion refusée (conflit d'identifiants) : listée dans `conflits`
+        elif q:
+            r["qid"] = q                                                # l'élément est posé, jamais utilisé pour réunir (collision)
+        if r.get("club_wiki") and lang:
+            unir(noeud, ("w", lang, r["club_wiki"]), ctx); a_id = True
+        fiche = (liens or {}).get(r.get("club_wiki") or "")
+        if fiche and not r.get("espn_id") and not r.get("fm_id"):
+            genre, _, ident = str(fiche).partition("-")
+            if genre in ("espn", "fm") and ident:
+                unir(noeud, jeton("e" if genre == "espn" else "f", ident), ctx); a_id = True
+        al = (alias or {}).get(r.get("club") or "")
+        if al and al.get("valide_le") and not r.get("espn_id") and not r.get("fm_id"):   # seules les entrées VALIDÉES servent
+            genre, _, ident = str(al.get("id") or "").partition("-")
+            if genre in ("espn", "fm") and ident:
+                unir(noeud, jeton("e" if genre == "espn" else "f", ident), ctx); a_id = True
+        if not a_id and not r.get("club_wiki"):
+            q_red = (redirections or {}).get(r.get("club") or "")
+            if q_red and q_red in etablis and unir(noeud, jeton("q", q_red), ctx):
+                r["qid"] = q_red
+                r["qid_preuve"] = "redirection"
+                a_id = True
+        if not a_id:
+            unir(noeud, ("n", r.get("club") or ""), ctx)
+    # composantes
+    comp: Dict[Any, Dict[str, Any]] = {}
+    for s, i, r, lang in lignes:
+        c = comp.setdefault(trouver(("ligne", id(r))), {"lignes": [], "titres": set()})
+        c["lignes"].append((s, i, r))
+        if r.get("club_wiki") and lang:
+            c["titres"].add((lang, r["club_wiki"]))
+    for racine, c in comp.items():
+        e, f, q = sorted(ids[racine]["e"]), sorted(ids[racine]["f"]), sorted(ids[racine]["q"])
+        if e:
+            cle = f"espn-{e[0]}"
+        elif f:
+            cle = f"fm-{f[0]}"
+        elif q:
+            cle = q[0]
+        elif c["titres"]:
+            lg, t = sorted(c["titres"])[0]
+            cle = f"wiki:{lg}:{t}"
+        else:
+            cle = "nom:" + (c["lignes"][0][2].get("club") or "")
+        c["cle"], c["e"], c["f"], c["q"] = cle, e, f, q
+        for s, i, r in c["lignes"]:
+            r["cle"] = cle
+    # table des clubs classés 1er (nom le plus récent, id, noms) et titres comptés comme la page
+    clubs: Dict[str, Dict[str, Any]] = {}
+    fusions: List[Dict[str, Any]] = []
+    for c in comp.values():
+        noms: Dict[str, str] = {}                                      # nom -> dernière saison où il est utilisé
+        for s, i, r in c["lignes"]:
+            noms[r.get("club") or ""] = max(noms.get(r.get("club") or "", ""), s)
+        recent = max(noms, key=lambda n: (noms[n], n))
+        champion = any(r.get("rang") == 1 for _, _, r in c["lignes"])
+        if len(noms) > 1:
+            fusions.append({"cle": c["cle"], "noms": {n: noms[n] for n in sorted(noms, key=lambda n: noms[n])},
+                            "espn": c["e"], "fm": c["f"], "qid": c["q"], "titres_article": sorted(f"{lg}:{t}" for lg, t in c["titres"]),
+                            "preuves": _preuves(c)})
+        if champion:
+            x: Dict[str, Any] = {"nom": recent}
+            if len(noms) > 1:
+                x["noms"] = [n for n in sorted(noms, key=lambda n: (noms[n], n), reverse=True)]
+            if c["e"]:
+                x["id"] = f"espn-{c['e'][0]}"
+            elif c["f"]:
+                x["id"] = f"fm-{c['f'][0]}"
+            if c["q"]:
+                x["qid"] = c["q"][0]
+            if not x.get("id") and c["titres"]:
+                x["wiki"] = sorted({t for _, t in c["titres"]})
+            clubs[c["cle"]] = x
+    for sv in saisons.values():
+        for tab in _tableaux_page(sv):                                  # comme la page : poules s'il y en a, sinon le tableau
+            r = next((z for z in tab if z.get("rang") == 1), None)
+            if r and r.get("cle") in clubs and not re.search(r"d[ée]class|retir", r.get("mention") or "", re.I):
+                clubs[r["cle"]]["titres"] = clubs[r["cle"]].get("titres", 0) + 1
+    for x in clubs.values():
+        x.setdefault("titres", 0)
+    if clubs:
+        fichier["clubs"] = dict(sorted(clubs.items()))
+    else:
+        fichier.pop("clubs", None)
+    return {"clubs": len(comp), "fusions": fusions, "conflits": conflits, "collisions": collisions}
+
+
+def _preuves(c: Dict[str, Any]) -> List[str]:
+    """Genres de jetons portés par des lignes de NOMS différents de la composante : ce qui prouve la réunion."""
+    par_nom: Dict[str, set] = {}
+    for _, _, r in c["lignes"]:
+        g = par_nom.setdefault(r.get("club") or "", set())
+        if r.get("espn_id"):
+            g.add("espn_id")
+        if r.get("fm_id"):
+            g.add("fm_id")
+        if r.get("qid"):
+            g.add("qid")
+        if r.get("club_wiki"):
+            g.add("article")
+    prouves = []
+    for genre in ("espn_id", "fm_id", "qid", "article"):
+        if sum(1 for g in par_nom.values() if genre in g) >= 2:
+            prouves.append(genre)
+    return prouves
+
+
+def resoudre_noms_nus(fichiers: List[Dict[str, Any]], cache: Dict[str, Dict[str, Any]], get: Any = None,
+                      verifier_clubs: Any = None) -> int:
+    """Complète `cache` pour les lignes SANS identifiant ni article dont le NOM EXACT est une redirection Wikipédia (même langue que la
+    source de la saison) vers un article dont l'élément est un club de football (`verifier_clubs(qids) -> {qid: bool}` : P31/P279* club de
+    football). Une page qui n'est pas une redirection (nom = titre d'article : « Avellino » = la ville), une page d'homonymie, un élément qui
+    n'est pas un club : ignorés. Résultats gardés dans `cache` sous « langue|nom » {qid, maj, redirige: True, club: bool} (jamais redemandés).
+    Renvoie le nombre de noms qui sont une redirection vers un club. Le rapprochement n'est ensuite appliqué que s'il tombe sur un club déjà établi du championnat (`identifier_fichier(redirections=…)`)."""
+    get = get or _http_json
+    a_voir: Dict[str, List[str]] = {}
+    for f in fichiers:
+        for sv in (f.get("saisons") or {}).values():
+            lang = langue_source(sv.get("source"))
+            if not lang:
+                continue
+            for tab in _tableaux_saison(sv):
+                for r in tab:
+                    nom = r.get("club") or ""
+                    if nom and not r.get("club_wiki") and not r.get("espn_id") and not r.get("fm_id") and f"{lang}|{nom}" not in cache \
+                            and nom not in a_voir.setdefault(lang, []):
+                        a_voir[lang].append(nom)
+    for lang, noms in a_voir.items():
+        for k in range(0, len(noms), 50):
+            lot = noms[k:k + 50]
+            time.sleep(PAUSE_API)
+            REQUETES["wiki"] += 1
+            q = urllib.parse.urlencode({"action": "query", "prop": "pageprops", "ppprop": "wikibase_item|disambiguation", "redirects": "1",
+                                        "format": "json", "formatversion": "2", "titles": "|".join(lot)})
+            d = get(f"https://{lang}.wikipedia.org/w/api.php?{q}")
+            if d is None:
+                break
+            res = parse_qids(d, lot)
+            homonymie = {p.get("title") for p in ((d.get("query") or {}).get("pages") or []) if "disambiguation" in (p.get("pageprops") or {})}
+            for nom in lot:
+                r = res.get(nom) or {}
+                ok = bool(r.get("qid")) and r.get("titre") != nom and r.get("titre") not in homonymie
+                cache[f"{lang}|{nom}"] = {"qid": r.get("qid") if ok else None, "maj": dt.date.today().isoformat(), "titre": r.get("titre"), "redirige": ok}
+    cand = sorted({e["qid"] for e in cache.values() if e.get("redirige") and e.get("qid") and "club" not in e})
+    if cand and verifier_clubs:
+        verif = verifier_clubs(cand) or {}
+        for e in cache.values():
+            if e.get("redirige") and e.get("qid") in verif:
+                e["club"] = bool(verif[e["qid"]])
+    return sum(1 for e in cache.values() if e.get("redirige") and e.get("club"))
+
+
+def noms_nus_par_ligue(fichiers: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]]) -> Dict[str, Dict[str, str]]:
+    """{ligue: {nom: QID}} d'après les entrées « langue|nom » {redirige: True, club: True} du cache."""
+    out: Dict[str, Dict[str, str]] = {}
+    for lg, f in fichiers.items():
+        for sv in (f.get("saisons") or {}).values():
+            lang = langue_source(sv.get("source"))
+            for tab in _tableaux_saison(sv) if lang else []:
+                for r in tab:
+                    e = cache.get(f"{lang}|{r.get('club') or ''}") or {}
+                    if e.get("redirige") and e.get("club") and e.get("qid") and not r.get("club_wiki"):
+                        out.setdefault(lg, {})[r["club"]] = e["qid"]
+    return out
+
+
+ALIAS_FICHIER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "alias_clubs_historique.json")
+
+
+def identifier_donnees(donnees: str, ligues: List[str], budget_s: float = 240.0, aujourdhui: Optional[dt.date] = None,
+                       get_wiki: Any = None, resoudre: bool = True) -> Dict[str, Any]:
+    """Nettoie (`assainir_fichier`) et identifie (`identifier_fichier`) les historiques déjà publiés de `ligues`, sans rien recollecter.
+    Éléments Wikidata des articles : `championnats/clubs/wiki_qid.json` (cache de fiches_ligues, complété ici pour les articles qui manquent,
+    `budget_s`) ; liens de fiche : `championnats/clubs/liens_historique.json` ; alias manuels : `alias_clubs_historique.json` du dépôt de code.
+    Un fichier n'est réécrit que s'il change. Jamais bloquant pour la collecte (l'appelant attrape les exceptions)."""
+    aujourdhui = aujourdhui or dt.date.today()
+    base = os.path.join(donnees, "championnats")
+    chemin_cache = os.path.join(base, "clubs", "wiki_qid.json")
+    cache = _lire(chemin_cache) or {}
+    avant_cache = dict(cache)
+    liens = _lire(os.path.join(base, "clubs", "liens_historique.json")) or {}
+    alias = _lire(ALIAS_FICHIER) or {}
+    fichiers = {}
+    for lg in ligues:
+        f = _lire(os.path.join(base, "historique", f"{lg}.json"))
+        if f and f.get("saisons"):
+            fichiers[lg] = f
+    for f in fichiers.values():
+        assainir_fichier(f)
+    n_res = {"resolus": 0, "restants": 0}
+    if resoudre:
+        n_res = completer_cache_qids(list(fichiers.values()), cache, aujourdhui, budget_s, get_wiki)
+    nus: Dict[str, Dict[str, str]] = {}
+    if resoudre:
+        try:
+            import encyclo_ligues
+            resoudre_noms_nus(list(fichiers.values()), cache, get_wiki, encyclo_ligues.verifier_clubs)
+        except Exception as e:   # jamais bloquant : sans cette étape, seules les preuves d'identifiant et d'article servent
+            print(f"[WARN] noms nus non résolus ({e})")
+    nus = noms_nus_par_ligue(fichiers, cache)
+    res_tot = {"ligues": len(fichiers), "ecrits": 0, "fusions": 0, "conflits": 0, "collisions": 0, **n_res}
+    for lg, f in fichiers.items():
+        chemin = os.path.join(base, "historique", f"{lg}.json")
+        brut = _lire(chemin)
+        res = identifier_fichier(f, cache, liens.get(lg), alias.get(lg), nus.get(lg))
+        res_tot["fusions"] += len(res["fusions"])
+        res_tot["conflits"] += len(res["conflits"])
+        res_tot["collisions"] += len(res["collisions"])
+        for c in res["conflits"][:5]:
+            print(f"[WARN] {lg} : réunion refusée ({c['genre']} {c['valeurs']}) pour {c['contexte']}")
+        if f != brut:
+            _ecrire(chemin, f)
+            res_tot["ecrits"] += 1
+    nouveaux = {k: v for k, v in cache.items() if avant_cache.get(k) != v}
+    if nouveaux:   # relire juste avant d'écrire : les passages de fiches_ligues écrivent aussi ce fichier
+        actuel = _lire(chemin_cache) or {}
+        actuel.update(nouveaux)
+        _ecrire(chemin_cache, actuel)
+    print(f"[IDENTITE] {res_tot['ligues']} championnat(s), {res_tot['ecrits']} fichier(s) réécrit(s), {res_tot['fusions']} club(s) réunis de plusieurs noms, "
+          f"{res_tot['conflits']} réunion(s) refusée(s), {res_tot['collisions']} élément(s) Wikidata ambigus ignorés, "
+          f"{res_tot['resolus']} article(s) résolu(s), {res_tot['restants']} à reprendre")
+    return res_tot
+
+
+# ------------------------------------------------------------------------------
 # Collecte
 # ------------------------------------------------------------------------------
 def _lire(chemin: str) -> Any:
@@ -1103,7 +1658,7 @@ def a_faire(ligue: str, fichier: Dict[str, Any], derniere: int, aujourdhui: Opti
 
 
 def collecter(donnees: str, ligues: List[str], budget_min: float, aujourdhui: Optional[dt.date] = None,
-              retenter: bool = False) -> Dict[str, int]:
+              retenter: bool = False, identifier: bool = True, get_wiki: Any = None) -> Dict[str, int]:
     debut = time.monotonic()
     jour = (aujourdhui or dt.date.today()).isoformat()
     traites = restants = 0
@@ -1298,6 +1853,12 @@ def collecter(donnees: str, ligues: List[str], budget_min: float, aujourdhui: Op
         st = [s["statut"] for s in fichier["saisons"].values()]
         print(f"[HISTORIQUE] {cfg['nom']} : {len(st)} saison(s) — ok {st.count('ok')}, écarts de points "
               f"{st.count('ecarts_points')}, illisibles {st.count('illisible')}")
+    if identifier:
+        try:   # nettoyage + identité de club des historiques (jamais bloquant : un échec laisse les fichiers collectés tels quels)
+            reste = max(30.0, budget_min * 60 - (time.monotonic() - debut))
+            identifier_donnees(donnees, ligues, budget_s=min(240.0, reste), aujourdhui=aujourdhui, get_wiki=get_wiki)
+        except Exception as e:
+            print(f"[WARN] Historique des classements : identité des clubs non posée ({e})")
     ecrire_index(donnees)
     print(f"[HISTORIQUE] {REQUETES['wiki']} requête(s) Wikipédia, {REQUETES['espn']} ESPN, "
           f"{time.monotonic() - debut:.0f} s ; {traites} saison(s) traitée(s), {restants} à reprendre")
@@ -1610,17 +2171,119 @@ def _test() -> None:
             if lang == "fr" and titres_fr("egy", 2023)[0] in titres else {}
         )
         with tempfile.TemporaryDirectory() as tmpdir:
-            collecter(tmpdir, ["egy"], budget_min=1, aujourdhui=dt.date(2026, 12, 13))
+            sondes: List[str] = []
+            pause_api0 = globals()["PAUSE_API"]
+            globals()["PAUSE_API"] = 0
+
+            def wiki_simule(url: str) -> Optional[Dict[str, Any]]:      # MediaWiki simulé : les articles « Club i » ont l'élément Qi
+                sondes.append(url)
+                titres = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)["titles"][0].split("|")
+                return {"query": {"pages": [{"title": t, "pageprops": {"wikibase_item": "Q" + t.split()[-1]}} for t in titres]}}
+            try:
+                collecter(tmpdir, ["egy"], budget_min=1, aujourdhui=dt.date(2026, 12, 13), get_wiki=wiki_simule)
+            finally:
+                globals()["PAUSE_API"] = pause_api0
+            assert sondes and "redirects=1" in sondes[0], sondes
             data_egy = _lire(os.path.join(tmpdir, "championnats", "historique", "egy.json"))
             assert data_egy["saisons"]["2025-26"]["source"] == "FotMob"
             assert data_egy["saisons"]["2024-25"]["source"] == "FotMob"
             assert data_egy["saisons"]["2023-24"]["source"] == "Wikipédia FR"
             assert data_egy["saisons"]["2023-24"]["rows"][0]["fm_id"] == "501"
             assert appels_fm == [2025, 2024], appels_fm
+            # identité posée par la collecte : le club 1 (fm_id 501) a la même clé en FotMob et en Wikipédia (article Club 1 = Q1, même identifiant)
+            assert {r["cle"] for sv in data_egy["saisons"].values() for r in sv["rows"] if r["club"] == "Club 1"} == {"fm-501"}, data_egy["clubs"]
+            assert _lire(os.path.join(tmpdir, "championnats", "clubs", "wiki_qid.json"))["fr|Club 1"]["qid"] == "Q1"
     finally:
         fotmob_ligues.historique_classement = ancien_hc
         globals()["pages_wiki"] = ancien_pw
 
+    # ---- nettoyage des noms et mentions (scories de Wikipédia) ----
+    assert nettoyer_texte("Naval\xa01\u00a0Mai &nbsp;x&nbsp;y  z ") == "Naval 1 Mai x y z", nettoyer_texte("Naval\xa01\u00a0Mai &nbsp;x&nbsp;y  z ")
+    assert nettoyer_nom("Naval {{1er}} Mai") == ("Naval 1er Mai", "")
+    assert nettoyer_nom("ASPTT Rabat  ↓") == ("ASPTT Rabat", "↓")
+    assert nettoyer_nom("[[Olympique de Marseille|OM]]")[0] == "OM"
+    assert nettoyer_mention("[[Hadjout]]") == "Hadjout" and nettoyer_mention("déclassé}}") == "déclassé" and nettoyer_mention("&nbsp;T") == "T"
+    assert all(nettoyer_mention(m) == m for m in ("T", "C", "P", "R", "déclassé", "-3", "↓"))        # vraies mentions : inchangées
+    assert not est_un_club("") and not est_un_club("se retire du championnat" + " x" * 40) and not est_un_club("a|b") and est_un_club("Al-Hilal FC")
+    fx_sale = {"saisons": {"1934-35": {"source": "Wikipédia FR", "statut": "ok", "rows": [
+        {"rang": 1, "club": "FC Sète\xa0", "club_wiki": "FC Sète\xa0", "mention": "T&nbsp", "pts": 40},
+        {"rang": 2, "club": "Racing  Club", "pts": 38, "mention": "[[x]]}}"},
+        {"rang": 3, "club": "se retire du championnat" + " (forfait général)" * 5 + " }}", "pts": 0}]},
+        "2014": {"source": "Wikipédia EN", "statut": "ok", "rows": [
+            {"rang": 1, "club": "12px", "club_wiki": "Fichier:Flag.png", "mention": "[[Fichier:Flag.png|12px]] [[Auckland City FC|Auckland City]]", "pts": 9}]}}}
+    n = assainir_fichier(fx_sale)
+    r35 = fx_sale["saisons"]["1934-35"]["rows"]
+    assert [x["club"] for x in r35] == ["FC Sète", "Racing Club"] and r35[0]["club_wiki"] == "FC Sète" and r35[0]["mention"] == "T" and r35[1]["mention"] == "x", r35
+    assert fx_sale["saisons"]["1934-35"]["controles"]["lignes_ecartees"], fx_sale["saisons"]["1934-35"]
+    assert fx_sale["saisons"]["2014"]["rows"][0]["club"] == "Auckland City" and fx_sale["saisons"]["2014"]["rows"][0]["club_wiki"] == "Auckland City FC", fx_sale["saisons"]["2014"]
+    snap = json.dumps(fx_sale, sort_keys=True)
+    assainir_fichier(fx_sale)
+    assert json.dumps(fx_sale, sort_keys=True) == snap, "assainir_fichier doit être idempotent"
+    # ---- réponse MediaWiki : redirections suivies, titre final, absence d'élément ----
+    rep = {"query": {"redirects": [{"from": "Valence CF", "to": "Valencia Club de Fútbol"}], "normalized": [{"from": "x y", "to": "X y"}],
+                     "pages": [{"title": "Valencia Club de Fútbol", "pageprops": {"wikibase_item": "Q10333"}}, {"title": "X y", "missing": True}]}}
+    pq = parse_qids(rep, ["Valence CF", "x y"])
+    assert pq["Valence CF"] == {"qid": "Q10333", "titre": "Valencia Club de Fútbol"} and pq["x y"]["qid"] is None, pq
+    appels = []
+
+    def faux_get(url):
+        appels.append(url)
+        assert "redirects=1" in url and "prop=pageprops" in url
+        return rep
+    pause0, PAUSE_API_VAL = globals()["PAUSE_API"], 0
+    globals()["PAUSE_API"] = 0
+    try:
+        titres = ["T%d" % i for i in range(120)]
+        interroger_qids("fr", titres, get=faux_get)
+        assert len(appels) == 3, len(appels)                                    # lots de 50 titres au plus
+    finally:
+        globals()["PAUSE_API"] = pause0
+    # ---- identité : réunions sur preuve seulement ----
+    def L(rang, club, **kw):
+        return {"rang": rang, "club": club, "pts": 50, **kw}
+    cache = {"fr|Al-Hilal FC": {"qid": "Q1"}, "fr|Al Hilal SFC": {"qid": "Q1"}, "fr|Ville": {"qid": "Q9"}, "fr|Club A": {"qid": "Q2"}, "fr|Club B": {"qid": "Q3"},
+             "fr|Rep": {"qid": "Q8"}}
+    f_id = {"ligue": "ksa", "saisons": {
+        "1990-91": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Al-Hilal FC", club_wiki="Al-Hilal FC"), L(2, "Club A", club_wiki="Club A")]},
+        "2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Al Hilal SFC", club_wiki="Al Hilal SFC"), L(2, "Club B", club_wiki="Club B")]},
+        "2010-11": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Hilal", club_wiki="Al Hilal SFC", espn_id="929"), L(2, "Ville", club_wiki="Ville"),
+                                                                       L(3, "Ville bis", club_wiki="Ville")]},
+        "2020-21": {"source": "ESPN", "statut": "ok", "rows": [L(1, "Al Hilal", espn_id="929"), L(2, "Club A", espn_id="77")]},
+        "2021-22": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Sans identifiant"), L(2, "Rép", club_wiki="Rep")]},
+        "2022-23": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Sans identifiant"), L(2, "Rep nu")]}}}
+    res = identifier_fichier(f_id, cache)
+    cles = {r["club"]: r["cle"] for sv in f_id["saisons"].values() for r in sv["rows"]}
+    assert cles["Al-Hilal FC"] == cles["Al Hilal SFC"] == cles["Hilal"] == cles["Al Hilal"] == "espn-929", cles       # même élément / même article / même espn_id
+    assert f_id["saisons"]["2000-01"]["rows"][0]["qid"] == "Q1" and f_id["clubs"]["espn-929"]["titres"] == 4 and f_id["clubs"]["espn-929"]["nom"] == "Al Hilal"
+    assert cles["Club A"] in ("Q2", "espn-77") and cles["Club B"] == "Q3" and cles["Club A"] != cles["Club B"], cles    # clubs distincts : jamais réunis
+    assert all("qid" in r for r in f_id["saisons"]["2010-11"]["rows"][1:]) and cles["Ville"] == cles["Ville bis"], cles   # même titre d'article = même club
+    assert "Q9" in " ".join(res["collisions"]) and f_id["saisons"]["2010-11"]["rows"][1]["cle"] != "Q9", res["collisions"]  # élément porté par 2 lignes d'un tableau : jamais utilisé
+    assert cles["Sans identifiant"] == "nom:Sans identifiant" and res["fusions"], res                                # ligne nue : réunie à son nom EXACT seulement
+    # deux espn_id pour un même élément Wikidata : réunion refusée et listée
+    f_conf = {"saisons": {"2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "A", club_wiki="Al-Hilal FC", espn_id="1")]},
+                          "2001-02": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "A bis", club_wiki="Al Hilal SFC", espn_id="2")]}}}
+    rc = identifier_fichier(f_conf, cache)
+    assert rc["conflits"] and f_conf["saisons"]["2000-01"]["rows"][0]["cle"] != f_conf["saisons"]["2001-02"]["rows"][0]["cle"], rc
+    # redirection Wikipédia : le nom nu n'est relié qu'à un club DÉJÀ établi dans le championnat (élément porté par des lignes liées)
+    f_red = {"saisons": {"2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Rép", club_wiki="Rep")]},
+                         "2001-02": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "Rep nu"), L(2, "Inconnu nu")]}}}
+    identifier_fichier(f_red, cache, None, None, {"Rep nu": "Q8", "Inconnu nu": "Q77"})
+    r2 = f_red["saisons"]["2001-02"]["rows"]
+    assert r2[0]["cle"] == f_red["saisons"]["2000-01"]["rows"][0]["cle"] and r2[0]["qid_preuve"] == "redirection" and r2[1]["cle"] == "nom:Inconnu nu", r2
+    # alias manuel : appliqué seulement s'il est validé
+    f_al = {"saisons": {"2000-01": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "R. SC X", espn_id="5")]},
+                        "2001-02": {"source": "Wikipédia FR", "statut": "ok", "rows": [L(1, "ZZ"), L(2, "YY")]}}}
+    identifier_fichier(f_al, {}, None, {"ZZ": {"id": "espn-5", "valide_le": "2026-12-22", "preuve": "x"}, "YY": {"id": "espn-5"}})
+    assert f_al["saisons"]["2001-02"]["rows"][0]["cle"] == "espn-5" and f_al["saisons"]["2001-02"]["rows"][1]["cle"] == "nom:YY"
+    # rétrocompatibilité : les champs d'origine d'une ligne ne changent pas (nom, rang, ordre, chiffres)
+    ref = {"saisons": {"2000-01": {"source": "ESPN", "statut": "ok", "rows": [L(1, "Al Hilal", espn_id="929"), L(2, "Z", espn_id="3")]}}}
+    avant = json.dumps(ref, sort_keys=True)
+    identifier_fichier(ref, {})
+    for sv in ref["saisons"].values():
+        for r in sv["rows"]:
+            r.pop("cle"), r.pop("qid", None)
+    ref.pop("clubs", None)
+    assert json.dumps(ref, sort_keys=True) == avant
     print("[OK] historique_classements : tests passés")
 
 
@@ -1632,9 +2295,13 @@ if __name__ == "__main__":
     ap.add_argument("--retenter", action="store_true", help="relire les saisons illisibles sans attendre 30 jours")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--valider", action="store_true")
+    ap.add_argument("--identifier", action="store_true", help="nettoie et identifie les historiques déjà publiés (sans recollecter)")
+    ap.add_argument("--sans-reseau", action="store_true", help="avec --identifier : n'interroge pas MediaWiki (cache wiki_qid.json seul)")
     a = ap.parse_args()
     if a.test:
         _test()
+    elif a.identifier:
+        identifier_donnees(a.donnees, a.ligues.split(","), budget_s=a.budget_min * 60, resoudre=not a.sans_reseau)
     elif a.valider:
         valider(a.ligues.split(","))
     else:

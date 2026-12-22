@@ -110,3 +110,39 @@ Deux passages `retenter` ensuite (lecteurs EN / ES / DE / IT ajoutés), quelques
 
 Total : 460 classements finaux lisibles sur 466 saisons. Poids : 1,2 Mo bruts (pl.json 300 Ko, 43 Ko gzip).
 `--valider` (recouvrement ESPN / Wikipédia 2002-2010) n'a pas été lancé : le conteneur de développement reçoit des 429 de Wikipédia.
+
+## Nettoyage et identité des clubs (22/12/2026, Lot 2 de l'audit)
+
+**Problème** : la page regroupait les titres par `espn_id` / `fm_id`, sinon par le lien d'article, sinon par le NOM. Un même club écrit de
+plusieurs façons (« Al-Hilal FC », « Al Hilal SFC », « Al Hilal » ESPN ; « R. SC ANDERLECHTOIS »…) apparaissait sur plusieurs lignes du palmarès
+(847 lignes de palmarès mesurées sur 45 championnats, 717 après : 105 clubs fragmentés réunis par le code ci-dessous, dont une partie par redirection de nom nu).
+
+**Nettoyage** (`assainir_fichier`, idempotent, appliqué aux fichiers publiés à chaque collecte) : `\xa0`, `&nbsp` (avec ou sans `;`), doubles espaces,
+`[[a|b]]`, `}}`, flèches de promotion / relégation (déplacées du nom vers la mention : « ASPTT Rabat ↓ »), `{{1er}}` (→ « 1er »), liens d'image pris pour
+le club (nzl 2014 : `club: "12px"`, `club_wiki: "Fichier:…"`). Les vraies mentions (P, T, C, R, ↓, « déclassé », −3…) restent telles quelles. Une ligne
+qui n'est pas un club (« se retire du championnat… » : note de bas de page) est retirée du tableau et listée dans `controles.lignes_ecartees` de la saison.
+
+**Identité** (`identifier_fichier`) : chaque ligne reçoit `cle` (`espn-<id>` > `fm-<id>` > `Q…` > `wiki:<langue>:<article>` > `nom:<nom>`) et `qid` ; le
+fichier reçoit `clubs` = `{cle: {nom (le plus récent), noms[] s'il y en a plusieurs, id?, qid?, wiki[]?, titres}}` pour les clubs classés 1er. Preuves de
+réunion : identifiant de source identique ; élément Wikidata identique (`championnats/clubs/wiki_qid.json`, complété par MediaWiki : lots de 50,
+`redirects=1`, `prop=pageprops`, Retry-After) ; même article ; `liens_historique.json` ; redirection d'un nom nu vers un club déjà établi (elle ne crée
+jamais un nouvel élément ; `qid_preuve: "redirection"`) ; `alias_clubs_historique.json` (manuel, entrée sans `valide_le` ignorée). Garde-fous : un
+élément porté par deux lignes d'un même tableau (page de ville, article commun) n'est pas utilisé ; une réunion qui donnerait deux identifiants de
+source ou deux éléments au même club est REFUSÉE et listée (`conflits`). Les successeurs / clubs refondés (éléments distincts) restent distincts.
+Les lignes gardent le nom, le rang et l'ordre de la source ; seul l'identité s'ajoute.
+
+**Ce que la page lit** : `r.cle` (repli : ancien calcul `idClub` / `'w'+club_wiki` / `'n'+club`), `clubs[cle].nom` pour le nom du palmarès (les lignes
+du classement affichent toujours `r.club`), `clubs[cle].id` pour le lien (sinon l'ancien `liens_historique.json`). Ancienne page + nouvelles données :
+les champs en plus sont ignorés. Nouvelle page + anciennes données : repli sur l'ancien calcul.
+
+**Éléments Wikidata hors `journees_wiki.PAGES`** : `championnats/clubs/qid_historique.json` (`encyclo_ligues.qids_prouves`) = élément d'un club dont la fiche
+n'en a pas, prouvé par une ligne qui porte à la fois l'identifiant de source et l'article, élément unique des deux côtés et vérifié « club de football »
+(SPARQL). Il alimente `par_qid` (liens de l'historique, parcours dans tous les championnats, palmarès des joueurs). `_resoudre_cid_ligne` accepte
+`espn_id` / `fm_id` quelle que soit la source de la saison.
+
+**Palmarès des coupes nationales** (`finales_wiki.unifier_titres`) : un seul titre d'article par élément Wikidata (le plus récent), `cle` = élément ;
+`fiches_ligues.palmares_effectifs` relie aussi les clubs de `internationales/fiches/clubs/`.
+
+Commandes : `python historique_classements.py --donnees DIR --identifier [--sans-reseau]` ; mesure : `python tools/mesure_identites_historiques.py --donnees DIR
+[--noms-resolus fichier]`. Limite : les clubs sans article ni identifiant écrits différemment (Anderlecht en MAJUSCULES, Standard, Beerschot de la
+page belge) restent séparés : aucune preuve ; `alias_clubs_historique.json` (entrée avec `valide_le` et source) est la seule voie.

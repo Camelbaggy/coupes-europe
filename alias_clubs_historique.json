@@ -1,0 +1,23 @@
+{
+ "_note": "Table MANUELLE : ligne d'un historique de championnat SANS identifiant ni article (nom écrit en clair par la page Wikipédia) -> fiche de club, quand rien d'automatique ne la relie (historique_classements.identifier_fichier). Format : {\"<ligue>\": {\"<nom publié, EXACT>\": {\"id\": \"espn-441\", \"valide_le\": \"AAAA-MM-JJ\", \"preuve\": \"source citée\"}}}. Jamais de rapprochement sur la seule ressemblance de noms ; vide tant qu'aucune entrée n'est validée par le propriétaire.",
+ "_a_valider": {
+  "bel": {
+   "R. SC ANDERLECHTOIS": {
+    "id": "espn-441",
+    "preuve": "Royal Sporting Club Anderlechtois = RSC Anderlecht (article fr « Royal Sporting Club Anderlecht », Q187528, = espn-441) ; noms écrits en clair par les pages belges de Wikipédia FR : à valider par le propriétaire avant d'ajouter à « bel » avec valide_le"
+   },
+   "R.SC ANDERLECHTOIS": {
+    "id": "espn-441",
+    "preuve": "Royal Sporting Club Anderlechtois = RSC Anderlecht (article fr « Royal Sporting Club Anderlecht », Q187528, = espn-441) ; noms écrits en clair par les pages belges de Wikipédia FR : à valider par le propriétaire avant d'ajouter à « bel » avec valide_le"
+   },
+   "R. SC Anderlechtois": {
+    "id": "espn-441",
+    "preuve": "Royal Sporting Club Anderlechtois = RSC Anderlecht (article fr « Royal Sporting Club Anderlecht », Q187528, = espn-441) ; noms écrits en clair par les pages belges de Wikipédia FR : à valider par le propriétaire avant d'ajouter à « bel » avec valide_le"
+   },
+   "R. SC ANDERLECHT": {
+    "id": "espn-441",
+    "preuve": "Royal Sporting Club Anderlechtois = RSC Anderlecht (article fr « Royal Sporting Club Anderlecht », Q187528, = espn-441) ; noms écrits en clair par les pages belges de Wikipédia FR : à valider par le propriétaire avant d'ajouter à « bel » avec valide_le"
+   }
+  }
+ }
+}

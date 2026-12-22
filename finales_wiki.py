@@ -22,7 +22,7 @@ import os
 import re
 import sys
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Tuple, Any, Dict, List, Optional
 
 import encyclo_ligues
 from netutil import FLAG_CODES
@@ -380,6 +380,38 @@ def analyser_page(cle: str, texte: str) -> List[Dict[str, Any]]:
     return eds
 
 
+def unifier_titres(editions: List[Dict[str, Any]]) -> int:
+    """Un seul titre d'article par élément Wikidata : les vainqueurs / finalistes dont l'élément est le même (redirections Wikipédia résolues
+    par `encyclo_ligues.qids_articles`, ex. « Valence Club de Fútbol » et « Valencia Club de Fútbol ») prennent le titre de leur édition la
+    PLUS RÉCENTE (`titre_source` garde l'ancien s'il change) et reçoivent `cle` = élément Wikidata (clé de regroupement stable pour la page).
+    Un titre IDENTIQUE à celui d'un club dont l'élément est connu désigne le même article : il reçoit le même élément (jamais par ressemblance de
+    nom). Renvoie le nombre de titres modifiés."""
+    recent: Dict[str, Tuple[int, str]] = {}
+    par_titre: Dict[str, set] = {}
+    for e in editions:
+        for r in ("vainqueur", "finaliste"):
+            x = e.get(r) or {}
+            if x.get("qid") and x.get("titre"):
+                recent[x["qid"]] = max(recent.get(x["qid"], (-1, "")), (int(e.get("annee") or 0), x["titre"]))
+                par_titre.setdefault(x["titre"], set()).add(x["qid"])
+    n = 0
+    for e in editions:
+        for r in ("vainqueur", "finaliste"):
+            x = e.get(r)
+            if not x:
+                continue
+            if not x.get("qid") and x.get("titre") and len(par_titre.get(x["titre"], ())) == 1:
+                x["qid"] = next(iter(par_titre[x["titre"]]))
+            if x.get("qid"):
+                x["cle"] = x["qid"]
+                t = recent.get(x["qid"], (0, ""))[1]
+                if t and x.get("titre") and t != x["titre"]:
+                    x["titre_source"] = x["titre"]
+                    x["titre"] = t
+                    n += 1
+    return n
+
+
 def construire(cle: str, texte: str, hist: Optional[Dict[str, Any]], qids: Dict[str, str], maj: str) -> Dict[str, Any]:
     p = PAGES[cle]
     eds = analyser_page(cle, texte)
@@ -395,6 +427,7 @@ def construire(cle: str, texte: str, hist: Optional[Dict[str, Any]], qids: Dict[
         for r in ("vainqueur", "finaliste"):
             if e.get(r) and qids.get(e[r].get("titre") or ""):
                 e[r]["qid"] = qids[e[r]["titre"]]
+    unifier_titres(eds)
     return {"comp": cle, "nom": p["nom"], "source": "Wikipédia", "page": p["titre"],
             "url": "https://fr.wikipedia.org/wiki/" + p["titre"].replace(" ", "_"), "licence": LICENCE,
             **({"controle": "Historique FIFA (vainqueur et finaliste concordants, saison d'après la date de la finale)"} if p["controle"] else {}),
@@ -489,6 +522,12 @@ def _test() -> None:
     c = construire("cdf", open(os.path.join(racine, "cdf.wiki"), encoding="utf-8").read(), None, {"Racing Club de Lens": "Q1"}, "x")
     e26 = [e for e in c["editions"] if e["annee"] == 2026][0]
     assert e26["saison"] == "2025-26" and e26["vainqueur"]["qid"] == "Q1" and "qid" not in e26["finaliste"]
+    # un seul titre par élément Wikidata (redirections résolues) ; cle = élément ; titre identique sans élément = même article
+    eds = [{"annee": 2000, "vainqueur": {"nom": "Valence CF", "titre": "Valence Club de Fútbol", "qid": "Q10333"}, "finaliste": {"nom": "X", "titre": "Seul"}},
+           {"annee": 2010, "vainqueur": {"nom": "Valence CF", "titre": "Valencia Club de Fútbol", "qid": "Q10333"}, "finaliste": {"nom": "Y", "titre": "Seul"}},
+           {"annee": 2011, "vainqueur": {"nom": "Valence", "titre": "Valencia Club de Fútbol"}, "finaliste": {"nom": "Z", "titre": "Autre", "qid": "Q9"}}]
+    assert unifier_titres(eds) == 1 and eds[0]["vainqueur"]["titre"] == "Valencia Club de Fútbol" and eds[0]["vainqueur"]["titre_source"] == "Valence Club de Fútbol"
+    assert eds[2]["vainqueur"]["qid"] == "Q10333" and eds[2]["vainqueur"]["cle"] == "Q10333" and "cle" not in eds[0]["finaliste"] and eds[2]["finaliste"]["cle"] == "Q9"
     w = open(os.path.join(racine, "cdmc.wiki"), encoding="utf-8").read()
     ed = {e["annee"]: e for e in analyser(w)}
     assert 2001 not in ed and ed[2000]["score"] == "0 - 0 (4-3 t.a.b.)" and ed[2025]["finaliste"]["nom"] == "Paris Saint-Germain", ed.get(2000)

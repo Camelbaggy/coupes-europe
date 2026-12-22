@@ -296,6 +296,7 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             print(f"[WARN] correspondances UEFA non mises à jour : {e}")
     qid_cache = _lire(os.path.join(base, "wiki_qid.json")) or {}
     liens_hist = _lire(os.path.join(base, "liens_historique.json")) or {}
+    prouves_hist = encyclo_ligues.lire_qid_historique(base)   # élément Wikidata des clubs hors journees_wiki.PAGES, établi par les historiques
     index = (_lire(os.path.join(base, "index.json")) or {}).get("clubs") or []
     index = [c for c in index if c.get("ligue") not in ligues_demandees]
     for lg in ligues_demandees:
@@ -461,7 +462,7 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
             try:   # classements des saisons passées (championnats/historique/, historique_classements.py)
                 hist = _lire(os.path.join(donnees, "championnats", "historique", f"{lg}.json"))
                 if hist:
-                    liens = encyclo_ligues.parcours_championnat(fiches, hist, qid_cache, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"))
+                    liens = encyclo_ligues.parcours_championnat(fiches, hist, qid_cache, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), prouves=prouves_hist)
                     liens_hist[lg] = liens
                     print(f"[HISTORIQUE] {meta['name']} : {sum(1 for f in fiches.values() if f.get('championnat_hist'))} club(s) avec leur "
                           f"parcours, {len(liens)} lien(s) Wikipédia -> club")
@@ -513,10 +514,18 @@ def construire(donnees: str, ligues_demandees: List[str], avec_effectifs: bool =
         dh = os.path.join(donnees, "championnats", "historique")
         hists = {nom[:-5]: _lire(os.path.join(dh, nom)) or {} for nom in sorted(os.listdir(dh))
                  if nom.endswith(".json") and nom != "index.json"} if os.path.isdir(dh) else {}
+        try:   # éléments Wikidata prouvés par les historiques (ligne avec identifiant de source ET article, élément vérifié club de football)
+            prouves_hist = encyclo_ligues.mettre_a_jour_qid_historique(base, hists, qid_cache, maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"))
+            for fid, q in prouves_hist.items():
+                if fid in fichiers and not (fichiers[fid].get("wikidata") or {}).get("qid"):
+                    par_qid[q] = fid if par_qid.get(q, fid) == fid else None
+            print(f"[HISTORIQUE] {len(prouves_hist)} élément(s) Wikidata de club établis par les historiques (hors fiches Wikidata)")
+        except Exception as e:   # jamais bloquant
+            print(f"[WARN] éléments Wikidata des historiques non établis ({e})")
         n = encyclo_ligues.liens_toutes_ligues(hists, qid_cache, par_qid, liens_hist)
         print(f"[HISTORIQUE] {n} lien(s) vers la fiche d'un club d'un autre championnat")
         # parcours de chaque club dans TOUS les championnats (club relégué : ses saisons dans la division supérieure aussi)
-        tous = encyclo_ligues.parcours_toutes_ligues(fichiers, hists, qid_cache, list(ligues.LIGUES))
+        tous = encyclo_ligues.parcours_toutes_ligues(fichiers, hists, qid_cache, list(ligues.LIGUES), prouves=prouves_hist)
         n2 = 0
         for full_cid, f in fichiers.items():
             p = tous.get(full_cid) or []
@@ -600,9 +609,21 @@ def palmares_effectifs(donnees: str, base: str, courante: int) -> Dict[str, int]
     def ajouter(q: Optional[str], v: Dict[str, Any]) -> None:
         if q:
             par_qid[q] = v if q not in par_qid else None
+    prouves = encyclo_ligues.lire_qid_historique(base)   # élément Wikidata établi par les historiques pour les fiches qui n'en ont pas
     for full_cid, f in fichiers.items():
-        ajouter((f.get("wikidata") or {}).get("qid"), {"id": f.get("id") or full_cid, "nom": f.get("nom"), "champ": f.get("championnats_hist") or [],
-                                                      "histoire": f.get("histoire")})
+        q_fiche = (f.get("wikidata") or {}).get("qid") or (prouves.get(str(f.get("id") or full_cid)) if not (f.get("wikidata") or {}).get("qid") else None)
+        ajouter(q_fiche, {"id": f.get("id") or full_cid, "nom": f.get("nom"), "champ": f.get("championnats_hist") or [],
+                          "histoire": f.get("histoire")})
+    # clubs des compétitions internationales créés SANS fiche existante (`internationales/fiches/clubs/`, Wikidata par nom exact + P31) :
+    # leur élément relie aussi les palmarès ; un élément déjà porté par une fiche de championnat ou des coupes n'est jamais repris
+    dossier_intl = os.path.join(donnees, "internationales", "fiches", "clubs")
+    for nom_f in (sorted(os.listdir(dossier_intl)) if os.path.isdir(dossier_intl) else []):
+        if not nom_f.endswith(".json") or nom_f in ("index.json", "correspondances.json"):
+            continue
+        fi = _lire(os.path.join(dossier_intl, nom_f)) or {}
+        q_i = (fi.get("wikidata") or {}).get("qid")
+        if q_i and q_i not in par_qid and fi.get("id"):
+            par_qid[q_i] = {"id": str(fi["id"]), "nom": fi.get("nom"), "champ": [], "histoire": None}
     deja = {(v or {}).get("histoire", {}).get("uefa_id") for v in par_qid.values() if v and v.get("histoire")}
     for c in (_lire(os.path.join(racine, "clubs", "index.json")) or {}).get("clubs") or []:
         if c.get("qid") and str(c.get("id")) not in deja and c["qid"] not in par_qid:
@@ -781,13 +802,18 @@ def _test() -> None:
             assert f_bula["code_pays"] == "FIJ" and f_bula["drapeau"] == "fj", f_bula
 
             # `palmares_effectifs` avec `fm-517894` et `espn-517894` sans collision
-            f_pyr["effectif"][0]["wd"] = {"qid": "Q22", "carriere": [{"club": "Club ESPN", "qid": "Q9001", "debut": 2025, "fin": 2026}]}
+            f_pyr["effectif"][0]["wd"] = {"qid": "Q22", "carriere": [{"club": "Club ESPN", "qid": "Q9001", "debut": 2025, "fin": 2026},
+                                                                     {"club": "Club du monde", "qid": "Q9003", "debut": 2024, "fin": 2025}]}
             _ecrire(os.path.join(base, "fm-517894.json"), f_pyr)
+            # club d'une compétition internationale créé sans fiche existante (internationales/fiches/clubs/) : relie le palmarès par son élément
+            _ecrire(os.path.join(tmp, "internationales", "fiches", "clubs", "concacaf-abc.json"), {"id": "concacaf-abc", "nom": "Club du monde", "wikidata": {"qid": "Q9003"}})
+            _ecrire(os.path.join(tmp, "internationales", "fiches", "clubs", "concacaf-def.json"), {"id": "concacaf-def", "nom": "Sans élément", "wikidata": {"qid": None}})
             palm_res = palmares_effectifs(tmp, base, 2026)
             assert palm_res["joueurs"] == 2 and palm_res["titres"] == 2, palm_res
             f_pyr2 = _lire(os.path.join(base, "fm-517894.json"))
             f_espn2 = _lire(os.path.join(base, "espn-517894.json"))
             assert f_pyr2["effectif"][0]["palm"]["fiches"]["Q9001"] == "espn-517894", f_pyr2["effectif"][0]
+            assert f_pyr2["effectif"][0]["palm"]["fiches"].get("Q9003") == "concacaf-abc", f_pyr2["effectif"][0]["palm"]
             assert f_espn2["effectif"][0]["palm"]["fiches"]["Q9002"] == "fm-517894", f_espn2["effectif"][0]
     finally:
         ligues._get = ancien_get
