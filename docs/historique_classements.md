@@ -146,3 +146,11 @@ n'en a pas, prouvé par une ligne qui porte à la fois l'identifiant de source e
 Commandes : `python historique_classements.py --donnees DIR --identifier [--sans-reseau]` ; mesure : `python tools/mesure_identites_historiques.py --donnees DIR
 [--noms-resolus fichier]`. Limite : les clubs sans article ni identifiant écrits différemment (Anderlecht en MAJUSCULES, Standard, Beerschot de la
 page belge) restent séparés : aucune preuve ; `alias_clubs_historique.json` (entrée avec `valide_le` et source) est la seule voie.
+
+## Titres : jamais d'office (22/12/2026)
+
+`historique_classements.attribuer_titres` décide saison par saison (le fichier publié porte `champions` [{s, cle, club, p?, mention?, retire?}], `clubs[cle].titres`, `non_departages`, `illisibles` {n, total, saisons}) :
+- **Égalité au rang 1** dans un tableau : aucun titre d'office. Seule la table MANUELLE `departages_titres.json` (`{ligue: {saison: {champions: [noms publiés], source, verifie_le}}}`, remplie après lecture de la page Wikipédia de la saison) attribue ; sinon la saison est listée dans `non_departages`. Renseignés le 22/12/2026 : arg 1932 (River Plate, barrage), arg 1951 (Racing, barrage), sa 1963-64 (Bologne, match d'appui : plus de titre pour l'Inter), sb 1935-36 / 1937-38 / 1986-87 (titres partagés, les deux clubs).
+- **Plusieurs poules** : `_poule_de_titre` ne compte que la poule que son NOM désigne (« finale », « titre », « championship group », « final standings »…) ; sinon la seule poule restante après avoir écarté relégation / qualification / groupes / phases préalables ; sinon, si ce ne sont que des tournois (Apertura / Clausura, Ouverture / Clôture, Invierno / Verano), un titre par tournoi (le classement cumulé n'est pas un titre) ; sinon `non_departages` (raison = noms des poules). Le rang publié ne change jamais.
+- **Saisons illisibles** : nombre, total et liste publiés (`illisibles`) ; la page affiche « 39 saisons lues sur 52 » et détaille dans l'info-bulle ⓘ (saisons non lues, titres non attribués, règle de réunion des noms).
+Mesure : `python tools/mesure_titres_historiques.py --donnees DIR [--ligues …] [--detail]`. Alias à valider (non activés) : `docs/alias_clubs_a_valider.md`. Essai de la page : `node tools/test_general_ligue_ui.js`.
