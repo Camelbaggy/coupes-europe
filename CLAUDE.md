@@ -834,6 +834,12 @@ iss / aud = projet, exp, iat, sub) et `src/compte.js` (table D1 `comptes` : uid 
 un PUT du compte avec `reglages` met à jour TOUS les appareils liés (`compte_uid`, 10 au plus). Page : bloc `// ===== COMPTE GOOGLE : début / fin =====` (bouton compte à côté de la cloche, feuille « Compte », fusion « Fusionner » / « Garder celles du compte » à la première connexion, envoi différé ~2 s, état local `compte-sync` = file d'attente hors connexion,
 relecture à l'ouverture) ; points d'accès du bloc NOTIFICATIONS : `ntfDocReglages`, `ntfRelirePrefs`, rappel `compteApresNotifs`. Essais : `npm test` (compte : 96 tests au total), `./gradlew assembleDebug testDebugUnitTest`, `node tools/test_android_compte.js <url> <dossier>`. **Actions de console requises** (fournisseur Google dans Firebase Auth, écran de consentement OAuth, clients OAuth du `google-services.json`) : liste dans la doc. Non vérifié : connexion réelle sur appareil.
 
+## Fiche joueur : logos, liens et sélections (déc. 2026)
+
+Logo ou lien de club SEULEMENT sur identifiant prouvé (`pjClubHtml`, `logoFiche`) : fiche (index), élément Wikidata d'une ligne de carrière = `qid` de l'index des fiches (`ficheDeQid` ; `qid` désormais publié dans `championnats/clubs/index.json` et `selections/index.json`, repli `palm.fiches` / fiche de nation du joueur tant que non régénéré), identifiant Transfermarkt rapproché par `clubs.json` (`tmFicheMap`) ou écusson de l'id de la ligne ; jamais le nom. En-tête et Aperçu : logo + club cliquable (`pjClubIdent`).
+Carrière > Transferts : deux lignes par transfert (départ / → arrivée). Sélections (`pjSelectionsHtml`) : une liste fusionnant la carrière Wikidata et les matchs collectés (`selParse` : libellé reconnu en entier, « Brésil U23 » sans lien vers l'équipe A) ; nationalités en français par ICU (`nationFr`).
+Non fait : logo de compétition des saisons Transfermarkt (aucun identifiant de compétition publié). Essai : `node tools/test_fiche_joueur_ui.js <url> <dossier> donnees/`.
+
 ## Suivi en direct (`index.html`, bloc `EN DIRECT`, 26/11/2026)
 
 La page interroge ELLE-MÊME ESPN pendant les matchs (aucun serveur, aucun workflow ; GitHub Actions serait trop lent : 2 à 5 min par

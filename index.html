@@ -1553,6 +1553,20 @@
     .tm-tr { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 6px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; align-items: center; }
     .tm-tr .a { color: var(--text-muted); font-size: 0.76rem; white-space: nowrap; } .tm-tr .c { min-width: 0; } .tm-tr .i { text-align: right; } .tm-tr .i small { display: block; color: var(--text-muted); font-size: 0.7rem; }
     .tm-nc { color: var(--text-muted); font-size: 0.76rem; white-space: nowrap; } .tm-fl { color: var(--text-muted); }
+    /* logos et liens de clubs sur la fiche joueur : place du logo gardée pour aligner les lignes */
+    .pj-cl { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; vertical-align: middle; min-width: 0; }
+    .pj-cl .pj-lg { flex: none; width: var(--t, 16px); height: var(--t, 16px); display: inline-flex; align-items: center; justify-content: center; }
+    .pj-cl .pj-lg img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .pj-cl.nw > .club-link, .pj-cl.nw > .n { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+    .pj-sous .pj-cl { font-weight: 600; color: var(--text-main, #e2e8f0); }
+    .pj-sub { display: block; color: var(--text-muted); font-size: 0.7rem; margin-top: 1px; }
+    .pj-car .flag, .tm-tr .flag { margin-right: 2px; vertical-align: -2px; }
+    .tm-tr { grid-template-columns: 78px minmax(0, 1fr) auto; }
+    .tm-tr .a .tm-src { display: block; width: max-content; margin: 3px 0 0; }
+    .tm-tr .c { display: flex; flex-direction: column; gap: 3px; }
+    .tm-tr .tl { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .tm-tr .tl .ar { flex: none; width: 12px; text-align: center; }
+    .tm-tr .tl .pj-cl { flex: 1 1 auto; }
     .pj-car .a { color: var(--text-muted); white-space: nowrap; } .pj-car > span { min-width: 0; } .pj-car .m { color: var(--text-muted); font-size: 0.74rem; text-align: right; }
     .ps-credit { font-size: 0.68rem; color: var(--text-muted); margin-top: 4px; line-height: 1.35; }
     .ps-credit a { color: var(--accent-ucl); }
@@ -5014,6 +5028,15 @@
       return tmClubsProm || (tmClubsProm = Promise.all([fcJson(TM + 'clubs.json'), fcJson(FT + 'flux/valeurs_clubs.json')])
         .then(([d, v]) => (v && v.clubs) ? Object.assign({ clubs: {} }, d || {}, { _vc: v }) : d));
     }
+    // Identifiant Transfermarkt d'un club -> fiche : clubs.json (rapprochement PROUVÉ par les joueurs reliés), mêmes règles que transferts_flux (fiche de championnat d'abord, une seule fiche par identifiant)
+    let tmFicheMap = null;
+    async function tmFicheCharger() {
+      if (tmFicheMap) return;
+      const doc = await tmClubs(), m = new Map();
+      Object.entries((doc && doc.clubs) || {}).sort((a, b) => (String(a[0]).startsWith('espn-') ? 0 : 1) - (String(b[0]).startsWith('espn-') ? 0 : 1) || String(a[0]).localeCompare(String(b[0])))
+        .forEach(([fiche, o]) => { if (o && o.tm_id && !m.has(String(o.tm_id))) m.set(String(o.tm_id), String(fiche)); });
+      tmFicheMap = m;
+    }
     function valEffectifInfoHtml(tm) {
       const e = tm && tm.valeur_vc;
       if (!e) return (tm ? tmInfoHtml(tm._meta) : '') + '<p>Somme des dernières valeurs marchandes connues des joueurs reliés de l\'effectif.</p>';
@@ -7244,7 +7267,7 @@
           const ids = [j.id, ...(j.ids || [])].filter(Boolean), idsS = ids.join(','), phU = phUrl(ids, j.photo || (j.wd && j.wd.photo && j.wd.photo.url));
           return `<button type="button" class="cl-eff-row" onclick="openJoueurIntl('${esc(j.id)}')"><span class="num">${esc(j.numero || '')}</span>
             ${phU ? `<img class="ph" src="${esc(phU)}" alt="" loading="lazy"${!phMap && idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''} onerror="this.style.visibility='hidden'">` : `<span class="ph"${idsS ? ` data-ph-id="${esc(idsS)}" data-ph-kind="eff"` : ''}></span>`}
-            <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: j.nationalite }) : ''}${esc(j.nationalite || '')}</small></span>
+            <span class="who"><span class="nm">${esc(j.nom)}</span><small>${j.drapeau ? flag({ flag: j.drapeau, country_name: nationFr(j.nationalite, j.drapeau) }) : ''}${esc(nationFr(j.nationalite, j.drapeau))}</small></span>
             <span class="st">${esc(j.matchs ?? 0)} m. · ${esc(nf(j.minutes ?? 0))}′${j.buts ? ' · ⚽' + esc(j.buts) : ''}${j.note_moyenne != null ? ` <span class="rating-badge ${ratingClass(j.note_moyenne)}">${esc(nfx(j.note_moyenne, 1))}</span>` : ''}</span></button>`;
         }).join('')).join('');
     }
@@ -7416,8 +7439,8 @@
       const ids = [id, String(j.id), ...(j.ids || []).map(x => String(x.id))].filter((x, i, a) => x && a.indexOf(x) === i);
       const lien = (j.liens || []).map(l => String(l.club_id || '')).find(c => c && hasClub(c));
       const sel = (j.equipes || []).find(e => e.type === 'selection');
-      pjOuvrir({ ids, intl: j, clubId: lien || null, sous: sel ? `${flag({ flag: sel.drapeau, country_name: sel.nom })} ${esc(sel.nom)}` : 'Joueur international',
-        clubLien: lien ? clubBtn(lien, esc(((j.liens || []).find(l => String(l.club_id) === lien) || {}).club || 'Club')) : '' });
+      pjOuvrir({ ids, intl: j, clubId: lien || null, sous: sel ? nationLink(String(sel.id), `${flag({ flag: sel.drapeau, country_name: sel.nom })} ${esc(sel.nom)}`) : 'Joueur international',
+        clubNom: lien ? (((j.liens || []).find(l => String(l.club_id) === lien) || {}).club || '') : '' });
     }
 
     const jourCourt = (iso) => iso ? premier(new Date(iso + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })) : '';
@@ -7482,7 +7505,7 @@
       if (j && /^[a-z]{2}$/.test(j.drapeau || '') && NOMS_PAYS && estIdClubLigue(j.id)) {
         try { return NOMS_PAYS.of(j.drapeau.toUpperCase()) || j.nationalite; } catch (e) { /* code inconnu */ }
       }
-      return (j && j.nationalite) || '';
+      return j ? nationFr(j.nationalite, j.drapeau) : '';
     }
 
     async function openClub(id, view) {
@@ -8271,11 +8294,130 @@
     }
     function ficheJoueurSaison(f, j, uefaCumul) {
       const ids = [String(j.id), ...((j.ids || []).map(String))].filter((x, i, a) => a.indexOf(x) === i);
-      const logo = (f.logos || {})['70'];
-      pjOuvrir({ ids, j, club: f, uefaCumul: uefaCumul || '', clubLien: `${logo ? `<img src="${esc(logo)}" alt="" width="20" height="20" style="vertical-align:middle;object-fit:contain"> ` : ''}${esc(f.nom)}`,
-        sous: `${flag({ flag: f.drapeau, country_name: f.pays, logo: (f.logos || {})['70'] })} ${esc(f.nom)}` });
+      pjOuvrir({ ids, j, club: f, clubId: String(f.id), clubNom: f.nom, uefaCumul: uefaCumul || '' });
     }
 
+    // ===== FICHE JOUEUR : logos et liens de clubs, sélections (déc. 2026) =====
+    // Un LOGO ou un LIEN de club n'apparaît que sur un identifiant PROUVÉ : id d'une fiche (index des fiches), élément Wikidata identique à celui d'une fiche, identifiant
+    // Transfermarkt rapproché d'une fiche (clubs.json) ou publié avec la ligne (écusson), identifiant FotMob. Jamais sur la ressemblance d'un nom : sinon le nom reste du texte.
+    const logoFiche = (id) => { const e = id != null && clubIndex && clubIndex.get(String(id)); return e && e.logos ? (e.logos['70'] || e.logos['240'] || '') : ''; };
+    let qidFiches = null;   // élément Wikidata -> id de fiche (index des fiches) ; null = deux fiches DISTINCTES portent le même élément : aucun rapprochement
+    function ficheDeQid(q) {
+      if (!q || !clubIndex) return '';
+      if (!qidFiches || qidFiches.src !== clubIndex) {
+        const m = new Map();
+        clubIndex.forEach((c, id) => {
+          if (!c || !c.qid) return;
+          const prec = m.get(c.qid);
+          if (prec === undefined) m.set(c.qid, id);
+          else if (prec !== null) {   // même fiche vue par deux entrées (id UEFA + id de championnat reliés) : gardée ; sinon ambigu
+            const a = clubIndex.get(prec) || {}, lie = String(a.uefa_id || '') === id || String(a.espn || '') === id || String(c.uefa_id || '') === prec || String(c.espn || '') === prec;
+            if (!lie) m.set(c.qid, null);
+          }
+        });
+        qidFiches = { src: clubIndex, m };
+      }
+      return qidFiches.m.get(q) || '';
+    }
+    // Fiche d'un club de la carrière Wikidata : table publiée avec le joueur (palm.fiches) puis index des fiches, toujours par élément Wikidata
+    const pjFicheClub = (e, fiches) => { const f = e && e.qid && ((fiches || {})[e.qid] || ficheDeQid(e.qid)); return f && hasClub(String(f)) ? String(f) : ''; };
+    // Club = logo (fiche prouvée, sinon `o.logo` prouvé par l'identifiant de sa source) + nom ; le nom est un lien seulement si la fiche est prouvée ; la place du logo est gardée (`reserve`) pour aligner les lignes
+    function pjClubHtml(nom, o) {
+      o = o || {};
+      const f = o.fiche && hasClub(String(o.fiche)) ? String(o.fiche) : '';
+      const url = (f && logoFiche(f)) || (lienSur(o.logo) ? o.logo : ''), t = o.taille || 16;
+      const lg = url ? `<span class="pj-lg" style="--t:${t}px"><img src="${esc(url)}" alt="" width="${t}" height="${t}" loading="lazy" onerror="this.remove()"></span>` : (o.reserve ? `<span class="pj-lg" style="--t:${t}px"></span>` : '');
+      const n = esc(nom || '?');
+      return `<span class="pj-cl${o.nw ? ' nw' : ''}">${lg}${f ? clubBtn(f, n) : `<span class="n">${n}</span>`}</span>`;
+    }
+    // Club actuel de la fiche : identifiant, nom (français d'après la carrière Wikidata quand son élément est celui de la fiche, sinon le nom publié de la fiche) ; null si pas de fiche
+    function pjClubIdent(M) {
+      const id = String((M.club && M.club.id) || M.clubId || '');
+      if (!id || !hasClub(id)) return null;
+      const e = (clubIndex && clubIndex.get(id)) || {}, q = (M.club && M.club.wikidata && M.club.wikidata.qid) || e.qid || '';
+      const j = M.j || {}, wd = (j.wd && j.wd.qid) ? j.wd : ((M.intl && M.intl.wd) || {});
+      const lig = q ? (wd.carriere || []).filter(x => !x.selection && x.qid === q && x.club).sort((a, b) => (b.debut || 0) - (a.debut || 0))[0] : null;
+      return { id, nom: (lig && lig.club) || (M.club && M.club.nom) || M.clubNom || e.nom || '' };
+    }
+    // Nationalité en français : drapeau (code ISO) -> nom ICU français quand le nom publié est le nom ANGLAIS du même pays ; sinon le nom publié tel quel (jamais traduit à la main)
+    const NOMS_PAYS_EN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+    let natEnVersCode = null;
+    function nationFr(nom, drapeau) {
+      nom = String(nom || '').trim();
+      if (!nom || !NOMS_PAYS || !NOMS_PAYS_EN) return nom;
+      let code = /^[a-z]{2}$/.test(drapeau || '') ? drapeau.toUpperCase() : '';
+      try {
+        if (code && NOMS_PAYS_EN.of(code) === nom) return NOMS_PAYS.of(code) || nom;
+        if (!code) {
+          if (!natEnVersCode) {
+            natEnVersCode = new Map();
+            for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) { const c = String.fromCharCode(a, b), n = NOMS_PAYS_EN.of(c); if (n && n !== c) natEnVersCode.set(n, c); }
+          }
+          code = natEnVersCode.get(nom) || '';
+          if (code) return NOMS_PAYS.of(code) || nom;
+        }
+      } catch (e) { /* code inconnu */ }
+      return nom;
+    }
+    // ----- Sélections d'une carrière Wikidata -----
+    const selQidRepli = new Map();   // élément Wikidata -> code, lu sur la fiche des nations du joueur tant que selections/index.json ne porte pas `qid`
+    let selIdxQid = null;
+    function nationDeQid(q) {
+      if (!q) return null;
+      for (const n of nationIdx.values()) if (n.qid === q) return n;
+      const c = selQidRepli.get(q);
+      return c ? (nationIdx.get(c) || null) : null;
+    }
+    async function pjSelQid(M) {
+      if (!nationIdx.size) return;
+      if (selIdxQid === null) selIdxQid = [...nationIdx.values()].some(n => n.qid);
+      if (selIdxQid) return;
+      for (const e of ((M.intl && M.intl.equipes) || []).filter(x => x.type === 'selection')) {
+        const code = String(e.id);
+        if ([...selQidRepli.values()].includes(code)) continue;
+        const f = await fcJson(IF + 'selections/' + code + '.json'), q = f && f.wikidata && f.wikidata.qid;
+        if (q) selQidRepli.set(q, code);
+      }
+    }
+    let nationsParNom = null;
+    function nationParNom(nom) {
+      if (!nationsParNom) {
+        const m = new Map(), mettre = (k, v) => { if (!k || !v) return; const p = m.get(k); if (p === undefined) m.set(k, v); else if (p && p.code !== v.code) m.set(k, null); };
+        nationIdx.forEach(n => mettre(normRech(n.nom), { code: n.code, nom: n.nom, drapeau: n.drapeau }));
+        if (histIdx) Object.entries(histIdx.equipes).forEach(([code, h]) => mettre(normRech(h.nom), { code, nom: h.nom, drapeau: h.drapeau }));
+        // noms ICU (français et anglais) rattachés à la nation de MÊME code de drapeau
+        nationIdx.forEach(n => {
+          if (!/^[a-z]{2}$/.test(n.drapeau || '') || !NOMS_PAYS || !NOMS_PAYS_EN) return;
+          const c = n.drapeau.toUpperCase(), v = { code: n.code, nom: n.nom, drapeau: n.drapeau };
+          try { mettre(normRech(NOMS_PAYS.of(c)), v); mettre(normRech(NOMS_PAYS_EN.of(c)), v); } catch (e) { /* code inconnu */ }
+        });
+        nationsParNom = m;
+      }
+      return nationsParNom.get(normRech(nom)) || null;
+    }
+    // « équipe du Brésil de football des moins de 23 ans », « équipe d'Islande espoirs de football », « Belarus national under-19 football team », « Irlande -19 ans » -> {pays, niveau}
+    // (niveau vide = équipe A). Le libellé doit être ENTIÈREMENT reconnu ; sinon null et la ligne garde son libellé publié.
+    function selParse(label) {
+      const s = String(label || '').trim();
+      let m = /^(.+?)\s+(?:men's\s+)?national\s+(?:under[- ]?(\d{2})|U-?(\d{2}))\s+(?:association\s+)?(?:football|soccer)\s+team$/i.exec(s);
+      if (m) return { pays: m[1], niveau: 'U' + (m[2] || m[3]) };
+      m = /^(.+?)\s+(?:men's\s+)?national\s+(?:association\s+)?(?:football|soccer)\s+team$/i.exec(s);
+      if (m) return { pays: m[1], niveau: '' };
+      m = /^(.+?)\s+-\s?(\d{2})\s+ans$/i.exec(s);
+      if (m) return { pays: m[1], niveau: 'U' + m[2] };
+      m = /^[ée]quipe\s+(?:de la |de l['’]|du |des |de |d['’])?(.+?)((?:\s+de)?\s+(?:football|soccer))?(?:\s+(?:des\s+)?moins de (\d{2}) ans)?(?:\s+(espoirs|olympique))?((?:\s+de)?\s+(?:football|soccer))?$/i.exec(s);
+      if (!m || !m[1]) return null;
+      const niveau = m[3] ? 'U' + m[3] : m[4] ? m[4].charAt(0).toUpperCase() + m[4].slice(1).toLowerCase() : '';
+      if (!m[2] && !m[5]) return null;   // ni « football » ni « soccer » : ce n'est pas un libellé d'équipe reconnu
+      return { pays: m[1], niveau };
+    }
+    function selResoudre(e) {
+      const p = selParse(e.club);
+      let n = nationDeQid(e.qid), prouve = !!n, niveau = '';
+      if (!n && p) { n = nationParNom(p.pays); niveau = p.niveau; }
+      if (n && prouve && p && p.niveau) niveau = p.niveau;
+      return { e, p, n, niveau, prouve };
+    }
     // ===== FICHE JOUEUR : 5 onglets (Aperçu · Matchs · Stats · Carrière · Palmarès), 12/12/2026 =====
     // Un MODÈLE commun est bâti depuis chaque point d'entrée (match, effectif d'un club, fiche internationale), puis complété
     // sans bloquer : fiche du club (effectif, par identifiant), fiche internationale (même identifiant). Rien n'est deviné : un onglet sans donnée n'est pas affiché.
@@ -8315,13 +8457,14 @@
         : (!primPhoto && !enc.photo && !commonsPhoto && !liguePhoto && !tmPhoto && fotmobPhoto) ? `Photo : ${esc(fotmobPhoto.label || 'FotMob')}` : '';
       const nom = (p && p.name) || j.nom || (M.intl && M.intl.nom) || '';
       const num = (p && p.number) || j.numero || '';
-      const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : (M.intl && M.intl.nationalite)) || '';
+      const natNom = p ? p.nationality : (j.nom ? nationaliteFr(j) : nationFr(M.intl && M.intl.nationalite, M.intl && M.intl.drapeau)) || '';
+      const ci = M.sous ? null : pjClubIdent(M), sous = M.sous || (ci ? pjClubHtml(ci.nom, { fiche: ci.id, taille: 18 }) : '');
       const natDr = p ? p.flag : j.drapeau || (M.intl && M.intl.drapeau);
       const age = (p && p.age) || j.age;
       const note = M.match ? (p.rating != null ? `<span class="rating-badge ${ratingClass(p.rating)}">${esc(nfx(p.rating, 1))}</span><small>ce match</small>` : '<small>non noté<br>(moins de 10 min)</small>')
         : (M.moy != null ? `<span class="rating-badge ${ratingClass(M.moy)}">${esc(nfx(M.moy, 1))}</span><small>note moy.</small>` : '');
       const fv = favJEtat(M);
-      return `<div class="modal-close-row"><span class="section-sub">${M.sous || ''}</span><button type="button" id="ps-star" class="star${fv ? ' on' : ''}" aria-pressed="${fv}" aria-label="${fv ? 'Retirer de mes joueurs' : 'Ajouter à mes joueurs'}" onclick="favJFiche()">${ETOILE}</button><button class="btn-close" onclick="closePlayer()" aria-label="Fermer">✕</button></div>
+      return `<div class="modal-close-row"><span class="section-sub pj-sous">${sous}</span><button type="button" id="ps-star" class="star${fv ? ' on' : ''}" aria-pressed="${fv}" aria-label="${fv ? 'Retirer de mes joueurs' : 'Ajouter à mes joueurs'}" onclick="favJFiche()">${ETOILE}</button><button class="btn-close" onclick="closePlayer()" aria-label="Fermer">✕</button></div>
         <div class="ps-head">${photo}<div>
           <div class="ps-name">${num ? `<span style="color:var(--text-muted)">${esc(num)}</span> ` : ''}${esc(nom)}</div>
           <div class="ps-meta">${natDr ? flag({ flag: natDr, country_name: natNom }) : ''} ${esc(natNom)}${age ? ` · ${esc(age)} ans` : ''}</div></div>
@@ -8395,6 +8538,7 @@
         }
         if (M.intl) M.palmIntl = await pjPalmIntl(M.intl);
         if (!M.tm) M.tm = await tmJoueur(M);
+        await Promise.all([tmFicheCharger(), pjSelQid(M)]).catch(() => null);
         if (M.ft === undefined) M.ft = await ftJoueur(M);
         if (!M.ph) M.ph = await photoComplement(M);
         if (!M.dist) M.dist = await pjDistinctions(M);
@@ -8416,7 +8560,8 @@
     }
     const pjLigneMatch = (m) => {
       const det = `${esc(m.minutes ?? '')}′${m.buts ? ' · ⚽' + (m.buts > 1 ? '×' + esc(m.buts) : '') : ''}${m.passes ? ' · 🅰' : ''}${m.jaunes ? ' · 🟨' : ''}`;
-      const inner = `<span class="cl-date">${esc(jourCourt(m.date))}</span><span class="cl-opp"><span class="cl-loc">${m.domicile ? 'D' : 'E'}</span><span class="nm">${esc(m.adversaire || '')}</span></span>
+      const advImg = m.advLogo && lienSur(m.advLogo) ? `<img src="${esc(m.advLogo)}" alt="" loading="lazy" onerror="this.remove()">` : m.advFlag ? flag({ flag: m.advFlag, country_name: m.adversaire || '' }) : '';
+      const inner = `<span class="cl-date">${esc(jourCourt(m.date))}</span><span class="cl-opp"><span class="cl-loc">${m.domicile ? 'D' : 'E'}</span>${advImg}<span class="nm">${esc(m.adversaire || '')}</span></span>
         <span class="cl-score">${esc(m.score || '')}</span><span style="font-size:0.75rem;color:var(--text-muted)">${det}</span>
         ${m.note != null ? `<span class="rating-badge ${ratingClass(m.note)}">${esc(nfx(m.note, 1))}</span>` : '<span></span>'}`;
       return m.ouvrir ? `<button type="button" class="cl-match pj-m" style="width:100%;background:none;border:none;color:inherit;font:inherit;text-align:left" onclick="${m.ouvrir}">${inner}</button>` : `<div class="cl-match pj-m">${inner}</div>`;
@@ -8424,9 +8569,11 @@
     // Matchs de la saison : championnat / coupes (fiche du club) + sélection (fiche internationale), saison = depuis le 1er juillet
     function pjListeMatchs(M) {
       const j = M.j || {}, deb = debutSaisonClub(), out = [];
-      (j.matchs || []).forEach(m => out.push({ date: m.date, comp: m.comp, adversaire: m.adversaire, domicile: m.domicile, score: m.score, minutes: m.minutes, note: m.note,
+      // adversaire d'un match de club : logo publié par la fiche du club pour CE match (même identifiant de match), jamais d'après le nom
+      const advClub = new Map(((M.club && M.club.saison && M.club.saison.matchs) || []).map(x => [String(x.match_id), x.adversaire || {}]));
+      (j.matchs || []).forEach(m => out.push({ date: m.date, comp: m.comp, adversaire: m.adversaire, advLogo: (advClub.get(String(m.match_id)) || {}).logo, domicile: m.domicile, score: m.score, minutes: m.minutes, note: m.note,
         buts: m.buts, passes: m.passes, ouvrir: `openMatchFromClub('${esc(m.match_id)}', '${esc(m.date)}', '${esc(m.comp)}')` }));
-      ((M.intl && M.intl.matchs) || []).filter(m => String(m.jour || '') >= deb).forEach(m => out.push({ date: m.jour, comp: m.comp, edition: m.edition, adversaire: (m.adversaire || {}).nom || m.adversaire,
+      ((M.intl && M.intl.matchs) || []).filter(m => String(m.jour || '') >= deb).forEach(m => out.push({ date: m.jour, comp: m.comp, edition: m.edition, adversaire: (m.adversaire || {}).nom || m.adversaire, advFlag: (m.adversaire || {}).drapeau,
         domicile: m.domicile, score: `${m.pour ?? ''}-${m.contre ?? ''}`, minutes: m.minutes, note: m.note, buts: m.buts, passes: m.passes, jaunes: m.jaunes,
         ouvrir: `openMatchIntl('${esc(m.comp)}', '${esc(m.edition)}', '${esc(m.jour)}', '${esc(m.match_id)}')` }));
       return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -8479,7 +8626,8 @@
         prof.contrat ? 'Contrat jusqu\'au ' + pjDate(prof.contrat) : '',
         prof.sel_m ? `${prof.sel_m} sél.${prof.sel_b ? ` (${prof.sel_b} b.)` : ''}` : '',
         j.parti ? 'A quitté le club' : ''].filter(Boolean);
-      if (M.club || M.clubLien) parts.push(`<div class="ps-section"><h4>Club</h4><div>${M.clubLien || ''}</div></div>`);
+      const ci = pjClubIdent(M);
+      if (ci) parts.push(`<div class="ps-section"><h4>Club</h4><div>${pjClubHtml(ci.nom, { fiche: ci.id, taille: 22 })}</div></div>`);
       if (tags.length) parts.push(`<div class="ps-tags">${[...new Set(tags)].map(x => `<span class="ps-tag">${esc(x)}</span>`).join('')}</div>`
         + (hasTmProf ? `<div class="ps-credit" style="margin:-2px 0 8px">Profil complémentaire : Transfermarkt ${infoBtn(tmInfoHtml(M.tm._meta), 'Source du profil')}</div>` : ''));
       if (M.match) parts.push(pjCeMatch(M));
@@ -8541,7 +8689,7 @@
     function pjStats(M) {
       const j = M.j || {}, parts = [];
       const g = j.poste === 'GOALKEEPER';
-      const lignes = Object.entries(j.stats || {}).map(([comp, s]) => `<tr><td>${esc(nomCompetition(comp) || COMP_FULL[comp] || comp)}</td>
+      const lignes = Object.entries(j.stats || {}).map(([comp, s]) => `<tr><td>${marqueComp(comp)}${esc(nomCompetition(comp) || COMP_FULL[comp] || comp)}</td>
         <td>${esc(nf(s.matches_appearance || 0))}</td><td>${esc(nf(s.minutes_played_official || 0))}</td>
         <td>${esc(nf(g ? (s.clean_sheet || 0) : (s.goals || 0)))}</td><td>${esc(nf(g ? (s.goals_conceded || 0) : (s.assists || 0)))}</td>
         <td><b>${s.note_moyenne != null ? esc(nfx(s.note_moyenne, 1)) : '–'}</b></td></tr>`);
@@ -8553,7 +8701,7 @@
       });
       parEd.forEach(x => {
         const note = x.n.length ? x.n.reduce((t, v) => t + v, 0) / x.n.length : null;
-        lignes.push(`<tr><td>${esc((nomCompetition(x.comp) || x.comp) + ' ' + x.ed)}</td><td>${x.m}</td><td>${esc(nf(x.min))}</td><td>${esc(g ? '–' : x.b)}</td><td>${esc(g ? '–' : x.p)}</td>
+        lignes.push(`<tr><td>${marqueComp(x.comp)}${esc((nomCompetition(x.comp) || x.comp) + ' ' + x.ed)}</td><td>${x.m}</td><td>${esc(nf(x.min))}</td><td>${esc(g ? '–' : x.b)}</td><td>${esc(g ? '–' : x.p)}</td>
           <td><b>${note != null ? esc(nfx(note, 1)) : '–'}</b></td></tr>`);
       });
       if (lignes.length) {
@@ -8574,21 +8722,51 @@
       const j = M.j || {}, wd = (j.wd && j.wd.qid) ? j.wd : (M.intl && M.intl.wd) || {}, fiches = (j.palm && j.palm.fiches) || {};
       const per = (e) => e.debut && e.fin ? (e.debut === e.fin ? String(e.debut) : e.debut + '–' + e.fin) : e.debut ? 'depuis ' + e.debut : e.fin ? 'jusqu\'en ' + e.fin : '';
       const det = (e) => [e.matchs != null ? e.matchs + ' m.' : '', e.buts != null ? e.buts + ' b.' : ''].filter(Boolean).join(' · ');
-      const nomClub = (e) => { const fid = e.qid && fiches[e.qid]; return fid && hasClub(String(fid)) ? clubBtn(String(fid), esc(e.club)) : esc(e.club); };
-      const ligne = (e) => `<div class="pj-car"><span class="a">${esc(per(e))}</span><span>${nomClub(e)}</span><span class="m">${esc(det(e))}</span></div>`;
+      // club : logo et lien seulement si l'élément Wikidata de la ligne est celui d'une de nos fiches (palm.fiches, puis index des fiches)
+      const ligne = (e) => `<div class="pj-car"><span class="a">${esc(per(e))}</span><span>${pjClubHtml(e.club, { fiche: pjFicheClub(e, fiches), reserve: true })}</span><span class="m">${esc(det(e))}</span></div>`;
       if ((M.tm && (M.tm.transferts || []).length) || (M.ft && (M.ft.mouvements || []).length)) parts.push(tmTransfertsHtml(M.tm, M.ft));
       const car = (wd.carriere || []).slice().sort((a, b) => (b.debut || 0) - (a.debut || 0) || (b.fin || 9999) - (a.fin || 9999));
       const clubs = car.filter(e => !e.selection), sel = car.filter(e => e.selection);
-      const src = wd.qid ? `<p>Source : <b>Wikidata</b> (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, CC0), relié ${wd.preuve === 'P3681' ? 'par l\'identifiant ESPN du joueur enregistré dans Wikidata' : 'par la date de naissance (au jour près) et le nom, seul footballeur de Wikidata à correspondre'}. Années de début et de fin, matchs (m.) et buts (b.) seulement quand Wikidata les donne ; les prêts apparaissent comme des passages distincts. Un club est cliquable quand son élément Wikidata est celui d'une de nos fiches. Wikidata peut être en retard sur les derniers transferts.</p>` : '';
+      const src = wd.qid ? `<p>Source : <b>Wikidata</b> (<a href="https://www.wikidata.org/wiki/${esc(wd.qid)}" target="_blank" rel="noopener noreferrer">${esc(wd.qid)}</a>, CC0), relié ${wd.preuve === 'P3681' ? 'par l\'identifiant ESPN du joueur enregistré dans Wikidata' : 'par la date de naissance (au jour près) et le nom, seul footballeur de Wikidata à correspondre'}. Années de début et de fin, matchs (m.) et buts (b.) seulement quand Wikidata les donne ; les prêts apparaissent comme des passages distincts. Le logo et le lien d'un club n'apparaissent que si l'élément Wikidata de la ligne est celui d'une de nos fiches (identifiant, jamais le nom). Wikidata peut être en retard sur les derniers transferts.</p>` : '';
       if (clubs.length) parts.push(`<div class="ps-section"><h4>Clubs ${infoBtn(src, 'Source de la carrière')}</h4>${clubs.map(ligne).join('')}</div>`);
-      if (sel.length) parts.push(`<div class="ps-section"><h4>Sélections</h4>${sel.map(ligne).join('')}</div>`);
-      const eq = ((M.intl && M.intl.equipes) || []).filter(e => e.type === 'selection');
-      if (eq.length) parts.push(`<div class="ps-section"><h4>Équipe nationale (matchs collectés)</h4><div>${eq.map(e => nationLink(String(e.id), `${flag({ flag: e.drapeau, country_name: e.nom })} ${esc(e.nom)}`)).join(' · ')}</div></div>`);
+      const selH = pjSelectionsHtml(M, sel, det, per);
+      if (selH) parts.push(selH);
       return parts.join('') || '<div class="empty-state">Carrière inconnue.</div>';
+    }
+    // Sélections : lignes Wikidata (équipes A et de jeunes) + équipes dont NOS matchs sont collectés (fiche internationale), en UNE liste. Équipe A = drapeau + nom court, lien vers la fiche de nation seulement
+    // si l'élément Wikidata est celui de la nation (ou si le code de la nation est celui de l'équipe collectée du joueur) ; équipes de jeunes : drapeau + « Brésil U23 », sans lien vers l'équipe A.
+    function pjSelectionsHtml(M, sel, det, per) {
+      const eq = ((M.intl && M.intl.equipes) || []).filter(e => e.type === 'selection');
+      if (!sel.length && !eq.length) return '';
+      const col = new Map();   // code -> {n matchs collectés}
+      eq.forEach(e => col.set(String(e.id), { eq: e, n: ((M.intl && M.intl.matchs) || []).filter(m => String(m.equipe) === String(e.id)).length, vue: false }));
+      const flagN = (n) => n.drapeau ? flag({ flag: n.drapeau, country_name: n.nom }) + ' ' : '';
+      const ligneW = (e) => {
+        const r = selResoudre(e);
+        let nom, c = null;
+        if (r.n && !r.niveau) {
+          c = col.get(String(r.n.code)) || null;
+          const lien = r.prouve || !!c;
+          nom = (lien ? nationLink(String(r.n.code), flagN(r.n) + esc(r.n.nom)) : flagN(r.n) + esc(r.n.nom));
+        } else if (r.n) nom = flagN(r.n) + esc(r.n.nom) + ' ' + esc(r.niveau);
+        else if (r.p && r.niveau) nom = esc(r.p.pays) + ' ' + esc(r.niveau);
+        else nom = esc(e.club);
+        let sub = '';
+        if (c && !c.vue) { c.vue = true; sub = `<small class="pj-sub">${c.n} match${c.n > 1 ? 's' : ''} collecté${c.n > 1 ? 's' : ''}</small>`; }
+        return `<div class="pj-car"><span class="a">${esc(per(e))}</span><span>${nom}${sub}</span><span class="m">${esc(det(e))}</span></div>`;
+      };
+      let html = sel.map(ligneW).join('');
+      [...col.values()].filter(c => !c.vue).forEach(c => {
+        const e = c.eq;
+        html += `<div class="pj-car"><span class="a"></span><span>${nationLink(String(e.id), `${flag({ flag: e.drapeau, country_name: e.nom })} ${esc(e.nom)}`)}<small class="pj-sub">${c.n} match${c.n > 1 ? 's' : ''} collecté${c.n > 1 ? 's' : ''}</small></span><span class="m"></span></div>`;
+      });
+      const info = infoBtn('<p>Deux sources sont réunies sur une même ligne. <b>Années, matchs (m.) et buts (b.)</b> : carrière <b>Wikidata</b>, qui compte toute la carrière en sélection quand elle la connaît. <b>« N matchs collectés »</b> : les matchs de ce joueur enregistrés par ce site dans les compétitions suivies (Coupe du monde, Euro, Ligue des nations, éliminatoires compris) ; ce n\'est qu\'une partie de sa carrière.</p>'
+        + '<p>Une équipe A est ouverte (fiche de nation) quand l\'élément Wikidata de la ligne est celui de la nation, ou que c\'est l\'équipe de ses matchs collectés ; les équipes de jeunes (U17, U23, olympique, espoirs) n\'ont pas de fiche. Le libellé Wikidata (« équipe du Brésil de football des moins de 23 ans ») est raccourci seulement s\'il est entièrement reconnu ; le drapeau est celui de la nation de même nom.</p>', 'Sélections : sources');
+      return `<div class="ps-section"><h4>Sélections ${info}</h4>${html}</div>`;
     }
     function pjPalmares(M) {
       const j = M.j || {}, P = j.palm || { titres: [], honneurs: [], saisons: [] }, parts = [];
-      const lienClub = (x) => x.fiche && hasClub(String(x.fiche)) ? clubBtn(String(x.fiche), esc(x.club)) : esc(x.club || '');
+      const lienClub = (x) => pjClubHtml(x.club || '', { fiche: x.fiche, taille: 14 });   // logo + lien seulement si la fiche est celle du palmarès (identifiant publié avec la ligne)
       const groupe = (l) => {
         const g = new Map();
         l.forEach(x => { const k = x.nom + '|' + x.lib; if (!g.has(k)) g.set(k, { nom: x.nom, lib: x.lib, l: [] }); g.get(k).l.push(x); });
@@ -8820,7 +8998,8 @@
       return ftClubsConcordent(tm[2], dn) || ftClubsConcordent(tm[3], vn);
     }
     function tmTransfertsHtml(T, F) {
-      const tmL = ((T && T.transferts) || []).map(x => ({ date: x[0], de: x[2], vers: x[3], x, src: 'tm' }));
+      const tc = (T && T.tc) || [];   // identifiants Transfermarkt [club de départ, club d'arrivée] de chaque transfert (même rang que `transferts`)
+      const tmL = ((T && T.transferts) || []).map((x, i) => ({ date: x[0], de: x[2], vers: x[3], x, src: 'tm', tc: tc[i] || [] }));
       const ftL = ((F && F.mouvements) || []).filter(m => !tmL.some(t => ftDoublon(t.x, m))).map(m => ({ date: m.date, m, src: 'ft' }));
       const l = tmL.concat(ftL).sort((a, b) => b.date.localeCompare(a.date));
       const TYPE_TR = { fin_pret: 'Fin de prêt', libre: 'Libre' };
@@ -8837,12 +9016,18 @@
         if (m.montant) return `<b>${esc(euros(m.montant))}</b>`;
         return '<span class="tm-nc">non communiqué</span>';
       };
-      const nomFt = (c) => !c ? '?' : (c.fiche && hasClub(String(c.fiche)) ? clubBtn(String(c.fiche), esc(c.nom || '?')) : esc(c.nom || '?'));   // cliquable seulement si la fiche est prouvée
+      // Club d'une ligne : fiche prouvée (clubs.json rapproche l'identifiant Transfermarkt d'une fiche) -> logo + lien de la fiche ; sinon écusson Transfermarkt de CET identifiant, nom en texte
+      const clubTm = (nom, id) => { id = String(id || ''); const ok = /^\d{1,8}$/.test(id); return pjClubHtml(nom || '?', { fiche: ok && tmFicheMap ? tmFicheMap.get(id) : '', logo: ok ? TR_TM_ECUSSON + id + '.png' : '', reserve: true, nw: true }); };
+      // Club FotMob : fiche publiée avec le mouvement (prouvée) -> lien ; logo = `ftLogoClub` (fiche, logo publié, sinon logo FotMob de l'identifiant)
+      const clubFt = (c) => pjClubHtml((c && c.nom) || '?', { fiche: c && c.fiche, logo: ftLogoClub(c), reserve: true, nw: true });
+      // Deux lignes régulières par transfert : club de départ, puis « → » club d'arrivée (un nom long est tronqué, jamais coupé en deux lignes)
+      const clubs2 = (de, vers) => `<span class="c"><span class="tl"><span class="tm-fl ar"></span>${de}</span><span class="tl"><span class="tm-fl ar">→</span>${vers}</span></span>`;
       const ligne = (e) => e.src === 'tm'
-        ? `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.x[0]))}</span><span class="c">${esc(e.x[2] || '?')} <span class="tm-fl">→</span> ${esc(e.x[3] || '?')}</span><span class="i">${ind(e.x)}${e.x[5] != null ? `<small>valeur ${esc(euros(e.x[5]))}</small>` : ''}</span></div>`
-        : `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.date))}</span><span class="c">${nomFt(e.m.de)} <span class="tm-fl">→</span> ${nomFt(e.m.vers)} <small class="tm-src">FotMob</small></span><span class="i">${indFt(e.m)}</span></div>`;
+        ? `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.x[0]))}</span>${clubs2(clubTm(e.x[2], e.tc[0]), clubTm(e.x[3], e.tc[1]))}<span class="i">${ind(e.x)}${e.x[5] != null ? `<small>valeur ${esc(euros(e.x[5]))}</small>` : ''}</span></div>`
+        : `<div class="tm-tr"><span class="a">${esc(pjDateCourte(e.date))}<small class="tm-src">FotMob</small></span>${clubs2(clubFt(e.m.de), clubFt(e.m.vers))}<span class="i">${indFt(e.m)}</span></div>`;
       const info = infoBtn((T && (T.transferts || []).length ? tmInfoHtml(T._meta) + '<p>Type ou indemnité publiée par Transfermarkt (Prêt, Fin de prêt, Libre lorsque la source l\'indique) ; « libre ou prêt » lorsque la source ne donne que 0 € sans précision ; « non communiqué » : montant inconnu. Valeur : valeur marchande du joueur à la date du transfert.</p>' : '')
-        + (ftL.length ? '<p>Transferts plus récents : <b>FotMob</b> (page Transferts de l\'équipe, relevée régulièrement). Type (prêt, libre, transfert) et montant seulement quand FotMob les donne ; un transfert déjà présent chez Transfermarkt (même date à 3 jours près, clubs concordants) n\'est pas répété. Un club est cliquable quand sa fiche est prouvée.</p>' : ''), 'Source des transferts');
+        + (ftL.length ? '<p>Transferts plus récents : <b>FotMob</b> (page Transferts de l\'équipe, relevée régulièrement). Type (prêt, libre, transfert) et montant seulement quand FotMob les donne ; un transfert déjà présent chez Transfermarkt (même date à 3 jours près, clubs concordants) n\'est pas répété. Un club est cliquable quand sa fiche est prouvée.</p>' : '')
+        + '<p>Logo d\'un club : celui de sa fiche quand elle est prouvée (l\'identifiant Transfermarkt du club est rapproché d\'une fiche par plusieurs joueurs de son effectif), sinon l\'écusson Transfermarkt ou le logo FotMob de l\'identifiant du club ; jamais d\'après le nom. Sans identifiant, seul le nom s\'affiche.</p>', 'Source des transferts');
       return `<div class="ps-section"><h4>Transferts ${info}</h4>${l.map(ligne).join('')}</div>`;
     }
     function tmSaisonsHtml(T) {
@@ -9309,8 +9494,7 @@
       const team = p.team === 'home' ? m.home_team : m.away_team;
       const sel = estSelection(ctxComp);
       const clubId = sel ? null : (cibleClub(team) || (team && hasClub(String(team.id)) ? String(team.id) : null));
-      pjOuvrir({ ids: [String(pid)], match: m, p, clubId, sous: `${flag(team)} ${equipeLien(team, esc(team.name))}`,
-        clubLien: clubId ? clubBtn(clubId, `${flag(team)} ${esc(team.name)}`) : '' });
+      pjOuvrir({ ids: [String(pid)], match: m, p, clubId, clubNom: team && team.name, sous: clubId ? '' : `${flag(team)} ${equipeLien(team, esc(team.name))}` });
     }
 
     function closePlayer() {
