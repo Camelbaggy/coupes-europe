@@ -357,7 +357,7 @@ def lire_page(texte: str, cfg: Dict[str, Any]) -> Tuple[Dict[str, List[Dict[str,
 # ------------------------------------------------------------------------------
 PAGES: Dict[str, List[str]] = {
     "alg": ["Championnat d'Algérie de football"], "arg": ["Championnat d'Argentine de football"], "aut": ["Championnat d'Autriche de football"],
-    "bel": ["Palmarès du championnat de Belgique de football"], "bl": ["Championnat d'Allemagne de football"],
+    "bel": ["Championnat de Belgique de football"], "bl": ["Championnat d'Allemagne de football"],
     "bl2": ["Championnat d'Allemagne de football de deuxième division"], "bra": ["Championnat du Brésil de football"],
     "col": ["Championnat de Colombie de football"], "crc": ["Championnat du Costa Rica de football"], "cyp": ["Championnat de Chypre de football"],
     "cze": ["Championnat de Tchéquie de football"], "den": ["Championnat du Danemark de football"], "ecu": ["Championnat d'Équateur de football"],
@@ -493,6 +493,7 @@ def mettre_a_jour(donnees: str, ligues: Optional[List[str]] = None, maintenant: 
             if x:
                 textes[t] = x
         if not textes:
+            print(f"[WARN] champions {lg} : aucune page lisible ({', '.join(PAGES[lg])}), {'fichier précédent gardé' if prec else 'PAS de palmarès : saisons non départagées'}")
             continue
         brut = construire(lg, textes, cles, {}, "")
         titres = sorted({c["titre"] for t in textes.values() for v in par_saison(t, {"annee_civile": all(len(k) == 4 for k in cles)}).values() for c in v if c.get("titre")}
