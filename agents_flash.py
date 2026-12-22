@@ -20,6 +20,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 
+import netutil
 from espn import XG_CLES
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -179,7 +180,7 @@ def named_stats(stats: List[Dict[str, Any]], names: Dict[str, str]) -> Dict[str,
 def buts_attendus(match: Dict[str, Any], names: Dict[str, str]) -> Optional[Dict[str, Any]]:
     """xG (modèle Opta via ESPN) du match complet, présenté au modèle comme une ESTIMATION ; None si absent."""
     xg = next((s for s in match.get("stats", {}).get("all", []) if s.get("key") == "xg"), None)
-    if not xg:
+    if not xg or netutil.xg_est_nul(match.get("stats", {}).get("all", [])):   # xG 0 / 0 = absent, jamais présenté à l'IA
         return None
     return {"avertissement": "estimation statistique du modèle Opta (via ESPN), pas un fait du match : ne jamais la présenter comme "
                              "un score ni comme une certitude ; à citer au plus en une courte incise (« selon les xG »)",

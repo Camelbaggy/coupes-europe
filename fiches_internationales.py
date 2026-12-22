@@ -56,6 +56,7 @@ import couleurs
 import encyclo_joueurs as ej
 import encyclo_ligues as el
 import ligues
+import netutil
 from netutil import FLAG_CODES, fetch_json, normalize
 
 COUPES_PAGES = "https://camelbaggy.github.io/coupes-europe/"
@@ -206,7 +207,7 @@ def compacter_match(m: Dict[str, Any], ed: Dict[str, Any], jour: str, fichier: s
             "tour": m.get("tour_court") or (m.get("round") or {}).get("name") or "", "groupe": m.get("groupe"),
             "phase": m.get("phase"), "stade": m.get("venue") or "", "source": m.get("source") or "",
             "home": equipe_compacte(m["home_team"], fam), "away": equipe_compacte(m["away_team"], fam), "tab": lire_tab(m),
-            "stats": [{"key": s["key"], "home": s.get("home"), "away": s.get("away")} for s in (m.get("stats") or {}).get("all") or []
+            "stats": [{"key": s["key"], "home": s.get("home"), "away": s.get("away")} for s in netutil.sans_faux_xg((m.get("stats") or {}).get("all"))
                       if s.get("key")],
             "joueurs": joueurs,
             "buts": [{"cote": g.get("team"), "buteur": g.get("scorer_id") or "", "passeur": g.get("assist_id") or "", "genre": g.get("kind") or ""}

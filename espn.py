@@ -13,7 +13,7 @@ import re
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-from netutil import fetch_json, fetch_json_ex, normalize
+from netutil import fetch_json, fetch_json_ex, normalize, retirer_faux_xg, xg_est_nul
 
 ESPN_SITE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 ESPN_CORE = "https://sports.core.api.espn.com/v2/sports/soccer/leagues"
@@ -239,13 +239,15 @@ def _stats_equipe(slug: str, event_id: str, team_id: str) -> Tuple[Optional[Dict
 
 def lire_xg(comp_key: str, ev: Dict[str, str]) -> Tuple[Optional[Dict[str, Any]], str]:
     """xG des deux équipes d'un événement ESPN rapproché. Retourne ({stats, note}, "ok") ou (None, "absent" | "erreur").
-    Il faut l'xG des DEUX équipes (sinon rien) ; xGOT / xA / xG hors penalty seulement s'ils existent pour les deux."""
+    Il faut l'xG des DEUX équipes (sinon rien), et pas 0 / 0 pour les deux (= absent) ; xGOT / xA / xG hors penalty seulement s'ils existent pour les deux."""
     h, sh = _stats_equipe(ev["slug"], ev["event_id"], ev["home_id"])
     a, sa = _stats_equipe(ev["slug"], ev["event_id"], ev["away_id"])
     if sh == "erreur" or sa == "erreur":
         return None, "erreur"
     if not h or not a or "expectedGoals" not in h or "expectedGoals" not in a:
         return None, "absent"
+    if h["expectedGoals"] == 0 and a["expectedGoals"] == 0:
+        return None, "absent"   # 0,0 / 0,0 = Opta ne couvre pas le match (même avec des tirs) : absence de donnée, jamais une valeur
     stats = []
     for cle, nom, libelle in XG_STATS:
         if nom in h and nom in a:
@@ -268,7 +270,7 @@ def ajouter_xg(comp_key: str, match: Dict[str, Any], aujourdhui: Optional[dt.dat
     """Ajoute les xG à `match["stats"]["all"]` (jamais aux mi-temps : ESPN n'en donne pas) + `xg_source`, `xg_espn_id`
     (+ `xg_note` en cas d'incohérence). Retourne « ok » | « non_termine » | « non_trouve » | « absent » | « erreur ».
     « non_trouve » / « absent » laissent `xg_statut` + `xg_essai` (jour de l'essai) : le rattrapage retente quelques
-    jours, puis abandonne ; « erreur » (réseau) ne laisse aucune trace : le prochain passage réessaie. Idempotent."""
+    jours, puis abandonne ; xG 0 / 0 des DEUX équipes (Opta ne couvre pas le match) = « absent », jamais une valeur ; « erreur » (réseau) ne laisse aucune trace : le prochain passage réessaie. Idempotent."""
     if not match.get("finished"):
         return "non_termine"
     h, a = match["home_team"], match["away_team"]
@@ -292,6 +294,9 @@ def ajouter_xg(comp_key: str, match: Dict[str, Any], aujourdhui: Optional[dt.dat
         if xg["note"]:
             match["xg_note"] = xg["note"]
         return "ok"
+    if ev:   # preuve du rapprochement ESPN conservée même sans xG (fiches de championnat)
+        match["xg_espn_id"] = ev["event_id"]
+        match["xg_espn_ligue"] = ev["slug"]
     match["xg_statut"] = statut
     match["xg_essai"] = (aujourdhui or dt.datetime.now(dt.timezone.utc).date()).isoformat()
     return statut
@@ -300,8 +305,11 @@ def ajouter_xg(comp_key: str, match: Dict[str, Any], aujourdhui: Optional[dt.dat
 def xg_a_faire(match: Dict[str, Any]) -> bool:
     """Match terminé sans xG à (re)tenter : jamais essayé, ou essayé moins de 3 jours après le match (Opta publie parfois
     après coup). Un essai plus tardif sans résultat est définitif (ESPN n'a pas ce match)."""
-    if not match.get("finished") or any(s.get("key") == "xg" for s in (match.get("stats") or {}).get("all", [])):
+    if not match.get("finished"):
         return False
+    lignes = (match.get("stats") or {}).get("all", [])
+    if any(s.get("key") == "xg" for s in lignes):
+        return xg_est_nul(lignes)   # un xG 0 / 0 (faux) est à refaire ; un vrai xG jamais
     essai, jour = match.get("xg_essai"), match.get("date")
     if not match.get("xg_statut") or not essai or not jour:
         return True
@@ -396,6 +404,39 @@ def _test():
                     s["value"] = 0.9
         m10 = match("Bodø/Glimt", "FK Bodø/Glimt", 1, "LASK", "LASK", 0)
         assert ajouter_xg("ucl", m10) == "ok" and "écart maximal" in m10["xg_note"] and {s["key"]: s for s in m10["stats"]["all"]}["xg"]["home"] == 1.228
+        # xG 0,0 / 0,0 des deux équipes (Opta ne couvre pas le match) = ABSENT, jamais une valeur ; un seul côté à 0 reste valide
+        reinitialiser()
+        cle_h, cle_a = "uefa.champions/401915380/4411", None
+        cle_a = next(k for k in fx["stats"] if k.startswith("uefa.champions/401915380/") and k != cle_h)
+        sauve = {k: json.dumps(fx["stats"][k]) for k in (cle_h, cle_a)}
+        def mettre_xg(cle, v):
+            for cat in fx["stats"][cle]["splits"]["categories"]:
+                for s in cat["stats"]:
+                    if s["name"].startswith("expectedGoals") and s["name"] != "expectedGoalsConceded" or s["name"] == "expectedAssists":
+                        s["value"] = v
+        mettre_xg(cle_h, 0.0)
+        mettre_xg(cle_a, 0.0)
+        m11 = match("Bodø/Glimt", "FK Bodø/Glimt", 1, "LASK", "LASK", 0)
+        assert ajouter_xg("ucl", m11, dt.date(2026, 11, 25)) == "absent" and m11["xg_statut"] == "absent" and "xg_source" not in m11
+        assert all(s["key"] not in XG_CLES for s in m11["stats"]["all"]) and m11["xg_espn_id"] == "401915380" and xg_a_faire(m11)
+        m11["xg_essai"] = "2026-11-28"
+        assert not xg_a_faire(m11)                       # essai tardif sans xG réel : définitif, pas de nouvel essai sans fin
+        # ancien xG 0 / 0 déjà publié : à refaire ; puis retiré par la fonction partagée (idempotente)
+        m12 = match("Bodø/Glimt", "FK Bodø/Glimt", 1, "LASK", "LASK", 0)
+        m12["stats"]["all"] += [{"key": "xg", "label": "xG", "home": 0.0, "away": 0.0}, {"key": "xgot", "label": "xGOT", "home": 0, "away": 0}]
+        m12["xg_source"] = XG_SOURCE
+        assert xg_a_faire(m12)
+        assert retirer_faux_xg(m12) and not retirer_faux_xg(m12)
+        assert [s["key"] for s in m12["stats"]["all"]] == ["attempts"] and "xg_source" not in m12 and m12["xg_statut"] == "absent"
+        assert m12["xg_essai"] == "2026-11-24" and xg_a_faire(m12) and m12["stats"]["all"][0]["home"] == 9
+        # un seul côté à 0 : valide, jamais retiré
+        mettre_xg(cle_a, 0.0)
+        fx["stats"][cle_h] = json.loads(sauve[cle_h])
+        reinitialiser()
+        m13 = match("Bodø/Glimt", "FK Bodø/Glimt", 1, "LASK", "LASK", 0)
+        assert ajouter_xg("ucl", m13) == "ok" and not retirer_faux_xg(m13) and not xg_a_faire(m13)
+        for k, v in sauve.items():
+            fx["stats"][k] = json.loads(v)
         # disjoncteur : ESPN en panne répétée = plus aucune requête
         reinitialiser()
         panne["on"] = False
