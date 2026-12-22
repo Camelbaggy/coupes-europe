@@ -8,7 +8,7 @@
 2. contrôle à origine glissante : chaque semestre depuis 2019 est prédit par un modèle qui n'a vu que les transferts antérieurs ;
 3. ces prédictions « jamais vues » donnent l'effet du contrat, le calibrage en euros, la fourchette et les mesures publiées dans le fichier ;
 4. le modèle final est appris sur tous les exemples.
-À relancer une à deux fois par an (après chaque mercato) : un modèle ancien ne connaît pas l'inflation récente.
+Relancé après chaque mercato par `.github/workflows/entrainer_valeurs.yml` (contrôles : `tools/controler_modele.py`) : un modèle ancien ne connaît pas l'inflation récente.
 """
 from __future__ import annotations
 
@@ -95,6 +95,7 @@ def main() -> None:
     ap.add_argument("--donnees", required=True)
     ap.add_argument("--coupes", default=RACINE)
     ap.add_argument("--cache", required=True)
+    ap.add_argument("--sortie", default=os.path.join(RACINE, "valeur_modele.json"))
     ap.add_argument("--jour", default=date.today().isoformat())
     a = ap.parse_args()
     auj = date.fromisoformat(a.jour)
@@ -162,7 +163,7 @@ def main() -> None:
     ecart = max(abs(m.brut(list(map(float, x))) - v) for x, v in zip(X[::40], g.predict(X[::40])))
     assert ecart < 5e-3, ecart
     doc["marche_jusqu_au"] = dernier_mercato(auj, D)
-    with open(os.path.join(RACINE, "valeur_modele.json"), "w", encoding="utf-8") as f:
+    with open(a.sortie, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({k: v for k, v in doc.items() if k not in ("arbres", "variables")}, ensure_ascii=False, indent=1), "écart export", ecart)
 

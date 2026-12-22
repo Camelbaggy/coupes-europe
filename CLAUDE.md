@@ -60,7 +60,8 @@ python coupes_nationales.py --test                       # coupes nationales (+ 
 python fotmob_effectifs.py --test                       # effectifs FotMob des championnats ESPN : rapprochement club / joueur strict (sans réseau ; fixtures tools/fixtures/fotmob_effectifs/)
 python transferts_fotmob.py --test                      # transferts FotMob (sans réseau ; fixtures réelles allégées tools/fixtures/transferts_fotmob/) ; passage réel : --donnees DIR --budget-min 40 (puis valeurs du modèle et page Transferts)
 python valeur_joueurs.py --test                         # valeurs des joueurs, NOTRE modèle (sans réseau) ; réel (~55 s) : --donnees DIR [--cache DIR] [--forcer] [--sortie DIR]
-python tools/entrainer_valeurs.py --donnees DIR --cache DIR   # réapprentissage de valeur_modele.json (hors ligne, scikit-learn ; 1-2 fois par an)
+python tools/entrainer_valeurs.py --donnees DIR --cache DIR   # réapprentissage de valeur_modele.json (scikit-learn ; fait seul après chaque mercato par `entrainer_valeurs.yml`)
+python tools/controler_modele.py --test                 # contrôles avant de remplacer le modèle ; réel : --ancien F --nouveau F --donnees DIR --cache DIR
 node tools/test_valeurs_ui.js http://localhost:8821 /tmp/caps_val donnees/   # Playwright 390 x 844 : valeurs dans les fiches joueur / club, top, transferts, anciens fichiers ignorés
 python transferts_flux.py --test                           # fichiers de la page Transferts (sans réseau) ; réel : --donnees DIR [--sortie DIR] (lit les fichiers publiés de championnats/transferts/ et transfermarkt/)
 node tools/test_transferts_ui.js http://localhost:8811 /tmp/caps_tr donnees/   # Playwright 390 x 844 : page Transferts (serveur : python tools/serveur_essai.py 8811 <cache avec championnats/transferts/flux/>)
@@ -151,6 +152,7 @@ index.html  : page unique (CSS + JS inline), lit soirees/index.json + soirees/<d
 | `completer_xg.yml` | dispatch, auto-relance | `completer-xg` | soirees/, data.json (xG) |
 | `clubs.yml` | cron lundi 5 h 17 UTC + dispatch | `clubs` | clubs/ (fiches, couleurs, historique) |
 | `classements.yml` | dispatch de la veille (toutes les heures, `veille_classements.sh`) + cron de secours 6 h | `classements` | clubs/classements/, clubs/coefficients_pays.json |
+| `entrainer_valeurs.yml` | cron 12-14 février et septembre 13 h 37 UTC + dispatch (`publier`) | `entrainer-valeurs` | valeur_modele.json, seulement s'il passe `tools/controler_modele.py` (13 et 14 = secours) ; alerte ntfy si le 14 échoue |
 | `test_pipeline.yml` | push sur `ccr-*` avec `[test]` / `[sans-ia]` | — | rien (pipeline de la semaine du 3 au 5/11/2026) |
 | `notification_jour.yml` | dispatch (veille du battement / secours) | `notification-jour` | etat_notifications.json ; ntfy (notification commune du jour) |
 | `direct_clubs.yml` | dispatch (veille du battement / secours, 20 min avant un match d'un club français) | `direct-clubs` | rien (ntfy : coup d'envoi, buts, fin) |

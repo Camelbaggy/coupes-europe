@@ -1,0 +1,105 @@
+name: Réentraînement du modèle de valeur des joueurs
+
+# Après chaque mercato (12 février et 12 septembre : le temps que les derniers transferts soient collectés) : réapprend valeur_modele.json, le contrôle
+# (tools/controler_modele.py) puis le publie sur main. Un modèle refusé n'est jamais publié. Les 13 et 14 = secours d'un cron sauté ou d'une source en
+# panne : ils ne font rien si le modèle est récent. Les valeurs sont recalculées la nuit suivante par transferts_fotmob.yml (donnees-football), qui voit
+# que le modèle a changé.
+on:
+  push:   # PROVISOIRE
+    branches: ['claude/jolly-gauss-dvefcd']
+  schedule:
+    - cron: '37 13 12-14 2,9 *'
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: 'Publier le modèle s''il passe les contrôles (sinon : essai seul)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: entrainer-valeurs
+  cancel-in-progress: false
+
+jobs:
+  entrainer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: À faire ?
+        id: cible
+        env:
+          EVENEMENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENEMENT" != "schedule" ] || python tools/controler_modele.py --a-faire; then
+            echo "faire=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "Modèle déjà réappris après ce mercato : rien à faire."
+          fi
+
+      - name: Données des championnats
+        if: ${{ steps.cible.outputs.faire == '1' }}
+        uses: actions/checkout@v4
+        with:
+          repository: Camelbaggy/donnees-football
+          path: donnees
+
+      - name: Apprentissage
+        if: ${{ steps.cible.outputs.faire == '1' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          OMP_NUM_THREADS: "1"
+          TRANSFERMARKT_BASE: ${{ vars.TRANSFERMARKT_BASE }}
+        run: |
+          pip install --quiet scikit-learn==1.10.0 numpy==2.5.3
+          python tools/entrainer_valeurs.py --donnees donnees --cache "$RUNNER_TEMP/tm" --sortie "$RUNNER_TEMP/modele.json"
+
+      - name: Contrôles
+        if: ${{ steps.cible.outputs.faire == '1' }}
+        env:
+          PYTHONUNBUFFERED: "1"
+          TRANSFERMARKT_BASE: ${{ vars.TRANSFERMARKT_BASE }}
+        run: |
+          python tools/controler_modele.py --ancien valeur_modele.json --nouveau "$RUNNER_TEMP/modele.json" --donnees donnees --cache "$RUNNER_TEMP/tm"
+          cp "$RUNNER_TEMP/modele.json" valeur_modele.json
+          python valeur_joueurs.py --test
+
+      - name: Publication
+        if: ${{ steps.cible.outputs.faire == '1' && (github.event_name == 'schedule' || inputs.publier) }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add valeur_modele.json
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: modèle de valeur des joueurs réappris après le mercato"
+          for essai in 1 2 3 4 5; do
+            git push && exit 0
+            sleep $((essai * 5))
+            git pull --rebase origin "$GITHUB_REF_NAME" || git rebase --abort || true
+          done
+          echo "::error::Échec du push après 5 essais"
+          exit 1
+
+      # Les deux premiers jours, un échec est retenté le lendemain : alerte au dernier essai seulement
+      - name: Alerte si le dernier essai échoue
+        if: ${{ failure() && github.event_name == 'schedule' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$(date -u +%d)" -lt 14 ] || [ -z "$NTFY_TOPIC" ]; then exit 0; fi
+          python - <<'PY'
+          import os
+          import notify
+          notify._poster({"topic": os.environ["NTFY_TOPIC"], "title": "Échec du réentraînement des valeurs de joueurs",
+                          "message": "Le modèle précédent reste en service. Détail dans le journal.", "tags": ["rotating_light"], "priority": 4, "click": os.environ["LIEN"]})
+          PY

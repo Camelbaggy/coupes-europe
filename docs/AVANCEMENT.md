@@ -15,7 +15,7 @@ Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par
 Remplace partout les valeurs Transfermarkt / FotMob, gardées en repli (source affichée) pour les joueurs que le modèle n'évalue pas (fiche joueur, Carrière, effectifs, onze, page Transferts). Méthode, mesures et limites : `docs/valeur_joueurs.md`.
 - **Après fusion** : lancer `transferts_fotmob.yml` dans donnees-football (sinon passage quotidien de 3 h 23 UTC) ; d'ici là les listes n'ont pas de valeur, la fiche joueur affiche le repli. Valeur des onze : à la relecture suivante de Transfermarkt.
 - **À vérifier** : durée et mémoire du premier passage réel ; un joueur de chaque type (star, jeune, fin de contrat, Ligue 2).
-- **À faire** : réapprentissage après chaque mercato (`tools/entrainer_valeurs.py`) ; dès que le recensement Transfermarkt sera rafraîchi, les contrats récents seront connus.
+- **Réapprentissage** : programmé (`entrainer_valeurs.yml`, 12 février et 12 septembre) ; dès que le recensement Transfermarkt sera rafraîchi, les contrats récents seront connus.
 
 ## Où on en est
 
