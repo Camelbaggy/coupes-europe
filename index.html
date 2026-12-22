@@ -9355,8 +9355,29 @@
           h: normRech([j.n, de.n, a.n].join(' ')).split(' ') };
       });
     }
+    // Mouvements vus depuis 10 jours par le relevé des alertes (alertes_transferts.py), pas encore dans le flux quotidien. Déjà présent = mêmes clubs FotMob, même nom de joueur, 10 jours près.
+    function trAjouterRecents(rows, rec) {
+      const L = rec && Array.isArray(rec.mouvements) ? rec.mouvements : [];
+      if (!L.length) return rows;
+      const cle = (n, de, a) => normRech(n || '') + '|' + ((de && de.i) || '') + '|' + ((a && a.i) || '');
+      const connus = new Map();
+      const lim = trIso(new Date(Date.now() - 40 * 864e5));
+      rows.forEach(r => { if (r.d >= lim) { const k = cle(r.j.n, r.de, r.a); if (!connus.has(k)) connus.set(k, []); connus.get(k).push(r.d); } });
+      const plus = [];
+      for (const m of L) {
+        if (!m || !m.j || !/^\d{4}-\d{2}-\d{2}$/.test(m.d || '')) continue;
+        const de = m.de || {}, a = m.a || {};
+        if ((connus.get(cle(m.j.n, de, a)) || []).some(d => Math.abs(Date.parse(d) - Date.parse(m.d)) <= 10 * 864e5)) continue;
+        const p = trPeriode(m.d);
+        plus.push({ d: m.d, j: m.j, de, a, t: m.t || '', m: m.m || 0, v: 0, vs: '', vd: '', s: 'f', sa: p.saison, me: p.mer, h: normRech([m.j.n, de.n, a.n].join(' ')).split(' ') });
+      }
+      return plus.length ? [...plus, ...rows].sort((x, y) => y.d < x.d ? -1 : y.d > x.d ? 1 : 0) : rows;
+    }
     function trCharger() {
-      if (!trFluxP) trFluxP = fcJson(trBase() + 'flux.json').then(d => { if (d && Array.isArray(d.rows)) return { meta: d, rows: trDecoder(d) }; trFluxP = null; return null; });
+      if (!trFluxP) trFluxP = Promise.all([fcJson(trBase() + 'flux.json'), fcJson(FT + 'recents.json')]).then(([d, rec]) => {
+        if (d && Array.isArray(d.rows)) { const rows = trDecoder(d); return { meta: d, rows: trAjouterRecents(rows, rec) }; }
+        trFluxP = null; return null;
+      });
       return trFluxP;
     }
     function trPart(s) {
@@ -9492,7 +9513,7 @@
     }
     const trCadre = (corps) => { document.getElementById('page-aux').innerHTML = `<div class="comp-page tr-page"><h1>Transferts</h1>${trSegHtml()}${corps}</div>`; };
     // ---------- Onglet Transferts ----------
-    const TR_INFO = '<p>Mouvements de joueurs, du plus récent au plus ancien. Sources : <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (page Transferts de chaque équipe, fenêtre glissante conservée depuis le 15/12/2025).</p>'
+    const TR_INFO = '<p>Mouvements de joueurs, du plus récent au plus ancien. Sources : <b>Transfermarkt</b> (joueurs de nos fiches, depuis 2000) et <b>FotMob</b> (page Transferts de chaque équipe, fenêtre glissante conservée depuis le 15/12/2025 ; derniers mouvements de chaque championnat relevés plusieurs fois par jour).</p>'
       + '<p>Un mouvement présent dans les deux sources (même joueur, date à 3 jours près, clubs concordants) n\'est affiché qu\'une fois : montant de Transfermarkt, clubs (logos, fiches) et type de FotMob.</p>'
       + '<p>Le montant est celui d\'une source, jamais une estimation : <b>Non communiqué</b> = transfert sans montant publié ; <b>Libre ou prêt</b> = Transfermarkt ne donne que 0 € sans précision. </p>'
       + '<p>La <b>valeur</b> est celle de notre modèle à la date du mouvement (depuis 2014). Quand il n\'en donne pas, valeur Transfermarkt ou FotMob du mouvement (ou le point le plus proche, à 200 jours près), signalée comme telle.</p>' + VJ_METHODE
@@ -10116,7 +10137,7 @@
       // ---------- Préférences : règles (côté appli) ----------
       // t = 'groupe' (g : equipes | joueurs | competitions = les favoris, développés à l'envoi : un nouveau favori est suivi tout de suite), 'francais', 'france',
       // 'competition' (comp, ph), 'equipe' / 'joueur' (id, comps, nom) ; n = niveau ; ev = événements (niveau Détaillé seulement) ; ph = toutes | finale.
-      const defPrefs = () => ({ regles: [], exclus: [], silence: null });
+      const defPrefs = () => ({ regles: [], exclus: [], silence: null, transferts: { eq: false, jo: false } });
       const cleRegle = (r) => r.t === 'groupe' ? 'g:' + r.g : r.t === 'competition' ? 'k:' + r.comp : (r.t === 'equipe' || r.t === 'joueur') ? r.t[0] + ':' + r.id : r.t;
       const evDefaut = (r) => (r.t === 'joueur' || (r.t === 'groupe' && r.g === 'joueurs')) ? [...EV_JOUEUR] : [...EV_DETAIL];
       const estJoueur = (r) => r.t === 'joueur' || (r.t === 'groupe' && r.g === 'joueurs');
@@ -10142,6 +10163,7 @@
         try {
           const v = JSON.parse(localStorage.getItem(CLE_PREFS));
           if (v && typeof v === 'object') {
+            if (v.transferts && typeof v.transferts === 'object') p.transferts = { eq: v.transferts.eq === true, jo: v.transferts.jo === true };
             if (Array.isArray(v.exclus)) p.exclus = v.exclus.filter(x => typeof x === 'string').slice(0, 500);
             if (v.silence && HM.test(v.silence.debut) && HM.test(v.silence.fin) && v.silence.debut !== v.silence.fin) p.silence = { debut: v.silence.debut, fin: v.silence.fin };
             if (Array.isArray(v.regles)) {
@@ -10232,6 +10254,17 @@
         return out;
       }
 
+      // Alertes de transferts : identifiants de fiche des clubs favoris (pas les sélections) et de TOUS les identifiants connus des joueurs favoris ; le serveur les cherche
+      // dans les identifiants prouvés de chaque mouvement publié (alertes_transferts.py). Limites = LIMITES_TRANSFERTS de serveur-notifs/src/reglages.js.
+      function ciblesTransferts() {
+        const bon = (i) => typeof i === 'string' && /^[A-Za-z0-9][\w.-]{0,39}$/.test(i), un = (l, n) => [...new Set(l.filter(bon))].slice(0, n);
+        const t = prefs.transferts || {};
+        return {
+          equipes: t.eq ? un(lsTab('favoris-equipes').filter(k => typeof k === 'string' && k.startsWith('c:')).map(k => k.slice(2)), 150) : [],
+          joueurs: t.jo ? un(lsTab('favoris-joueurs').flatMap(e => e && typeof e === 'object' ? [e.p, e.i, ...(Array.isArray(e.ids) ? e.ids : [])].map(i => i && typeof i === 'object' ? i.id : i) : []), 800) : [],
+        };
+      }
+
       // Règles côté appli -> document v2 du serveur. Les règles individuelles passent avant les groupes ; une même cible n'est écrite qu'une fois (la première gagne).
       function construire() {
         const f = etatFavoris();
@@ -10263,6 +10296,8 @@
         }
         const doc = { version: 2, regles };
         if (prefs.silence) doc.silence = { debut: prefs.silence.debut, fin: prefs.silence.fin };
+        const tr = ciblesTransferts();
+        if (tr.equipes.length || tr.joueurs.length) doc.transferts = tr;   // champ absent sans alerte demandée
         return { doc, f, pleins };
       }
 
@@ -10369,6 +10404,7 @@
           const s = r && r.reglages;
           if (s && s.version === 2 && !aDesPrefs()) {
             prefs.regles = reglesDepuisServeur(s);
+            if (s.transferts) prefs.transferts = { eq: !!(s.transferts.equipes || []).length, jo: !!(s.transferts.joueurs || []).length };
             prefs.silence = s.silence && HM.test(s.silence.debut) && HM.test(s.silence.fin) ? { debut: s.silence.debut, fin: s.silence.fin } : null;
             ecrirePrefs();
           }
@@ -10474,7 +10510,10 @@
         + "<p>Quand plusieurs règles touchent un même match, le niveau le plus détaillé l'emporte, et un match déjà notifié en détail n'est pas repris dans le résumé. Exemple : « Ligue des champions en Résumé » + « Clubs français à l'international en Détaillé » = les matchs des clubs français en détail, tous les autres en résumé.</p>";
       const INFO_DIFFERES = "<p><b>Sans direct, résultats différés.</b> Les championnats lus sur FotMob (Ligue 3, Tchéquie, Pologne, Suisse, Chypre, Égypte, etc.), leurs clubs et les clubs suivis par l'UEFA seulement ne sont pas relevés pendant le match : leur résultat arrive 30 à 60 minutes après la fin, avec le niveau Score final ou Résumé (le Résumé les regroupe avec les autres résultats).</p>";
       const INFO_REGLES = "<p>Les favoris (étoiles des pages Compétitions, Équipes et Joueurs) se suivent par groupes : « Mes équipes favorites » suit tout de suite un nouveau favori. Une équipe ou un joueur n'est suivi que si l'application connaît sans ambiguïté son identifiant ESPN et ses compétitions : sinon la ligne est grisée avec la raison, et vous pouvez suivre la compétition entière. Un joueur déclenche ses buts et ses cartons rouges.</p>";
-      const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement détaillé survenu pendant le silence n'est ni envoyé ni reporté ; un résumé retenu part à la fin du silence.</p>";
+      const INFO_TRANSFERTS = "<p>Vous êtes prévenu quand un transfert, un prêt, un départ libre ou un retour de prêt <b>annoncé</b> touche un club favori (arrivée ou départ) ou un joueur favori. Pas les rumeurs, ni les prolongations.</p>"
+        + "<p>Source : FotMob, relevé des 100 derniers mouvements de chaque championnat suivi, environ toutes les heures pendant les mercatos (30 min les derniers jours), toutes les 6 h le reste de l'année. Le montant n'est écrit que s'il est publié.</p>"
+        + "<p>Un club ou un joueur est reconnu par son identifiant, jamais par son nom : un favori sans lien prouvé avec FotMob n'est pas suivi. Plus de 4 mouvements d'un coup arrivent en une seule notification. Pendant les heures de silence, l'alerte attend la fin du silence.</p>";
+      const INFO_SIL = "<p>Heure de Paris, peut passer minuit. Un événement détaillé survenu pendant le silence n'est ni envoyé ni reporté ; un résumé retenu ou une alerte de transfert part à la fin du silence.</p>";
 
       const sousNiveau = (r) => r.n === 'detail' ? ((r.ev || []).length ? (r.ev.length + ' événement' + (r.ev.length > 1 ? 's' : '')) : 'aucun événement coché')
         : r.n === 'score_final' ? 'Une notification à la fin du match' : r.n === 'resume' ? 'Notification groupée « Nouveaux résultats »' : 'Désactivée';
@@ -10545,6 +10584,7 @@
         ecrirePrefs(); planifierSync();
       }
 
+      const sousTr = (n, un, des) => n ? `Arrivées, départs et prêts · ${n} ${plu(n) ? des : un}` : `Aucun ${un} pour le moment`;
       function rendre() {
         const corps = document.getElementById('notif-body');
         if (!corps) return;
@@ -10568,6 +10608,8 @@
           + (actif && suivies ? `<p class="ntf-etat">Le serveur relève ${suivies.length} compétition${suivies.length > 1 ? 's' : ''} pour vous.</p>` : '<p class="ntf-etat">Les règles ci-dessous sont envoyées au serveur dès que les notifications sont activées.</p>')
           + section('sugg', 'Suggestions', sugg, INFO_NIVEAUX)
           + section('regles', 'Mes règles', regles, INFO_REGLES + INFO_DIFFERES)
+          + section('transferts', 'Transferts', sw('ntf-tr-eq', prefs.transferts.eq, 'Mes équipes favorites', sousTr(lsTab('favoris-equipes').filter(k => String(k).startsWith('c:')).length, 'club favori', 'clubs favoris'))
+            + sw('ntf-tr-jo', prefs.transferts.jo, 'Mes joueurs favoris', sousTr(lsTab('favoris-joueurs').length, 'joueur favori', 'joueurs favoris')), INFO_TRANSFERTS)
           + section('silence', 'Heures de silence', sw('ntf-silence', !!sil, 'Ne pas déranger', 'Heure de Paris') + (sil ? `<div class="ntf-heures"><label for="ntf-sd">De</label><input type="time" id="ntf-sd" value="${esc(sil.debut)}"><label for="ntf-sf">à</label><input type="time" id="ntf-sf" value="${esc(sil.fin)}"></div>` : ''), INFO_SIL);
         corps.scrollTop = haut;
       }
@@ -10620,6 +10662,8 @@
           const s = new Set(r.ev || []); if (t.checked) s.add(t.dataset.ev); else s.delete(t.dataset.ev);
           r.ev = EV_CLES.filter(k => s.has(k));
         } else if (t.dataset.act === 'phase' && r) r.ph = t.value === 'finale' ? 'finale' : 'toutes';
+        else if (id === 'ntf-tr-eq') prefs.transferts = { ...prefs.transferts, eq: t.checked };
+        else if (id === 'ntf-tr-jo') prefs.transferts = { ...prefs.transferts, jo: t.checked };
         else if (id === 'ntf-silence') prefs.silence = t.checked ? { debut: '23:00', fin: '07:00' } : null;
         else if (id === 'ntf-sd' || id === 'ntf-sf') {
           const d = document.getElementById('ntf-sd').value, f = document.getElementById('ntf-sf').value;
@@ -10697,7 +10741,7 @@
             equipes: unique(lsListe('favoris-equipes').filter(x => typeof x === 'string' && MOTIF_CLE.test(x)), x => x).slice(0, 400),
             joueurs: unique(lsListe('favoris-joueurs').map(joueurLeger).filter(Boolean), cleJ).slice(0, 300),
           },
-          notifs: p && Array.isArray(p.regles) ? { v: 2, regles: p.regles, exclus: Array.isArray(p.exclus) ? p.exclus : [], silence: p.silence || null } : null,
+          notifs: p && Array.isArray(p.regles) ? { v: 2, regles: p.regles, exclus: Array.isArray(p.exclus) ? p.exclus : [], silence: p.silence || null, transferts: p.transferts || null } : null,
           affichage: aff,
         };
       }
@@ -10716,7 +10760,7 @@
         appliquant = true;
         try {
           const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
-          if (d.notifs) { ecrire(K_PREFS, { v: 2, regles: d.notifs.regles || [], exclus: d.notifs.exclus || [], silence: d.notifs.silence || null }); if (typeof window.ntfRelirePrefs === 'function') window.ntfRelirePrefs(); }
+          if (d.notifs) { ecrire(K_PREFS, { v: 2, regles: d.notifs.regles || [], exclus: d.notifs.exclus || [], silence: d.notifs.silence || null, transferts: d.notifs.transferts || null }); if (typeof window.ntfRelirePrefs === 'function') window.ntfRelirePrefs(); }
           const f = d.favoris || {};
           ecrire('favoris-competitions', f.competitions || []); ecrire('favoris-equipes', f.equipes || []); ecrire('favoris-joueurs', f.joueurs || []);
           for (const [k, v] of Object.entries(d.affichage || {})) if (K_AFF.includes(k)) ecrire(k, v);

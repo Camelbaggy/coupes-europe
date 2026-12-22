@@ -11,6 +11,7 @@ import { comparer, prochainReleve, termine, identique } from './suivi.js';
 import { decider, evaluerMatch, enSilence } from './decision.js';
 import { composerMessage, composerResume } from './messages.js';
 import { chargerAgenda, appliquerAgenda, acquitterAgenda, niveauAgenda } from './agenda.js';
+import { traiterTransferts } from './transferts.js';
 import { chargerReference } from './reference.js';
 import { lireCompteService, jetonAcces, envoyerMessage, oublierJeton } from './fcm.js';
 import { validerReglages, niveauxParCompetition, suitAgenda } from './reglages.js';
@@ -229,6 +230,12 @@ export async function executerCron(env, deps = {}) {
     try { await traiterAgenda({ env, db, appareils, candidats: aTraiter, maintenant, minutes, bilan, budget }); await acquitterAgenda(stock); }
     catch (e) { bilan.erreurs.push(`agenda: ${e.message || e}`); }
   } else if (aTraiter.length) await acquitterAgenda(stock);
+
+  // 2 ter. Alertes de transferts des clubs et joueurs favoris (fichier publié, toutes les 10 minutes).
+  if (abonnes.has('transferts')) {
+    try { await traiterTransferts({ env, db, devices: abonnes.get('transferts'), fetchFn, budget, maintenant, minutes, bilan }); }
+    catch (e) { bilan.erreurs.push(`transferts: ${e.message || e}`); }
+  }
 
   // 3. Résumés groupés « nouveaux résultats » : un envoi par appareil dont plus aucun match « résumé » n'est en cours ni imminent.
   if (appareils.size) await traiterResumes({ env, db, appareils, ref, maintenant, minutes, bilan, budget, suivisAgenda });

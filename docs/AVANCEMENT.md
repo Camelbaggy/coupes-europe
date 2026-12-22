@@ -5,6 +5,12 @@ Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
 
+## Alertes de transferts des favoris (22/12/2026)
+
+Appli Android, écran Notifications, section « Transferts » : « Mes équipes favorites » et « Mes joueurs favoris » (décochées par défaut). Détail : `CLAUDE.md` (§ Application Android).
+- **À vérifier** : première alerte reçue sur un téléphone ; textes ; volume un jour de fin de mercato.
+- **Limites** : appli Android seulement ; championnats suivis seulement (Nouvelle-Zélande et Pro League de l'OFC : pas de page de transferts chez FotMob) ; délai d'environ 1 h à 1 h 30 en mercato.
+
 ## Valeurs des joueurs : tendance du marché figée au dernier mercato (22/12/2026)
 
 - Baisse artificielle d'environ 13 % depuis septembre 2026 supprimée (`marche_jusqu_au`, `docs/valeur_joueurs.md`). Un réentraînement pose lui-même la date.

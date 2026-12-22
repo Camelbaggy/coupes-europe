@@ -36,6 +36,24 @@ export const COMPS_PAR_DEFAUT = ['ucl', 'uel', 'uecl'];
 const ID_EQUIPE = /^(espn-\d{1,9}|fm-\d{1,9}|\d{1,9}|[A-Z]{3})$/;
 const ID_JOUEUR = /^(espn-\d{1,9}|fm-\d{1,9}|\d{1,9})$/;
 
+// Alertes de transferts (facultatif) : identifiants de fiche des clubs et des joueurs favoris, rapprochés des identifiants PROUVÉS du fichier publié (transferts.js).
+export const LIMITES_TRANSFERTS = { equipes: 150, joueurs: 800 };
+const ID_FICHE = /^[A-Za-z0-9][\w.-]{0,39}$/;
+function transfertsValides(x, erreurs) {
+  if (!estObjet(x)) { erreurs.push('transferts : objet attendu'); return null; }
+  for (const k of Object.keys(x)) if (!LIMITES_TRANSFERTS[k]) erreurs.push(`transferts : champ inconnu « ${k.slice(0, 24)} »`);
+  const r = { equipes: [], joueurs: [] };
+  for (const k of ['equipes', 'joueurs']) {
+    if (x[k] === undefined) continue;
+    if (!Array.isArray(x[k])) erreurs.push(`transferts.${k} : tableau attendu`);
+    else if (x[k].length > LIMITES_TRANSFERTS[k]) erreurs.push(`transferts.${k} : ${LIMITES_TRANSFERTS[k]} éléments au plus`);
+    else if (x[k].some((i) => typeof i !== 'string' || !ID_FICHE.test(i))) erreurs.push(`transferts.${k} : identifiant invalide`);
+    else r[k] = [...new Set(x[k])];
+  }
+  return r.equipes.length || r.joueurs.length ? r : null;
+}
+export const suitTransferts = (r) => !!r.transferts;
+
 export function reglagesParDefaut() { return { version: VERSION_REGLAGES, regles: [], silence: null }; }
 
 const estObjet = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -121,7 +139,7 @@ export const suitAgenda = (r) => r.regles.some(regleAgenda);
 
 function validerV2(brut) {
   const erreurs = [], avertissements = [];
-  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
+  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence', 'transferts'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
   const r = reglagesParDefaut();
   if (brut.regles !== undefined) {
     if (!Array.isArray(brut.regles)) erreurs.push('regles : tableau attendu');
@@ -143,6 +161,7 @@ function validerV2(brut) {
     }
   }
   if (brut.silence !== undefined && brut.silence !== null) r.silence = silenceValide(brut.silence, erreurs);
+  if (brut.transferts !== undefined && brut.transferts !== null) { const t = transfertsValides(brut.transferts, erreurs); if (t) r.transferts = t; }
   return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r, avertissements };
 }
 
