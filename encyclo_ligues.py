@@ -347,11 +347,6 @@ def _lignes_saison(sv: Dict[str, Any]) -> List[Tuple[Dict[str, Any], int]]:
     return out
 
 
-# Fiches auxquelles l'identité `cle` ne rattache PAS les lignes sans identifiant de source : Shabab Al-Ahli Dubai (fusion de 2017, continuité
-# contestée entre sources ; décision du propriétaire du 22/12/2026, docs/alias_clubs_a_valider.md) ; Burgos (la source réunit à tort le Burgos CF de 1936-1983, Q4998669, club dissous, et le club actuel).
-CLE_NON_RATTACHEES = {"fm-102119", "espn-12597"}
-
-
 def _resoudre_cid_ligne(r: Dict[str, Any], source: Optional[str], fiches: Dict[str, Dict[str, Any]]) -> Optional[str]:
     """Résout la clé de `fiches` (brute ou préfixée `espn-`/`fm-`) d'une ligne d'historique par son identifiant de SOURCE, quelle que soit la
     source de la saison : une ligne de Wikipédia qui porte un `espn_id` / `fm_id` (nom identique à un nom ESPN / FotMob du championnat,
@@ -368,7 +363,7 @@ def _resoudre_cid_ligne(r: Dict[str, Any], source: Optional[str], fiches: Dict[s
             if not fid or fid == f"{prefixe}-{ident}" or (source == ("ESPN" if prefixe == "espn" else "FotMob") and fid.startswith(f"{prefixe}-")):
                 return ident
     pref, _, ident = str(r.get("cle") or "").partition("-")       # identité PROUVÉE de la ligne (historique_classements.identifier_fichier, alias validés compris)
-    if pref in ("espn", "fm") and ident and r["cle"] not in CLE_NON_RATTACHEES and str(r.get(f"{pref}_id") or "") != ident:
+    if pref in ("espn", "fm") and ident and str(r.get(f"{pref}_id") or "") != ident:
         return _resoudre_cid_ligne({f"{pref}_id": ident}, None, fiches)
     return None
 
@@ -834,7 +829,6 @@ def _test() -> None:
     assert _resoudre_cid_ligne({"cle": "espn-169"}, "Wikipédia FR", fic) == "169" and _resoudre_cid_ligne({"cle": "fm-9"}, "Wikipédia FR", fic) == "9"
     assert _resoudre_cid_ligne({"cle": "Q169"}, "Wikipédia FR", fic) is None and _resoudre_cid_ligne({"cle": "nom:Rennes"}, "ESPN", fic) is None
     assert _resoudre_cid_ligne({"cle": "espn-9"}, "Wikipédia FR", {"9": {"id": "fm-9"}}) is None
-    assert _resoudre_cid_ligne({"cle": "fm-102119"}, "Wikipédia FR", {"fm-102119": {"id": "fm-102119"}}) is None
     # éléments Wikidata PROUVÉS par les historiques (ligues hors journees_wiki.PAGES) : identifiant de source + article, élément unique des deux côtés
     cp = {"fr|Al-Hilal FC": {"qid": "Q1"}, "fr|Al Hilal SFC": {"qid": "Q1"}, "fr|Nasr": {"qid": "Q2"}, "fr|Ville": {"qid": "Q3"}, "fr|Deux": {"qid": "Q4"}}
     h_pr = {"ksa": {"saisons": {"2010-11": {"source": "Wikipédia FR", "rows": [

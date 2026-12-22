@@ -1,7 +1,7 @@
 # Alias de clubs à valider (historiques des championnats)
 
-État du 22/12/2026. **Les alias confirmés (§ A) qui ont une fiche sont activés** (39 noms, accord du propriétaire du 22/12/2026, `valide_le` dans
-`alias_clubs_historique.json`), **sauf Shabab Al-Ahli** (`Al Ahli`, `Al Ahly Dubaï`), resté dans `_a_valider` et donc ignoré. Les pages Wikipédia (FR, EN pour Legia, Shabab Al-Ahli et la page de la Division 1 belge 1928-29) ont été **lues le 22/12/2026**
+État du 22/12/2026. **Tous les alias confirmés (§ A) qui ont une fiche sont activés** (41 noms, accord du propriétaire du 22/12/2026, `valide_le` dans
+`alias_clubs_historique.json`), Shabab Al-Ahli compris ; les clubs refondés déjà réunis dans les données le restent (Burgos…). Les pages Wikipédia (FR, EN pour Legia, Shabab Al-Ahli et la page de la Division 1 belge 1928-29) ont été **lues le 22/12/2026**
 (`action=raw` / API MediaWiki, User-Agent du projet, pauses de 2,5 à 3 s) ; chaque ligne cite ce qu'elles disent.
 
 Méthode : un alias réunit des lignes publiées sans identifiant (nom écrit en clair) avec une fiche de club. Preuve exigée : (1) la page Wikipédia du club
@@ -74,7 +74,7 @@ jamais des titres inventés.
   (Union 2023-24, Genk 2022-23 et 2024-25 sont des 1ers de saison régulière, pas des champions ; Genk champion 2010-11 et 2018-19 manquent). Les alias sont
   prouvés, mais **les totaux de l'ère des play-offs sont faux à la source** : correction à faire dans `historique_classements` (hors périmètre de ce lot).
 - **Shabab Al-Ahli** : EN = continuation (« merged within Al Ahli ... renamed ») ; FR = « fusionnent avec l'Al-Ahli Dubaï pour former » (formulation moins nette) ;
-  la page FR donne 7 titres (texte) et 9 (infobox) contre 8 dans la source. Entrée préparée, **à décider par le propriétaire** (continuité du palmarès).
+  la page FR donne 7 titres (texte) et 9 (infobox) contre 8 dans la source. **Réunis** (décision du propriétaire, 22/12/2026).
 - **Espérance** : page FR du club sans palmarès ; 34 d'après la page « Championnat de Tunisie » (un titre manque à la source).
 - **Standard** : 9 / 10, le titre de 2008-09 est dans les 12 saisons belges non lues.
 - **Omonia 23 / 22** : la source classe 23 fois Omonia en tête (dont les saisons à poule finale) contre 22 sur la page : à contrôler saison par saison.
