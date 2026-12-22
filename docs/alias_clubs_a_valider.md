@@ -14,6 +14,10 @@ Statuts : **confirmé** (identité prouvée par la page), **écarté** (clubs di
 non établi). Le total de titres est celui de la SOURCE (rang 1 du classement final publié) ; il peut différer du palmarès officiel pour une raison propre à la
 source (voir § C) sans remettre en cause l'identité.
 
+> **Lot 2 bis (22/12/2026)** : les titres viennent désormais du palmarès Wikipédia et sont additionnés par élément Wikidata : **aucun alias n'est plus
+> nécessaire pour les totaux** (Anderlecht 34, Club Bruges 20, Union 12, Standard 10 sans alias). Un alias ne sert plus qu'à rattacher des LIGNES de tableaux
+> écrites sans identifiant à la fiche du club (bloc « En championnat », palmarès des joueurs, logo et lien).
+
 ## A. Confirmés
 
 | Ligue | Noms publiés réunis | Fiche | Citation de la page | Total source / page |

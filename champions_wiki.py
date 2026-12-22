@@ -39,6 +39,9 @@ _RX_AN = re.compile(r"(\d{4})\s*[-–]\s*(\d{4})")
 _RX_TOURNOI = re.compile(r"apertura|clausura|ouverture|cl[ôo]ture|invierno|verano|finalizaci", re.I)
 
 
+_RX_AUTRE = re.compile(r"ligue des champions|ligue europa|supercoupe|coupe des (clubs|vainqueurs)|coupe uefa|libertadores|intertoto", re.I)
+
+
 def saison_de(cellule: str, mode: str = "auto") -> Optional[str]:
     """« 1912-1913 » / « 2023–24 » -> « 1912-13 » / « 2023-24 » ; année seule : « 1998 » (championnats en année civile) ; sinon None.
     `mode` « fin » : une année seule vaut la saison (année-1)-année (page qui date la saison par sa fin) ; « annee » : garde l'année."""
@@ -78,7 +81,7 @@ def clubs_de(cellule: str) -> List[Dict[str, str]]:
         t = m.group(1).strip()
         if t.lower().startswith(("fichier:", "file:", "image:", "catégorie:", "category:")) or re.fullmatch(r"\d{4}([-–]\d{2,4})?", (m.group(2) or t).strip()):
             continue
-        liens.append({"club": re.sub(r"\s+", " ", (m.group(2) or t)).strip(), "titre": t, "_gras": cellule[max(0, m.start() - 3): m.start()] == "'''"})
+        liens.append({"club": re.sub(r"\s+", " ", re.sub(r"\s*\(\d+\)\s*$", "", m.group(2) or t)).strip(), "titre": t, "_gras": cellule[max(0, m.start() - 3): m.start()] == "'''"})
     if any(x["_gras"] for x in liens):
         liens = [x for x in liens if x["_gras"]]
     out, vus = [], set()
@@ -103,17 +106,58 @@ def _lignes(tab: str) -> List[Tuple[List[str], List[str]]]:
     return out
 
 
+_RX_LABEL = re.compile(r"(?:tournoi (?:d['’]|de )?)?(apertura|clausura|ouverture|cl[ôo]ture|invierno|verano|finalizaci[óo]n)(?:\s+(\d{4}))?(?![\w'’])", re.I)
+
+
+def tournoi_de(cellule: str) -> Optional[Tuple[str, Optional[int]]]:
+    """(« Apertura » / « Ouverture »…, année écrite ou None) si la cellule COMMENCE par un nom de tournoi ; sinon None."""
+    m = _RX_LABEL.match(_txt(re.sub(r"<ref[^>]*/>|<ref.*?</ref>|<br[^>]*>|''", " ", cellule)).strip())
+    if not m:
+        return None
+    nom = m.group(1).capitalize()
+    return ({"Cloture": "Clôture"}.get(nom, nom), int(m.group(2)) if m.group(2) else None)
+
+
+def saison_tournoi(nom: str, an: int, mode: str) -> str:
+    """Championnat en année civile : l'année ; sinon le tournoi d'automne (Apertura, Invierno, Ouverture) ouvre la saison, celui de printemps la clôt."""
+    if mode == "annee":
+        return str(an)
+    debut = an if nom in ("Apertura", "Ouverture", "Invierno") else an - 1
+    return f"{debut}-{(debut + 1) % 100:02d}"
+
+
 def _txt(c: str) -> str:
     t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", c)
     return re.sub(r"<[^>]+>|\{\{[^}]*\}\}|'''?", " ", t).replace("\xa0", " ").strip()
 
 
+def _paires(lignes: List[Tuple[List[str], List[str]]], mode: str) -> Dict[str, List[Dict[str, Any]]]:
+    """Chaque cellule « saison » suivie de la cellule de son champion, plusieurs fois par ligne."""
+    res: Dict[str, List[Dict[str, Any]]] = {}
+    for _, d in lignes:
+        for i in range(len(d) - 1):
+            s = saison_cellule(d[i], mode) if saison_de(d[i], mode) else None
+            if not s or s in res or saison_de(d[i + 1], mode):
+                continue
+            if _RX_NA.search(_txt(d[i + 1])) and "'''" not in d[i + 1]:
+                res[s] = [{"statut": "non_attribue", "texte": _txt(d[i + 1])[:80]}]
+            elif clubs_de(d[i + 1]):
+                res[s] = clubs_de(d[i + 1])
+    return res
+
+
 def analyser_tableau(tab: str, mode: str = "auto", tournois: bool = False) -> Dict[str, List[Dict[str, Any]]]:
     """Un tableau « palmarès par saison » -> {saison: [clubs] | [{statut}]}. Vide si les en-têtes ne sont pas reconnus."""
-    lignes = _lignes(tab)
+    lignes = []
+    for e, d in _lignes(tab):
+        if len(e) == 1 and d and saison_de(e[0], mode):      # la saison écrite en cellule d'en-tête de ligne (« ! 1932-1933 »)
+            e, d = [], e + d
+        lignes.append((e, d))
     ent: List[str] = []
     for e, d in lignes:
         if e and not d:
+            if len(e) == 1 and len(ent) >= 2:                # intertitre sur toute la largeur (« Division d'Honneur ») : pas une colonne
+                continue
             ent = ent + e if ent and len(e) < 3 else e
         elif e and d and not ent:
             ent = e
@@ -127,16 +171,41 @@ def analyser_tableau(tab: str, mode: str = "auto", tournois: bool = False) -> Di
     if not ent:
         return {}
     ts = [_txt(e) for e in ent]
+    if any(_RX_AUTRE.search(e) for e in ts):     # tableau des coupes continentales : jamais un palmarès du championnat
+        return {}
     i_s = next((i for i, e in enumerate(ts) if re.search(r"saison|ann[ée]e|season|year", e, re.I)), None)
     if i_s is None:
         i_s = next((i for i, e in enumerate(ts) if _RX_SAISON.search(e)), 0)
     cols = [i for i, e in enumerate(ts) if i != i_s and _RX_CHAMP.search(e) and not _RX_VICE.search(e)]
+    cols = [i for i in cols if re.search(r"champion|campe|kampio|meister|ampiyon|campione", ts[i], re.I)] or cols
     if not cols:
         return {}
     res: Dict[str, List[Dict[str, Any]]] = {}
+    an_prec: Optional[int] = None                # année d'une cellule « rowspan » : les tournois suivants la reprennent
+    if sum(1 for e in ts if re.search(r"saison|season|ann[ée]e", e, re.I)) > 1:
+        return _paires(lignes, mode)          # plusieurs groupes de colonnes « Saison | Vainqueur » côte à côte (Tunisie)
     for k, (e, d) in enumerate(lignes):
         if k == saut:
             continue
+        # tournois (Apertura / Clausura, Ouverture / Clôture) : chaque tournoi a SON champion ; les deux s'ajoutent à la saison
+        t = next(((i, tournoi_de(d[i])) for i in (0, 1) if i < len(d) and tournoi_de(d[i])), None) if not e else None
+        if t and len(d) > t[0] + 1:
+            i, (nom, an) = t
+            if i == 1:
+                an_prec = int(m.group()) if (m := re.search(r"(?<!\d)(19|20)\d\d(?!\d)", _txt(d[0]))) else None
+            an = an or an_prec
+            if an:
+                sa = saison_tournoi(nom, an, mode)
+                c = d[i + 1]
+                if _RX_NA.search(_txt(c)) and "'''" not in c:
+                    res.setdefault(sa, []).append({"statut": "non_attribue", "texte": _txt(c)[:80], "tournoi": nom})
+                else:
+                    res.setdefault(sa, []).extend({**x, "tournoi": nom} for x in clubs_de(c))
+                if not res.get(sa):
+                    res.pop(sa, None)
+                continue
+        if not e and d and (m := re.match(r"(19|20)\d\d$", _txt(d[0]))):
+            an_prec = int(m.group())
         if e or len(d) <= max(cols) or len(d) <= i_s:
             if d and not e and len(d) > 1:
                 s = saison_de(d[0], mode) or saison_de(next((x for x in d[:2] if saison_de(x, mode)), ""), mode)
@@ -175,7 +244,7 @@ def analyser_page(texte: str, cfg: Dict[str, Any]) -> Dict[str, List[Dict[str, A
     res: Dict[str, List[Dict[str, Any]]] = {}
     for z in zones:
         for tab in FW._tableaux(z):
-            for s, v in analyser_tableau(tab, cfg.get("saison", "auto")).items():
+            for s, v in analyser_tableau(tab, "annee" if cfg.get("annee_civile") else cfg.get("saison", "auto")).items():
                 res.setdefault(s, v)
     return res
 
@@ -227,8 +296,11 @@ def analyser_page_clubs(texte: str, cfg: Dict[str, Any]) -> List[Dict[str, Any]]
     res: List[Dict[str, Any]] = []
     for tab in FW._tableaux(texte):
         ent = " ".join(l for l in tab.split("\n") if l.startswith(("!", "|+")))
-        if re.search(r"titre", ent, re.I) and re.search(r"club|équipe|team", ent, re.I) and re.search(r"ann[ée]e|saison|year", ent, re.I):
-            res.extend(analyser_clubs(tab, "annee" if cfg.get("annee_civile") else "fin"))
+        if (re.search(r"titre", ent, re.I) and re.search(r"club|équipe|team", ent, re.I) and re.search(r"ann[ée]e|saison|year", ent, re.I)
+                and not re.search(r"joueur|buteur|entra[îi]neur|player|coach", ent, re.I)):
+            for c in analyser_clubs(tab, "annee" if cfg.get("annee_civile") else "fin"):
+                if not any(x["titre"] == c["titre"] for x in res):          # le premier tableau (palmarès des champions) fait foi
+                    res.append(c)
     return res
 
 
@@ -251,13 +323,19 @@ def analyser_liste(texte: str) -> Dict[str, List[Dict[str, Any]]]:
     return res
 
 
+def par_saison(texte: str, cfg: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
+    """Palmarès par saison : tableaux d'abord, complétés par la liste à puces pour les saisons qu'ils n'ont pas."""
+    sais = analyser_page(texte, cfg)
+    for k, v in analyser_liste(texte).items():
+        sais.setdefault(k, v)
+    return sais
+
+
 def lire_page(texte: str, cfg: Dict[str, Any]) -> Tuple[Dict[str, List[Dict[str, Any]]], List[Dict[str, Any]]]:
     """(saisons, clubs) : palmarès PAR SAISON d'abord (tableau, sinon liste) ; les saisons qu'il n'a pas, complétées par le tableau PAR CLUB
     (années en lien ou en clair). `clubs` = lignes du tableau par club avec leur total officiel (contrôle)."""
     par_club = analyser_page_clubs(texte, cfg)
-    sais = analyser_page(texte, cfg)
-    if not sais:
-        sais = analyser_liste(texte)
+    sais = par_saison(texte, cfg)
     src: Dict[str, str] = {k: "saisons" for k in sais}
     for c in par_club:
         for ss in c["saisons"]:
@@ -294,7 +372,7 @@ PAGES: Dict[str, List[str]] = {
     "tun": ["Championnat de Tunisie de football"], "tur": ["Championnat de Turquie de football"],
     "uae": ["Championnat des Émirats arabes unis de football"], "uru": ["Championnat d'Uruguay de football"],
 }
-# Pas de page FR exploitable (palmarès non lu, jamais deviné) : cze si, ofcpl, mar partielle… voir le rapport de couverture.
+# Sans page : OFC Pro League (palmarès non lu, jamais deviné).
 CHAMPIONNATS_SANS_PAGE = ["ofcpl"]
 
 
@@ -303,14 +381,17 @@ def construire(ligue: str, textes: Dict[str, str], saisons_ligue: List[str], qid
     annee = bool(saisons_ligue) and all(re.fullmatch(r"\d{4}", k) for k in saisons_ligue)
     cfg = {"annee_civile": annee}
     sais: Dict[str, List[Dict[str, Any]]] = {}
+    page: Dict[str, List[Dict[str, Any]]] = {}          # palmarès PAR SAISON seul, toute la page (contrôle : jamais complété par le tableau par club)
     officiels: List[Dict[str, Any]] = []
     pages: List[str] = []
     for titre, texte in textes.items():
         s, clubs = lire_page(texte, cfg)
+        for k, v in par_saison(texte, cfg).items():
+            page.setdefault(k, v)
         n0 = len(sais)
         for k, v in s.items():
             sais.setdefault(k, v)
-        officiels.extend(clubs)
+        officiels.extend(c for c in clubs if not any(x["titre"] == c["titre"] for x in officiels))
         if len(sais) > n0:
             pages.append(titre)
     ok = set(saisons_ligue)
@@ -324,8 +405,18 @@ def construire(ligue: str, textes: Dict[str, str], saisons_ligue: List[str], qid
                            "url": "https://fr.wikipedia.org/wiki/" + p.replace(" ", "_"), "licence": LICENCE, "maj": maj,
                            "periode": {"du": min(sais) if sais else None, "au": max(sais) if sais else None},
                            "saisons": dict(sorted(sais.items(), reverse=True))}
-    off = [{"club": c["club"], "titre": c["titre"], "officiel": c["officiel"], **({"qid": qids[c["titre"]]} if qids.get(c["titre"]) else {})}
-           for c in officiels if c.get("officiel")]
+    # contrôle : total lu dans le palmarès PAR SAISON de toute la page, comparé au total écrit dans le tableau par club de la même page
+    ident = lambda x: qids.get(x.get("titre")) or x.get("titre")
+    def compter(saisons: Any) -> Dict[str, int]:
+        n: Dict[str, int] = {}
+        for v in saisons:
+            for x in v:
+                if ident(x) and not x.get("retire"):
+                    n[ident(x)] = n.get(ident(x), 0) + 1
+        return n
+    lus, periode = compter(page.values()), compter(v for k, v in page.items() if k in ok)
+    off = [{"club": c["club"], "titre": c["titre"], "officiel": c["officiel"], **({"calcule": lus.get(ident(c), 0), "calcule_periode": periode.get(ident(c), 0)} if page else {}),
+            **({"qid": qids[c["titre"]]} if qids.get(c["titre"]) else {})} for c in officiels if c.get("officiel")]
     if off:
         res["officiels"] = off
     return res
@@ -354,19 +445,28 @@ def mettre_a_jour(donnees: str, ligues: Optional[List[str]] = None, maintenant: 
     cache = _lire(chemin_cache) or {}
     nouveaux: Dict[str, Any] = {}
 
+    def garder_cache() -> None:       # relire juste avant d'écrire : fiches_ligues écrit aussi ce fichier
+        actuel = _lire(chemin_cache) or {}
+        actuel.update(nouveaux)
+        os.makedirs(os.path.dirname(chemin_cache), exist_ok=True)
+        with open(chemin_cache, "w", encoding="utf-8") as f:
+            json.dump(actuel, f, ensure_ascii=False, separators=(",", ":"))
+
     def qids_cache(lang: str, titres: List[str]) -> Optional[Dict[str, str]]:
         """Éléments Wikidata des articles : cache de fiches_ligues (`wiki_qid.json`, clé « fr|titre ») d'abord, le reste par lots de 50 (redirections suivies)."""
         out = {t: cache[f"{lang}|{t}"]["qid"] for t in titres if (cache.get(f"{lang}|{t}") or {}).get("qid")}
         manque = [t for t in titres if f"{lang}|{t}" not in cache]
-        if manque:
-            r = qids_de(lang, manque)
+        for k in range(0, len(manque), 50):
+            lot = manque[k:k + 50]
+            r = qids_de(lang, lot)
             if r is None:
-                return None
-            for t in manque:
+                return None          # les lots déjà lus restent en cache : reprise au passage suivant
+            for t in lot:
                 e = {"qid": r.get(t), "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ")}
                 cache[f"{lang}|{t}"] = nouveaux[f"{lang}|{t}"] = e
                 if r.get(t):
                     out[t] = r[t]
+            garder_cache()
         return out
 
     for lg in ligues or list(PAGES):
@@ -392,7 +492,9 @@ def mettre_a_jour(donnees: str, ligues: Optional[List[str]] = None, maintenant: 
         if not textes:
             continue
         brut = construire(lg, textes, cles, {}, "")
-        titres = sorted({c["titre"] for v in brut["saisons"].values() for c in v if c.get("titre")} | {o["titre"] for o in brut.get("officiels", [])})
+        titres = sorted({c["titre"] for t in textes.values() for v in par_saison(t, {"annee_civile": all(len(k) == 4 for k in cles)}).values() for c in v if c.get("titre")}
+                        | {c["titre"] for v in brut["saisons"].values() for c in v if c.get("titre")}   # contrôle : TOUTE la page, pas le seul périmètre
+                        | {o["titre"] for o in brut.get("officiels", [])})
         qids = qids_cache("fr", titres) if titres else {}
         if qids is None:
             print(f"[WARN] champions {lg} : éléments Wikidata illisibles, fichier précédent gardé")
@@ -406,12 +508,6 @@ def mettre_a_jour(donnees: str, ligues: Optional[List[str]] = None, maintenant: 
             json.dump(res, f, ensure_ascii=False, separators=(",", ":"))
         n[lg] = len(res["saisons"])
         print(f"[CHAMPIONS] {lg} : {len(res['saisons'])}/{len(cles)} saison(s) ({res['page']})")
-    if nouveaux:                       # relire juste avant d'écrire : fiches_ligues écrit aussi ce fichier
-        actuel = _lire(chemin_cache) or {}
-        actuel.update(nouveaux)
-        os.makedirs(os.path.dirname(chemin_cache), exist_ok=True)
-        with open(chemin_cache, "w", encoding="utf-8") as f:
-            json.dump(actuel, f, ensure_ascii=False, separators=(",", ":"))
     return n
 
 
@@ -471,6 +567,17 @@ def _test() -> None:
         assert n == {} and _lire(os.path.join(d, "championnats", "historique", "champions", "sa.json"))["saisons"]
         assert mettre_a_jour(d, ["sa"], maintenant=vieux, lire=lambda t: None, qids_de=lambda lg, t: {}) == {}      # page illisible : rien ne change
     assert set(PAGES) >= {"bel", "mls", "den", "sa", "ksa", "mex", "aut"}
+    # extraits réels des pages : tournois (en colonne ou dans la saison), intertitres, colonnes répétées, saison en cellule d'en-tête
+    lu = lambda n, civile=False: {k: [(x.get("club"), x.get("tournoi")) for x in v] for k, v in par_saison(_fixture(n), {"annee_civile": civile}).items()}
+    col = lu("col", True)
+    assert col["2002"] == [("América de Cali", "Ouverture"), ("Independiente Medellín", "Clôture")] and len(col["2023"]) == 2, col
+    mex = lu("mex")
+    assert mex["2016-17"] == [("Tigres UANL", "Apertura"), ("Chivas de Guadalajara", "Clausura")] and mex["2019-20"] == [(None, "Clausura")], mex
+    assert lu("bel")["2016-17"] == [("RSC Anderlecht", None)] and lu("bel")["1895-96"] == [("RFC Liège", None)]
+    tun = lu("tun")
+    assert tun["1955-56"][0][0] == "Club sportif de Hammam Lif" and tun["2005-06"][0][0] == "Espérance de Tunis", tun
+    assert lu("fra") == {"1932-33": [("Olympique lillois", None)], "1933-34": [("FC Sète", None)]}
+    assert analyser_tableau("{|\n! Saison !! Ligue des champions\n|-\n| 1999-2000 || [[X]]\n|}") == {}      # coupes continentales : jamais
     print("[OK] champions_wiki : tests passés")
 
 

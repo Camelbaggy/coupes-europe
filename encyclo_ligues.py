@@ -471,6 +471,29 @@ def lire_qid_historique(base: str) -> Dict[str, str]:
         return {}
 
 
+def champions_saisons(hist: Dict[str, Any]) -> Optional[Dict[str, Optional[Dict[str, int]]]]:
+    """{saison: {cle du club: nombre de titres}} d'après `champions` de l'historique identifié (palmarès Wikipédia, départage ou tableau, voir
+    historique_classements) ; une saison absente = champion INCONNU. None = fichier ancien sans `champions` (le rang 1 reste la seule indication)."""
+    if not isinstance(hist.get("champions"), list):
+        return None
+    out: Dict[str, Optional[Dict[str, int]]] = {}
+    for c in hist["champions"]:
+        d = out.setdefault(c["s"], {})
+        if c.get("cle") and not c.get("retire"):
+            d[c["cle"]] = d.get(c["cle"], 0) + 1
+    return out
+
+
+def _ligne_parcours(saison: str, r: Dict[str, Any], nb_clubs: int, champs: Optional[Dict[str, Optional[Dict[str, int]]]]) -> List[Any]:
+    """[saison, rang, clubs, pts, mention?] ; avec les champions connus : [.., mention | "", titres] où titres = 0, 1, 2 (deux tournois) ou None
+    (champion de la saison inconnu : le 1er du tableau n'est pas présumé champion)."""
+    base = [saison, r.get("rang"), nb_clubs, r.get("pts")]
+    if champs is None:
+        return base + ([r["mention"]] if r.get("mention") else [])
+    d = champs.get(saison)
+    return base + [r.get("mention") or "", None if d is None else d.get(r.get("cle"), 0)]
+
+
 def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any], cache: Dict[str, Dict[str, Any]], maintenant: str,
                          get=clubs.get_poli, prouves: Optional[Dict[str, str]] = None) -> Dict[str, str]:
     """Classements finaux des saisons passées (`championnats/historique/<ligue>.json`) rattachés aux clubs actuels : ligne ESPN =
@@ -503,6 +526,7 @@ def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any]
             par_qid[q] = cid
     lignes: Dict[str, List[List[Any]]] = {}
     liens: Dict[str, str] = {}
+    champs = champions_saisons(hist)
     for saison, sv in sorted((hist.get("saisons") or {}).items()):
         lignes_sv = _lignes_saison(sv)
         if sv.get("statut") == "illisible" or not lignes_sv:
@@ -522,7 +546,7 @@ def parcours_championnat(fiches: Dict[str, Dict[str, Any]], hist: Dict[str, Any]
         for cid, rs in trouves.items():
             if len(rs) == 1:
                 r, nb_clubs = rs[0]
-                lignes.setdefault(cid, []).append([saison, r.get("rang"), nb_clubs, r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
+                lignes.setdefault(cid, []).append(_ligne_parcours(saison, r, nb_clubs, champs))
             else:
                 print(f"[WARN] {saison} : {len(rs)} lignes pour {fiches[cid].get('nom')} : saison ignorée pour ce club")
     for cid, f in fiches.items():
@@ -571,6 +595,7 @@ def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, D
     rang_lg = {lg: i for i, lg in enumerate(ordre)}
     for lg in sorted(hists, key=lambda x: (rang_lg.get(x, len(ordre)), x)):
         hist = hists[lg]
+        champs = champions_saisons(hist)
         lignes: Dict[str, List[List[Any]]] = {}
         for saison, sv in sorted((hist.get("saisons") or {}).items()):
             lignes_sv = _lignes_saison(sv)
@@ -589,7 +614,7 @@ def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, D
             for cid, rs in trouves.items():
                 if len(rs) == 1:
                     r, nb_clubs = rs[0]
-                    lignes.setdefault(cid, []).append([saison, r.get("rang"), nb_clubs, r.get("pts")] + ([r["mention"]] if r.get("mention") else []))
+                    lignes.setdefault(cid, []).append(_ligne_parcours(saison, r, nb_clubs, champs))
         for cid, l in lignes.items():
             out.setdefault(cid, []).append({"ligue": hist.get("ligue") or lg, "nom": hist.get("nom"), "saisons": l})
     return out
@@ -735,6 +760,12 @@ def _test() -> None:
     clubs.PAUSE_WIKIPEDIA = pause
     assert fx["169"]["championnat_hist"]["saisons"] == [["1992-93", 2, 2, 50], ["2010-11", 6, 2, 57]], fx["169"]
     assert fx["176"]["championnat_hist"]["saisons"] == [["1992-93", 1, 2, 53, "déclassé"]]
+    h_ch = {"champions": [{"s": "2000-01", "cle": "a"}, {"s": "2001-02", "cle": "b", "retire": True}]}
+    cs = champions_saisons(h_ch)
+    assert champions_saisons({}) is None and cs == {"2000-01": {"a": 1}, "2001-02": {}}
+    r_ = {"rang": 1, "pts": 9, "cle": "a"}
+    assert _ligne_parcours("2000-01", r_, 18, cs)[4:] == ["", 1] and _ligne_parcours("2001-02", r_, 18, cs)[5] == 0
+    assert _ligne_parcours("1999-00", r_, 18, cs)[5] is None and len(_ligne_parcours("1999-00", r_, 18, None)) == 4
     assert liens == {"OM (club)": "espn-176", "SRFC": "espn-169"} and cache["fr|SRFC"]["qid"] == "Q1"
     # liens vers la fiche d'un club d'un AUTRE championnat (relégué) : élément Wikidata ; élément partagé par deux fiches = aucun lien
     lh = {"fl1": dict(liens)}

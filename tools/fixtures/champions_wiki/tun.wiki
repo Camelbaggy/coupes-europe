@@ -1,0 +1,33 @@
+{| class="wikitable"
+{| class="wikitable centre" style="text-align:center; width:100%;"
+|- bgcolor="#000080"
+! width="1%" | N°
+! width="5%" | Saison
+! width="15%" style="background:gold" | Vainqueur
+! width="1%" | N°
+! width="5%" | Saison
+! width="15%" style="background:gold" | Vainqueur
+! width="1%" | N°
+! width="5%" | Saison
+! width="15%" style="background:gold" | Vainqueur
+|-
+!1{{re}}
+|[[Championnat de Tunisie de football 1955-1956|1955-1956]] 
+|[[Club sportif de Hammam Lif (football)|Club sportif de Hammam Lif]]
+!26{{e}}
+|[[Championnat de Tunisie de football 1980-1981|1980-1981]]
+|[[Club sportif sfaxien (football)|Club sportif sfaxien]]
+!51{{e}}
+|[[Championnat de Tunisie de football 2005-2006|2005-2006]]
+|[[Espérance sportive de Tunis (football)|Espérance de Tunis]]
+|-
+!2{{e}}
+|[[Championnat de Tunisie de football 1956-1957|1956-1957]] 
+|[[Stade tunisien (football)|Stade tunisien]]
+!27{{e}}
+|[[Championnat de Tunisie de football 1981-1982|1981-1982]]
+|[[Espérance sportive de Tunis (football)|Espérance de Tunis]]
+!52{{e}}
+|[[Championnat de Tunisie de football 2006-2007|2006-2007]]
+|[[Étoile sportive du Sahel (football)|Étoile du Sahel]]
+|}

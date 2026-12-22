@@ -1,0 +1,22 @@
+{| class="wikitable"
+{| class="wikitable alternance" style="font-size:95%"
+|-
+! scope="col" |Édition
+! scope="col" |Saison
+! scope="col" style="background:{{fc|or}}" |Champion
+! scope="col" |Clubs
+! scope="col" |Remarques
+|-
+|1||[[Championnat de Belgique de football 1895-1896|1895-1896]]||[[RFC de Liège|RFC Liège]] (1)|| 7|| <small>{{1er}} champion de Belgique, {{1er}} de [[Liège]].</small> 
+|-
+|2||[[Championnat de Belgique de football 1896-1897|1896-1897]]||[[Racing Club Bruxelles]] (1)||6||<small>{{2e}} champion différent, {{1er}} de [[Bruxelles]].</small>
+|-
+! colspan="5"|Division 1A
+|-
+|114||[[Championnat de Belgique de football 2016-2017|2016-2017]]||[[Royal Sporting Club Anderlecht|RSC Anderlecht]] (34)||16||
+|-
+|120||[[Championnat de Belgique de football 2022-2023|2022-2023]]||[[Royal Antwerp Football Club|Royal Antwerp FC]] (5)||18
+|<small>66 ans après le {{4e}} titre du club.</small> 
+|-
+|122||[[Championnat de Belgique de football 2024-2025|2024-2025]]||[[Royale Union saint-gilloise|Union Saint-Gilloise]] (12)||16||<small>90 ans après le {{11e}} titre du club.</small>
+|}
