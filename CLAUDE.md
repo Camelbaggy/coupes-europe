@@ -79,9 +79,10 @@ python distinctions.py --test && python distinctions.py --donnees DIR --coupes .
 python classements_distinctions.py --test              # classements complets des distinctions (toutes langues, contrôle par le palmarès ; sans réseau)
 python fiches_internationales.py --test                 # fiches de nations / clubs du monde / joueurs internationaux (sans réseau ; fixtures réelles : tools/fixtures/fiches_internationales/)
 python fiches_internationales.py --donnees DIR [--coupes DIR] [--budget-joueurs 6] [--sans-wiki]   # internationales/fiches/ d'après les fichiers de jour de DIR (reprenable)
-node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : Éditions passées (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international réduit, PSG -> fiche fusionnée
+node tools/test_histoire_internationale_ui.js http://127.0.0.1:8795 /tmp/caps_histo   # Playwright 390 x 844 : onglet Historique (cdm 1998 / 1950 / 2022, euro 1968, ci, cdmc), fiche de nation (5 onglets), joueur international, PSG -> fiche fusionnée
 node tools/test_android_pont.js http://localhost:8812   # Playwright : pont de l'appli Android (faux window.Capacitor : un favori posé appelle `enregistrer` ; sans Capacitor, aucun appel ; serveur : python tools/serveur_essai.py 8812)
 python tools/lancer_tests.py [--seulement MOT] [--jobs 4]  # TOUS les essais sans réseau en parallèle (découverte des modules à `--test`, compile, verifier_workflows, parité momentum, veille.sh ; Node absent = parité sautée) ; lancé par `.github/workflows/tests.yml` (push `ccr-*`, PR vers main)
+bash tools/tests_ui.sh [-t S] [-p PORT] [-o DOSSIER] [filtre …]   # TOUS les essais Playwright (tools/test_*_ui.js, test_android_*.js), 2 à la fois, serveur lancé et arrêté par le script ; données : DONNEES_DIR ou ../donnees(-football) ; ~6 à 8 min
 python tools/serveur_essai.py 8795 [cache]             # serveur d'essai : le dépôt + /donnees/ = Pages de donnees-football (cache disque) ; `?donnees=donnees/`
 python histoire_internationale.py --test               # historique des compétitions internationales : finales / poule finale / hôte / bilans sur 19 fixtures réelles (sans réseau)
 python histoire_internationale.py --donnees DIR [--comps cdm,euro,ldn,cdmc,ci] [--budget-min 45] [--cache DIR] [--relire]   # résultats de TOUTES les éditions -> DIR/internationales/historique/ (reprenable, ~77 requêtes, ~1 min) ; --derives : equipes/ + index.json seuls (sans réseau)
@@ -1009,8 +1010,7 @@ Demande du propriétaire (modèle Sofascore / Fotmob) : l'onglet Matchs (vue `ac
   « Aucun match en cours » sinon ; mémorisé mais appliqué seulement aujourd'hui. L'actualisation du module direct (`directDemarrer` -> `mjMajDirect` -> `mjDessiner`, comparaison du HTML pour éviter le scintillement)
   garde états dépliés, défilement et focus.
 - Supprimé : `derniereDate`, `accLigneMatch`, ancien `afficherAccueil`, `prochainsAccueil`, `#direct-accueil`, CSS `.acc-bloc*` / `.direct-comp`. `prochainsMatchs` de la feuille et le module direct restent.
-- Essai : `node tools/test_matchs_ui.js <url> <dossier> donnees/` (horloge Playwright fixée au 11/12/2026, ESPN simulé). `test_accueil_ui.js`, `test_internationales_ui.js` (`#menu-btn`) et `test_direct_ui.js`
-  (`#direct-accueil`) étaient périmés ou le sont devenus.
+- Essai : `node tools/test_matchs_ui.js <url> <dossier> donnees/` (horloge Playwright fixée au 11/12/2026, ESPN simulé).
 
 ## Prochains matchs (onglet de compétition ; l'accueil n'a plus cette section depuis le 11/12/2026, 26/11/2026)
 
@@ -1154,7 +1154,7 @@ Demande du propriétaire : la feuille `#comp-sheet` a 5 onglets glissants (`atta
 - **Historique** : `renderHistLigue(k)` aiguille vers championnat / `renderHistIntl` / `renderHistNat` / `renderHistCoupes` ; entrée **« Général »** en tête du choix (`GENERAL`), CALCULÉE dans la page : championnats = champions (rang 1 de la source), clubs les plus titrés,
   records de points (saisons à 3 points par victoire seulement, `controles.points_victoire`), meilleure attaque / défense PAR MATCH (saisons d'au moins 10 matchs) ; internationales = palmarès + équipes les plus titrées (`equipes[*].titres`) ; coupes d'Europe =
   `clubs/historique/palmares_<c1|c3|lc>.json` (`PALMARES_COUPE`, `chargerPalmares` ; fichier absent = pas d'Historique) ; coupes nationales = éditions disponibles seulement. Aucun meilleur buteur historique (aucune source).
-- Essai : `node tools/test_fiche_competition_ui.js <url> <dossier> [stats_reels] [donnees/]` (Playwright 390 x 844 ; les `stats.json` pas encore publiés sont servis par interception). Les anciens essais Playwright (`test_accueil_ui`, `test_prochains_ui`, `test_histoire_internationale_ui`…) visent l'ancienne feuille : à réécrire après la refonte, décision du propriétaire.
+- Essai : `node tools/test_fiche_competition_ui.js <url> <dossier> [donnees/]` (Playwright 390 x 844 ; lit les `stats.json` publiés). Tous les essais d'interface : `bash tools/tests_ui.sh`.
 
 ## Notes des joueurs (`ratings.py`)
 

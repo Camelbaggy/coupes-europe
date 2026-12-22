@@ -56,7 +56,7 @@ un_essai() {
   local t0=$SECONDS
   (cd "$RACINE" && timeout -k 5 "$DELAI" node "$script" "$URL" $a) >"$SORTIE/$n.log" 2>&1
   local rc=$?
-  local ech; ech=$(grep -c '^\[ÉCHEC\]' "$SORTIE/$n.log"); local ok; ok=$(grep -c '^\[OK\]' "$SORTIE/$n.log")
+  local ech; ech=$(grep -cE '^(\[ÉCHEC\]|ECHEC|ÉCHEC)' "$SORTIE/$n.log"); local ok; ok=$(grep -cE '^(\[OK\]|ok[ :]|OK |RESULTAT OK)' "$SORTIE/$n.log")
   local etat="OK"; [ $rc -eq 124 ] || [ $rc -eq 137 ] && etat="DÉLAI"; [ $rc -ne 0 ] && [ "$etat" = OK ] && etat="ÉCHEC"
   printf '%-26s %-6s %3ss  ok=%-3s échecs=%-3s code=%s\n' "$n" "$etat" "$((SECONDS-t0))" "$ok" "$ech" "$rc" >>"$SORTIE/bilan.txt"
   printf '%-26s %-6s %3ss  ok=%-3s échecs=%-3s\n' "$n" "$etat" "$((SECONDS-t0))" "$ok" "$ech"
