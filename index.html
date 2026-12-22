@@ -5105,7 +5105,7 @@
           const cl = v.d.clubs[c.cle] || {};
           champs.push({ y: c.p ? `${c.s} · ${c.p}` : c.s, club: c.club, id: lienDe(cl), mention: c.mention || '' });
         });
-        Object.values(v.d.clubs).forEach(cl => { if (cl.titres > 0) titres.set(cl.id || cl.nom, { n: cl.titres, nom: cl.nom, id: lienDe(cl) }); });
+        Object.entries(v.d.clubs).forEach(([c, cl]) => { if (cl.titres > 0) titres.set(c, { n: cl.titres, nom: cl.nom, id: lienDe(cl) }); });
       } else {
         saisons.forEach(y => {
           const sv = v.d.saisons[y];
