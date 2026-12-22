@@ -835,11 +835,16 @@ def parser_reep_flux(redir_gz: bytes, overlay_gz: bytes, bridges_flux: Iterable[
             uid = parts[3].decode("ascii", "ignore")
             if rid and uid:
                 uefa_to_reep[uid] = rid
-        elif prov == b"opta":
+        elif prov == b"opta" or (prov == b"fifa" and ns == b"person"):
+            # Reep ne publie plus de fournisseur `opta` (mesuré le 22/12/2026 : 0 ligne) : l'identifiant Opta « person » (UUID de 24-25 caractères,
+            # = `providerId` « opta:Player:<uuid> » de la Lega Serie A) y figure sous `fifa / person` (ex. Francesco Pio Esposito : 1v6nfd46wx11jbfertslccbo4).
+            # Égalité EXACTE de l'identifiant seulement ; un identifiant `opta` explicite garde la priorité.
             rid = _canon(parts[0].decode("ascii", "ignore"), redir)
             ext = parts[3].decode("ascii", "ignore")
             if rid and ext:
-                if ns == b"person":
+                if ns == b"person" and prov == b"fifa":
+                    reep_to_opta_uuid.setdefault(rid, ext)
+                elif ns == b"person":
                     reep_to_opta_uuid[rid] = ext
                 elif ns == b"person_numeric":
                     opta_num_to_reep[ext] = rid
@@ -1564,12 +1569,15 @@ def _test() -> None:
         b"rp5,opta,person,opta_sa_3,player\n",
         b"rp5,transfermarkt,spieler,500,player\n",
         b"rpclub,fotmob,team,999,team\n",
+        b"rp6,fifa,person,opta_sa_6,player\n",   # Opta person sous `fifa` (Reep actuel)
+        b"rp2,fifa,person,autre_uuid,player\n",   # `opta` explicite prioritaire
     ]
     reep = parser_reep_flux(redir_gz, ovl_gz, bridges)
     reep_raw = parser_reep_flux(b"from_id,to_id\nrpold1,rp1\n", b"reep_id,qid,entity_type\nrpold1,Q1,player\n", bridges)
     assert reep["qid_to_reep"]["Q1"] == "rp1" and reep["reep_to_fotmob"]["rp1"] == "737066"
     assert reep_raw["qid_to_reep"]["Q1"] == "rp1" and reep_raw["reep_to_fotmob"]["rp1"] == "737066"
     assert "rpclub" not in reep["reep_to_fotmob"]
+    assert reep["reep_to_opta_uuid"]["rp6"] == "opta_sa_6" and reep["reep_to_opta_uuid"]["rp2"] == "opta_sa_1", reep["reep_to_opta_uuid"]
 
     nos_sa = [
         {"id": "espn-10", "nom": "A", "naissance": "", "qid": "Q2", "tm_id": "", "uefa_ids": [], "ligues": ["sa"], "clubs": [("espn-inter", "95")], "a_photo": False, "sources": ["championnats"]},

@@ -1,0 +1,35 @@
+name: Tests (sans réseau)
+
+# Contrôle statique + tous les essais locaux (`python tools/lancer_tests.py` : découverte des modules à `--test`, essais explicites, parité
+# Python / JS avec Node, veille.sh avec un faux gh, `bash -n` des workflows). Aucun réseau, aucun secret, aucune écriture : permissions en lecture.
+# Les essais Playwright (tools/test_*_ui.js) ne sont pas lancés ici (ils demandent un navigateur et un serveur).
+on:
+  push:
+    branches: ['ccr-*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Contrôle statique et essais locaux (en parallèle)
+        env:
+          AI_BUDGET_SECONDS: "0"
+          PYTHONUNBUFFERED: "1"
+        run: python tools/lancer_tests.py --jobs 4 --timeout 300

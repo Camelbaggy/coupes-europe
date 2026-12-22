@@ -1,57 +1,85 @@
 # Alias de clubs à valider (historiques des championnats)
 
-État du 22/12/2026. **Aucun alias n'est activé** : `alias_clubs_historique.json` n'applique que les entrées portant `valide_le`. Ce document liste les clubs
-restés éclatés faute de preuve automatique (aucun identifiant ESPN / FotMob commun, aucun article Wikipédia ni élément Wikidata commun, aucune
-redirection) et, pour chacun, la preuve qu'un humain peut vérifier en moins d'une minute. Les candidats viennent de `tools/mesure_identites_historiques.py` /
-`tools/mesure_titres_historiques.py` (noms de champions qui partagent un mot distinctif) ; les « saisons communes » sont les saisons où les DEUX noms
-figurent dans le classement d'un même championnat (un même club n'apparaît jamais sous deux noms la même saison : 0 = compatible, > 0 = clubs distincts).
-Preuve = ce qui reste à lire ; le critère 0 saison commune est nécessaire, jamais suffisant. Format d'une entrée à activer :
-`{"<ligue>": {"<nom publié>": {"vers": "<nom publié canonique>", "source": "<URL>", "valide_le": "AAAA-MM-JJ"}}}` (voir l'en-tête du fichier).
+État du 22/12/2026. **Aucun alias n'est activé** : `alias_clubs_historique.json` n'applique que les entrées portant `valide_le` ; les entrées
+confirmées ci-dessous sont préparées dans sa section `_a_valider` (sans `valide_le` : seul le propriétaire active, en déplaçant l'entrée sous sa ligue
+avec `valide_le`). Les pages Wikipédia (FR, EN pour Legia, Shabab Al-Ahli et la page de la Division 1 belge 1928-29) ont été **lues le 22/12/2026**
+(`action=raw` / API MediaWiki, User-Agent du projet, pauses de 2,5 à 3 s) ; chaque ligne cite ce qu'elles disent.
 
-**Réserve** : les pages Wikipédia citées n'ont pas été relues ligne à ligne ici (seul le critère « 0 saison commune » est mesuré) ; les « palmarès » entre parenthèses sont ceux que je connais et doivent être confirmés sur la page. Seuls Anderlecht (34), Genk (4) et l'Espérance (33) recoupent un total connu.
+Méthode : un alias réunit des lignes publiées sans identifiant (nom écrit en clair) avec une fiche de club. Preuve exigée : (1) la page Wikipédia du club
+confirme le nom (nom précédent / nom courant) ou le palmarès, (2) **0 saison commune** entre les deux noms (un même club ne figure jamais sous deux noms la
+même saison), (3) un seul candidat dans le pays. Jamais le nom seul. Quand le club n'a aucune fiche (dissous), aucune entrée n'est possible : le nom reste
+éclaté (colonne « fiche »).
 
-## A. Propositions (même club, changement d'écriture ou de nom)
+Statuts : **confirmé** (identité prouvée par la page), **écarté** (clubs distincts ou preuve contraire), **douteux** (identité probable mais preuve ou total
+non établi). Le total de titres est celui de la SOURCE (rang 1 du classement final publié) ; il peut différer du palmarès officiel pour une raison propre à la
+source (voir § C) sans remettre en cause l'identité.
 
-| Ligue | Noms publiés réunis (titres) | Saisons | Preuve à vérifier | Total obtenu |
+## A. Confirmés
+
+| Ligue | Noms publiés réunis | Fiche | Citation de la page | Total source / page |
 |---|---|---|---|---|
-| bel | R. SC ANDERLECHTOIS (19), R.SC ANDERLECHTOIS (2), R. SC Anderlechtois (1), R. SC ANDERLECHT (5), RSC Anderlecht (7) | 1935-36 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Royal_Sporting_Club_Anderlecht (un seul club, matricule 35) | **34** (= palmarès officiel 34 : contrôle indépendant concordant) |
-| bel | R. STANDARD CL (6), R. STANDARD DE LIÈGE (2), Standard Liege (1), Standard de Liège (1) | 1957-58 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Standard_de_Li%C3%A8ge | 10 attendus ; la source en donne 10 si 2008-09 est lisible (voir § C) |
-| bel | KRC Genk (2), K. RC GENK (2) | 1998-99 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/KRC_Genk | **4** (= palmarès : 1999, 2002, 2011, 2019) |
-| bel | Union Saint-Gilloise (1+1+1+2…), UNION SAINT-GILLOISE (1), UNION SAINT-GILLOISE SR (1), UNION ST-GILLOISE SR (3), Union SG (1) | 1904-05 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Royale_Union_Saint-Gilloise (« SR » = Société royale, 1re moitié du XXe siècle) | à additionner par la page ; palmarès officiel 12 (les saisons illisibles de la Belgique manquent : 12) |
-| bel | Beerschot AC (1), BEERSCHOT AC (2), R. BEERSCHOT AC (4), R. Beerschot AC (1) | 1900-01 → 1967-68, 0 commune | https://fr.wikipedia.org/wiki/Beerschot_VAC (Royal Beerschot AC, dissous 1999 puis club refondé Beerschot-Wilrijk : **seuls les titres d'avant 1999 sont ici, le successeur est distinct**) | **8** par la source ; Wikipédia en annonce 7 : **à contrôler** (§ C) |
-| bel | DARING CB (2), DARING CB SR (3), Daring CB (1) | 1904-05 → 1936-37, 0 commune | https://fr.wikipedia.org/wiki/Daring_Club_de_Bruxelles (fusionné en 1973 dans le RWDM : le RWDM reste un club distinct) | 6 (palmarès : 6) |
-| bel | CS BRUGEOIS (1), R. CS BRUGEOIS (2) | 1910-11 → 1929-30, 0 commune | https://fr.wikipedia.org/wiki/Cercle_Bruges_KSV (Cercle Brugge, ex « Cercle Sportif Brugeois ») | 3 (palmarès : 3) |
-| bel | FC LIEGEOIS (1), R. FC LIÉGEOIS (2) | 1895-96 → 1952-53 | https://fr.wikipedia.org/wiki/Royal_Football_Club_Li%C3%A9geois (**RFC Liège, pas le Standard**) | 3 (palmarès : 3) |
-| bel | K. LIERSCHE SK (1), K. Liersche SK (1) | 1931-32 → 1946-47 | https://fr.wikipedia.org/wiki/Lierse_SK | 2 sur les saisons lues (Lierse : 4 titres au total ; saisons manquantes ou non lues, à contrôler) |
-| bel | RACING CB (1), Racing CB (2) | 1895-96 → 1920-21 | https://fr.wikipedia.org/wiki/Racing_Club_de_Bruxelles | écriture seule (majuscules) ; voir § B pour « Rés. Racing CB » |
-| hon | Olimpia (22) + Club Deportivo Olimpia (10) ; Motagua (9) + FC Motagua (2) ; Marathón (1) + Club Deportivo Marathón (2) | 1967-68 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Club_Deportivo_Olimpia ; https://fr.wikipedia.org/wiki/Fútbol_Club_Motagua ; https://fr.wikipedia.org/wiki/Club_Deportivo_Marath%C3%B3n | Olimpia 32, Motagua 11, Marathón 3 |
-| tun | Espérance de Tunis (25) + Espérance (8) | 1956-57 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Esp%C3%A9rance_sportive_de_Tunis | **33** (palmarès officiel : 33) |
-| gua | CSD Municipal (7) + Municipal (7) | 1942-43 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/CSD_Municipal | 14 |
-| gua | Deportivo Suchitepéquez (1) + Suchitepequez (1) | 1961-62 → 2017-18, 0 commune | https://fr.wikipedia.org/wiki/Deportivo_Suchitep%C3%A9quez | 2 |
-| pol | Legia Varsovie (4) + Legia Warszawa (3) | 1995-96 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Legia_Varsovie (même club : nom français / polonais) | 7 sur la période lue |
-| ecu | LDU Quito (2) + Liga de Quito (3) | 2005 → 2025, 0 commune | https://fr.wikipedia.org/wiki/Liga_Deportiva_Universitaria_de_Quito | 5 (Liga de Quito = LDU Quito) |
-| kor | Jeonbuk Hyundai Motors (3) + Jeonbuk Hyundai Motors FC (6) | 1994 → 2025, 0 commune | https://fr.wikipedia.org/wiki/Jeonbuk_Hyundai_Motors_FC | 9 |
-| kor | Ulsan Hyundai (1) + Ulsan HD FC (5) | 1984 → 2025, 0 commune | https://fr.wikipedia.org/wiki/Ulsan_HD_FC (rebaptisé Ulsan HD en 2021) | 6 |
-| uae | Sharjah SC (3) + Sharjah Cultural Club (1) | 1974-75 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Sharjah_Cultural_Club | 4 |
-| uae | Al-Ahli Dubaï (4) + Shabab Al-Ahli Dubai FC (4) | 1974-75 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/Shabab_Al-Ahli_Dubai_FC (fusion Al-Ahli + Shabab + Dubai CC en 2017 : **vérifier que la fusion est bien la continuation du club d'origine**, voir § B) | 8 |
-| cyp | APOEL (21) + APOEL Nicosia (5) ; Omonia (21) + Omonia Nicosia (2) | 1934-35 / 1953-54 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/APOEL_Nicosie ; https://fr.wikipedia.org/wiki/AC_Omonia_Nicosie | APOEL 26, Omonia 23 |
-| nzl | Auckland City (1) + Auckland City FC (10) | 2005 → 2025, 0 commune | https://fr.wikipedia.org/wiki/Auckland_City_Football_Club | 11 |
-| bl2 | 1. FC Kaiserslautern (1) + Kaiserslautern (1) | 1996-97 / 2006-07 → 2025-26, 0 commune | https://fr.wikipedia.org/wiki/1._FC_Kaiserslautern | 2 |
+| bel | R. SC ANDERLECHTOIS, R.SC ANDERLECHTOIS, R. SC Anderlechtois, R. SC ANDERLECHT | espn-441 | « Sporting Club anderlechtois (1908-1933), Royal Sporting Club anderlechtois (1933-1993), Royal Sporting Club Anderlecht (depuis 1993) » | 34 / 34 (concorde) |
+| bel | R. STANDARD CL, R. STANDARD DE LIÈGE | espn-559 | « Royal Standard Club Liégeois (1952-1974) » ; « Championnat de Belgique (10) » | 9 / 10 (2008-09 non lue par la source) |
+| bel | K. RC GENK | espn-938 | « Koninklijke Racing Club Genk » ; champion 1999, 2002, 2011, 2019 | 4 / 4 mais **autres saisons** (§ C) |
+| bel | UNION ST-GILLOISE SR, UNION SAINT-GILLOISE SR, UNION SAINT-GILLOISE, Union Saint-Gilloise (ligne sans id 1909-10) | espn-5807 | « noms précédents : Union Saint-Gilloise, Royale Union » ; champion 1904, 05, 09, 10, 23, 33, 34, 35 | 8 / 12 (§ C) |
+| bel | CLUB BRUGGE KV, FC BRUGEOIS (1919-20) | espn-570 | « Porteur du matricule 3 » ; titre 1919-20, nom changé en « Royal FC brugeois » le 2 février 1920 ; « absorption du FC Brugeois par le Brugsche FC » | 15 / 20 (play-offs, § C) |
+| bel | CS BRUGEOIS, R. CS BRUGEOIS | espn-3610 | « Cercle sportif brugeois (1899-1924), Royal Cercle sportif brugeois (1924-1968) » ; « Championnat de Belgique (3) » : 1911, 1927, 1930 | 3 / 3 |
+| bel | DARING CB, DARING CB SR, Daring CB | aucune (dissous 1973) | « Champion de Belgique en 1912, 1914, 1921, 1936 et 1937 » | 6 / **5** (1912-13 : § C) |
+| bel | FC LIEGEOIS, R. FC LIÉGEOIS | aucune | « Champion de Belgique : 5 (1896, 1898, 1899, 1952, 1953) » (RFC Liège, matricule 4, **pas le Standard**) | 3 / 5 (1898-99 non lus) |
+| bel | K. LIERSE SK, K. LIERSCHE SK, K. Liersche SK | aucune (faillite) | « champion de Belgique, le dernier en 1997 » ; « Championnat de Belgique (4) » | 4 / 4 (corrige le « 2 » de la version précédente : les deux écritures totalisent 4) |
+| bel | RACING CB, Racing CB | aucune | « 1900 : deuxième championnat, 1901 : troisième, 1902 : quatrième » (Racing Club de Bruxelles) | écriture seule |
+| hon | Olimpia, CD Olimpia | espn-884 | « Championnat du Honduras (36) » | 32 / 36 (source partielle) |
+| hon | Motagua | espn-7242 | « Championnat du Honduras (18) » | 11 / 18 |
+| hon | Marathón | espn-7249 | « Championnat du Honduras (9) » | 3 / 9 |
+| tun | Espérance de Tunis, Espérance sportive de Tunis | fm-8153 | « Espérance sportive de Tunis [...] le club le plus titré, avec **34** championnats » (page Championnat de Tunisie) | 33 / **34** : le « 33 » du document précédent est infirmé |
+| gua | CSD Municipal | espn-7258 | « Championnat du Guatemala (31) » | 14 / 31 |
+| pol | Legia Varsovie, Legia Warsaw | fm-8673 | EN : « a record 15 Ekstraklasa champions titles » | 7 / 15 |
+| ecu | LDU Quito | espn-4816 | « Championnat d'Équateur (13) » | 5 / 13 |
+| kor | Jeonbuk Hyundai Motors | fm-46038 | « Chonbuk Dinos (1995-1996), Chonbuk Hyundai Dinos (1997-1999) » ; « Championnat de Corée du Sud (10) » | 3 / 10 (le reste sous « …Motors FC ») |
+| kor | Ulsan Hyundai Horangi | fm-133896 | « Hyundai Horang-i (1984-1995), Ulsan Hyundai Horang-i (1996-2007), Ulsan Hyundai FC (2008-2023) » | 1 / 5 (+ « Ulsan HD FC » = fm-133896) |
+| uae | Al Ahli, Al Ahly Dubaï | fm-102119 | EN : « In 2017, the Dubai CSC and Al Shabab merged **within Al Ahli**, at which point the club renamed itself to Shabab Al Ahli » ; fondation 1958 conservée | 4 + 4 = 8 / 7 (FR texte) – 9 (infobox) |
+| uae | Sharjah, Sharjah SC | fm-102124 | « noms précédents : Al-Orouba (1966-1974) » ; « Championnat des Émirats (6) » | 4 / 6 |
+| cyp | APOEL, APOEL F.C., APOEL Nicosie | fm-8621 | « Championnat de Chypre (29) » | 26 / 29 |
+| cyp | AC Omonia, Omonia, Omonia Nicosie | fm-8044 | « Championnat de Chypre (22) » | 23 / 22 : voir § C |
+| nzl | Auckland City | fm-8523 | « Championnat de Nouvelle-Zélande (11) » | 11 / 11 |
+| bl2 | 1. FC Kaiserslautern | espn-130 | « FC 1900 Kaiserslautern (1900-1909)… » ; 2. Bundesliga 2026-27 | 2 titres de D2 / sans palmarès D2 |
+| den | Copenhagen, FC Copenhague (+ F.C. København) | espn-909 | « Championnat du Danemark (16) : 1993, 2001, 2003, 2004, 2006, 2007, 2009, 2010, 2011, 2013, 2016, 2017, 2019, 2022, 2023, 2025 » | 12 / 16 (seul le nom **F.C. København** porte la fiche ; ajouté) |
 
-## B. Paires écartées (et pourquoi)
+Le « Total » des lignes ci-dessus est celui du dernier tableau lisible de chaque saison : un total inférieur au palmarès signifie des saisons non lues,
+jamais des titres inventés.
 
-- **Ulsan Hyundai / Jeonbuk Hyundai Motors** (kor) et **Jeju United / Incheon United** : noms voisins mais 18 et 11 saisons communes = clubs distincts.
-- **LDU Quito / Deportivo Quito** (ecu) : 36 saisons communes, deux clubs distincts.
-- **Al-Ahli Dubaï / Al Nasr Dubaï / Al-Shabab** (uae) : 24 et 2 saisons communes, clubs distincts avant 2017. La fusion de 2017 (Shabab Al-Ahli) reste à trancher par le propriétaire : l'entité née de la fusion n'est pas un simple changement de nom.
-- **Waitakere United / Birkenhead United** (nzl) : aucun lien de nom ; Waitakere a disparu en 2020 (Birkenhead est un autre club, 2021 →).
-- **Widzew Łódź / ŁKS Łódź** (pol), **AEL Limassol / Apollon Limassol**, **Olympiakos / Omonia / APOEL Nicosie**, **EPA / Pezoporikos Larnaca** (cyp) : clubs différents d'une même ville, saisons communes > 0.
-- **Union Saint-Gilloise / Racing / Daring** (bel) : trois clubs bruxellois distincts. **Daring CB** et **RWDM / Racing White Daring** : fusion de 1973, JAMAIS réunis. **Rés. Racing CB** (1897-98) : équipe RÉSERVE classée 1re dans la source (ligne probablement mal lue), ni fusionnée ni comptée avec Racing CB ; à signaler à la source.
-- **Beerschot AC (avant 1999) / Beerschot-Wilrijk (refondé 2013)** : club refondé = distinct dans Wikidata, jamais réunis.
-- **FC Liégeois / Standard de Liège** : deux clubs distincts (le RFC Liège n'est pas le Standard).
+## B. Écartés
 
-## C. Totaux à contrôler par un humain
+- **Rés. Racing CB** (1897-98) : le Racing CB a gagné en 1897 (« 1897 : la section football remporte son premier Championnat ») puis en 1900 ; la ligne
+  « Rés. » est une équipe réserve mal lue, ni fusionnée ni comptée.
+- **Real Burgos (ll2)** : le club cité par la page est un club refondé ; la fiche « Burgos » (espn-12597) est le Burgos CF actuel : lien non prouvé.
+- **Beerschot AC (avant 1999) / Beerschot refondé** : clubs distincts (« disparut en 1999 », matricule 13 ; le K Beerschot Antwerpen Club est Germinal Beerschot, matricule 3530).
+- **Daring CB / RWDM** : « il n'y a jamais eu de fusion du Daring CB avec le Royal Racing White » ; jamais réunis.
+- **Ulsan / Jeonbuk**, **LDU / Deportivo Quito**, **Al-Ahli / Al Nasr / Al-Shabab** avant 2017, **Waitakere / Birkenhead**, **Widzew / ŁKS**,
+  **AEL / Apollon**, **Olympiakos / Omonia / APOEL**, **EPA / Pezoporikos** : saisons communes > 0 ou clubs différents (inchangé).
+- **Omonia Aradippou, Omonia 29 Maiou** : autres clubs chypriotes.
+- **Union Saint-Gilloise / Racing / Daring** : trois clubs bruxellois distincts. **FC Liégeois / Standard** : le RFC Liège n'est pas le Standard.
 
-- **bel / Beerschot : 8 titres** par la source (1921-22, 1923-24, 1924-25, 1925-26, 1927-28, 1928-29, 1937-38, 1938-39) contre 7 annoncés par Wikipédia : une saison (1928-29 ?) est peut-être attribuée à tort ; non corrigé, car la règle est de publier ce que dit la source.
-- **bel / Standard** : 9 titres lus sur 10 (2008-09 absent : une des 12 saisons belges illisibles).
-- **ecu / Deportivo Quito** et **col** : 24 et 26 saisons à plusieurs tableaux sans poule de titre identifiable = **non départagées**, aucun titre compté (voir `non_departages` de chaque fichier).
-- **uru, ll2, arg, crc** : même cas (poules sans mot « finale » / « titre ») ; relire `non_departages` avant d'élargir la règle `_poule_de_titre`.
+## C. Douteux (identité sûre, total ou preuve de fiche à trancher)
+
+- **Beerschot, 8 contre 7** : la page FR donne **7 titres** (« 1921-22, 1923-24, 1924-25, 1925-26, 1927-28, 1937-38, 1938-39 ») ; la source classe Beerschot 1er
+  de 1928-29, mais la page de cette saison dit que le championnat « connaît son épilogue lors d'un test-match [...] entre l'Antwerp et le Beerschot » et l'Antwerp
+  est champion 1929 (« sacré Champion de Belgique pour la 1re fois »). La ligne 1928-29 est donc **à ne pas compter pour Beerschot** (égalité de points
+  départagée par un test-match, non lue par le classement) ; alias confirmé, pas d'entrée possible (aucune fiche). Pareil pour **Daring 1912-13** (page :
+  5 titres, la source en met 6 ; l'Union a gagné en 1913).
+- **Union Saint-Gilloise (8 / 12)** et **Genk (4 / 4 mais saisons différentes)** : la source prend le 1er de la saison régulière pour l'ère des play-offs
+  (Union 2023-24, Genk 2022-23 et 2024-25 sont des 1ers de saison régulière, pas des champions ; Genk champion 2010-11 et 2018-19 manquent). Les alias sont
+  prouvés, mais **les totaux de l'ère des play-offs sont faux à la source** : correction à faire dans `historique_classements` (hors périmètre de ce lot).
+- **Shabab Al-Ahli** : EN = continuation (« merged within Al Ahli ... renamed ») ; FR = « fusionnent avec l'Al-Ahli Dubaï pour former » (formulation moins nette) ;
+  la page FR donne 7 titres (texte) et 9 (infobox) contre 8 dans la source. Entrée préparée, **à décider par le propriétaire** (continuité du palmarès).
+- **Espérance** : page FR du club sans palmarès ; 34 d'après la page « Championnat de Tunisie » (un titre manque à la source).
+- **Standard** : 9 / 10, le titre de 2008-09 est dans les 12 saisons belges non lues.
+- **Omonia 23 / 22** : la source classe 23 fois Omonia en tête (dont les saisons à poule finale) contre 22 sur la page : à contrôler saison par saison.
+- **Bordeaux (fl1) et Caen (fl2)** : « Girondins de Bordeaux » (Q172476, 5 lignes) et « Bordeaux » (espn-159, 1) ; « SM Caen » (Q193377) et espn-2927 : même
+  club d'après les pages, mais les fiches espn-159 / espn-2927 sont **absentes** des fichiers publiés : aucune entrée possible tant que la fiche n'existe pas.
+- **AD Almería (ll2)** : « Agrupación Deportiva Almería » = fiche « Almería » probable, mais l'UD Almería (dissous) existe : non prouvé.
+- **Deportivo Suchitepéquez (gua)** : page FR introuvable sous ce titre, 2 lignes : non prouvé.
+- **Austria Wien, Milan / Inter (sb), Fiorentina, Venezia, Ascoli, Deportivo Caldas, Marathón / Motagua pour les anciennes saisons** : noms nus sans fiche ni
+  page lue ; à reprendre quand une fiche existera.
+- **Clubs belges en capitales** : confirmés lorsqu'ils ont une fiche (Standard, Genk, Union, Club Brugge, Cercle) ; sans fiche (Daring, RFC Liège, Lierse,
+  Racing, Beerschot), l'identité est confirmée mais l'union ne peut pas être écrite dans l'alias.

@@ -2002,6 +2002,8 @@
       if (m && u.includes('espncdn.com')) return 'espn:' + m[1];
       m = /images\.fotmob\.com\/image_resources\/logo\/teamlogo\/(\d+)(?:_small|_xsmall)?\.png/.exec(u);
       if (m) return 'fm:' + m[1];
+      m = /tmssl\.akamaized\.net\/images\/wappen\/(?:head|normal|small|medium|big)\/(\d+)\.png/.exec(u);
+      if (m) return 'tm:' + m[1];
       m = /img\.uefa\.com\/imgml\/TP\/teams\/logos\/\w+\/(\d+)\.png/.exec(u);
       return m ? 'uefa:' + m[1] : null;
     }

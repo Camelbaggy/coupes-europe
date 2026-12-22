@@ -41,6 +41,8 @@ SEUIL_SOMBRE, SEUIL_CLAIR, SEUIL_SAT = 0.60, 0.15, 0.35
 RE_ESPN = re.compile(r"teamlogos(?:/|%2F)soccer(?:/|%2F)500(?:-dark)?(?:/|%2F)(\d+)\.png", re.I)
 RE_FM = re.compile(r"images\.fotmob\.com/image_resources/logo/teamlogo/(\d+)(?:_small|_xsmall)?\.png")
 RE_UEFA = re.compile(r"img\.uefa\.com/imgml/TP/teams/logos/\w+/(\d+)\.png")
+RE_TM = re.compile(r"tmssl\.akamaized\.net/images/wappen/(?:head|normal|small|medium|big)/(\d+)\.png")
+TM_ECUSSON = "https://tmssl.akamaized.net/images/wappen/head/{}.png"   # même adresse que `TR_TM_ECUSSON` d'index.html
 
 
 def cle_logo(url: str) -> Optional[str]:
@@ -56,6 +58,9 @@ def cle_logo(url: str) -> Optional[str]:
     m = RE_UEFA.search(url)
     if m:
         return "uefa:" + m.group(1)
+    m = RE_TM.search(url)
+    if m:
+        return "tm:" + m.group(1)
     return None
 
 
@@ -211,12 +216,48 @@ def adresses(donnees: str, coupes: Optional[str]) -> Dict[str, str]:
         if eds:
             for f in glob.glob(os.path.join(eds[-1], "*.json")):
                 _logos_objet(_lire(f), urls)
+    # écussons Transfermarkt (clubs de la page Transferts : identifiant `t` du flux, clés de `clubs_ligues.json`) : la page les affiche par
+    # `TR_TM_ECUSSON + id + .png` ; clé `tm:<id>` (miroir à ajouter à `cleLogo` d'index.html)
+    flux = _lire(os.path.join(donnees, "championnats", "transferts", "flux", "flux.json"))
+    if isinstance(flux, dict):
+        for c in flux.get("clubs") or []:
+            t = str(c.get("t") or "") if isinstance(c, dict) else ""
+            if t.isdigit():
+                urls.add(TM_ECUSSON.format(t))
+    cl = _lire(os.path.join(donnees, "championnats", "transfermarkt", "clubs_ligues.json"))
+    if isinstance(cl, dict):
+        for t in (cl.get("clubs") or cl):
+            if str(t).isdigit():
+                urls.add(TM_ECUSSON.format(t))
+    # clubs vus seulement dans les mouvements FotMob de la page Transferts (logos FotMob des clubs sans fiche)
+    for f in glob.glob(os.path.join(donnees, "championnats", "transferts", "clubs", "*.json")):
+        _logos_objet(_lire(f), urls)
     par_cle: Dict[str, str] = {}
     for u in sorted(urls):
         c = cle_logo(u)
         if c and c not in par_cle:
             par_cle[c] = u
     return par_cle
+
+
+def ordre_passage(par_cle: Dict[str, str], mes: Dict[str, Any]) -> List[str]:
+    """Clés à mesurer dans l'ordre : d'abord celles qui n'ont encore AUCUNE mesure, puis les autres, en alternant les familles
+    (espn / fm / uefa / tm…) : sans cela le tri alphabétique des adresses épuisait le budget sur ESPN avant FotMob et l'UEFA."""
+    def fait(c: str) -> bool:
+        return url_mesuree(c, par_cle[c], mes) in mes
+    familles: Dict[str, List[str]] = {}
+    for c in par_cle:
+        if not fait(c):
+            familles.setdefault(c.split(":")[0], []).append(c)
+    files = [familles[f] for f in sorted(familles)]
+    sortie: List[str] = []
+    i = 0
+    while i < max((len(f) for f in files), default=0):
+        for fl in files:
+            if i < len(fl):
+                sortie.append(fl[i])
+        i += 1
+    return sortie
 
 
 def lire_url(url: str) -> Optional[bytes]:
@@ -233,7 +274,10 @@ def mettre_a_jour(donnees: str, coupes: Optional[str] = None, budget_min: float 
     mes = cache["mesures"]
     par_cle = adresses(donnees, coupes)
     lus = erreurs = suite = 0
-    for c, u in par_cle.items():
+    for c in ordre_passage(par_cle, mes):
+        u = par_cle[c]
+        if time.time() > fin or suite >= 5:
+            break
         for _ in range(2):   # ESPN : variante sombre absente (404) -> logo standard
             um = url_mesuree(c, u, mes)
             if um in mes:
@@ -254,6 +298,8 @@ def mettre_a_jour(donnees: str, coupes: Optional[str] = None, budget_min: float 
                     erreurs += 1
                     suite += 1   # erreur réseau : rien n'est noté, retenté au passage suivant
             time.sleep(0.3 if lire is lire_url else 0)
+        if lus and lus % 100 == 0:   # reprenable même si le passage est interrompu
+            _ecrire(os.path.join(donnees, CACHE), cache)
     logos, dark = {}, []
     for c, u in par_cle.items():
         um = url_mesuree(c, u, mes)
@@ -301,7 +347,12 @@ def _tests() -> None:
     assert cle_logo("https://a.espncdn.com/i/teamlogos/soccer/500-dark/367.png") == "espn:367"
     assert cle_logo("https://images.fotmob.com/image_resources/logo/teamlogo/7758_small.png") == "fm:7758"
     assert cle_logo("https://img.uefa.com/imgml/TP/teams/logos/70x70/50139.png") == "uefa:50139"
+    assert cle_logo("https://tmssl.akamaized.net/images/wappen/head/583.png") == "tm:583"
     assert cle_logo("https://flagcdn.com/w40/fr.png") is None
+    # alternance des familles : les clés non mesurées passent d'abord, ESPN ne monopolise plus le budget
+    pc = {"espn:1": "u1", "espn:2": "u2", "espn:3": "u3", "fm:1": "u4", "uefa:1": "u5", "tm:1": "u6"}
+    ordre = ordre_passage(pc, {"https://images.fotmob.com/image_resources/logo/teamlogo/1_small.png": [0, 0, 0]})   # fm:1 déjà mesuré
+    assert ordre == ["espn:1", "tm:1", "uefa:1", "espn:2", "espn:3"], ordre
     transp = (0, 0, 0, 0)
     noir = [(10, 10, 12, 255)] * 60 + [transp] * 40
     marine = [(15, 20, 60, 255)] * 60 + [transp] * 40

@@ -65,6 +65,7 @@ NB_FICHIERS_JOUEURS = 64
 JOURS_CACHE = 30
 JOURS_CACHE_EFFECTIFS = 7
 ESSAIS_WIKI = 2              # tentatives par requête Wikimedia (une réponse HTTP 429 attend `Retry-After`, jusqu'à 90 s)
+REGLE_SELECTIONS = 2         # version de la règle des fiches de sélection (2 : fédération = propriétaire P127 à défaut du code FIFA ; code Soudan SDN) : un bloc plus ancien est refait
 REGLE_CLUBS = 2              # version de la règle de rapprochement des clubs (1 : P31/P279* ; 2 : P31 direct) : un bloc d'une règle plus ancienne est refait
 PAUSE_RECHERCHE = 1.0        # entre deux recherches Wikidata de nom de club (Wikimedia répond HTTP 429 au-delà)
 SLUGS_ESPN = {"cdm": "fifa.world", "euro": "uefa.euro", "ldn": "uefa.nations", "cdmc": "fifa.cwc", "ci": "fifa.intercontinental_cup",
@@ -83,7 +84,7 @@ COMPET_MASC = "Q31930761"        # football masculin (P2094)
 FEDERATION = "Q1478443"          # fédération de football
 CLUB_FOOTBALL = "Q476028"
 CONFEDERATIONS = {"Q35572": "UEFA", "Q83276": "AFC", "Q168360": "CAF", "Q160549": "CONCACAF", "Q58733": "CONMEBOL", "Q180344": "OFC"}
-CODE_WIKIDATA = {"KOS": "KVX"}   # le Kosovo a le code FIFA KVX (UEFA / ESPN : KOS)
+CODE_WIKIDATA = {"KOS": "KVX", "SUD": "SDN"}   # Kosovo : code FIFA KVX (UEFA / ESPN : KOS) ; Soudan : FIFA SDN (CAF / ESPN : SUD ; le Soudan du Sud est SSD)
 PAYS_ROYAUME_UNI = {"ENG", "SCO", "WAL", "NIR"}
 # --- Pays des clubs du monde connus seulement d'ESPN (sans équipe FIFA rapprochée), 12/12/2026
 # (1) championnat national d'ESPN (`defaultLeague` de l'API core) : préfixe du slug -> code FIFA, table MANUELLE (préfixes vérifiés sur les
@@ -96,7 +97,7 @@ SLUG_PAYS = {"arg": "ARG", "bol": "BOL", "bra": "BRA", "chi": "CHI", "col": "COL
              "alg": "ALG", "tun": "TUN", "gha": "GHA", "ken": "KEN", "uga": "UGA", "zam": "ZAM", "zim": "ZIM", "idn": "IDN", "ind": "IND",
              "vie": "VIE", "uzb": "UZB", "crc": "CRC", "hon": "HON", "gua": "GUA", "slv": "SLV", "pan": "PAN", "jam": "JAM", "can": "CAN"}
 # Noms français des pays des clubs du monde absents des noms des sélections collectées
-NOMS_PAYS = {"GNB": "Guinée-Bissau", "ITA": "Italie", "ESP": "Espagne", "ENG": "Angleterre", "SDN": "Soudan", "SUD": "Soudan", "TAN": "Tanzanie", "SOM": "Somalie", "BOT": "Botswana", "LBY": "Libye", "GAM": "Gambie", "MAR": "Maroc",
+NOMS_PAYS = {"ZANZIBAR": "Zanzibar", "GNB": "Guinée-Bissau", "ITA": "Italie", "ESP": "Espagne", "ENG": "Angleterre", "SDN": "Soudan", "SUD": "Soudan", "TAN": "Tanzanie", "SOM": "Somalie", "BOT": "Botswana", "LBY": "Libye", "GAM": "Gambie", "MAR": "Maroc",
              "ALG": "Algérie", "MOZ": "Mozambique", "COD": "RD Congo", "RSA": "Afrique du Sud", "NGA": "Nigeria", "EGY": "Égypte",
              "TUN": "Tunisie", "ANG": "Angola", "CIV": "Côte d'Ivoire", "SEN": "Sénégal", "MLI": "Mali", "CMR": "Cameroun", "GHA": "Ghana",
              "KEN": "Kenya", "UGA": "Ouganda", "ZAM": "Zambie", "ZIM": "Zimbabwe", "ETH": "Éthiopie", "RWA": "Rwanda", "BDI": "Burundi",
@@ -637,16 +638,16 @@ def code_wd(code: str) -> str:
 
 def q_candidats(codes: List[str]) -> str:
     vals = " ".join('"%s"' % code_wd(c) for c in codes)
-    return ("SELECT ?code ?eq ?cls ?cmp ?pays WHERE { VALUES ?code { %s } ?eq wdt:P3441 ?code . OPTIONAL { ?eq wdt:P31 ?cls } "
-            "OPTIONAL { ?eq wdt:P2094 ?cmp } OPTIONAL { ?eq wdt:P1532 ?pays } }" % vals)
+    return ("SELECT ?code ?eq ?cls ?cmp ?pays ?prop WHERE { VALUES ?code { %s } ?eq wdt:P3441 ?code . OPTIONAL { ?eq wdt:P31 ?cls } "
+            "OPTIONAL { ?eq wdt:P2094 ?cmp } OPTIONAL { ?eq wdt:P1532 ?pays } OPTIONAL { ?eq wdt:P127 ?prop } }" % vals)
 
 
 def parse_candidats(lignes: List[Dict[str, Any]]) -> Dict[str, Dict[str, Dict[str, Set[str]]]]:
     """{code Wikidata: {QID: {cls, cmp, pays}}} (chaque propriété = ensemble des valeurs)."""
     out: Dict[str, Dict[str, Dict[str, Set[str]]]] = {}
     for b in lignes:
-        e = out.setdefault(b["code"]["value"], {}).setdefault(ej._qid(b["eq"]["value"]), {"cls": set(), "cmp": set(), "pays": set()})
-        for k, cle in (("cls", "cls"), ("cmp", "cmp"), ("pays", "pays")):
+        e = out.setdefault(b["code"]["value"], {}).setdefault(ej._qid(b["eq"]["value"]), {"cls": set(), "cmp": set(), "pays": set(), "prop": set()})
+        for k, cle in (("cls", "cls"), ("cmp", "cmp"), ("pays", "pays"), ("prop", "prop")):
             if (b.get(k) or {}).get("value"):
                 e[cle].add(ej._qid(b[k]["value"]))
     return out
@@ -666,11 +667,25 @@ def choisir_selection(cands: Dict[str, Dict[str, Set[str]]]) -> Dict[str, Any]:
     q, e = next(iter(valides.items()))
     if len(e["pays"]) != 1:
         return {"statut": "ambigu", "candidats": [q], "federations": feds}
-    return {"statut": "ok", "qid": q, "pays": next(iter(e["pays"])), "federations": feds}
+    # `proprietaires` = P127 (« propriété de ») de l'équipe : sa fédération. Le code FIFA n'est pas porté par toutes les fédérations
+    # (DFB, KNVB, Svenska Fotbollförbundet… : aucun élément « fédération » avec P3441 -> 18 sélections sans confédération, mesuré le 22/12/2026).
+    return {"statut": "ok", "qid": q, "pays": next(iter(e["pays"])), "federations": feds, "proprietaires": sorted(e.get("prop") or ())}
+
+
+def federation_retenue(choix: Dict[str, Any]) -> Optional[str]:
+    """Fédération d'une sélection : l'UNIQUE élément « fédération » qui porte le code FIFA ; à défaut (aucun, ou plusieurs : Irlande, Arménie)
+    l'UNIQUE propriétaire P127 de l'équipe, à condition que ce soit un élément « fédération » (contrôlé par `bloc_wikidata_selection`)."""
+    if len(choix.get("federations") or ()) == 1:
+        return choix["federations"][0]
+    if len(choix.get("proprietaires") or ()) == 1:
+        p = choix["proprietaires"][0]
+        if not choix.get("federations") or p in choix["federations"]:
+            return p
+    return None
 
 
 def q_details_selections(equipes: List[str], federations: List[str]) -> str:
-    return f"""SELECT ?item ?frtitle ?nick ?site ?stade ?stadeLabel ?inc ?conf ?label WHERE {{
+    return f"""SELECT ?item ?frtitle ?nick ?site ?stade ?stadeLabel ?inc ?conf ?cls ?label WHERE {{
   VALUES ?item {{ {" ".join("wd:" + q for q in equipes + federations)} }}
   OPTIONAL {{ ?w schema:about ?item ; schema:isPartOf <https://fr.wikipedia.org/> ; schema:name ?frtitle . }}
   OPTIONAL {{ ?item wdt:P1449 ?nick . FILTER(LANG(?nick) IN ("fr", "")) }}
@@ -678,6 +693,7 @@ def q_details_selections(equipes: List[str], federations: List[str]) -> str:
   OPTIONAL {{ ?item p:P115 ?s . ?s ps:P115 ?stade . FILTER NOT EXISTS {{ ?s pq:P582 ?fin }} }}
   OPTIONAL {{ ?item wdt:P571 ?inc . }}
   OPTIONAL {{ ?item wdt:P463 ?conf . }}
+  OPTIONAL {{ ?item wdt:P31 ?cls . }}
   OPTIONAL {{ ?item rdfs:label ?label . FILTER(LANG(?label) = "fr") }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "fr,en". }}
 }}"""
@@ -697,6 +713,8 @@ def parse_details_selections(lignes: List[Dict[str, Any]]) -> Dict[str, Dict[str
             d.setdefault("stade", set()).add(ej._qid(b["stade"]["value"]) + "|" + ((b.get("stadeLabel") or {}).get("value") or ""))
         if (b.get("conf") or {}).get("value"):
             d.setdefault("conf", set()).add(ej._qid(b["conf"]["value"]))
+        if (b.get("cls") or {}).get("value"):
+            d.setdefault("cls", set()).add(ej._qid(b["cls"]["value"]))
     out: Dict[str, Dict[str, Any]] = {}
     for q, d in g.items():
         f: Dict[str, Any] = {}
@@ -716,6 +734,7 @@ def parse_details_selections(lignes: List[Dict[str, Any]]) -> Dict[str, Dict[str
         if d.get("label"):
             f["nom"] = sorted(d["label"])[0]
         f["confederations"] = sorted(c for c in d.get("conf") or () if c in CONFEDERATIONS)
+        f["classes"] = sorted(d.get("cls") or ())
         out[q] = f
     return out
 
@@ -724,15 +743,15 @@ def bloc_wikidata_selection(code: str, choix: Dict[str, Any], details: Dict[str,
     """Bloc `wikidata` d'une fiche de sélection. Fédération : seulement UNE porte le code ; confédération : seulement UNE des six
     dans P463 de la fédération."""
     if choix["statut"] != "ok":
-        return {"qid": None, "statut": choix["statut"], "maj": maintenant}
+        return {"qid": None, "statut": choix["statut"], "regle": REGLE_SELECTIONS, "maj": maintenant}
     d = details.get(choix["qid"]) or {}
-    b: Dict[str, Any] = {"qid": choix["qid"], "preuve": "P3441+classe masculine+P2094+P1532", "pays_qid": choix["pays"]}
+    b: Dict[str, Any] = {"qid": choix["qid"], "preuve": "P3441+classe masculine+P2094+P1532", "pays_qid": choix["pays"], "regle": REGLE_SELECTIONS}
     for k in ("titre_wikipedia", "surnoms", "site", "stade"):
         if d.get(k):
             b[k] = d[k]
-    if len(choix["federations"]) == 1:
-        fq = choix["federations"][0]
-        fd = details.get(fq) or {}
+    fq = federation_retenue(choix)
+    fd = details.get(fq) or {} if fq else {}
+    if fq and (fq in choix["federations"] or FEDERATION in (fd.get("classes") or ())):
         fed = {"qid": fq, **({"nom": fd["nom"]} if fd.get("nom") else {}),
                **({"fondation_annee": fd["fondation_annee"]} if fd.get("fondation_annee") else {})}
         b["federation"] = fed
@@ -754,7 +773,7 @@ def wikidata_selections(codes: List[str], requete: Callable[[str], Optional[List
             cands.setdefault(k, {}).update(v)
     choix = {c: choisir_selection(cands.get(code_wd(c)) or {}) for c in codes}
     eq = sorted({x["qid"] for x in choix.values() if x["statut"] == "ok"})
-    fed = sorted({f for x in choix.values() if x["statut"] == "ok" and len(x["federations"]) == 1 for f in x["federations"]})
+    fed = sorted({federation_retenue(x) for x in choix.values() if x["statut"] == "ok"} - {None})
     details: Dict[str, Dict[str, Any]] = {}
     for i in range(0, len(eq + fed), 100):
         lot = (eq + fed)[i:i + 100]
@@ -1183,6 +1202,14 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
     index_champ, joueurs_champ = indexer_fiches_championnat(donnees)
     # --- pays des clubs connus seulement d'ESPN (championnat national, sinon nom complet -> Wikidata)
     cache_pays = _lire(os.path.join(cache_dir, "pays_clubs.json")) or {}
+    try:
+        alias_pays = charger_alias_pays()
+    except Exception:   # jamais bloquant
+        alias_pays = {}
+    # table manuelle PRIORITAIRE, y compris sur un code déjà posé par les matchs mais non conforme (ex. « SGP » ISO au lieu de « SIN » FIFA)
+    for tid, a in alias_pays.items():
+        if tid in ident_clb and ident_clb[tid].get("code") != a["code"]:
+            ident_clb[tid].update(code=a["code"], pays_source="table manuelle")
     sans_pays = {}
     for tid, e in ident_clb.items():
         slug = next((SLUGS_ESPN[m["comp"]] for m in clb[tid] if SLUGS_ESPN.get(m["comp"])), "")
@@ -1190,7 +1217,7 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
             sans_pays[tid] = (slug, e["espn_id"])
     if sans_pays:
         try:
-            alias_p = charger_alias_pays()
+            alias_p = alias_pays
             trouves = pays_clubs_espn(sans_pays, cache_pays, maintenant, auj, fin=time.time() + (180 if avec_wiki else 0),
                                       requete=requete, get=get, chercher=chercher, alias=alias_p) if avec_wiki else {
                 **{t: (c["code"], c["source"]) for t, c in cache_pays.items() if t in sans_pays and c.get("code")},
@@ -1251,7 +1278,8 @@ def construire(donnees: str, coupes: Optional[str] = None, budget_joueurs_s: flo
     wd_sel: Dict[str, Dict[str, Any]] = {}
     pays_qid: Dict[str, str] = {}
     if avec_wiki:
-        a_faire = [c for c in codes if clubs.a_rafraichir(anc_sel[c].get("wikidata"), auj, JOURS_CACHE)]
+        a_faire = [c for c in codes if clubs.a_rafraichir(anc_sel[c].get("wikidata"), auj, JOURS_CACHE)
+                   or (anc_sel[c].get("wikidata") or {}).get("regle") != REGLE_SELECTIONS]
         if a_faire:
             r = wikidata_selections(a_faire, requete, maintenant)
             if r is None:
@@ -1580,7 +1608,7 @@ def _test() -> None:
     assert cache_p["3"]["code"] is None and cache_p["3"]["candidats"] == 2 and cache_p["4"]["code"] is None
     # relecture : le cache suffit, aucune lecture ESPN
     al = charger_alias_pays()
-    assert al["espn-18831"]["code"] == "SDN" and len(al) == 13 and all(v.get("preuve") for v in al.values())
+    assert al["espn-18831"]["code"] == "SDN" and len(al) == 15 and al["espn-7998"]["code"] == "SIN" and all(v.get("preuve") for v in al.values())
     assert pays_clubs_espn({"espn-86": ("x", "86")}, {}, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: 1 / 0,
                            alias=al) == {"espn-86": ("ESP", "table manuelle")}
     r2 = pays_clubs_espn({k: ("x", k) for k in lus}, cache_p, "2026-12-12T10:00:00Z", dt.date(2026, 12, 12), lire=lambda s, e: 1 / 0)
@@ -1652,6 +1680,18 @@ def _test() -> None:
     assert "Q751670" in cands["FRA"] and CLASSES_EXCLUES & cands["FRA"]["Q751670"]["cls"], "l'équipe féminine doit figurer parmi les candidats"
     ch = choisir_selection(cands["FRA"])
     assert ch["statut"] == "ok" and ch["qid"] == "Q47774" and ch["federations"] == ["Q244750"], ch
+    # fédération sans le code FIFA (DFB…) : propriétaire P127 de l'équipe, seulement s'il est unique et reconnu comme fédération
+    assert federation_retenue({"federations": [], "proprietaires": ["Q154191"]}) == "Q154191"
+    assert federation_retenue({"federations": ["Q1", "Q2"], "proprietaires": ["Q2"]}) == "Q2"
+    assert federation_retenue({"federations": ["Q1", "Q2"], "proprietaires": ["Q3"]}) is None
+    assert federation_retenue({"federations": ["Q1"], "proprietaires": ["Q3"]}) == "Q1"
+    assert federation_retenue({"federations": [], "proprietaires": ["Q3", "Q4"]}) is None
+    bl = bloc_wikidata_selection("GER", {"statut": "ok", "qid": "Q43310", "pays": "Q183", "federations": [], "proprietaires": ["Q154191"]},
+                                 {"Q154191": {"classes": [FEDERATION], "confederations": ["Q35572"], "nom": "DFB"}}, "t")
+    assert bl["confederation"]["code"] == "UEFA", bl
+    bl = bloc_wikidata_selection("XXX", {"statut": "ok", "qid": "Q1", "pays": "Q2", "federations": [], "proprietaires": ["Q9"]},
+                                 {"Q9": {"classes": ["Q5"], "confederations": ["Q35572"]}}, "t")   # propriétaire non fédération : rien
+    assert "federation" not in bl and "confederation" not in bl, bl
     assert choisir_selection(cands["IRQ"])["qid"] == "Q186243"                          # deux éléments « masculins » : un seul a un pays de sport
     dup = {q: {k: set(v) for k, v in x.items()} for q, x in cands["FRA"].items()}
     dup["Q999"] = dict(dup["Q47774"])

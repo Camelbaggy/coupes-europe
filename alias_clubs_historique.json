@@ -17,6 +17,176 @@
    "R. SC ANDERLECHT": {
     "id": "espn-441",
     "preuve": "Royal Sporting Club Anderlechtois = RSC Anderlecht (article fr « Royal Sporting Club Anderlecht », Q187528, = espn-441) ; noms écrits en clair par les pages belges de Wikipédia FR : à valider par le propriétaire avant d'ajouter à « bel » avec valide_le"
+   },
+   "R. STANDARD CL": {
+    "id": "espn-559",
+    "preuve": "Wikipédia FR « Standard de Liège » : « noms précédents : Royal Standard Club Liégeois (1952-1974) », « Championnat de Belgique (10) » ; mêmes saisons que la source (1958…1983), 0 saison commune avec « Standard Liege »"
+   },
+   "R. STANDARD DE LIÈGE": {
+    "id": "espn-559",
+    "preuve": "Wikipédia FR « Standard de Liège » : « noms précédents : Royal Standard Club Liégeois (1952-1974) », « Championnat de Belgique (10) » ; mêmes saisons que la source (1958…1983), 0 saison commune avec « Standard Liege »"
+   },
+   "K. RC GENK": {
+    "id": "espn-938",
+    "preuve": "Wikipédia FR « KRC Genk » : « Koninklijke Racing Club Genk », champion 1999 et 2002 = saisons 1998-99 / 2001-02 de la source ; 0 saison commune. Les lignes 2022-23 / 2024-25 de ce club sont des 1ers de saison régulière, pas des titres"
+   },
+   "UNION ST-GILLOISE SR": {
+    "id": "espn-5807",
+    "preuve": "Wikipédia FR « Royale Union saint-gilloise » : noms précédents « Union Saint-Gilloise », « Royale Union » ; champion 1904, 1905, 1909, 1910, 1923, 1933, 1934, 1935 = saisons des lignes de la source ; 0 saison commune. Total de la source (8) différent du palmarès (12) : saisons manquantes et 1ers de saison régulière après 2009, à ne pas afficher comme palmarès"
+   },
+   "UNION SAINT-GILLOISE SR": {
+    "id": "espn-5807",
+    "preuve": "Wikipédia FR « Royale Union saint-gilloise » : noms précédents « Union Saint-Gilloise », « Royale Union » ; champion 1904, 1905, 1909, 1910, 1923, 1933, 1934, 1935 = saisons des lignes de la source ; 0 saison commune. Total de la source (8) différent du palmarès (12) : saisons manquantes et 1ers de saison régulière après 2009, à ne pas afficher comme palmarès"
+   },
+   "UNION SAINT-GILLOISE": {
+    "id": "espn-5807",
+    "preuve": "Wikipédia FR « Royale Union saint-gilloise » : noms précédents « Union Saint-Gilloise », « Royale Union » ; champion 1904, 1905, 1909, 1910, 1923, 1933, 1934, 1935 = saisons des lignes de la source ; 0 saison commune. Total de la source (8) différent du palmarès (12) : saisons manquantes et 1ers de saison régulière après 2009, à ne pas afficher comme palmarès"
+   },
+   "Union Saint-Gilloise": {
+    "id": "espn-5807",
+    "preuve": "Wikipédia FR « Royale Union saint-gilloise » : noms précédents « Union Saint-Gilloise », « Royale Union » ; champion 1904, 1905, 1909, 1910, 1923, 1933, 1934, 1935 = saisons des lignes de la source ; 0 saison commune. Total de la source (8) différent du palmarès (12) : saisons manquantes et 1ers de saison régulière après 2009, à ne pas afficher comme palmarès"
+   },
+   "CLUB BRUGGE KV": {
+    "id": "espn-570",
+    "preuve": "Wikipédia FR « Club Bruges KV » : « Porteur du matricule 3 » ; 1re victoire en 1919-20 sous le nom FC Brugeois (« modifie son nom officiel en Royal FC brugeois » le 2 février 1920 ; le FC Brugeois a absorbé le Brugsche FC en 1897-98) ; 0 saison commune"
+   },
+   "FC BRUGEOIS": {
+    "id": "espn-570",
+    "preuve": "Wikipédia FR « Club Bruges KV » : « Porteur du matricule 3 » ; 1re victoire en 1919-20 sous le nom FC Brugeois (« modifie son nom officiel en Royal FC brugeois » le 2 février 1920 ; le FC Brugeois a absorbé le Brugsche FC en 1897-98) ; 0 saison commune"
+   },
+   "R. CS BRUGEOIS": {
+    "id": "espn-3610",
+    "preuve": "Wikipédia FR « Cercle Bruges KSV » : « noms précédents : Cercle sportif brugeois (1899-1924), Royal Cercle sportif brugeois (1924-1968) » ; champion 1911, 1927, 1930 = 3 lignes de la source"
+   },
+   "CS BRUGEOIS": {
+    "id": "espn-3610",
+    "preuve": "Wikipédia FR « Cercle Bruges KSV » : « noms précédents : Cercle sportif brugeois (1899-1924), Royal Cercle sportif brugeois (1924-1968) » ; champion 1911, 1927, 1930 = 3 lignes de la source"
+   }
+  },
+  "hon": {
+   "Olimpia": {
+    "id": "espn-884",
+    "preuve": "Wikipédia FR « Club Deportivo Olimpia » : club unique du pays dont l'article cite ce palmarès ; lien avec la fiche = pays + championnat + 0 saison commune + candidat unique (aucun élément Wikidata sur la fiche) : à valider"
+   },
+   "CD Olimpia": {
+    "id": "espn-884",
+    "preuve": "Wikipédia FR « Club Deportivo Olimpia » : club unique du pays dont l'article cite ce palmarès ; lien avec la fiche = pays + championnat + 0 saison commune + candidat unique (aucun élément Wikidata sur la fiche) : à valider"
+   },
+   "Motagua": {
+    "id": "espn-7242",
+    "preuve": "Wikipédia FR « Fútbol Club Motagua » : club unique du pays dont l'article cite ce palmarès ; lien avec la fiche = pays + championnat + 0 saison commune + candidat unique (aucun élément Wikidata sur la fiche) : à valider"
+   },
+   "Marathón": {
+    "id": "espn-7249",
+    "preuve": "Wikipédia FR « Club Deportivo Marathón » : club unique du pays dont l'article cite ce palmarès ; lien avec la fiche = pays + championnat + 0 saison commune + candidat unique (aucun élément Wikidata sur la fiche) : à valider"
+   }
+  },
+  "tun": {
+   "Espérance de Tunis": {
+    "id": "fm-8153",
+    "preuve": "Wikipédia FR « Championnat de Tunisie de football » : « Espérance sportive de Tunis [...] club le plus titré, avec 34 championnats » (la source en compte 33 : une saison manquante) ; fiche fm-8153 « Espérance » = pays + championnat + 0 saison commune : à valider"
+   },
+   "Espérance sportive de Tunis": {
+    "id": "fm-8153",
+    "preuve": "Wikipédia FR « Championnat de Tunisie de football » : « Espérance sportive de Tunis [...] club le plus titré, avec 34 championnats » (la source en compte 33 : une saison manquante) ; fiche fm-8153 « Espérance » = pays + championnat + 0 saison commune : à valider"
+   }
+  },
+  "gua": {
+   "CSD Municipal": {
+    "id": "espn-7258",
+    "preuve": "Wikipédia FR « Club Social y Deportivo Municipal » : club unique du pays dont l'article cite ce palmarès ; lien avec la fiche = pays + championnat + 0 saison commune + candidat unique (aucun élément Wikidata sur la fiche) : à valider"
+   }
+  },
+  "pol": {
+   "Legia Varsovie": {
+    "id": "fm-8673",
+    "preuve": "Wikipédia EN « Legia Warsaw » : record de 15 titres ; « Legia Varsovie » = nom français du même club ; fiche fm-8673 « Legia Warszawa » : pays + championnat + 0 saison commune"
+   },
+   "Legia Warsaw": {
+    "id": "fm-8673",
+    "preuve": "Wikipédia EN « Legia Warsaw » : record de 15 titres ; « Legia Varsovie » = nom français du même club ; fiche fm-8673 « Legia Warszawa » : pays + championnat + 0 saison commune"
+   }
+  },
+  "ecu": {
+   "LDU Quito": {
+    "id": "espn-4816",
+    "preuve": "Wikipédia FR « Liga Deportiva Universitaria de Quito » : « Championnat d'Équateur (13) » ; nom courant LDU Quito = fiche « LDU » (espn-4816) ; distinct de Deportivo Quito (36 saisons communes)"
+   }
+  },
+  "kor": {
+   "Jeonbuk Hyundai Motors": {
+    "id": "fm-46038",
+    "preuve": "Wikipédia FR « Jeonbuk Hyundai Motors Football Club » : noms précédents Chonbuk Dinos (1995-1996), Chonbuk Hyundai Dinos (1997-1999) ; même club, 0 saison commune"
+   },
+   "Ulsan Hyundai Horangi": {
+    "id": "fm-133896",
+    "preuve": "Wikipédia FR « Ulsan HD Football Club » : noms précédents Hyundai Horang-i (1984-1995), Ulsan Hyundai Horang-i (1996-2007), Ulsan Hyundai FC (2008-2023) ; même club, 0 saison commune"
+   }
+  },
+  "uae": {
+   "Al Ahli": {
+    "id": "fm-102119",
+    "preuve": "Wikipédia EN « Shabab Al Ahli Club » : « In 2017, the Dubai CSC and Al Shabab merged within Al Ahli, at which point the club renamed itself to Shabab Al Ahli » (fondation 1958 conservée, palmarès continu) ; FR : « fruit de la fusion de Al Wehdah, Al Shabab et Al Najah » (1958) : continuation, mais la fusion de 2017 reste une décision du propriétaire"
+   },
+   "Al Ahly Dubaï": {
+    "id": "fm-102119",
+    "preuve": "Wikipédia EN « Shabab Al Ahli Club » : « In 2017, the Dubai CSC and Al Shabab merged within Al Ahli, at which point the club renamed itself to Shabab Al Ahli » (fondation 1958 conservée, palmarès continu) ; FR : « fruit de la fusion de Al Wehdah, Al Shabab et Al Najah » (1958) : continuation, mais la fusion de 2017 reste une décision du propriétaire"
+   },
+   "Sharjah": {
+    "id": "fm-102124",
+    "preuve": "Wikipédia FR « Sharjah Football Club » : noms précédents Al-Orouba (1966-1974) ; « Sharjah SC » / « Sharjah Cultural Club » = même club, 0 saison commune"
+   },
+   "Sharjah SC": {
+    "id": "fm-102124",
+    "preuve": "Wikipédia FR « Sharjah Football Club » : noms précédents Al-Orouba (1966-1974) ; « Sharjah SC » / « Sharjah Cultural Club » = même club, 0 saison commune"
+   }
+  },
+  "cyp": {
+   "APOEL": {
+    "id": "fm-8621",
+    "preuve": "Wikipédia FR « APOEL Nicosie » : « Championnat de Chypre (29) » ; mêmes noms que la fiche « APOEL Nicosia » (fm-8621), 0 saison commune"
+   },
+   "APOEL F.C.": {
+    "id": "fm-8621",
+    "preuve": "Wikipédia FR « APOEL Nicosie » : « Championnat de Chypre (29) » ; mêmes noms que la fiche « APOEL Nicosia » (fm-8621), 0 saison commune"
+   },
+   "APOEL Nicosie": {
+    "id": "fm-8621",
+    "preuve": "Wikipédia FR « APOEL Nicosie » : « Championnat de Chypre (29) » ; mêmes noms que la fiche « APOEL Nicosia » (fm-8621), 0 saison commune"
+   },
+   "AC Omonia": {
+    "id": "fm-8044",
+    "preuve": "Wikipédia FR « Omonia Nicosie » : « Championnat de Chypre (22) » ; fiche « Omonia Nicosia » (fm-8044) ; ne pas confondre avec Omonia Aradippou / 29 Maiou"
+   },
+   "Omonia": {
+    "id": "fm-8044",
+    "preuve": "Wikipédia FR « Omonia Nicosie » : « Championnat de Chypre (22) » ; fiche « Omonia Nicosia » (fm-8044) ; ne pas confondre avec Omonia Aradippou / 29 Maiou"
+   },
+   "Omonia Nicosie": {
+    "id": "fm-8044",
+    "preuve": "Wikipédia FR « Omonia Nicosie » : « Championnat de Chypre (22) » ; fiche « Omonia Nicosia » (fm-8044) ; ne pas confondre avec Omonia Aradippou / 29 Maiou"
+   }
+  },
+  "nzl": {
+   "Auckland City": {
+    "id": "fm-8523",
+    "preuve": "Wikipédia FR « Auckland City Football Club » : « Championnat de Nouvelle-Zélande (11) » ; fiche « Auckland City FC » (fm-8523), 0 saison commune ; ni Auckland FC B ni Auckland United"
+   }
+  },
+  "bl2": {
+   "1. FC Kaiserslautern": {
+    "id": "espn-130",
+    "preuve": "Wikipédia FR « 1. FC Kaiserslautern » : 2. Bundesliga 2026-2027 ; fiche « Kaiserslautern » (espn-130), même club (« FC 1900 Kaiserslautern » en 1900) ; 0 saison commune"
+   }
+  },
+  "den": {
+   "Copenhagen": {
+    "id": "espn-909",
+    "preuve": "Wikipédia FR « Football Club Copenhague » : « Championnat du Danemark (16) » : 1993, 2001, 2003, 2004, 2006, 2007, 2009, 2010, 2011, 2013, 2016, 2017, 2019, 2022, 2023, 2025 ; fiche « København » (espn-909, = F.C. København) : mêmes saisons réparties entre les deux noms de la source, 0 saison commune"
+   },
+   "FC Copenhague": {
+    "id": "espn-909",
+    "preuve": "Wikipédia FR « Football Club Copenhague » : « Championnat du Danemark (16) » : 1993, 2001, 2003, 2004, 2006, 2007, 2009, 2010, 2011, 2013, 2016, 2017, 2019, 2022, 2023, 2025 ; fiche « København » (espn-909, = F.C. København) : mêmes saisons réparties entre les deux noms de la source, 0 saison commune"
    }
   }
  }

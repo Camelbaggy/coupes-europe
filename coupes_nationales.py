@@ -952,6 +952,9 @@ def _test() -> None:
 
     reel = ligues._get
     ligues._get = faux_get
+    import enrichir_matchs
+    enr_reel = enrichir_matchs.enrichir_matchs_jour
+    enrichir_matchs.enrichir_matchs_jour = lambda *a, **k: None   # le complément FotMob / LFP ne doit JAMAIS appeler le réseau pendant l'essai
     try:
         with tempfile.TemporaryDirectory() as d:
             soir = datetime(2026, 11, 15, 22, 0, tzinfo=u)
@@ -1070,6 +1073,7 @@ def _test() -> None:
                 assert a_reconstituer(d3, ["cdf"], auj, None, lambda c, m: ([], "erreur"), lambda i: ([], "ok")) == []
     finally:
         ligues._get = reel
+        enrichir_matchs.enrichir_matchs_jour = enr_reel
     # --- clubs pros : cache quotidien, panne = cache, jamais par nom, multi-pays ---
     with tempfile.TemporaryDirectory() as d:
         l1 = {str(i): ["x"] for i in range(18)}
