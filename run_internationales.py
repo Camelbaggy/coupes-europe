@@ -35,6 +35,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import internationales as I
 import resumes_intl
 from run_ligues import GARDE_JOURS, _lire, _sans_horodatage, ecrire_si_change
+import agrege_matchs
 
 # Éditions détaillées (décision du propriétaire du 26/11/2026 : fiches complètes pour les éditions récentes seulement), de la plus
 # récente à la plus ancienne. Une édition future (éliminatoires de l'Euro 2028…) s'ajoute ici quand l'UEFA la publie.
@@ -454,3 +455,5 @@ if __name__ == "__main__":
             annexes(c, e, a.donnees, L, datetime.now(timezone.utc))
     else:
         ap.print_help()
+    if not (a.test or a.liste):
+        agrege_matchs.ecrire(a.donnees)   # fichier de l'onglet Matchs : jamais bloquant

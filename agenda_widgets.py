@@ -49,6 +49,7 @@ import sys
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 import netutil
+import agrege_matchs
 
 try:
     from zoneinfo import ZoneInfo
@@ -800,6 +801,8 @@ def main() -> int:
     if a.sortie:
         ecrit = ecrire(ag, a.sortie)
         print(f"[AGENDA] {a.sortie} : {'écrit' if ecrit else 'inchangé'} ({os.path.getsize(a.sortie)} octets)")
+        if os.path.isdir(a.donnees):
+            agrege_matchs.ecrire(a.donnees)   # filet : reconstruit après deux collectes simultanées (rebase -X theirs)
     else:
         print(json.dumps(ag, ensure_ascii=False, separators=(",", ":"))[:2000])
     return 0

@@ -134,7 +134,7 @@ const { chromium, devices } = require('playwright');
 
   // 4. Onglet Matchs : seules les coupes nationales ont des matchs ce jour-là (autres compétitions vidées) -> la coupe est listée (jour du dernier fichier de la Coupe de France)
   const vide = await nouvelle();
-  await vide.route(/championnats\/[^/]+\/[^/]+\/(index|programme)\.json/, r => r.fulfill({ status: 404, body: '' }));
+  await vide.route(/championnats\/agrege_matchs\.json|championnats\/[^/]+\/[^/]+\/(index|programme)\.json/, r => r.fulfill({ status: 404, body: '' }));
   await vide.route(/internationales\//, r => r.fulfill({ status: 404, body: '' }));
   await vide.route(/soirees\/index\.json|clubs\/programme\.json/, r => r.fulfill({ status: 404, body: '' }));
   await vide.goto(`${base}/?j=2026-11-28&${q}`); await vide.waitForSelector('#mj-liste .mj-comp', { timeout: 25000 }); await vide.waitForTimeout(600);

@@ -1028,6 +1028,7 @@ pendant la recherche sans toucher à leur état mémorisé, sections vides masqu
 survit à un changement de favori. Essai : `node tools/test_recherche_competitions_ui.js <url> <dossier> [donnees/]`.
 
 ## Onglet Matchs : navigation par jour (11/12/2026)
+**Agrégé de démarrage** (`agrege_matchs.py`, `--test`, 23/12/2026) : `championnats/agrege_matchs.json` (donnees-football) réunit, copiés tels quels avec leur `maj`, les `index.json` / `programme.json` lus au démarrage (146 sources, ~210 Ko gzip ; au-delà de 250 Ko les plus gros programmes en sortent). Reconstruit à la fin de `run_ligues`, `run_internationales`, `coupes_nationales` et `agenda_widgets` (jamais bloquant, écrit seulement si le contenu change) ; deux collectes simultanées peuvent le laisser en retard jusqu'au passage suivant de l'une d'elles ou de l'agenda. Page : bloc « AGRÉGÉ » (`lireSrc`) ; absent, source manquante ou plus ancienne qu'une lecture précédente = fichier lu seul. Un essai qui simule un de ces fichiers doit aussi répondre 404 à l'agrégé. Essai : `tools/test_agrege_ui.js`.
 
 Demande du propriétaire (modèle Sofascore / Fotmob) : l'onglet Matchs (vue `accueil`, `afficherAccueil`) n'est plus qu'une vue PAR JOUR, sans limite dans le passé ni le futur.
 - **Barre collante** `#mj-barre` (sous l'en-tête, `top: var(--hdr-h)` posé par `syncAppHeight`) : pastille rouge cerclée « En direct » `#mj-direct` (bascule `aria-pressed`, nombre de matchs en cours,
