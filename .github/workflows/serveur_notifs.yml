@@ -3,7 +3,8 @@ name: Serveur de notifications (Cloudflare Workers)
 # Déploie le Worker de serveur-notifs/ (application Android, étape 3 ; docs/application_android.md) : tests, base D1 `football-notifs` créée si
 # besoin, migrations, déploiement, puis secret FIREBASE_COMPTE_SERVICE. Secrets du dépôt : CLOUDFLARE_API_TOKEN (Workers + D1 : Edit),
 # CLOUDFLARE_ACCOUNT_ID, et FIREBASE_COMPTE_SERVICE (JSON du compte de service Firebase). Sans les deux premiers : tests seulement (avertissement) ;
-# sans le troisième : le serveur tourne (API de réglages) mais n'envoie rien. Déploiement seulement depuis main. Premier lancement :
+# sans le troisième : le serveur tourne (API de réglages) mais n'envoie rien. JETON_GITHUB (facultatif ; GitHub interdit les noms de secret
+# commençant par GITHUB_) devient le secret GITHUB_JETON du Worker : surveillance des battements ; absent = fonction inactive. Déploiement seulement depuis main. Premier lancement :
 #   gh workflow run serveur_notifs.yml --ref main
 on:
   workflow_dispatch:
@@ -111,4 +112,17 @@ jobs:
               if (!c || typeof c.private_key !== "string" || !c.private_key.includes("BEGIN PRIVATE KEY")) console.log("::warning::FIREBASE_COMPTE_SERVICE illisible : le serveur n enverra rien (voir le diagnostic ci-dessus).");
             '
             printf '%s' "$FIREBASE_COMPTE_SERVICE" | npx wrangler secret put FIREBASE_COMPTE_SERVICE
+          fi
+
+      - name: Secret GITHUB_JETON (surveillance des battements, facultatif)
+        if: steps.cf.outputs.deployer == 'oui'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          JETON: ${{ secrets.JETON_GITHUB }}
+        run: |
+          if [ -z "$JETON" ]; then
+            echo "::notice::Secret JETON_GITHUB absent : le serveur ne surveille pas les battements (facultatif)."
+          else
+            printf '%s' "$JETON" | npx wrangler secret put GITHUB_JETON
           fi

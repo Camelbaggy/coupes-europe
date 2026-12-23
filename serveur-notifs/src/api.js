@@ -16,6 +16,8 @@ import { hex, octetsAleatoires, b64url, sha256Hex, egalConstant } from './util.j
 import { requeteSupprimerAppareil } from './stockage.js';
 import { lireCompteService } from './fcm.js';
 import { gererCompte } from './compte.js';
+import { etatPublic, CLE_ETAT } from './declencheur.js';
+import { stockageCache } from './stockage.js';
 
 export const VERSION_API = 1;
 const TAILLE_APPAREIL_MAX = 4 * 1024;
@@ -88,8 +90,9 @@ export async function gererRequete(req, env, deps = {}) {
       let bd = true; try { await db.prepare('SELECT 1 AS un').first(); } catch { bd = false; }
       const derniere = bd ? await db.prepare("SELECT json FROM cache_ref WHERE cle = 'derniere_exec'").first().catch(() => null) : null;
       let exec = null; try { exec = derniere ? JSON.parse(derniere.json) : null; } catch { /* ignoré */ }
+      const collectes = bd ? await stockageCache(db).lire(CLE_ETAT).catch(() => null) : null;
       return reponse({ ok: bd, api: VERSION_API, reglages_version: VERSION_REGLAGES, fcm_configure: !!lireCompteService(env.FIREBASE_COMPTE_SERVICE), maintenant,
-        derniere_execution: exec ? { t: exec.t, releves: exec.releves, evenements: exec.evenements, envoyes: exec.envoyes, erreurs: (exec.erreurs || []).length, erreurs_detail: (exec.erreurs || []).slice(0, 5).map((e) => String(e).slice(0, 200)), inactif: exec.inactif || null, budget: exec.budget || null, matchs: exec.matchs, resumes: exec.resumes, echecs: exec.echecs } : null }, bd ? 200 : 503, cors);
+        derniere_execution: exec ? { t: exec.t, releves: exec.releves, evenements: exec.evenements, envoyes: exec.envoyes, erreurs: (exec.erreurs || []).length, erreurs_detail: (exec.erreurs || []).slice(0, 5).map((e) => String(e).slice(0, 200)), inactif: exec.inactif || null, budget: exec.budget || null, matchs: exec.matchs, resumes: exec.resumes, echecs: exec.echecs } : null, declencheur: etatPublic(env, collectes) }, bd ? 200 : 503, cors);
     }
     if (url.pathname === '/appareil' && req.method === 'POST') return await enregistrer(req, env, cors, maintenant);
     if (url.pathname === '/appareil' && req.method === 'DELETE') {
