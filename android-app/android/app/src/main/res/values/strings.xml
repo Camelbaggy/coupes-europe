@@ -4,8 +4,8 @@
     <string name="title_activity_main">OmniScore</string>
     <string name="package_name">fr.camelbaggy.football</string>
     <string name="custom_url_scheme">fr.camelbaggy.football</string>
-    <string name="widget_mes_matchs">Mes matchs</string>
-    <string name="widget_mes_matchs_desc">Matchs en cours, du jour et prochains de tes favoris</string>
+    <string name="widget_mes_matchs">Mes favoris</string>
+    <string name="widget_mes_matchs_desc">Matchs et courses de tes favoris pour la semaine</string>
     <string name="widget_competition">Compétition</string>
-    <string name="widget_competition_desc">Matchs du jour d\'une compétition</string>
+    <string name="widget_competition_desc">Une compétition, une course ou une catégorie cycliste</string>
 </resources>

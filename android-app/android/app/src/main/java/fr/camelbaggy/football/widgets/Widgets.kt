@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
 
-/** Widget « Mes matchs » : la semaine des matchs des favoris (compétitions, équipes, clubs des joueurs), par jour puis par compétition. */
+/** Widget « Mes favoris » : la semaine des matchs et des courses des favoris, par jour, puis par compétition ou par sport. */
 class MesMatchsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -23,17 +23,23 @@ class MesMatchsWidget : GlanceAppWidget() {
         val directs = Donnees.directs(context)
         val frais = Donnees.directsFrais(context)
         val maintenant = Instant.now()
-        val items = if (ag == null) emptyList() else Selection.mesMatchs(ag, fav, directs, frais, maintenant, MajWidgetsWorker.PARIS)
+        val matchs = if (ag == null) emptyList() else Selection.mesMatchs(ag, fav, directs, frais, maintenant, MajWidgetsWorker.PARIS)
+        val favVelo = Donnees.favorisVelo(context)
+        val aujourdhui = maintenant.atZone(MajWidgetsWorker.PARIS).toLocalDate()
+        val courses = if (favVelo.vide) null else withContext(Dispatchers.IO) { Donnees.courses(context) }
+        val items = Velo.fusionner(matchs, Velo.mesCourses(courses ?: emptyList(), favVelo, aujourdhui), aujourdhui)
         val comps = ag?.competitions ?: emptyMap()
         val images = withContext(Dispatchers.IO) { chargerImages(context, items, comps, null) }
         val message = when {
-            fav.vide -> "Ajoute des favoris dans l'appli"
-            ag == null -> "Agenda indisponible pour l'instant"
-            else -> "Aucun match cette semaine pour tes favoris"
+            fav.vide && favVelo.vide -> "Ajoute des favoris dans l'appli"
+            ag == null && !fav.vide -> "Agenda indisponible pour l'instant"
+            !favVelo.vide && courses == null -> "Courses indisponibles pour l'instant"
+            favVelo.vide -> "Aucun match cette semaine pour tes favoris"
+            else -> "Rien cette semaine pour tes favoris"
         }
         provideContent {
             ContenuWidget(
-                contexte = context, titre = "Mes matchs", logoTitre = null, urlTitre = Selection.BASE,
+                contexte = context, titre = "Mes favoris", iconeTitre = null, logoTitre = null, urlTitre = Selection.BASE,
                 maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images, favorisEquipes = fav.equipes,
             )
         }
@@ -49,7 +55,7 @@ class MesMatchsReceiver : GlanceAppWidgetReceiver() {
     }
 }
 
-/** Widget « Compétition » : la semaine de la compétition choisie à la pose, par jour (à défaut le dernier jour joué). */
+/** Widget « Compétition » : la semaine de la compétition, de la course ou de la catégorie cycliste choisie (à défaut le dernier jour joué). */
 class CompetitionWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -58,6 +64,10 @@ class CompetitionWidget : GlanceAppWidget() {
         val ag = withContext(Dispatchers.IO) { Donnees.agenda(context) }
         val fav = Donnees.favoris(context)
         val cle = Donnees.competitionDuWidget(context, appWidgetId) ?: fav.competitions.firstOrNull()
+        if (cle != null && cle.startsWith("velo:")) {
+            cyclisme(context, cle, fav)
+            return
+        }
         val directs = Donnees.directs(context)
         val frais = Donnees.directsFrais(context)
         val maintenant = Instant.now()
@@ -74,9 +84,31 @@ class CompetitionWidget : GlanceAppWidget() {
         }
         provideContent {
             ContenuWidget(
-                contexte = context, titre = titre, logoTitre = logoTitre,
+                contexte = context, titre = titre, iconeTitre = Sport.FOOTBALL, logoTitre = logoTitre,
                 urlTitre = if (cle != null) Selection.urlCompetition(cle) else Selection.BASE,
                 maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = comps, images = images, favorisEquipes = fav.equipes,
+            )
+        }
+    }
+
+    private suspend fun cyclisme(context: Context, choix: String, fav: Favoris) {
+        val courses = withContext(Dispatchers.IO) { Donnees.courses(context) }
+        val favVelo = Donnees.favorisVelo(context)
+        val aujourdhui = Instant.now().atZone(MajWidgetsWorker.PARIS).toLocalDate()
+        val lignes = Velo.choix(courses ?: emptyList(), choix, favVelo, aujourdhui)
+        val items = ArrayList<ItemWidget>()
+        for ((j, l) in lignes.groupBy { it.jour }.toSortedMap()) {
+            items.add(ItemWidget.Jour(j, Selection.titreJour(j, aujourdhui), Velo.BASE))
+            l.forEach { items.add(ItemWidget.Course(it)) }
+        }
+        val images = withContext(Dispatchers.IO) { chargerImages(context, items, emptyMap(), null) }
+        val message = if (courses == null) "Courses indisponibles pour l'instant" else "Aucune course dans les prochains jours"
+        provideContent {
+            ContenuWidget(
+                contexte = context, titre = Velo.titreChoix(choix, courses ?: emptyList(), favVelo), iconeTitre = Sport.CYCLISME, logoTitre = null,
+                urlTitre = items.filterIsInstance<ItemWidget.Course>().singleOrNull()?.ligne?.url ?: Velo.BASE,
+                maj = heureMaj(Donnees.derniereMaj(context)), messageVide = message, items = items, competitions = emptyMap(), images = images,
+                favorisEquipes = fav.equipes,
             )
         }
     }

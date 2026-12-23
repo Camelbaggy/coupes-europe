@@ -75,7 +75,13 @@ class NotifsPlugin : Plugin() {
     fun lienEnAttente(call: PluginCall) {
         LienEnAttente.pageProte = true
         val l = LienEnAttente.prendre()
-        call.resolve(JSObject().put("lien", l))
+        val vue = bridge?.webView
+        if (l == null || vue == null) { call.resolve(JSObject().put("lien", l)); return }
+        vue.post {
+            // Lien d'une AUTRE page publiée (cyclisme) : la charger ; la page qui demande ne reçoit rien
+            if (Liens.memePage(vue.url, l)) call.resolve(JSObject().put("lien", l))
+            else { vue.loadUrl(l); call.resolve(JSObject().put("lien", null as String?)) }
+        }
     }
 
     @PluginMethod

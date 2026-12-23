@@ -18,6 +18,10 @@ class Stockage(context: Context) {
     var jeton: String?
         get() = p.getString("jeton", null)
         set(v) { p.edit().putString("jeton", v).apply() }
+    /** `version_appli` annoncée au serveur au dernier enregistrement (réannoncée après une mise à jour de l'APK). */
+    var versionAnnoncee: String?
+        get() = p.getString("version_annoncee", null)
+        set(v) { p.edit().putString("version_annoncee", v).apply() }
     /** Dernier document de réglages envoyé (copie locale : préremplissage si le serveur est injoignable). */
     var reglages: String?
         get() = p.getString("reglages", null)

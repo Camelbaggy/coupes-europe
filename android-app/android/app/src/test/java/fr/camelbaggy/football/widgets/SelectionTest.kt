@@ -87,6 +87,7 @@ class SelectionTest {
                     is ItemWidget.Jour -> "j" + (if (it.titre == "Aujourd'hui") it.titre else "%02d/%02d".format(it.date.dayOfMonth, it.date.monthValue))
                     is ItemWidget.Comp -> "c" + it.cleComp
                     is ItemWidget.Match -> it.ligne.match.id
+                    is ItemWidget.Sport, is ItemWidget.Course -> "velo"
                 }
             },
         )

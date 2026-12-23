@@ -13,6 +13,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 
 import androidx.glance.ImageProvider
+import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.ActionCallback
@@ -62,6 +63,9 @@ object Theme {
 private const val HAUTEUR_TITRE = 30
 private const val HAUTEUR_LIGNE = 44
 
+/** Taille de police du système (1 = normale) : les hauteurs fixes la suivent, sinon la deuxième ligne est coupée. */
+private fun echellePolice(c: Context): Float = c.resources.configuration.fontScale.coerceAtLeast(1f)
+
 /** Intent qui ouvre l'appli sur une page (adresse de la page, vérifiée par MainActivity). `data` distingue les PendingIntent. */
 fun intentOuvrir(c: Context, url: String): Intent =
     Intent(c, MainActivity::class.java).setAction(MainActivity.ACTION_OUVRIR).setData(Uri.parse(url))
@@ -77,9 +81,18 @@ fun chargerImages(c: Context, items: List<ItemWidget>, competitions: Map<String,
     for (it in items) when (it) {
         is ItemWidget.Match -> listOf(it.ligne.match.dom, it.ligne.match.ext).forEach { e -> Images.refEquipe(e)?.let(refs::add) }
         is ItemWidget.Comp -> Images.refCompetition(competitions[it.cleComp])?.let(refs::add)
-        is ItemWidget.Jour -> Unit
+        is ItemWidget.Course -> it.ligne.segments.forEach { s -> refsSegment(s).forEach(refs::add) }
+        is ItemWidget.Jour, is ItemWidget.Sport -> Unit
     }
     return Images.chargerTout(c, refs)
+}
+
+fun refsSegment(s: Segment): List<ImageRef> =
+    listOfNotNull(s.maillot?.let { ImageRef(it) }, s.drapeau?.let { Images.refDrapeau(it) })
+
+fun icone(sport: Sport): Int = when (sport) {
+    Sport.FOOTBALL -> R.drawable.ic_football
+    Sport.CYCLISME -> R.drawable.ic_velo
 }
 
 /** Bouton « actualiser » : relève tout de suite l'agenda et le direct, puis redessine. */
@@ -93,6 +106,8 @@ class ActualiserCallback : ActionCallback {
 fun ContenuWidget(
     contexte: Context,
     titre: String,
+    /** Sport du titre ; null = plusieurs sports (icône de l'appli). */
+    iconeTitre: Sport?,
     logoTitre: ImageRef?,
     urlTitre: String,
     maj: String,
@@ -102,15 +117,16 @@ fun ContenuWidget(
     images: Map<String, Bitmap>,
     favorisEquipes: Set<String> = emptySet(),
 ) {
+    val hauteurTitre = (HAUTEUR_TITRE * echellePolice(contexte)).dp
     Column(
         modifier = GlanceModifier.fillMaxSize().background(Theme.fond).cornerRadius(16.dp).padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
-        Row(modifier = GlanceModifier.fillMaxWidth().height(HAUTEUR_TITRE.dp), verticalAlignment = Alignment.Vertical.CenterVertically) {
+        Row(modifier = GlanceModifier.fillMaxWidth().height(hauteurTitre), verticalAlignment = Alignment.Vertical.CenterVertically) {
             Row(
-                modifier = GlanceModifier.defaultWeight().height(HAUTEUR_TITRE.dp).clickable(actionStartActivity(intentOuvrir(contexte, urlTitre))),
+                modifier = GlanceModifier.defaultWeight().height(hauteurTitre).clickable(actionStartActivity(intentOuvrir(contexte, urlTitre))),
                 verticalAlignment = Alignment.Vertical.CenterVertically,
             ) {
-                Football(16, Theme.accent)
+                Icone(iconeTitre?.let(::icone) ?: R.drawable.ic_stat_omniscore, iconeTitre?.libelle ?: "OmniScore", 16, Theme.accent)
                 logoTitre?.let { Vignette(images, it, 18) }
                 Text(
                     titre, style = TextStyle(color = Theme.accent, fontSize = 14.sp, fontWeight = FontWeight.Bold), maxLines = 1,
@@ -142,6 +158,8 @@ fun ContenuWidget(
                         is ItemWidget.Jour -> EnteteJour(contexte, item)
                         is ItemWidget.Comp -> EnteteCompetition(contexte, item, competitions[item.cleComp], images)
                         is ItemWidget.Match -> LigneMatch(contexte, item.ligne, images, favorisEquipes)
+                        is ItemWidget.Sport -> EnteteSport(contexte, item)
+                        is ItemWidget.Course -> LigneDeCourse(contexte, item.ligne, images)
                     }
                 }
             }
@@ -150,11 +168,58 @@ fun ContenuWidget(
 }
 
 @Composable
-private fun Football(taille: Int, couleur: ColorProvider) {
+private fun Icone(dessin: Int, description: String, taille: Int, couleur: ColorProvider) {
     androidx.glance.Image(
-        ImageProvider(R.drawable.ic_football), contentDescription = "Football",
+        ImageProvider(dessin), contentDescription = description,
         colorFilter = ColorFilter.tint(couleur), modifier = GlanceModifier.size(taille.dp),
     )
+}
+
+@Composable
+private fun EnteteSport(contexte: Context, s: ItemWidget.Sport) {
+    Row(
+        modifier = GlanceModifier.fillMaxWidth().padding(vertical = 3.dp, horizontal = 4.dp).background(Theme.entete).cornerRadius(6.dp)
+            .clickable(actionStartActivity(intentOuvrir(contexte, s.url))),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+    ) {
+        Icone(icone(s.sport), s.sport.libelle, 14, Theme.discret)
+        Text(
+            s.sport.libelle, style = TextStyle(color = Theme.discret, fontSize = 11.sp, fontWeight = FontWeight.Medium), maxLines = 1,
+            modifier = GlanceModifier.defaultWeight().padding(start = 5.dp),
+        )
+    }
+}
+
+/** Ligne « course » sur deux lignes, toute la largeur : course et date, puis le résultat (maillot et drapeau devant le nom). */
+@Composable
+private fun LigneDeCourse(contexte: Context, l: LigneCourse, images: Map<String, Bitmap>) {
+    var fond = GlanceModifier.fillMaxWidth().height((HAUTEUR_LIGNE * echellePolice(contexte)).dp).padding(vertical = 3.dp, horizontal = 6.dp)
+    if (l.favorite) fond = fond.background(Theme.voileFavori).cornerRadius(6.dp)
+    Column(modifier = fond.clickable(actionStartActivity(intentOuvrir(contexte, l.url)))) {
+        Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Vertical.CenterVertically) {
+            Text(
+                l.titre, style = TextStyle(color = if (l.favorite) Theme.accent else Theme.texte, fontSize = 12.sp, fontWeight = FontWeight.Bold), maxLines = 1,
+                modifier = GlanceModifier.defaultWeight().padding(end = 6.dp),
+            )
+            Text(l.date, style = TextStyle(color = Theme.discret, fontSize = 10.sp), maxLines = 1)
+        }
+        // Une Row Glance porte 10 éléments au plus : chaque partie est groupée (maillot, drapeau, texte)
+        Row(modifier = GlanceModifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.Vertical.CenterVertically) {
+            // 28 = marges du widget et de la ligne
+            Velo.tenir(l.segments, LocalSize.current.width.value - 28f, echellePolice(contexte)).forEachIndexed { i, s ->
+                Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+                    if (i > 0) Text(" · ", style = TextStyle(color = Theme.discret, fontSize = 11.sp), maxLines = 1)
+                    refsSegment(s).forEach { ref ->
+                        if (images[ref.cle] != null) {
+                            Vignette(images, ref, 14)
+                            Spacer(GlanceModifier.width(3.dp))
+                        }
+                    }
+                    Text(s.texte, style = TextStyle(color = Theme.discret, fontSize = 11.sp), maxLines = 1)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -181,7 +246,7 @@ private fun EnteteCompetition(contexte: Context, c: ItemWidget.Comp, comp: CompA
             .clickable(actionStartActivity(intentOuvrir(contexte, c.url))),
         verticalAlignment = Alignment.Vertical.CenterVertically,
     ) {
-        Football(12, Theme.discret)
+        Icone(R.drawable.ic_football, Sport.FOOTBALL.libelle, 12, Theme.discret)
         Spacer(GlanceModifier.width(5.dp))
         Vignette(images, Images.refCompetition(comp), 16)
         Text(
@@ -202,7 +267,7 @@ private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>,
         else -> "–"
     }
     val secondaire = if (l.etat == EtatAffiche.A_VENIR && !aScore) null else l.statut
-    var fond = GlanceModifier.fillMaxWidth().height(HAUTEUR_LIGNE.dp).padding(vertical = 2.dp, horizontal = 4.dp)
+    var fond = GlanceModifier.fillMaxWidth().height((HAUTEUR_LIGNE * echellePolice(contexte)).dp).padding(vertical = 2.dp, horizontal = 4.dp)
     val favDom = Selection.favorite(m.dom, favoris)
     val favExt = Selection.favorite(m.ext, favoris)
     if (favDom || favExt) fond = fond.background(Theme.voileFavori).cornerRadius(6.dp)

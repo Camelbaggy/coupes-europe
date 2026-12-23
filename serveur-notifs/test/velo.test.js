@@ -127,3 +127,13 @@ test('résumé du soir : attend 20 h (Paris), canal des résumés', async () => 
   assert.deepEqual([s.envois[0].canal, s.envois[0].titre, s.envois[0].data.lien], ['resumes_resultats', 'Nouveau résultat · Cyclisme', 'https://camelbaggy.github.io/coupes-europe/?velo=course/uci-76399/5']);
   assert.ok(s.envois[0].corps.startsWith('Tour de France · étape 5 : 1. Olav Kooij (NED)'));
 });
+
+test('canal cyclisme : seulement pour un APK qui l\'a annoncé (version_appli « …+c2 »)', async () => {
+  const w = monde();
+  w.ajouter('ancien', velo(FR)); w.ajouter('neuf', velo(FR));
+  w.db.base.prepare('UPDATE appareils SET version_appli = ? WHERE id = ?').run('1.0.9', 'ancien');
+  w.db.base.prepare('UPDATE appareils SET version_appli = ? WHERE id = ?').run('1.0.40+c2', 'neuf');
+  w.m.fichier = doc(alerte());
+  const { envois } = await w.passer(T0);
+  assert.deepEqual(envois.map((e) => [e.jeton, e.canal]).sort(), [['jeton-ancien', 'evenements_match'], ['jeton-neuf', 'cyclisme_resultats']]);
+});

@@ -79,6 +79,15 @@ sealed interface ItemWidget {
     data class Match(val ligne: Ligne) : ItemWidget {
         override val cle get() = "m${ligne.match.id}"
     }
+
+    /** En-tête d'un sport sous son jour (autre que le football, groupé par compétition). */
+    data class Sport(val jour: LocalDate, val sport: fr.camelbaggy.football.widgets.Sport, val url: String) : ItemWidget {
+        override val cle get() = "s$jour|$sport"
+    }
+
+    data class Course(val ligne: LigneCourse) : ItemWidget {
+        override val cle get() = "v${ligne.jour}|${ligne.course.id ?: ligne.course.cle}"
+    }
 }
 
 object Selection {

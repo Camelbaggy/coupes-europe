@@ -6,6 +6,7 @@ import androidx.activity.OnBackPressedCallback
 import com.getcapacitor.BridgeActivity
 import fr.camelbaggy.football.compte.ComptePlugin
 import fr.camelbaggy.football.notifs.Canaux
+import fr.camelbaggy.football.notifs.Enregistrement
 import fr.camelbaggy.football.notifs.LienEnAttente
 import fr.camelbaggy.football.notifs.Liens
 import fr.camelbaggy.football.notifs.NotifsPlugin
@@ -21,7 +22,8 @@ class MainActivity : BridgeActivity() {
         registerPlugin(ComptePlugin::class.java)
         super.onCreate(savedInstanceState)
         LienEnAttente.pageProte = false   // activité (re)créée : le WebView recharge la page, qui se déclarera prête
-        Canaux.creer(this)   // canal `evenements_match` (sans permission ; le serveur y envoie)
+        Canaux.creer(this)   // canaux (sans permission ; le serveur y envoie)
+        Enregistrement.reannoncerSiNouvelleVersion(applicationContext)
 
         ouvrirDepuisIntent(intent)
 
@@ -49,7 +51,7 @@ class MainActivity : BridgeActivity() {
     /**
      * Ouvre une adresse de la page depuis un widget (action OUVRIR) ou une notification : appli au premier plan = intent OUVRIR posé par
      * ServiceMessages ; appli fermée = le système lance l'activité avec les clés `data` du message FCM en extras (`lien`). Seules les adresses de
-     * NOTRE page publiée sont suivies (jamais une adresse arbitraire : `Liens.autorise`) ; la page applique l'adresse elle-même (`window.ouvrirLien`, sans rechargement).
+     * NOS pages publiées sont suivies (jamais une adresse arbitraire : `Liens.autorise`) ; la page applique l'adresse elle-même (`window.ouvrirLien`, sans rechargement).
      */
     private fun ouvrirDepuisIntent(intent: Intent?) {
         if (intent == null) return
@@ -66,6 +68,12 @@ class MainActivity : BridgeActivity() {
             return
         }
         webView.post {
+            // Autre page publiée (football <-> cyclisme) : `ouvrirLien` n'applique que les adresses de sa page, on charge donc la bonne
+            if (!Liens.memePage(webView.url, url!!)) {
+                LienEnAttente.prendre()
+                webView.loadUrl(url)
+                return@post
+            }
             webView.evaluateJavascript(LienEnAttente.script(url!!)) { r ->
                 when {
                     LienEnAttente.appliquee(r) -> LienEnAttente.prendre()

@@ -71,6 +71,8 @@ object Images {
         // Drapeaux d'époque (« h-urs ») : pas de fichier flagcdn, pas d'image plutôt qu'un faux drapeau
         code?.takeIf { RE_DRAPEAU.matches(it) }?.let { ImageRef("https://flagcdn.com/w80/$it.png") }
 
+    fun refDrapeau(code: String?): ImageRef? = drapeau(code)
+
     /** Sélection : son drapeau ; club : son LOGO (jamais un drapeau). Sans image connue : null. */
     fun refEquipe(e: Equipe): ImageRef? {
         val logo = e.logo?.takeIf { it.startsWith("https://") }?.let { ImageRef(it, e.variante) }

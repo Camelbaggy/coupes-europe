@@ -40,8 +40,8 @@ class LogiqueTest {
         val o = JSONObject(ApiNotifs.corpsEnregistrement("jeton:123", "1.0.4"))
         assertEquals(setOf("jeton_fcm", "plateforme", "version_appli"), o.keys().asSequence().toSet())
         assertEquals("android", o.getString("plateforme"))
-        // version absente : pas de champ ; version trop longue : tronquée à 32 caractères (limite du serveur)
-        assertFalse(JSONObject(ApiNotifs.corpsEnregistrement("j", null)).has("version_appli"))
+        // version absente : la capacité reste annoncée ; version trop longue : tronquée à 32 caractères (limite du serveur)
+        assertEquals("+c2", JSONObject(ApiNotifs.corpsEnregistrement("j", null)).getString("version_appli"))
         assertEquals(32, JSONObject(ApiNotifs.corpsEnregistrement("j", "v".repeat(50))).getString("version_appli").length)
     }
 
@@ -99,5 +99,26 @@ class LogiqueTest {
         assertFalse(LienEnAttente.appliquee("null"))
         assertTrue(LienEnAttente.anciennePage("false"))
         assertFalse(LienEnAttente.anciennePage("null"))
+    }
+
+    @Test
+    fun liensDesDeuxPagesSeulement() {
+        assertTrue(Liens.autorise("https://camelbaggy.github.io/courses-cyclistes/"))
+        assertTrue(Liens.autorise("https://camelbaggy.github.io/courses-cyclistes/#course/uci-76399/5"))
+        assertTrue(Liens.autorise("https://camelbaggy.github.io/coupes-europe/?velo=course/uci-76399"))
+        assertFalse(Liens.autorise("https://camelbaggy.github.io/courses-cyclistes-archives/"))
+        assertFalse(Liens.autorise("https://camelbaggy.github.io/courses-cyclistes/../autre/"))
+        assertFalse(Liens.autorise("https://camelbaggy.github.io/courses-cyclistes/data/evenements.json"))
+        assertFalse(Liens.autorise("https://camelbaggy.github.io/coupes-europe/%2e%2e/autre/"))
+        assertTrue(Liens.memePage("https://camelbaggy.github.io/coupes-europe/?j=2026-04-12", "https://camelbaggy.github.io/coupes-europe/?c=ucl"))
+        assertFalse(Liens.memePage("https://camelbaggy.github.io/coupes-europe/", "https://camelbaggy.github.io/courses-cyclistes/#/"))
+        assertFalse(Liens.memePage(null, "https://camelbaggy.github.io/coupes-europe/"))
+    }
+
+    @Test
+    fun versionAnnonceeAvecCapacites() {
+        assertEquals("1.0.42+c2", ApiNotifs.versionAnnoncee("1.0.42"))
+        assertEquals(32, ApiNotifs.versionAnnoncee("x".repeat(40)).length)
+        assertTrue(ApiNotifs.versionAnnoncee(null).endsWith("+c2"))
     }
 }

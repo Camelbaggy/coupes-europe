@@ -281,6 +281,8 @@ export async function traiterResumes({ env, db, appareils, ref, maintenant, minu
   }
 }
 
+const CANAL_CYCLISME = '+c2';   // = ApiNotifs.CAPACITES (APK)
+
 export async function envoyer({ env, db, stock, compte, fetchFn, budget, maintenant, bilan }) {
   const envois = await S.lireEnvoisEnAttente(db, Math.max(1, budget.fetchRestants), maintenant, PERIME_ENVOI_MS); budget.noterD1();
   if (!envois.length) return;
@@ -293,8 +295,10 @@ export async function envoyer({ env, db, stock, compte, fetchFn, budget, mainten
   const resultats = await enLots(aEnvoyer, 10, async (e) => {
     let data; try { data = JSON.parse(e.data); } catch { data = {}; }
     const resume = data.type === 'resume';   // canal distinct, priorité normale
+    // Canal cyclisme : seulement pour un APK qui l'a annoncé à l'enregistrement (suffixe de version_appli) ; sinon canal par défaut, comme avant
+    const velo = data.type === 'velo' && typeof e.version === 'string' && e.version.endsWith(CANAL_CYCLISME);
     return { e, r: await envoyerMessage(fetchFn, projet, acces, e.jeton, { titre: e.titre, corps: e.corps, data: Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string')),
-      ...(resume ? { canal: 'resumes_resultats', priorite: 'NORMAL' } : {}) }) };
+      ...(resume ? { canal: 'resumes_resultats', priorite: 'NORMAL' } : velo ? { canal: 'cyclisme_resultats', priorite: 'NORMAL' } : {}) }) };
   });
   const ecritures = [];
   for (const { e, r } of resultats) {

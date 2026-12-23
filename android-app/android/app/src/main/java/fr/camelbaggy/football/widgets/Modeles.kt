@@ -136,7 +136,7 @@ data class Favoris(val competitions: List<String>, val equipes: Set<String>, val
         const val CLE_COMPETITIONS = "favoris-competitions"
         const val CLE_EQUIPES = "favoris-equipes"
         const val CLE_JOUEURS = "favoris-joueurs"
-        val CLES = setOf(CLE_COMPETITIONS, CLE_EQUIPES, CLE_JOUEURS)
+        val CLES = setOf(CLE_COMPETITIONS, CLE_EQUIPES, CLE_JOUEURS, FavorisVelo.CLE_COURSES, FavorisVelo.CLE_COUREURS)
 
         private fun tableau(s: String?): JSONArray = try {
             if (s.isNullOrBlank()) JSONArray() else JSONArray(s)

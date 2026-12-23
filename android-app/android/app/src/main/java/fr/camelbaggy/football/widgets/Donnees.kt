@@ -26,6 +26,33 @@ object Donnees {
         Favoris.lire(it.getString(Favoris.CLE_COMPETITIONS, null), it.getString(Favoris.CLE_EQUIPES, null), it.getString(Favoris.CLE_JOUEURS, null))
     }
 
+    fun favorisVelo(c: Context): FavorisVelo =
+        prefsPage(c).let { FavorisVelo.lire(it.getString(FavorisVelo.CLE_COURSES, null), it.getString(FavorisVelo.CLE_COUREURS, null)) }
+
+    fun courses(c: Context): List<Course>? = try {
+        Velo.lire(fichier(c, "velo.json").takeIf { it.exists() }?.readText())
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Récupère les courses publiées, au plus toutes les 25 min (passe de 30 min ; jamais au rythme de 5 min du direct). Document illisible : l'ancien
+     * reste. Vrai si la donnée gardée est à jour.
+     */
+    fun rafraichirVelo(c: Context): Boolean {
+        val f = fichier(c, "velo.json")
+        if (f.exists() && System.currentTimeMillis() - f.lastModified() < 25 * 60_000L) return true
+        val texte = telecharger(Velo.URL_EVENEMENTS) ?: return false
+        if (Velo.lire(texte) == null) return false
+        return try {
+            val tmp = fichier(c, "velo.json.tmp")
+            tmp.writeText(texte)
+            tmp.renameTo(f)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     fun competitionDuWidget(c: Context, appWidgetId: Int): String? = prefsW(c).getString("comp_$appWidgetId", null)
     fun fixerCompetition(c: Context, appWidgetId: Int, cle: String) = prefsW(c).edit().putString("comp_$appWidgetId", cle).apply()
     fun oublierWidget(c: Context, appWidgetId: Int) = prefsW(c).edit().remove("comp_$appWidgetId").apply()
