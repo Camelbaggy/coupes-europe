@@ -58,7 +58,12 @@ export async function authentifier(req, db) {
   return egalConstant(ligne.secret_hash, await sha256Hex(m[2])) ? ligne : null;
 }
 
+/** Écrit les réglages d'un appareil. `r.velo` absent : le cyclisme déjà enregistré est conservé (et ajouté à `r`). */
 export async function ecrireReglages(db, id, r, maintenant) {
+  if (!r.velo) {
+    const l = await db.prepare('SELECT json FROM reglages WHERE appareil_id = ?').bind(id).first();
+    try { const v = l && JSON.parse(l.json).velo; if (v) r = { ...r, velo: v }; } catch { /* ancien document illisible : rien à conserver */ }
+  }
   const comps = competitionsAbonnees(r);
   await db.batch([
     db.prepare('INSERT INTO reglages (appareil_id, version, json, maj_le) VALUES (?1,?2,?3,?4) ON CONFLICT(appareil_id) DO UPDATE SET version=?2, json=?3, maj_le=?4').bind(id, r.version, JSON.stringify(r), maintenant),
@@ -67,7 +72,7 @@ export async function ecrireReglages(db, id, r, maintenant) {
     // Pseudo-compétition « agenda » : appareil à servir par l'agenda publié (résultats différés), sans relevé ESPN (jamais renvoyée comme compétition suivie).
     ...(suitAgenda(r) ? [db.prepare("INSERT INTO abonnements_comp (appareil_id, competition) VALUES (?, 'agenda')").bind(id)] : []),
   ]);
-  return comps;
+  return { comps, reglages: r };
 }
 
 export async function gererRequete(req, env, deps = {}) {
@@ -107,8 +112,8 @@ export async function gererRequete(req, env, deps = {}) {
       if (c.err) return erreur(Number(c.err[0]), c.err[1], c.err[2], cors);
       const v = validerReglages(c.json);
       if (!v.ok) return erreur(422, 'reglages_invalides', 'réglages refusés', cors, { details: v.erreurs });
-      const comps = await ecrireReglages(db, a.id, v.reglages, maintenant);
-      return reponse({ enregistre: true, maj_le: maintenant, reglages: v.reglages, competitions_suivies: comps, avertissements: v.avertissements || [] }, 200, cors);
+      const ecrit = await ecrireReglages(db, a.id, v.reglages, maintenant);
+      return reponse({ enregistre: true, maj_le: maintenant, reglages: ecrit.reglages, competitions_suivies: ecrit.comps, avertissements: v.avertissements || [] }, 200, cors);
     }
     if (url.pathname === '/compte' || url.pathname.startsWith('/compte/')) {
       const r = await gererCompte(req, env, deps, { reponse, erreur, lireCorps, authentifierAppareil: authentifier, ecrireReglages, cors, maintenant });

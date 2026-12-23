@@ -54,6 +54,58 @@ function transfertsValides(x, erreurs) {
 }
 export const suitTransferts = (r) => !!r.transferts;
 
+// Cyclisme (facultatif, velo.js) : champ ABSENT = valeur déjà enregistrée conservée (un ancien écran n'efface rien) ; effacement par `velo: { regles: [] }`.
+//   { "cible": "francais", "profil": "essentiel" | "francais" | "passionne", "niveau": "detail" }         // profils calculés par le pipeline (défaut : "francais")
+//   { "cible": "course", "id": "tour de france|FRA", "niveau": "detail", "faits": [...] }                 // id = clé d'édition (`cleEdition` de la page cyclisme)
+//   { "cible": "categorie", "id": "grand_tour" | "monument" | "championnat" | "wt" | "pro" | "fdj", "niveau": "score_final" }
+//   { "cible": "coureur", "id": "<rider_id>", "niveau": "detail", "faits": ["victoire_fr", "podium_fr"] } // `*_fr` = le coureur visé, quelle que soit sa nationalité
+export const LIMITE_REGLES_VELO = 200;
+export const CATEGORIES_VELO = ['grand_tour', 'monument', 'championnat', 'wt', 'pro', 'fdj'];
+export const PROFILS_VELO = ['essentiel', 'francais', 'passionne'];
+export const FAITS_VELO = ['resultat', 'victoire_fr', 'podium_fr', 'general_fr', 'maillot_fr', 'final', 'abandon_fr', 'rappel'];
+export const FAITS_VELO_PAR_DEFAUT = ['resultat', 'victoire_fr', 'podium_fr', 'general_fr', 'maillot_fr', 'final'];
+export const FAITS_COUREUR_PAR_DEFAUT = ['victoire_fr', 'podium_fr'];
+export const ID_COURSE_VELO = /^[^\u0000-\u001f|]{1,100}\|[A-Z]{3}$/;
+export const ID_COUREUR_VELO = /^[a-z0-9-]{3,80}$/;
+const CHAMPS_VELO = { francais: ['cible', 'profil', 'niveau'], course: ['cible', 'id', 'niveau', 'faits'], categorie: ['cible', 'id', 'niveau', 'faits'], coureur: ['cible', 'id', 'niveau', 'faits'] };
+
+function regleVelo(g, ch, erreurs) {
+  if (!estObjet(g) || !Object.hasOwn(CHAMPS_VELO, g.cible)) { erreurs.push(`${ch}.cible : francais, course, categorie ou coureur`); return null; }
+  const inconnu = Object.keys(g).find((k) => !CHAMPS_VELO[g.cible].includes(k));
+  if (inconnu) erreurs.push(`${ch} : champ inconnu « ${inconnu.slice(0, 24)} »`);
+  if (!NIVEAUX.includes(g.niveau)) { erreurs.push(`${ch}.niveau : detail, score_final, resume ou aucune`); return null; }
+  const r = { cible: g.cible };
+  if (g.cible === 'francais') {
+    if (g.profil !== undefined && !PROFILS_VELO.includes(g.profil)) { erreurs.push(`${ch}.profil : essentiel, francais ou passionne`); return null; }
+    r.profil = g.profil || 'francais';
+  } else {
+    const ok = typeof g.id === 'string' && (g.cible === 'categorie' ? CATEGORIES_VELO.includes(g.id) : (g.cible === 'course' ? ID_COURSE_VELO : ID_COUREUR_VELO).test(g.id));
+    if (!ok) { erreurs.push(`${ch}.id : identifiant invalide`); return null; }
+    r.id = g.id;
+  }
+  r.niveau = g.niveau;
+  if (g.faits !== undefined && g.cible !== 'francais') {
+    if (!Array.isArray(g.faits) || g.faits.some((f) => !FAITS_VELO.includes(f))) erreurs.push(`${ch}.faits : fait inconnu`);
+    else r.faits = FAITS_VELO.filter((f) => g.faits.includes(f));
+  }
+  return r;
+}
+
+function veloValide(x, erreurs) {
+  if (!estObjet(x) || !Array.isArray(x.regles) || Object.keys(x).some((k) => k !== 'regles')) { erreurs.push('velo : { regles: [...] } attendu'); return null; }
+  if (x.regles.length > LIMITE_REGLES_VELO) { erreurs.push(`velo.regles : ${LIMITE_REGLES_VELO} règles au plus`); return null; }
+  const vues = new Set(), regles = [];
+  x.regles.forEach((g, i) => {
+    const v = regleVelo(g, `velo.regles[${i}]`, erreurs);
+    if (!v) return;
+    const cle = `${v.cible}:${v.id || ''}`;
+    if (vues.has(cle)) erreurs.push(`velo.regles[${i}] : cible en double`);
+    else { vues.add(cle); regles.push(v); }
+  });
+  return { regles };   // `{ regles: [] }` est gardé : « effacé » se distingue de « jamais réglé »
+}
+export const suitVelo = (r) => !!r.velo && r.velo.regles.some((g) => g.niveau !== 'aucune');
+
 export function reglagesParDefaut() { return { version: VERSION_REGLAGES, regles: [], silence: null }; }
 
 const estObjet = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -139,7 +191,7 @@ export const suitAgenda = (r) => r.regles.some(regleAgenda);
 
 function validerV2(brut) {
   const erreurs = [], avertissements = [];
-  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence', 'transferts'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
+  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence', 'transferts', 'velo'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
   const r = reglagesParDefaut();
   if (brut.regles !== undefined) {
     if (!Array.isArray(brut.regles)) erreurs.push('regles : tableau attendu');
@@ -162,6 +214,7 @@ function validerV2(brut) {
   }
   if (brut.silence !== undefined && brut.silence !== null) r.silence = silenceValide(brut.silence, erreurs);
   if (brut.transferts !== undefined && brut.transferts !== null) { const t = transfertsValides(brut.transferts, erreurs); if (t) r.transferts = t; }
+  if (brut.velo !== undefined && brut.velo !== null) { const v = veloValide(brut.velo, erreurs); if (v) r.velo = v; }
   return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r, avertissements };
 }
 

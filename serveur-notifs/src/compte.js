@@ -8,12 +8,12 @@
 //
 // Ne stocke que l'identifiant Firebase (`sub`) et, pour l'afficher, l'adresse e-mail du jeton. Aucun autre champ du jeton n'est gardé.
 // « Dernier écrit gagne » : `maj` (ms, horloge de l'appareil qui a modifié) ; un PUT plus ancien que ce qui est stocké est refusé (409) et renvoie l'état du compte.
-import { validerReglages } from './reglages.js';
+import { validerReglages, ID_COURSE_VELO, ID_COUREUR_VELO } from './reglages.js';
 import { verifierJetonFirebase } from './jeton_firebase.js';
 
 export const VERSION_COMPTE = 1;
 export const TAILLE_COMPTE_MAX = 128 * 1024;
-export const LIMITES_COMPTE = { competitions: 200, equipes: 400, joueurs: 300, appareils: 10, notifs: 48 * 1024, affichage_cles: 8, affichage: 16 * 1024 };
+export const LIMITES_COMPTE = { competitions: 200, equipes: 400, joueurs: 300, appareils: 10, velo: 200, notifs: 48 * 1024, affichage_cles: 8, affichage: 16 * 1024 };
 const CLE_COMP = /^[A-Za-z0-9._:-]{1,40}$/;
 const CLE_EQUIPE = /^[A-Za-z0-9._:-]{1,80}$/;
 const CLES_AFFICHAGE = ['competitions-sections-ouvertes', 'equipes-menus-ouverts', 'joueurs-sections-ouvertes'];
@@ -49,7 +49,7 @@ export function validerDonneesCompte(brut) {
   const favoris = { competitions: [], equipes: [], joueurs: [] };
   if (!objet(f)) erreurs.push('favoris : objet attendu');
   else {
-    for (const k of Object.keys(f)) if (!(k in favoris)) erreurs.push(`favoris.${k} : champ inconnu`);
+    for (const k of Object.keys(f)) if (!(k in favoris) && k !== 'velo') erreurs.push(`favoris.${k} : champ inconnu`);
     const liste = (nom, motif, max) => {
       const v = f[nom] === undefined ? [] : f[nom];
       if (!Array.isArray(v)) { erreurs.push(`favoris.${nom} : tableau attendu`); return; }
@@ -71,6 +71,21 @@ export function validerDonneesCompte(brut) {
         if (!joueurValide(e) || (!e.i && !(e.c && e.p)) || typeof e.n !== 'string' || !e.n) { erreurs.push('favoris.joueurs : entrée refusée'); break; }
         if (!vus.has(cleJoueur(e))) { vus.add(cleJoueur(e)); favoris.joueurs.push(e); }
       }
+    }
+  }
+
+  // Favoris cyclisme (facultatif) : absent = ceux du compte sont conservés (voir le PUT).
+  if (objet(f) && f.velo !== undefined && f.velo !== null) {
+    const x = f.velo, motifs = { courses: ID_COURSE_VELO, categories: /^[a-z_]{2,20}$/, coureurs: ID_COUREUR_VELO };
+    if (!objet(x) || Object.keys(x).some((k) => !motifs[k])) erreurs.push('favoris.velo : { courses, categories, coureurs } attendu');
+    else {
+      const velo = {};
+      for (const [k, motif] of Object.entries(motifs)) {
+        const v = x[k] === undefined ? [] : x[k];
+        if (!Array.isArray(v) || v.length > LIMITES_COMPTE.velo || v.some((e) => typeof e !== 'string' || !motif.test(e))) erreurs.push(`favoris.velo.${k} : valeur refusée`);
+        else velo[k] = [...new Set(v)];
+      }
+      favoris.velo = velo;
     }
   }
 
@@ -152,6 +167,14 @@ export async function gererCompte(req, env, deps, h) {
     const actuel = await db.prepare('SELECT donnees, maj_client FROM comptes WHERE uid = ?').bind(uid).first();
     const maj = Math.min(v.maj, maintenant + ECART_HORLOGE_MS);
     if (actuel && maj < actuel.maj_client) return erreur(409, 'conflit', "le compte contient une version plus récente", cors, { existe: true, maj: actuel.maj_client, donnees: JSON_SUR(actuel.donnees) });
+    // Cyclisme : un écran qui ne le connaît pas n'envoie pas ces champs ; ceux du compte sont alors conservés (effacement : listes ou `regles` vides).
+    const ancien = actuel ? JSON_SUR(actuel.donnees) || {} : {};
+    if (!v.donnees.favoris.velo && ancien.favoris && ancien.favoris.velo) v.donnees.favoris.velo = ancien.favoris.velo;
+    let propager = !!v.donnees.reglages;
+    if (ancien.reglages && ancien.reglages.velo) {
+      if (!v.donnees.reglages) v.donnees.reglages = ancien.reglages;   // rien de neuf à propager
+      else if (!v.donnees.reglages.velo) v.donnees.reglages.velo = ancien.reglages.velo;
+    }
     if (!actuel) {
       const n = await db.prepare('SELECT COUNT(*) AS n FROM comptes').first();
       if (n && n.n >= Number(env.COMPTES_MAX || 5000)) return erreur(503, 'capacite_atteinte', 'nombre maximal de comptes atteint', cors);
@@ -159,7 +182,7 @@ export async function gererCompte(req, env, deps, h) {
     await db.prepare('INSERT INTO comptes (uid, email, donnees, maj_client, maj_le, cree_le) VALUES (?1,?2,?3,?4,?5,?5) ON CONFLICT(uid) DO UPDATE SET email=?2, donnees=?3, maj_client=?4, maj_le=?5')
       .bind(uid, id.email, JSON.stringify(v.donnees), maj, maintenant).run();
     let appareils = 0;
-    if (v.donnees.reglages) {   // les réglages de notification de chaque appareil lié suivent ceux du compte
+    if (propager) {   // les réglages de notification de chaque appareil lié suivent ceux du compte
       const { results } = await db.prepare('SELECT id FROM appareils WHERE compte_uid = ?').bind(uid).all();
       for (const a of results || []) { await h.ecrireReglages(db, a.id, v.donnees.reglages, maintenant); appareils++; }
     }
