@@ -1,7 +1,7 @@
 // Exécution planifiée (chaque minute). Ordre de priorité du budget de 50 sous-requêtes : (1) tableaux ESPN des compétitions qui ont un abonné et un
 // match en cours / imminent, (2) référence publiée et agenda (rares), compositions (au plus un résumé par exécution : ~500 Ko), (3) envois FCM (+ jeton OAuth,
 // rare). Une part du budget est réservée aux envois en attente ; ce qui n'a pas été fait reste en base (relevés dus, envois en attente) et reprend
-// à la minute suivante. Cadence d'une compétition selon le niveau le plus détaillé demandé par ses abonnés : 1 min (détail), 2 min (score final),
+// à la minute suivante. La surveillance des battements GitHub (declencheur.js) passe en dernier, sur ce qui reste. Cadence d'une compétition selon le niveau le plus détaillé demandé par ses abonnés : 1 min (détail), 2 min (score final),
 // 5 min (résumé seulement : le résumé groupé n'a pas besoin de la minute). Le résumé groupé d'un appareil part quand plus aucun de ses matchs
 // « résumé » n'est en cours ni ne commence dans les 20 minutes (ou 3 h après le premier résultat retenu), hors heures de silence.
 import { Budget, TAILLE_TABLEAU, TAILLE_RESUME } from './budget.js';
@@ -14,6 +14,7 @@ import { chargerAgenda, appliquerAgenda, acquitterAgenda, niveauAgenda } from '.
 import { traiterTransferts } from './transferts.js';
 import { traiterVelo } from './velo.js';
 import { chargerReference } from './reference.js';
+import { declencher } from './declencheur.js';
 import { lireCompteService, jetonAcces, envoyerMessage, oublierJeton } from './fcm.js';
 import { validerReglages, niveauxParCompetition, suitAgenda } from './reglages.js';
 import { jourParis, jourCompact, heureParis, minutesParis, veilleDe } from './temps.js';
@@ -123,10 +124,20 @@ export async function traiterAgenda({ env, db, appareils, candidats, maintenant,
   if (ecritures.length) await db.batch(ecritures);
 }
 
+/** Les notifications d'abord ; puis, sur le budget qu'elles laissent (même si elles ont échoué), la surveillance des battements (declencheur.js). */
 export async function executerCron(env, deps = {}) {
   const maintenant = deps.maintenant ?? Date.now();
   const fetchFn = deps.fetch ?? fetch;
-  const db = env.DB, budget = new Budget(), stock = S.stockageCache(db);
+  const budget = new Budget();
+  try {
+    return await executerNotifications(env, { maintenant, fetchFn, budget });
+  } finally {
+    try { await declencher({ env, stock: S.stockageCache(env.DB), fetchFn, budget, maintenant }); } catch { /* base indisponible : repris à la minute suivante */ }
+  }
+}
+
+async function executerNotifications(env, { maintenant, fetchFn, budget }) {
+  const db = env.DB, stock = S.stockageCache(db);
   const bilan = { t: maintenant, releves: 0, matchs: 0, evenements: 0, resumes: 0, envoyes: 0, echecs: 0, erreurs: [] };
   const compte = lireCompteService(env.FIREBASE_COMPTE_SERVICE);
   if (!compte) { bilan.inactif = 'FIREBASE_COMPTE_SERVICE absent ou illisible : aucun relevé, aucun envoi'; await stock.ecrire('derniere_exec', bilan); return bilan; }

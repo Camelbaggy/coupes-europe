@@ -26,3 +26,4 @@ FCM_PROJECT_ID = "fr-camelbaggy-football"
 APPAREILS_MAX = "2000"
 COMPTES_MAX = "5000"
 # Secret (jamais ici) : FIREBASE_COMPTE_SERVICE = JSON du compte de service Firebase (`wrangler secret put`, fait par le workflow).
+# Secret facultatif : GITHUB_JETON = jeton GitHub à accès limité (4 dépôts, Actions) pour surveiller les battements ; absent = fonction inactive.

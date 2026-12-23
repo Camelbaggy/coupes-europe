@@ -173,7 +173,7 @@ Dossier `serveur-notifs/` : Worker **Cloudflare** (JavaScript, modules ES, aucun
 
 | Route | Rôle |
 |---|---|
-| `GET /sante` | état, `fcm_configure`, résumé de la dernière exécution du cron (sans authentification) |
+| `GET /sante` | état, `fcm_configure`, résumé de la dernière exécution du cron, `declencheur` (surveillance des battements) (sans authentification) |
 | `POST /appareil` `{jeton_fcm, version_appli?}` | enregistre un appareil -> `201 {appareil_id, secret, cree}` ; avec `Authorization` : change le jeton FCM (200, sans secret) ; même jeton sans secret (données de l'appli effacées) : NOUVEAU secret, réglages conservés |
 | `GET /reglages` | réglages de l'appareil (défaut si jamais enregistrés : `enregistre: false`) + `competitions_suivies` |
 | `PUT /reglages` | remplace les réglages (validation stricte, 422 + liste d'erreurs, 413 au-delà de 16 Ko) ; recalcule les compétitions à relever |
@@ -231,7 +231,8 @@ Un club de coupe d'Europe sans id ESPN prouvé (championnat non couvert) n'est p
 
 Si le CPU gratuit s'avérait insuffisant (nombreux tableaux en direct simultanés), le forfait payant de Workers (5 $/mois) lève la limite sans changer le code (`Budget` à ajuster).
 
-**Secrets et déploiement** (secrets du dépôt) : `CLOUDFLARE_API_TOKEN` (permissions Workers Scripts : Edit et D1 : Edit), `CLOUDFLARE_ACCOUNT_ID`, `FIREBASE_COMPTE_SERVICE` (JSON du compte de service Firebase ; devient le secret du Worker du même nom).
+**Secrets et déploiement** (secrets du dépôt) : `CLOUDFLARE_API_TOKEN` (permissions Workers Scripts : Edit et D1 : Edit), `CLOUDFLARE_ACCOUNT_ID`, `FIREBASE_COMPTE_SERVICE` (JSON du compte de service Firebase ; devient le secret du Worker du même nom),
+`JETON_GITHUB` (facultatif, devient `GITHUB_JETON` : § Surveillance des collectes).
 Le workflow (dispatch + push sur `main` touchant `serveur-notifs/**`) : `npm ci`, tests, `wrangler deploy --dry-run`, puis sur `main` seulement et avec les secrets Cloudflare : base D1 créée au premier passage (`scripts/preparer_d1.mjs`, identifiant écrit dans la copie
 du runner de `wrangler.toml`), `wrangler d1 migrations apply DB --remote`, `wrangler deploy` (l'URL `https://football-notifs.<sous-domaine>.workers.dev` est affichée dans le journal et le résumé du run), puis `wrangler secret put FIREBASE_COMPTE_SERVICE` s'il existe
 (sinon avertissement : le serveur tourne mais n'envoie rien). Le compte Cloudflare doit avoir un sous-domaine `workers.dev` (créé une fois dans le tableau de bord, Workers et Pages). Premier lancement : `gh workflow run serveur_notifs.yml --ref main`.
@@ -352,3 +353,67 @@ clé d'envoi `transfert:<id>` = une seule fois par appareil, silence = reporté 
 Réglage, facultatif, du document v2 : `"velo": {"regles": [...]}` avec `{cible: "francais", profil: "essentiel"|"francais"|"passionne", niveau}`, `{cible: "course", id: "<clé d'édition>"}`, `{cible: "categorie", id: "grand_tour"|"monument"|"championnat"|"wt"|"pro"|"fdj"}`, `{cible: "coureur", id: "<rider_id>"}` ;
 `niveau` = `detail` | `score_final` | `resume` (envoyé à partir de 20 h) | `aucune` ; `faits` facultatif (`resultat`, `victoire_fr`, `podium_fr`, `general_fr`, `maillot_fr`, `final`, `abandon_fr`, `rappel`). Compte : `favoris.velo {courses[], categories[], coureurs[]}`.
 Champ absent = valeur conservée (compte et appareil) ; effacement par `velo: {regles: []}` (favoris : listes vides). Une notification par course et par jour, silence = reporté, au-delà de 4 = groupée, canaux `evenements_match` / `resumes_resultats`, lien `?velo=course/<id>/<étape>`.
+
+## Surveillance des collectes par le serveur (jeton GitHub, facultatif)
+
+Les collectes de données sont menées par un « battement » dans chaque dépôt (`battement.yml`, un programme GitHub qui tourne en permanence).
+S'il s'arrête, seuls les réveils programmés de GitHub le relancent, et GitHub en saute souvent. Le serveur de notifications peut le faire à leur place :
+toutes les 10 minutes il regarde si chaque battement tourne et, sinon, le relance (une fois par demi-heure au plus). Il ne fait rien d'autre.
+Sans jeton, il ne fait rien du tout et rien ne change.
+
+Code : `serveur-notifs/src/declencheur.js`. Il passe après les notifications, sur le budget qu'elles laissent (un dépôt par minute, 2 requêtes au plus
+sur les 45 comptées). Les réveils programmés de GitHub restent en place.
+
+### 1. Créer le jeton (le propriétaire, une fois)
+
+Le site de GitHub est en anglais : les noms ci-dessous sont ceux de l'écran.
+
+1. En haut à droite, cliquer sur sa photo, puis **Settings**.
+2. Dans la colonne de gauche, tout en bas : **Developer settings**.
+3. **Personal access tokens**, puis **Fine-grained tokens** (jetons à accès limité), puis **Generate new token**.
+4. **Token name** : par exemple `serveur-notifs`.
+5. **Expiration** (durée de validité) : un an convient (366 jours au plus, ou sans expiration). Noter la date : passée cette date, la surveillance s'arrête.
+6. **Resource owner** : `Camelbaggy`.
+7. **Repository access** : **Only select repositories**, puis choisir ces 4 dépôts et eux seuls : `coupes-europe`, `donnees-football`,
+   `courses-cyclistes`, `courses-cyclistes-archives`.
+8. **Permissions**, partie des dépôts (**Repository permissions**, ou bouton **Add permissions** selon la version de l'écran) : **Actions** = **Read and write**.
+   Ne rien ajouter d'autre (GitHub ajoute seul **Metadata** en lecture, c'est normal).
+9. **Generate token**, puis copier le jeton : il n'est affiché qu'une fois. Ne l'envoyer à personne et ne l'écrire dans aucun fichier.
+
+### 2. Le coller dans le dépôt
+
+1. Ouvrir le dépôt `coupes-europe`, onglet **Settings**.
+2. Colonne de gauche : **Secrets and variables**, puis **Actions**, onglet **Secrets**, bouton **New repository secret**.
+3. **Name** : `JETON_GITHUB` (exactement ; GitHub refuse les noms qui commencent par `GITHUB_`).
+4. **Secret** : coller le jeton. **Add secret**.
+5. Onglet **Actions** du dépôt, **Serveur de notifications (Cloudflare Workers)**, **Run workflow** : le jeton est transmis au serveur.
+
+### 3. Vérifier
+
+Ouvrir l'adresse du serveur suivie de `/sante` (l'adresse est affichée dans le résumé du dernier passage du programme ci-dessus). Après 5 minutes,
+la partie `declencheur` doit montrer `"configure": true` et, pour les 4 dépôts, `"etat": "actif"` (le battement tourne). Les dates sont en millisecondes.
+Le jeton n'apparaît nulle part.
+
+`actif` prouve seulement que le jeton est lu (les dépôts sont publics). Pour vérifier le droit de relancer : dans un dépôt, onglet **Actions**,
+**Battement**, ouvrir le passage en cours, **Cancel workflow** ; sous 10 à 15 minutes, `/sante` doit indiquer pour ce dépôt `"etat": "relance"` (puis `actif`)
+et un nouveau passage doit apparaître.
+
+| `erreur` affichée | Cause probable |
+|---|---|
+| `HTTP 401` | jeton faux, expiré ou supprimé |
+| `relance : HTTP 403` ou `404` | le dépôt n'est pas choisi dans le jeton, ou la permission **Actions** n'est pas en écriture |
+| `réseau` | panne passagère : un nouvel essai suit |
+
+Renouveler : créer un nouveau jeton (ou **Regenerate token**), remplacer le secret `JETON_GITHUB`, relancer le programme du serveur.
+Arrêter : supprimer le jeton sur GitHub (effet immédiat ; `/sante` affiche alors des erreurs 401) ; pour faire taire la fonction, supprimer aussi le secret
+`GITHUB_JETON` du Worker dans le tableau de bord Cloudflare (supprimer seulement `JETON_GITHUB` du dépôt ne l'efface pas du serveur).
+
+### Ce que surveillent les battements
+
+| Dépôt | Le battement relance | Restent sur le seul réveil programmé de GitHub |
+|---|---|---|
+| coupes-europe | soirées, notification du jour, direct des clubs français, classements | fiches de club, rattrapage des résumés, réentraînement du modèle |
+| donnees-football | championnats (4 familles), coupes nationales, internationales, agenda, transferts récents | transferts FotMob, enrichissement, photos, résumés internationaux, historique international |
+| courses-cyclistes | mise à jour des résultats | rien |
+| courses-cyclistes-archives | archives, Wikidata, collectes de sources inachevées | rien |
+
