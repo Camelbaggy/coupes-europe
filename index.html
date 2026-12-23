@@ -4195,7 +4195,7 @@
     const VELO_ARCHIVES = 'https://camelbaggy.github.io/courses-cyclistes-archives/data/archives/';
     const veloJoursCache = new Map(), veloMaillotsCache = new Map();
     const veloSlug = (t) => String(t || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/ /g, '-');
-    // Clé d'édition « nom|PAYS » des courses suivies : copie de `cleEdition` de la page Cyclisme (alias manuels non appliqués)
+    // Clé d'édition « nom|PAYS » des courses suivies : copie de `cleEdition` de la page Cyclisme ; une course renommée porte sa clé canonique dans `k` (calendrier)
     function veloCle(nom, pays) {
       const p = String(pays || '').trim().toUpperCase();
       const mots = String(nom || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ')
@@ -4248,7 +4248,7 @@
           const maillots = liste.some(e => e.st === 'fini' && e.v && e.v.eq) ? await veloMaillots(annee, sport.url) : null;
           const suivis = (k) => new Set(veloEntrees(k).map(x => x.id));
           const sc = suivis('courses'), sr = suivis('coureurs');
-          const favori = liste.some(e => sc.has(veloCle(courses[e.r].n, courses[e.r].p)) || [e.v, e.fr].some(x => x && x.id && sr.has(x.id)));
+          const favori = liste.some(e => sc.has(courses[e.r].k || veloCle(courses[e.r].n, courses[e.r].p)) || [e.v, e.fr].some(x => x && x.id && sr.has(x.id)));
           return { lignes: liste.map(e => veloLigne(e, courses[e.r], sport, maillots)).join(''), resume: `${liste.length} course${plu(liste.length)}`, favori };
         },
       },
