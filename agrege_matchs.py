@@ -5,7 +5,8 @@ Fichier agrégé de l'onglet Matchs : `championnats/agrege_matchs.json` (donnees
 
 La page lisait un `index.json` et un `programme.json` par compétition (plus de 130 requêtes au démarrage). Ce module réunit ces fichiers,
 contenu copié tel quel, avec leur chemin et l'horodatage propre à chacun :
-  {"version": 1, "sources": {"championnats/fl1/2026-27/programme.json": {"maj": "…", "d": <contenu>}, …}}
+  {"version": 1, "sources": {"championnats/fl1/2026-27/programme.json": {"maj": "…", "d": <contenu>}, …}, "absents": ["coupes/…", …]}
+`absents` : fichiers que la page demanderait mais qui ne sont pas publiés (rien à montrer) : elle ne les demande plus (pas de 404).
 C'est une pure fonction des fichiers publiés : reconstructible à tout moment sans perte. La page lit une source absente comme avant.
 Au-delà de 250 Ko compressés, les plus gros programmes n'y sont plus : la page les lit un par un.
 
@@ -70,11 +71,12 @@ def _encoder(doc: Dict) -> bytes:
 
 def construire(donnees: str, cible: int = CIBLE_GZ) -> Dict:
     sources: Dict[str, Dict] = {}
-    for rel in chemins(donnees):
+    demandes = chemins(donnees)
+    for rel in demandes:
         d = _lire(os.path.join(donnees, rel))
         if d is not None:                         # absent ou illisible : pas de source, la page lira (ou non) le fichier elle-même
             sources[rel] = {"maj": horodatage(d), "d": d}
-    doc = {"version": VERSION, "sources": sources}
+    doc = {"version": VERSION, "sources": sources, "absents": [r for r in demandes if not os.path.exists(os.path.join(donnees, r))]}
     gz = lambda x: len(gzip.compress(_encoder(x), 6))
     total = gz(doc)
     # trop gros : les plus gros programmes sortent de l'agrégé (la page les lit alors un par un, comme avant)
@@ -134,6 +136,8 @@ def _tests() -> None:
         assert ecrire(d) is True and ecrire(d) is False              # réécrit seulement si le contenu change
         doc = _lire(os.path.join(d, FICHIER))
         s = doc["sources"]
+        assert "championnats/nor/2026/index.json" in doc["absents"] and "coupes/tdc/2026/programme.json" in doc["absents"]
+        assert "internationales/cdm/2026/programme.json" not in doc["absents"]                  # illisible : pas déclaré absent
         assert s["championnats/fl1/2026-27/index.json"]["maj"] == "2026-12-15T03:00:00Z"
         assert s["championnats/fl1/2026-27/programme.json"]["d"]["matchs"] == matchs        # copié tel quel
         assert "coupes/tdc/2025/index.json" in s and "coupes/tdc/2025/programme.json" not in s

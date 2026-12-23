@@ -22,9 +22,10 @@ const { chromium, devices } = require('playwright');
     return { version: 1, sources: {
       'championnats/saisons.json': { maj: '', d: saisons },
       [FL + 'index.json']: { maj: an(majIdx), d: idx.map(x => ({ ...x, maj: an(x.maj) })) },
-      [FL + 'programme.json']: { maj: an(prog.maj), d: { ...prog, maj: an(prog.maj) } } } };
+      [FL + 'programme.json']: { maj: an(prog.maj), d: { ...prog, maj: an(prog.maj) } } }, absents };
   };
 
+  const absents = [];
   async function nouvelle(servi) {
     const ctx = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
@@ -49,6 +50,11 @@ const { chromium, devices } = require('playwright');
   ok(n(a, PL + 'index.json') === 1 && n(a, PL + 'programme.json') === 1, 'source absente de l\'agrégé (Premier League) : lue comme avant');
   await actualiser(a);
   ok(n(a, 'championnats/agrege_matchs.json') >= 1 && n(a, FL + 'index.json') === 0, 'actualisation : agrégé relu');
+
+  absents.push(`championnats/pl/${saisons.pl}/programme.json`);
+  const c = await nouvelle(0);
+  ok(n(c, PL + 'programme.json') === 0 && n(c, PL + 'index.json') === 1, 'source déclarée absente : pas de requête');
+  absents.length = 0;
 
   const b = await nouvelle(null);
   ok(n(b, FL + 'index.json') === 1 && n(b, FL + 'programme.json') === 1 && await bloc(b) === attendu, 'agrégé absent : lectures individuelles, même affichage');
