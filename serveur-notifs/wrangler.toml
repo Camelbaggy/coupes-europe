@@ -19,6 +19,7 @@ migrations_dir = "migrations"
 ORIGINE_AUTORISEE = "https://camelbaggy.github.io"
 LIEN_PAGE = "https://camelbaggy.github.io/coupes-europe/"
 DONNEES_URL = "https://camelbaggy.github.io/donnees-football/"
+VELO_URL = "https://camelbaggy.github.io/courses-cyclistes/data/evenements.json"
 # site.web.api.espn.com et sports.core.api.espn.com répondent HTTP 403 aux Workers Cloudflare (mesuré le 17/12/2026) ; site.api.espn.com répond 200.
 ESPN_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 FCM_PROJECT_ID = "fr-camelbaggy-football"

@@ -12,12 +12,14 @@ import { decider, evaluerMatch, enSilence } from './decision.js';
 import { composerMessage, composerResume } from './messages.js';
 import { chargerAgenda, appliquerAgenda, acquitterAgenda, niveauAgenda } from './agenda.js';
 import { traiterTransferts } from './transferts.js';
+import { traiterVelo } from './velo.js';
 import { chargerReference } from './reference.js';
 import { lireCompteService, jetonAcces, envoyerMessage, oublierJeton } from './fcm.js';
 import { validerReglages, niveauxParCompetition, suitAgenda } from './reglages.js';
 import { jourParis, jourCompact, heureParis, minutesParis, veilleDe } from './temps.js';
 import * as S from './stockage.js';
 
+export const RESUME_VELO_DES = 20 * 60;              // les résultats cyclisme d'un résumé attendent 20 h (Paris) : « résumé du soir »
 export const PERIME_ENVOI_MS = 10 * 60_000;
 export const RESUME_AVANT_MS = 20 * 60_000;          // un résumé attend si un match « résumé » commence dans les 20 minutes
 export const RESUME_ATTENTE_MAX_MS = 3 * 3600_000;   // ... et au plus 3 h après le premier résultat retenu
@@ -237,6 +239,12 @@ export async function executerCron(env, deps = {}) {
     catch (e) { bilan.erreurs.push(`transferts: ${e.message || e}`); }
   }
 
+  // 2 quater. Cyclisme (fichier publié par le pipeline, toutes les 10 minutes).
+  if (abonnes.has('velo')) {
+    try { await traiterVelo({ env, db, devices: abonnes.get('velo'), fetchFn, budget, maintenant, minutes, bilan }); }
+    catch (e) { bilan.erreurs.push(`velo: ${e.message || e}`); }
+  }
+
   // 3. Résumés groupés « nouveaux résultats » : un envoi par appareil dont plus aucun match « résumé » n'est en cours ni imminent.
   if (appareils.size) await traiterResumes({ env, db, appareils, ref, maintenant, minutes, bilan, budget, suivisAgenda });
 
@@ -252,7 +260,8 @@ export async function traiterResumes({ env, db, appareils, ref, maintenant, minu
   for (const l of attentes) { if (!appareils.has(l.appareil_id)) continue; if (!parAppareil.has(l.appareil_id)) parAppareil.set(l.appareil_id, []); parAppareil.get(l.appareil_id).push(l); }
   if (!parAppareil.size) return;
   const actifs = await S.lireMatchsActifs(db, maintenant, RESUME_AVANT_MS); budget.noterD1();
-  for (const [id, lignes] of parAppareil) {
+  for (const [id, toutes] of parAppareil) {
+    const lignes = minutes >= RESUME_VELO_DES ? toutes : toutes.filter((l) => l.comp !== 'velo');
     if (!resumeAEnvoyer({ lignes, reglages: appareils.get(id).reglages, actifs, actifsAgenda: suivisAgenda, ref, maintenant, minutes })) continue;
     const msg = composerResume(lignes, env.LIEN_PAGE);
     const premier = Math.min(...lignes.map((l) => l.fin_le));

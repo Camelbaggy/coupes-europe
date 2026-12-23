@@ -47,6 +47,8 @@ export function composerMessage(evt, comp, m, lienPage) {
  * Toucher : la compétition s'il n'y en a qu'une, sinon l'accueil.
  */
 export function composerResume(lignes, lienPage) {
+  const velo = lignes.filter((l) => l.comp === 'velo');
+  if (velo.length) return composerResumeVelo(velo, lignes.filter((l) => l.comp !== 'velo'), lienPage);
   const parComp = new Map();
   for (const l of lignes) { if (!parComp.has(l.comp)) parComp.set(l.comp, []); parComp.get(l.comp).push(l); }
   const groupes = [...parComp.entries()].sort((a, b) => b[1].length - a[1].length || nomComp(a[0]).localeCompare(nomComp(b[0]), 'fr'));
@@ -68,4 +70,27 @@ export function composerResume(lignes, lienPage) {
   const data = { type: 'resume', nb: String(total), lien: unique ? `${lienPage}?c=${unique}` : lienPage };
   if (unique) data.comp = unique;
   return { titre: titre.slice(0, 120), corps: corps.slice(0, 300), data };
+}
+
+/** Résumé avec du cyclisme (`dom_nom` = titre, `ext_nom` = texte) ; les résultats de football éventuels suivent. */
+function composerResumeVelo(velo, foot, lienPage) {
+  const lignes = [...velo].sort((a, b) => a.fin_le - b.fin_le).map((l) => `${l.dom_nom} : ${l.ext_nom}`);
+  if (foot.length) lignes.push(composerResume(foot, lienPage).corps);
+  const n = velo.length + foot.length;
+  const titre = `${n > 1 ? 'Nouveaux résultats' : 'Nouveau résultat'} · Cyclisme${foot.length ? ' et football' : ''}`;
+  let corps = '', k = 0;
+  for (const t of lignes) {
+    const suite = corps ? `${corps}\n${t}` : t;
+    if (corps && suite.length > 280) break;
+    corps = suite; k++;
+  }
+  if (k < lignes.length) corps += `\n+ ${lignes.length - k} autre${lignes.length - k > 1 ? 's' : ''}`;
+  const lien = n === 1 ? lienVelo(velo[0].match_id, lienPage) : lienPage;
+  return { titre, corps: corps.slice(0, 300), data: { type: 'resume', nb: String(n), lien } };
+}
+
+/** `<course>:<étape|F>` -> page du football, qui redirige vers la page cyclisme. */
+export function lienVelo(id, lienPage) {
+  const m = /^(uci-[a-z0-9-]{1,40}):(F|\d{1,3}[a-z]?)$/.exec(id || '');
+  return m ? `${lienPage}?velo=course/${m[1]}${m[2] === 'F' ? '' : `/${m[2]}`}` : lienPage;
 }

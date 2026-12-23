@@ -249,3 +249,21 @@ test('CORS : l\'en-tête X-Jeton-Compte est autorisé pour la page', async () =>
   const r = await gererRequete(new Request('https://w.example/compte/lier', { method: 'OPTIONS', headers: { origin: env.ORIGINE_AUTORISEE } }), env, { maintenant: MAINTENANT });
   assert.match(r.headers.get('access-control-allow-headers'), /X-Jeton-Compte/);
 });
+
+test('cyclisme : un écran qui ne connaît pas `velo` n\'efface rien (compte et appareils) ; listes vides = effacé', async () => {
+  const { appeler, bearer, appareil, lier } = await monde();
+  const h = await bearer(), a = await appareil();
+  const velo = { regles: [{ cible: 'francais', niveau: 'detail' }] };
+  await appeler('PUT', '/compte/donnees', { corps: DONNEES(MAINTENANT - 100, { favoris: { velo: { courses: ['tour de france|FRA'] } }, reglages: { version: 2, regles: [], velo } }), entetes: h });
+  await lier(a);
+  await appeler('PUT', '/compte/donnees', { corps: DONNEES(MAINTENANT - 50), entetes: h });   // ancien écran
+  let c = await (await appeler('GET', '/compte/donnees', { entetes: h })).json();
+  assert.deepEqual(c.donnees.favoris.velo.courses, ['tour de france|FRA']);
+  assert.equal(c.donnees.reglages.velo.regles.length, 1);
+  await appeler('PUT', '/reglages', { corps: { version: 2, regles: [] }, entetes: { authorization: a.entete } });
+  const g = await (await appeler('GET', '/reglages', { entetes: { authorization: a.entete } })).json();
+  assert.equal(g.reglages.velo.regles.length, 1);
+  await appeler('PUT', '/compte/donnees', { corps: DONNEES(MAINTENANT, { favoris: { velo: {} }, reglages: { version: 2, regles: [], velo: { regles: [] } } }), entetes: h });
+  c = await (await appeler('GET', '/compte/donnees', { entetes: h })).json();
+  assert.deepEqual([c.donnees.favoris.velo.courses, c.donnees.reglages.velo.regles], [[], []]);
+});

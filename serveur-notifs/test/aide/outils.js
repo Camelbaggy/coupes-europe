@@ -15,7 +15,7 @@ export function compteFactice() {
 }
 
 export const ENV = {
-  ORIGINE_AUTORISEE: 'https://camelbaggy.github.io', LIEN_PAGE: 'https://camelbaggy.github.io/coupes-europe/', DONNEES_URL: 'https://donnees.example/',
+  ORIGINE_AUTORISEE: 'https://camelbaggy.github.io', LIEN_PAGE: 'https://camelbaggy.github.io/coupes-europe/', DONNEES_URL: 'https://donnees.example/', VELO_URL: 'https://velo.example/data/evenements.json',
   ESPN_BASE: 'https://espn.example/soccer', FCM_PROJECT_ID: 'projet-essai', APPAREILS_MAX: '5',
 };
 
