@@ -2,9 +2,10 @@
 """Fil de l'onglet Joueurs (étape 2, décisions du propriétaire du 13/12/2026 : priorité aux Français, 7 derniers jours glissants).
 
 Calcul DÉTERMINISTE sur les fichiers de match publiés (aucune valeur inventée ; notes = celles des fichiers, `ratings.py`) :
-- `francais` : joueurs français (drapeau « fr » ou entrée française de l'index de recherche) qui ont joué ces 7 derniers jours, toutes compétitions ;
+- `francais` : joueurs français (drapeau « fr » ou entrée française de l'index de recherche, sauf si leur fiche affiche une autre nationalité) qui ont joué ces 7 derniers jours, toutes compétitions ;
   tri : meilleure note, puis buts + passes décisives, puis nom ; leurs matchs de la semaine.
 - `equipe` : équipe type de la semaine, toutes compétitions (règle de `stats_competition.equipe_type` ; note = moyenne des notes du joueur sur 7 jours).
+- `equipe_fr` : même calcul sur les seuls joueurs de `francais` ; clé absente s'il n'y a pas de quoi composer un onze (gardien compris).
 - `forme` : meilleure moyenne des 5 derniers matchs NOTÉS d'au moins 45 minutes sur 30 jours (au moins 3 tels matchs).
 - `jeunes` : même règle, 21 ans au plus.
 - `buteurs` / `passeurs` : cumuls de la saison, toutes compétitions : saison EN COURS de chaque championnat (`championnats/saisons.json` ; année civile pour la
@@ -190,8 +191,10 @@ def construire_fil(perfs: List[Dict[str, Any]], index: Dict[str, Dict[str, Any]]
     fr = []
     for k, l in semaine.items():
         e = joueurs[k]
-        if not (e.get("fr") or any(p["flag"] == "fr" for p in l)):
-            continue
+        if not (e.get("fr") or any(p["flag"] == "fr" for p in l)) or e.get("d") not in (None, "", "fr"):
+            continue                                     # nationalité affichée d'un autre pays (sélection d'un autre pays…) : pas dans la liste des Français
+        if not e.get("d"):
+            joueurs[k] = {**e, "d": "fr"}                # nationalité lue dans la feuille de match : drapeau devant le nom, comme les autres
         nm = note_max(l)
         bp = sum(p["buts"] + p["passes"] for p in l)
         fr.append((-(nm if nm is not None else -1), -bp, e.get("n") or "", k, l))
@@ -212,14 +215,20 @@ def construire_fil(perfs: List[Dict[str, Any]], index: Dict[str, Dict[str, Any]]
                    "note": round(sum(p["note"] for p in notes) / len(notes), 2), "match_id": meil["match"],
                    "poste": max(sorted(postes), key=lambda x: postes[x]), "ymoy": None, "xmoy": None,
                    **({"photo": joueurs[k]["ph"]} if joueurs[k].get("ph") else {})}
-    equipe = sc.equipe_type([], candidats=cand) if cand else None
-    if equipe:
-        for ligne in equipe["lignes"]:
+    def onze(candidats):
+        e = sc.equipe_type([], candidats=candidats) if candidats else None
+        if not e:
+            return None
+        for ligne in e["lignes"]:
             for x in ligne:
                 utiles.add(x["id"])
                 p = next(q for q in semaine[x["id"]] if q["match"] == x["match_id"])
                 x["comp"] = p["comp"]
-        equipe = {"du": du7, "au": au, **equipe}
+        return {"du": du7, "au": au, **e}
+
+    equipe = onze(cand)
+    # Équipe type française : mêmes candidats, restreints aux joueurs de la liste `francais`
+    equipe_fr = onze({x["k"]: cand[x["k"]] for x in francais if x["k"] in cand})
     # En forme et jeunes (30 jours)
     forme, jeunes = [], []
     for k, l in par_cle.items():
@@ -255,6 +264,8 @@ def construire_fil(perfs: List[Dict[str, Any]], index: Dict[str, Dict[str, Any]]
            "buteurs": buteurs, "passeurs": passeurs, "regles": {"jours": JOURS_SEMAINE, "jours_forme": JOURS_FORME, "min_forme": MIN_FORME,
                                                                  "n_forme": N_FORME, "min_matchs_forme": MIN_MATCHS_FORME, "age_jeune": AGE_JEUNE},
            "joueurs": {k: joueurs[k] for k in sorted(utiles)}}
+    if equipe_fr:
+        fil["equipe_fr"] = equipe_fr
     du30 = (aujourdhui - dt.timedelta(days=JOURS_FORME - 1)).isoformat()
     derniers = {k: [_compact(p) for p in reversed(l[-3:])] for k, l in par_cle.items() if l[-1]["date"] >= du30}
     return fil, derniers
@@ -327,7 +338,7 @@ def construire(donnees: str, coupes: Optional[str] = None, maintenant: Optional[
     for i in range(PARTS):
         n += int(_ecrire_si_change(os.path.join(dossier, "derniers", f"{i:02d}.json"), dict(sorted(parts.get(f"{i:02d}", {}).items()))))
     print(f"[FIL] {lus} fichiers de jour, {len(perfs)} performances ; {len(fil['francais'])} Français cette semaine, "
-          f"équipe type {'oui' if fil['equipe'] else 'non'}, {len(fil['forme'])} en forme, {len(fil['jeunes'])} jeunes ; {n} fichier(s) réécrit(s)")
+          f"équipe type {'oui' if fil['equipe'] else 'non'} (française {'oui' if fil.get('equipe_fr') else 'non'}), {len(fil['forme'])} en forme, {len(fil['jeunes'])} jeunes ; {n} fichier(s) réécrit(s)")
     return fil
 
 
@@ -368,6 +379,24 @@ def _test() -> None:
     p_ph = [{**perfs[0], "pid": "zz9", "photo": "https://a.espncdn.com/i/z.png"}]
     assert _entree(p_ph[0], {}, {"zz9": ["https://tm/z.jpg", "tm"]})[1]["ph"] == "https://tm/z.jpg"
     assert _entree(p_ph[0], {}, {})[1]["ph"] == "https://a.espncdn.com/i/z.png"
+    autre = construire_fil(perfs[:1], {perfs[0]["pid"]: {"n": "X", "i": perfs[0]["pid"], "d": "cd", "fr": 1}}, dt.date(2026, 12, 13))[0]
+    assert autre["francais"] == []                                   # affiché avec un autre drapeau
+    sans_d = construire_fil([{**perfs[0], "flag": "fr", "date": "2026-12-12"}], {perfs[0]["pid"]: {"n": "X", "i": perfs[0]["pid"]}}, dt.date(2026, 12, 13))[0]
+    assert len(sans_d["francais"]) == 1 and [e["d"] for e in sans_d["joueurs"].values()] == ["fr"]
+    assert "equipe_fr" not in fil                                    # deux Français seulement : pas de onze
+    postes = ["GOALKEEPER"] + ["DEFENDER"] * 4 + ["MIDFIELDER"] * 3 + ["FORWARD"] * 3
+    onze_fr = [j(f"f{i}", f"Français {i}", "home", pos, 6.0) for i, pos in enumerate(postes)]
+    etr = [j(f"e{i}", f"Étranger {i}", "away", pos, 8.0, flag="it") for i, pos in enumerate(postes)]
+    m4 = match("4", "2026-12-12", "A", "B", 1, 1, onze_fr + etr)
+    fil_fr = construire_fil(performances({"competitions": {"fl1": {"matches": [m4]}}}), {}, dt.date(2026, 12, 13))[0]
+    ids = [x["id"] for l in fil_fr["equipe_fr"]["lignes"] for x in l]
+    assert sorted(ids) == sorted(f"x:f{i}" for i in range(11)), ids                       # onze Français, meilleurs étrangers écartés
+    assert len(fil_fr["equipe_fr"]["lignes"][0]) == 1 and fil_fr["equipe_fr"]["lignes"][0][0]["poste"] == "G"
+    assert all(k in fil_fr["joueurs"] for k in ids) and fil_fr["equipe_fr"]["du"] == "2026-12-07"
+    assert all(x["id"].startswith("x:e") for l in fil_fr["equipe"]["lignes"] for x in l)
+    assert all(x["comp"] == "fl1" for l in fil_fr["equipe_fr"]["lignes"] for x in l)
+    sans_g = match("4", "2026-12-12", "A", "B", 1, 1, onze_fr[1:] + etr)                  # sans gardien français : clé absente
+    assert "equipe_fr" not in construire_fil(performances({"competitions": {"fl1": {"matches": [sans_g]}}}), {}, dt.date(2026, 12, 13))[0]
     vieux = construire_fil(perfs, index, dt.date(2027, 1, 10))[0]   # plus de 30 jours : ni forme ni derniers matchs
     assert not vieux["forme"] and not vieux["francais"]
     assert partie("c:50051:u1") == f"{zlib.crc32(b'c:50051:u1') % 32:02d}"

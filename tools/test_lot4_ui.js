@@ -118,6 +118,17 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   ok(et.j > 0, `équipe type de la semaine : ${et.j} joueurs, ${et.club} écussons de club prouvés`);
   await page.locator('.et-pitch').first().scrollIntoViewIfNeeded(); await att(page, 300);
   await page.screenshot({ path: `${out}/06-equipe-type.png` });
+  // ordre du fil ; équipe type française (si le fil publié la porte) ; drapeau accolé au nom, logo du club devant l'équipe
+  await page.waitForSelector('#j-feed .fil-l');
+  const fil = await page.evaluate(() => ({ fr: !!filJ.equipe_fr, ordre: [...document.querySelectorAll('#j-feed > section')].map(s => s.dataset.et || s.querySelector('h2').textContent.replace(/ *\d*ⓘ.*/, '').trim().split(' ·')[0]),
+    aj: document.querySelectorAll('#j-feed .et-pitch .et-row:not([data-aj])').length,
+    drapeauBas: document.querySelectorAll('#j-feed .cs-id small .flag').length, drapeauNom: document.querySelectorAll('#j-feed .cs-id .nm > .flag:first-child').length,
+    logos: document.querySelectorAll('#j-feed .cs-id small:first-of-type > img.j-logo:first-child').length }));
+  const attendu = fil.fr ? ['toutes', 'fr', 'Les Français'] : ['toutes', 'Les Français'];
+  ok(attendu.every((t, i) => fil.ordre[i] === t), `fil : ordre des blocs (${fil.ordre.join(', ')})`);
+  ok(fil.aj === 0, 'équipes types : toutes les rangées sont ajustées');
+  ok(fil.drapeauBas === 0 && fil.drapeauNom > 0, `listes : drapeau devant le nom (${fil.drapeauNom}), aucun sur la ligne du club (${fil.drapeauBas})`);
+  ok(fil.logos > 0, `listes : logo du club devant l'équipe (${fil.logos})`);
 
   // ----- 9. records Transfermarkt : noms liés quand l'identifiant est prouvé
   await aller(page, '?c=fl1&onglet=histo', '#hist-container');
