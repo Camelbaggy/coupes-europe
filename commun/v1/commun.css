@@ -1,0 +1,58 @@
+/* Socle commun multi-sport OmniScore, v1 (voir commun.js pour le contrat). Classes préfixées cm-, jetons préfixés --cm- : aucune collision avec les pages.
+   Une rupture de l'interface = nouveau dossier commun/v2/ (les pages en ligne et en cache continuent de lire v1). */
+:root {
+  --cm-version: 1;             /* lu par commun.js : feuille de style réellement chargée */
+  --cm-fond: #0b0f17;
+  --cm-carte: #151c28;
+  --cm-releve: #202b3d;
+  --cm-bordure: #263248;
+  --cm-texte: #f1f5f9;
+  --cm-attenue: #94a3b8;
+  --cm-rayon: 14px;            /* rayon de carte ; pas d'ombre de carte */
+  --cm-corps: 16px;
+  --cm-titre: 18.4px;          /* titre de page, graisse 700 */
+  --cm-onglet-h: 44px;         /* onglets soulignés à la couleur du sport */
+  --cm-largeur-menu: min(300px, 82vw);
+  /* Zones sûres : env() sur navigateur, --safe-area-inset-* dans l'appli Android (Capacitor) ; la plus grande des deux, jamais la somme */
+  --cm-sai-t: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --cm-sai-b: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --cm-sai-l: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+}
+
+/* Bouton ☰ (le bouton est fourni par la page) : zone tactile de 44 px */
+.cm-bouton { flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; background: none; border: 0; border-radius: 10px; color: var(--cm-texte); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cm-bouton[hidden] { display: none; }
+.cm-bouton svg { width: 24px; height: 24px; }
+.cm-bouton:focus-visible { outline: 2px solid var(--cm-texte); outline-offset: -2px; }
+
+/* Tiroir et voile */
+.cm-racine { position: fixed; inset: 0; z-index: 200000; overflow: hidden; }
+.cm-racine[hidden] { display: none; }
+.cm-racine:not(.cm-vu) { pointer-events: none; }
+.cm-voile { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.6); opacity: 0; transition: opacity 0.2s ease; touch-action: none; }
+.cm-tiroir { position: absolute; top: 0; bottom: 0; left: 0; box-sizing: border-box; width: calc(var(--cm-largeur-menu) + var(--cm-sai-l)); display: flex; flex-direction: column;
+  background: var(--cm-carte); border-right: 1px solid var(--cm-bordure); color: var(--cm-texte); padding: var(--cm-sai-t) 0 var(--cm-sai-b) var(--cm-sai-l);
+  overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; font-size: var(--cm-corps); line-height: 1.3; text-align: left; transform: translateX(-100%); transition: transform 0.2s ease; }
+.cm-tiroir:focus { outline: none; }
+.cm-vu .cm-voile { opacity: 1; }
+.cm-vu .cm-tiroir { transform: translateX(0); }
+.cm-glisse .cm-tiroir, .cm-glisse .cm-voile { transition: none; }
+.cm-tete { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 16px; }
+.cm-nom { font-size: var(--cm-titre); font-weight: 700; letter-spacing: -0.02em; }
+.cm-x { flex: none; width: 44px; height: 44px; margin: 0; padding: 0; background: none; border: 0; border-radius: 10px; color: var(--cm-attenue); font: inherit; font-size: 1.1rem; cursor: pointer; }
+.cm-liste { flex: none; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 4px 8px; }
+.cm-filet { flex: none; height: 1px; margin: 6px 16px; border: 0; background: var(--cm-bordure); }
+.cm-ligne { box-sizing: border-box; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 48px; margin: 0; padding: 8px 12px; background: none; border: 0; border-radius: 10px;
+  color: var(--cm-texte); font: inherit; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cm-ligne svg { flex: none; width: 24px; height: 24px; }
+.cm-picto { flex: none; display: inline-flex; width: 24px; height: 24px; color: var(--cm-attenue); }
+.cm-libelle { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cm-ligne[aria-current="page"] { background: var(--cm-releve); background: color-mix(in srgb, var(--cm-sport) 16%, transparent); box-shadow: inset 3px 0 0 var(--cm-sport); }
+.cm-ligne[aria-current="page"] .cm-picto, .cm-ligne[aria-current="page"] .cm-libelle { color: var(--cm-sport); }
+.cm-ligne:focus-visible, .cm-x:focus-visible { outline: 2px solid var(--cm-texte); outline-offset: -2px; }
+.cm-pastille { flex: none; box-sizing: border-box; min-width: 8px; height: 8px; border-radius: 99px; background: #F5B82E; }
+.cm-pastille.cm-texte { min-width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; color: #0b0f17; font-size: 0.8rem; font-weight: 700; }
+html.cm-bloque, html.cm-bloque body { overflow: hidden !important; }
+
+@media (hover: hover) { .cm-ligne:hover { background-color: var(--cm-releve); } .cm-x:hover, .cm-bouton:hover { background: var(--cm-releve); } }
+@media (prefers-reduced-motion: reduce) { .cm-voile, .cm-tiroir { transition: none; } }

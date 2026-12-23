@@ -50,14 +50,18 @@ const fs = require('fs');
   const dernierJson = async (page) => { const a = (await appels(page)).filter(x => x[0] === 'reglages'); return a.length ? JSON.parse(a[a.length - 1][1]) : null; };
   const debordement = (page) => page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
 
-  // 1. Dans l'appli : cloche, écran v2 (suggestions, règles, niveaux), activation, JSON envoyé
+  // Les notifications s'ouvrent depuis le menu latéral ☰ (socle commun) : plus de cloche dans l'en-tête de l'appli
+  const attendreEntree = (page) => page.waitForFunction(() => !!(window.menuEntrees && window.menuEntrees.notifs), null, { timeout: 15000 });
+  const ouvrirNotifs = async (page) => { await page.click('#menu-btn'); await page.click('[data-cm-id="notifs"]'); };
+
+  // 1. Dans l'appli : entrée du menu, écran v2 (suggestions, règles, niveaux), activation, JSON envoyé
   {
     const { page, erreurs, ctx } = await nouvelle(FAUX(true));
     await page.goto(base + '/?p=competitions&donnees=donnees/');
-    await page.waitForSelector('#ntf-cloche', { timeout: 15000 });
-    ok(true, 'cloche présente dans l\'appli');
-    ok(!(await debordement(page)), 'pas de débordement horizontal (en-tête avec cloche)');
-    await page.click('#ntf-cloche');
+    await attendreEntree(page);
+    ok((await page.$('#ntf-cloche')) === null, 'appli : aucune cloche dans l\'en-tête, entrée dans le menu');
+    ok(!(await debordement(page)), 'pas de débordement horizontal (en-tête)');
+    await ouvrirNotifs(page);
     await page.waitForSelector('#notif-modal.open #ntf-general');
     await page.waitForTimeout(600);
     await page.screenshot({ path: dossier + '/notifs-1-ouvert.png' });
@@ -78,6 +82,8 @@ const fs = require('fs');
     let doc = await dernierJson(page);
     let v = validerReglages(doc);
     ok(v && v.ok === true, 'document v2 accepté par le validateur du serveur : ' + JSON.stringify(v).slice(0, 160));
+    const ent = await page.evaluate(() => window.menuEntrees.notifs());
+    ok(ent.pastille === true && ent.libelle === 'Notifications (activées)', 'entrée du menu : pastille d\'état une fois les notifications activées');
     ok(doc.version === 2 && doc.silence === undefined, 'version 2, pas de silence par défaut');
     const reg = (t, f) => doc.regles.find(r => r.type === t && (!f || f(r)));
     ok(reg('francais_continental') && reg('francais_continental').niveau === 'detail', 'clubs français à l\'international en Détaillé');
@@ -181,7 +187,7 @@ const fs = require('fs');
     await page.waitForTimeout(300);
     ok(!(await page.evaluate(() => document.getElementById('notif-modal').classList.contains('open'))), 'Échap ferme la feuille');
     // désactivation
-    await page.click('#ntf-cloche');
+    await ouvrirNotifs(page);
     await page.waitForSelector('#notif-modal.open');
     await page.click('label[for="ntf-general"]');
     await page.waitForFunction(() => window.__notifs.some(x => x[0] === 'desactiver'), null, { timeout: 5000 });
@@ -194,8 +200,8 @@ const fs = require('fs');
     const ancien = `try { localStorage.setItem('notifs-prefs', JSON.stringify({ exclus: ['k:fl1'], francais: true, silence: null, resultat: true, ev: { coup_envoi: false, but: true, mi_temps: false, fin: true, carton_rouge: false, compositions: false, rappel: false } })); } catch (e) {}`;
     const { page, erreurs, ctx } = await nouvelle(FAUX(true) + ancien);
     await page.goto(base + '/?p=competitions&donnees=donnees/');
-    await page.waitForSelector('#ntf-cloche', { timeout: 15000 });
-    await page.click('#ntf-cloche');
+    await attendreEntree(page);
+    await ouvrirNotifs(page);
     await page.waitForSelector('#notif-modal.open #ntf-general');
     const niveaux = await page.$$eval('.ntf-regle', els => els.map(e => [e.dataset.r, e.querySelector('[aria-checked=true]').dataset.n]));
     ok(JSON.stringify(niveaux.map(x => x[0])) === JSON.stringify(['g:competitions', 'g:equipes', 'g:joueurs', 'francais', 'france']), 'anciennes préférences : groupes + option française migrés : ' + JSON.stringify(niveaux));
@@ -211,8 +217,8 @@ const fs = require('fs');
   {
     const { page, erreurs, ctx } = await nouvelle(FAUX(true, { refus: true }));
     await page.goto(base + '/?p=competitions&donnees=donnees/');
-    await page.waitForSelector('#ntf-cloche', { timeout: 15000 });
-    await page.click('#ntf-cloche');
+    await attendreEntree(page);
+    await ouvrirNotifs(page);
     await page.waitForSelector('#notif-modal.open #ntf-general');
     await page.click('label[for="ntf-general"]');
     await page.waitForSelector('.ntf-err');
@@ -226,8 +232,8 @@ const fs = require('fs');
   {
     const { page, erreurs, ctx } = await nouvelle(FAUX(true, { reseau: true }));
     await page.goto(base + '/?p=competitions&donnees=donnees/');
-    await page.waitForSelector('#ntf-cloche', { timeout: 15000 });
-    await page.click('#ntf-cloche');
+    await attendreEntree(page);
+    await ouvrirNotifs(page);
     await page.waitForSelector('#notif-modal.open #ntf-general');
     await page.click('label[for="ntf-general"]');
     await page.waitForSelector('.ntf-err', { timeout: 8000 });
@@ -241,7 +247,7 @@ const fs = require('fs');
     await page.goto(base + '/?p=competitions&donnees=donnees/');
     await page.waitForSelector('.comp-sec', { timeout: 15000 });
     await page.waitForTimeout(500);
-    const info = await page.evaluate(() => ({ cloche: !!document.getElementById('ntf-cloche'), modal: !!document.getElementById('notif-modal'), css: !!document.getElementById('ntf-css'), natif: Storage.prototype.setItem.toString().includes('native code') }));
+    const info = await page.evaluate(() => ({ cloche: !!document.getElementById('ntf-cloche') || !!(window.menuEntrees && window.menuEntrees.notifs), modal: !!document.getElementById('notif-modal'), css: !!document.getElementById('ntf-css'), natif: Storage.prototype.setItem.toString().includes('native code') }));
     ok(!info.cloche && !info.modal && !info.css && info.natif, nom + ' : aucune cloche, aucun écran, aucun style, Storage d\'origine');
     ok(erreurs.length === 0, nom + ' : aucune erreur console');
     await ctx.close();

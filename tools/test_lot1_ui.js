@@ -100,13 +100,13 @@ const { chromium, devices } = require('playwright');
   pc.on('pageerror', e => erreurs.push(String(e)));
   await pc.goto(`${base}/?c=ucl&${q}`);
   await pc.waitForSelector('#comp-modal.open', { timeout: 30000 }); await attente(pc, 1200);
-  if (await pc.$('#cpt-btn')) {
-    await pc.evaluate(() => document.getElementById('cpt-btn').click()); await attente(pc, 500);
+  if (await pc.evaluate(() => !!(window.menuEntrees && window.menuEntrees.compte))) {   // compte : entrée du menu latéral ☰
+    await pc.evaluate(() => { window.Commun.ouvrirMenu(); document.querySelector('[data-cm-id="compte"]').click(); }); await attente(pc, 500);
     ok(await pc.$eval('#compte-modal', e => e.classList.contains('open')), 'feuille Compte ouverte au-dessus de la compétition');
     await pc.keyboard.press('Escape'); await attente(pc, 500);
     ok(!(await pc.$eval('#compte-modal', e => e.classList.contains('open'))), 'Échap ferme la feuille Compte');
     ok(await pc.$eval('#comp-modal', e => e.classList.contains('open')), 'la feuille de compétition dessous reste ouverte');
-  } else ok(false, 'bouton Compte absent (plugin simulé)');
+  } else ok(false, 'entrée Compte absente (plugin simulé)');
   await ctxC.close();
   const page2 = await nouvelle(390, 844, true);
 

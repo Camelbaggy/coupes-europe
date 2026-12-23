@@ -420,6 +420,18 @@ const { chromium, devices } = require('playwright');
   ok(!(await nav2) && await hx(V), 'second changement dans les 10 minutes : pas de rechargement (garde anti-boucle)');
   await V.context().close();
 
+  // Cache HTTP (23/12/2026) : lecture normale sans paramètre (requête conditionnelle) ; après une actualisation demandée, paramètre `t` anti-cache, gardé après rechargement
+  const C = await nouvelle();
+  const json = [];
+  C.on('request', r => { const u = new URL(r.url()); if (u.origin === new URL(base).origin && u.pathname.endsWith('.json')) json.push(u.searchParams.has('t')); });
+  await aller(C, '');
+  ok(json.length > 10 && !json.some(Boolean), `chargement normal : ${json.length} JSON, aucun avec ?t=`);
+  json.length = 0; await effacerToast(C); await C.click('#last-updated-badge'); await attendreToast(C, 'À jour'); await sleep(500);
+  ok(json.length > 5 && json.every(Boolean), `actualisation : ${json.length} JSON, tous avec ?t= (jamais une copie de cache)`);
+  json.length = 0; await C.reload(); await C.waitForSelector('#mj-liste .mj-comp', { timeout: 40000 }); await sleep(900);
+  ok(json.length > 10 && json.every(Boolean), 'page rechargée dans les 10 minutes : toujours ?t=');
+  await C.context().close();
+
   ok(await debord(A) <= 0, 'Matchs : 0 débordement horizontal');
   ok(erreurs.length === 0, '0 erreur console' + (erreurs.length ? ' : ' + erreurs.slice(0, 5).join(' | ') : ''));
   await browser.close();

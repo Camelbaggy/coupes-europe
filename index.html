@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f17" />
   <title>OmniScore</title>
+  <!-- Socle commun multi-sport (menu latéral) : commun/v1/, partagé avec les pages des autres sports -->
+  <link rel="stylesheet" href="commun/v1/commun.css" />
+  <script src="commun/v1/commun.js"></script>
   <style>
     :root {
       --app-h: 100vh;
@@ -165,9 +168,9 @@
     .home-btn .back { font-size: 1.1rem; color: var(--text-muted); }
     header.accueil .home-btn .back { display: none; }
     .espace-t { color: var(--text-muted); font-weight: 600; }
-    /* Lien vers le dashboard cyclisme (Camelbaggy/courses-cyclistes), sur l'accueil seulement */
-    .sport-lien { display: none; margin-left: 4px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--text-main); font-size: 0.78rem; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 32px; align-items: center; }
-    header.accueil .sport-lien { display: inline-flex; }
+    /* Menu ☰ du socle commun (changement de sport) ; le lien vers le cyclisme n'apparaît que si le socle ne s'est pas chargé */
+    .header-top > .cm-bouton { margin: -4px -4px -4px -10px; }
+    .sport-lien { display: inline-flex; margin-left: 4px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; color: var(--text-main); font-size: 0.78rem; font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 32px; align-items: center; }
     .sport-lien:hover { background: var(--bg-card-hover); }
     /* Barre de navigation du bas : MÊME design que le dashboard cyclisme (courses-cyclistes, .bnav) ; jetons adaptés aux couleurs de cette page */
     .bnav {
@@ -1662,15 +1665,27 @@
 
   <header id="app-header" class="accueil">
     <div class="header-top">
+      <button type="button" id="menu-btn" hidden></button>
       <div class="app-title">
         <button type="button" class="home-btn" id="home-btn" onclick="goAccueil()" aria-label="Accueil">
           <span>⚽ Football</span>
         </button>
-        <a class="sport-lien" id="lien-cyclisme" href="https://camelbaggy.github.io/courses-cyclistes/" aria-label="Dashboard cyclisme">🚴 Cyclisme</a>
+        <a class="sport-lien" id="lien-sport" href="https://camelbaggy.github.io/courses-cyclistes/">Cyclisme</a>
       </div>
       <button type="button" class="badge-live" id="last-updated-badge" onclick="actualiser({ source: 'badge' })" aria-label="Actualiser la page">Chargement…</button>
     </div>
   </header>
+  <script>
+    // Menu latéral du socle : posé avant le premier affichage. `menuEntrees` est rempli plus bas par les blocs de l'appli Android (compte, notifications).
+    // Socle absent (404, panne) : MENU_SOCLE reste faux, le lien « Cyclisme » reste là et les boutons de l'appli restent dans l'en-tête.
+    window.menuEntrees = {};
+    window.MENU_SOCLE = false;
+    try {
+      window.MENU_SOCLE = !!(window.Commun && window.Commun.menu({ sport: 'foot', bouton: document.getElementById('menu-btn'),
+        entrees: () => ['compte', 'notifs'].filter(k => window.menuEntrees[k]).map(k => window.menuEntrees[k]()) }));
+    } catch (e) { console.warn('[menu]', e); }
+    if (window.MENU_SOCLE) document.getElementById('lien-sport').hidden = true;
+  </script>
 
   <main id="main-zone">
     <!-- ACCUEIL : derniers résultats en date + une tuile par compétition (coupes et championnats) -->
@@ -2041,8 +2056,17 @@
     const soireeCache = new Map();
 
     // Lecture JSON qui distingue une ABSENCE avérée (HTTP 404 / 410 : null) d'une PANNE (réseau, HTTP 5xx ou autre, JSON illisible : exception)
+    // Cache : `no-cache` = la copie du navigateur n'est resservie qu'après confirmation du serveur (requête conditionnelle, 304 si inchangé : rien n'est retéléchargé).
+    // Cette requête ne force pas le cache intermédiaire de GitHub Pages (CDN, max-age 600), qui peut donc répondre avec une copie de 10 minutes au plus. Après une
+    // actualisation demandée (bouton ↻, tirage, badge, retour dans l'appli), l'adresse reçoit donc un paramètre `t` unique, que le CDN ne connaît pas, pendant
+    // ces 10 minutes (ensuite toute copie du CDN est plus récente que l'actualisation) : les fichiers relus plus tard à la demande sont à jour eux aussi.
+    const CDN_MAX_AGE_MS = 10 * 60 * 1000;
+    let antiCacheJusqua = 0;   // gardé dans sessionStorage : une page rechargée après une actualisation (nouvelle version) reste à jour
+    try { antiCacheJusqua = Number(sessionStorage.getItem('actu-frais')) || 0; } catch (e) { /* stockage indisponible */ }
     async function fetchJsonBrut(url) {
-      const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+      const r = Date.now() < antiCacheJusqua
+        ? await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
+        : await fetch(url, { cache: 'no-cache' });
       if (r.ok) return await r.json();
       if (r.status === 404 || r.status === 410) return null;
       throw new Error('HTTP ' + r.status);
@@ -3717,6 +3741,7 @@
       let u;
       try { u = new URL(String(url), location.href); } catch (e) { return false; }
       closeInfo();
+      if (window.Commun) window.Commun.fermerMenu();
       for (let i = 0; i < 6 && SHEET_IDS.some(s => s !== 'comp-modal' && document.getElementById(s).classList.contains('open')); i++) closeTopSheet();   // la feuille de compétition est remplacée par route()
       const n = new URL(location.href); n.search = u.search; n.hash = u.hash;
       try { history.pushState(n.searchParams.get('c') ? { depuisAccueil: 1, feuille: 1 } : { nav: 1 }, '', n); } catch (e) { /* aperçu hors page */ }
@@ -9620,7 +9645,8 @@
       LOGO_SOMBRE = { logos: d.logos || {}, dark: new Set(d.espn_dark || []) };
       logoBalayer();
     }).catch(() => {});
-    phCharger();   // photos.json chargé d'emblée : la photo choisie par ordre de couverture est prête avant les premières listes
+    // photos.json (2,25 Mo) : chargé APRÈS le premier affichage pour ne pas le retarder. Une liste de joueurs affichée plus tôt le demande elle-même (phHydrater) et se complète à son arrivée.
+    Promise.resolve(window.pageInit).catch(() => {}).then(() => phCharger());
     // ===== ACTUALISATION : début =====
     // Recharge les DONNÉES sans recharger la page (CLAUDE.md § Actualisation). Déclencheurs : tirage vers le bas d'une page principale, bouton ↻ d'une feuille,
     // badge « MàJ » de l'en-tête, retour dans l'appli après plus de 10 minutes. UNE table des caches (`actuTable`) : tout cache en mémoire ajouté au code doit y figurer.
@@ -9755,6 +9781,8 @@
       if (actuEnCours) return actuEnCours;
       const auto = opts.source === 'retour';
       actuIndic(true);
+      antiCacheJusqua = Date.now() + CDN_MAX_AGE_MS;   // tout ce qui est lu à partir d'ici vient du serveur, jamais d'une copie (voir fetchJsonBrut)
+      try { sessionStorage.setItem('actu-frais', String(antiCacheJusqua)); } catch (e) { /* stockage indisponible */ }
       actuEnCours = (async () => {
         let ok = false;
         try { ok = await actuPasse(opts); } catch (e) { console.warn('[actualisation]', e); }
@@ -9822,7 +9850,7 @@
       const ranger = () => { el.classList.add('retour'); el.style.opacity = '0'; el.style.transform = 'translateY(-64px)'; el.classList.remove('arme'); ico.style.transform = ''; };
       const permis = (cible) => {
         if (actuEnCours || !(cible instanceof Element) || window.scrollY > 1) return false;
-        if (SHEET_IDS.some(actuOuverte) || document.body.style.overflow === 'hidden') return false;
+        if (SHEET_IDS.some(actuOuverte) || document.body.style.overflow === 'hidden' || (window.Commun && window.Commun.menuOuvert())) return false;
         if (cible.closest('input, textarea, select, [contenteditable], [data-noswipe], #bnav, #info-pop')) return false;
         for (let n = cible; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
           const o = getComputedStyle(n).overflowY;
@@ -10287,13 +10315,19 @@
       `;
       document.head.appendChild(style);
 
-      const bouton = document.createElement('button');
-      bouton.type = 'button'; bouton.id = 'ntf-cloche'; bouton.className = 'ntf-cloche'; bouton.innerHTML = CLOCHE;
-      bouton.setAttribute('aria-label', 'Notifications'); bouton.setAttribute('aria-haspopup', 'dialog');
-      bouton.addEventListener('click', () => ouvrir());
-      const tete = document.querySelector('#app-header .header-top');
-      if (tete) tete.appendChild(bouton);
-      function majCloche() { bouton.classList.toggle('on', !!etat.actif); bouton.setAttribute('aria-label', etat.actif ? 'Notifications (activées)' : 'Notifications'); }
+      // Entrée « Notifications » du menu latéral ; sans le socle commun, la cloche reste dans l'en-tête
+      const libelleCloche = () => etat.actif ? 'Notifications (activées)' : 'Notifications';
+      let bouton = null;
+      if (window.MENU_SOCLE) window.menuEntrees.notifs = () => ({ id: 'notifs', nom: 'Notifications', libelle: libelleCloche(), picto: CLOCHE, pastille: !!etat.actif, action: () => ouvrir() });
+      else {
+        bouton = document.createElement('button');
+        bouton.type = 'button'; bouton.id = 'ntf-cloche'; bouton.className = 'ntf-cloche'; bouton.innerHTML = CLOCHE;
+        bouton.setAttribute('aria-haspopup', 'dialog');
+        bouton.addEventListener('click', () => ouvrir());
+        const tete = document.querySelector('#app-header .header-top');
+        if (tete) tete.appendChild(bouton);
+      }
+      function majCloche() { if (bouton) { bouton.classList.toggle('on', !!etat.actif); bouton.setAttribute('aria-label', libelleCloche()); } }
 
       const modal = document.createElement('div');
       modal.className = 'club-backdrop'; modal.id = 'notif-modal';
@@ -10746,15 +10780,22 @@
       `;
       document.head.appendChild(style);
 
-      const bouton = document.createElement('button');
-      bouton.type = 'button'; bouton.id = 'cpt-btn'; bouton.className = 'cpt-btn'; bouton.setAttribute('aria-haspopup', 'dialog');
-      bouton.addEventListener('click', () => ouvrir());
-      const tete = document.querySelector('#app-header .header-top');
-      if (tete) tete.appendChild(bouton);
+      // Entrée « Compte » du menu latéral (pastille = initiale une fois connecté) ; sans le socle commun, le bouton reste dans l'en-tête
+      const libelleCompte = () => etat.connecte ? 'Compte : ' + (etat.email || 'connecté') : 'Compte : se connecter';
+      let bouton = null;
+      if (window.MENU_SOCLE) window.menuEntrees.compte = () => ({ id: 'compte', nom: 'Compte', libelle: libelleCompte(), picto: PERSONNE, pastille: etat.connecte ? String(etat.initiale || '?') : null, action: () => ouvrir() });
+      else {
+        bouton = document.createElement('button');
+        bouton.type = 'button'; bouton.id = 'cpt-btn'; bouton.className = 'cpt-btn'; bouton.setAttribute('aria-haspopup', 'dialog');
+        bouton.addEventListener('click', () => ouvrir());
+        const tete = document.querySelector('#app-header .header-top');
+        if (tete) tete.appendChild(bouton);
+      }
       function majBouton() {
+        if (!bouton) return;
         bouton.classList.toggle('on', !!etat.connecte);
         bouton.innerHTML = etat.connecte ? esc(etat.initiale || '?') : PERSONNE;
-        bouton.setAttribute('aria-label', etat.connecte ? 'Compte : ' + (etat.email || 'connecté') : 'Compte : se connecter');
+        bouton.setAttribute('aria-label', libelleCompte());
       }
 
       const modal = document.createElement('div');
