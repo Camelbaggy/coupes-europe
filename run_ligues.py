@@ -69,12 +69,79 @@ def matchs_saison(lg: str, annee: int) -> Optional[List[Dict[str, Any]]]:
     return _SAISONS[lg]
 
 
-def classement_calcule(lg: str, annee: int, jour: str) -> List[Dict[str, Any]]:
+def corriger_score_wiki(m: Dict[str, Any], ecart: Optional[Dict[str, Any]]) -> bool:
+    """Score final ESPN faux (Norvège : 0-0 publié pour un 2-2) : remplacé SEULEMENT si les buts du déroulé (contre son camp compris)
+    redonnent exactement le score de Wikipédia pour ce match (`journees.json` -> `ecarts`, clubs rapprochés, même journée) et que ce
+    score diffère de celui d'ESPN. Sans déroulé : rien. Marque `score_source` / `score_espn`, `buts_incomplets` recalculé. Idempotent."""
+    if not ecart or not m.get("finished"):
+        return False
+    if ecart.get("journee") and m.get("journee") and ecart["journee"] != m["journee"]:
+        return False
+    h, a = ecart["wiki"]
+    ht, at, buts = m.get("home_team") or {}, m.get("away_team") or {}, m.get("goals") or []
+    if (ht.get("score"), at.get("score")) == (h, a) or not buts or buts[-1].get("score_after") != f"{h}-{a}":
+        return False
+    ancien = f"{ht.get('score')}-{at.get('score')}"
+    ht["score"], at["score"] = h, a
+    m["score_source"] = "Wikipédia"
+    m.setdefault("score_espn", ancien)
+    m.pop("buts_incomplets", None)
+    print(f"[SCORE] {ht.get('name')} {h}-{a} {at.get('name')} : score corrigé d'après Wikipédia et le déroulé (ESPN : {ancien})")
+    return True
+
+
+def _ecarts(jr: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    return {str(e["espn_id"]): e for e in jr.get("ecarts") or []}
+
+
+def fichiers_jour(dossier: str) -> List[str]:
+    if not os.path.isdir(dossier):
+        return []
+    return [os.path.join(dossier, n) for n in sorted(os.listdir(dossier)) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", n)]
+
+
+def scores_corriges(dossier: str, lg: str, matchs: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Tuple[int, int]]:
+    """{id du match: score corrigé} des fichiers de jour (et de `matchs`), pour le classement recalculé."""
+    tous = list(matchs or [])
+    for chemin in fichiers_jour(dossier):
+        tous += (((_lire(chemin) or {}).get("competitions") or {}).get(lg) or {}).get("matches") or []
+    return {_mid(m): (m["home_team"]["score"], m["away_team"]["score"]) for m in tous if m.get("score_source")}
+
+
+def appliquer_scores_wiki(dossier: str, lg: str, annee: int, ecarts: Dict[str, Dict[str, Any]]) -> int:
+    """Corrige les fichiers de jour déjà écrits, puis refait le classement RECALCULÉ des jours à partir du premier match corrigé
+    (le classement officiel ESPN n'est jamais touché). Retourne le nombre de matchs corrigés."""
+    n, depuis = 0, ""
+    for chemin in fichiers_jour(dossier) if ecarts else []:
+        doc = _lire(chemin)
+        ms = (((doc or {}).get("competitions") or {}).get(lg) or {}).get("matches") or []
+        k = sum(corriger_score_wiki(m, ecarts.get(_mid(m))) for m in ms)
+        if k:
+            n, depuis = n + k, depuis or os.path.basename(chemin)[:-5]
+            ecrire_si_change(chemin, doc)
+    if n:
+        corr = scores_corriges(dossier, lg)
+        for chemin in fichiers_jour(dossier):
+            jour = os.path.basename(chemin)[:-5]
+            doc = _lire(chemin) or {}
+            comp = (doc.get("competitions") or {}).get(lg) or {}
+            if jour >= depuis and comp.get("standings_source") == "calcule":
+                rows = classement_calcule(lg, annee, jour, corr)
+                if rows:
+                    comp["standings"] = rows
+                    ecrire_si_change(chemin, doc)
+    return n
+
+
+def classement_calcule(lg: str, annee: int, jour: str,
+                       corriges: Optional[Dict[str, Tuple[int, int]]] = None) -> List[Dict[str, Any]]:
     """Classement recalculé à l'issue du jour (classement_ligue.py) ; [] si la liste de la saison est illisible (jamais de
     classement calculé sur une liste tronquée)."""
     ms = matchs_saison(lg, annee)
     if not ms:
         return []
+    if corriges:
+        ms = [{**m, "score": corriges[_mid(m)]} if m.get("score") is not None and _mid(m) in corriges else m for m in ms]
     return classement_ligue.calculer(lg, ms, _CLUBS[lg], jour)
 
 
@@ -336,6 +403,7 @@ def journees_saison(lg: str, annee: int, dossier: str, avec_wiki: bool) -> Dict[
               f"{len(res['anomalies'])} anomalie(s) : {res['anomalies'][:2]}")
         if ecrit_jr and res.get("journees"):
             appliquer_journees_existantes(dossier, lg, res["journees"])
+        appliquer_scores_wiki(dossier, lg, annee, _ecarts(res))
         _JOURNEES_FAITES[cle_proc] = res
         return res
     except Exception as e:   # la journée est un complément : rien ne doit arrêter la collecte
@@ -402,6 +470,7 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
                 m.pop("matchday", None)
                 m.update({"matchday": f"Journée {n}" if n else "", "matchday_short": f"J{n}" if n else "",
                           "journee": n, "round": {"name": f"Journée {n}" if n else "", "type": "LEAGUE"}})
+                corriger_score_wiki(m, _ecarts(jr).get(_mid(m)))
                 matchs.append(m)
         if incomplet and not matchs and precedent:
             src_nom = "FotMob" if ligues.est_fotmob(lg) else "ESPN"
@@ -433,7 +502,7 @@ def collecter(jour: str, donnees: str, ligues_demandees: List[str], avec_wiki: b
             if ancien.get("standings_source") == "officiel" and not reconstituee and not forcer_calcul:
                 rows, poules, source = ancien["standings"], ancien.get("standings_poules") or [], "officiel"     # relevé à temps lors d'un passage précédent : gardé
             else:
-                rows = classement_calcule(lg, annee, jour)
+                rows = classement_calcule(lg, annee, jour, scores_corriges(dossier, lg, matchs))
                 source, calc_at = ("calcule", jour) if rows else ("absent", None)
         # Matchs comptés pour l'état : les reportés / annulés ne bloquent pas un jour ; un match « prêt » = terminé ET collecté
         comptes = [m for m in matchs if m.get("status") not in ("Reporté", "Annulé")]
@@ -571,8 +640,33 @@ def reconstituer(donnees: str, ligues_demandees: List[str], budget_min: float) -
     return {"traites": faits, "restants": restants}
 
 
+def _test_scores() -> None:
+    """Cas réel norvégien (espn-401843358) : ESPN 0-0, déroulé et Wikipédia 2-2."""
+    import tempfile
+    def match(mid, buts):
+        return {"espn_id": mid, "finished": True, "journee": 11, "buts_incomplets": True, "home_team": {"name": "A", "score": 0},
+                "away_team": {"name": "B", "score": 0}, "goals": [{"score_after": x} for x in buts]}
+    ec = {"wiki": [2, 2], "espn": [0, 0], "journee": 11}
+    m = match("1", ["1-0", "1-1", "1-2", "2-2"])
+    assert corriger_score_wiki(m, ec) and (m["home_team"]["score"], m["away_team"]["score"]) == (2, 2)
+    assert m["score_espn"] == "0-0" and m["score_source"] == "Wikipédia" and "buts_incomplets" not in m
+    assert not corriger_score_wiki(m, ec), "idempotent"
+    for autre, e in ((match("2", ["1-0"]), ec), (match("3", []), {"wiki": [0, 0]}), (match("4", ["1-0", "1-1", "1-2", "2-2"]), None),
+                     (match("5", ["1-0", "1-1", "1-2", "2-2"]), {**ec, "journee": 12})):
+        assert not corriger_score_wiki(autre, e) and autre["home_team"]["score"] == 0 and autre["buts_incomplets"], autre
+    with tempfile.TemporaryDirectory() as t:
+        ms = [{**match("1", ["1-0", "1-1", "1-2", "2-2"]), "finished": True}]
+        doc = {"competitions": {"nor": {"matches": ms, "standings": [{"rank": 1}], "standings_source": "officiel"}}}
+        ecrire_si_change(os.path.join(t, "2026-05-29.json"), doc)
+        assert appliquer_scores_wiki(t, "nor", 2026, {"1": ec}) == 1
+        ecrit = _lire(os.path.join(t, "2026-05-29.json"))["competitions"]["nor"]
+        assert ecrit["matches"][0]["home_team"]["score"] == 2 and ecrit["standings"] == [{"rank": 1}], "officiel intact"
+        assert scores_corriges(t, "nor") == {"1": (2, 2)} and appliquer_scores_wiki(t, "nor", 2026, {"1": ec}) == 0
+
+
 def _test() -> None:
     import tempfile
+    _test_scores()
     with tempfile.TemporaryDirectory() as t:   # saisons passées sans stats.json (jpn 2025-26)
         for sai, fichiers in (("2025-26", ["2026-02-06.json", "index.json"]), ("2026-27", ["2026-08-01.json"]), ("2024-25", ["2025-03-01.json", "stats.json"]), ("vide", ["index.json"])):
             os.makedirs(os.path.join(t, "championnats", "jpn", sai))

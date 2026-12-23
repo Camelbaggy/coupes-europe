@@ -471,8 +471,8 @@ def calculer(ligue: str, saison: int, matchs_espn: List[Dict[str, Any]], equipes
         anomalies.append(f"{w} : aucun club ESPN (nom ni scores) : ajouter un alias dans alias_equipes_wiki.json")
     # Preuve : chaque score inscrit sur Wikipédia = score ESPN du même match
     par_paire = {(m["home"], m["away"]): m for m in matchs_espn}
-    desaccords, compares = [], 0
-    for dom, ext, _, sc in items:
+    desaccords, ecarts, compares = [], [], 0
+    for dom, ext, j, sc in items:
         if sc is None or dom not in corr or ext not in corr:
             continue
         m = par_paire.get((corr[dom], corr[ext]))
@@ -480,6 +480,7 @@ def calculer(ligue: str, saison: int, matchs_espn: List[Dict[str, Any]], equipes
             compares += 1
             if tuple(m["score"]) != sc:
                 desaccords.append(f"écart de score {dom}-{ext} : Wikipédia {sc[0]}-{sc[1]}, ESPN {m['score'][0]}-{m['score'][1]}")
+                ecarts.append({"espn_id": m["espn_id"], "wiki": list(sc), "espn": list(m["score"]), "journee": j})
     if desaccords:
         print(f"[WARN] journées {ligue} : {len(desaccords)}/{compares} score(s) Wikipédia ≠ ESPN : {desaccords[:3]}")
     # Quelques écarts isolés (saisie Wikipédia, ou ESPN : à recouper, jamais tranché ici) ne remettent pas en cause la
@@ -561,6 +562,7 @@ def calculer(ligue: str, saison: int, matchs_espn: List[Dict[str, Any]], equipes
             "rev": rev, "revisions_lues": revs, "correspondances": dict(sorted(corr.items())),
             "paires": {f"{h}|{a}": j for (h, a), j in sorted(paires.items())},
             "journees": journees, "anomalies": anomalies,
+            **({"ecarts": ecarts} if ecarts else {}),   # repris par run_ligues.corriger_score_wiki (preuve par le déroulé)
             "maj": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
