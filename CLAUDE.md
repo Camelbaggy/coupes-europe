@@ -414,6 +414,9 @@ nationalité, photo). La compo et le déroulé référencent les joueurs par `id
   « un club une fois par journée » ; jamais de journée devinée.
 - `run_ligues.py` : un jour (heure de Paris) par championnat, sans recollecter un match déjà complet ; classement officiel seulement tant
   qu'aucun match postérieur n'a commencé. Essai réel : commit `[test-ligues]` sur une branche `ccr-*` (`test_ligues.yml`).
+- **Score final ESPN faux** (`run_ligues.corriger_score_wiki`, 23/12/2026) : `journees.json` garde les `ecarts` de score avec Wikipédia ; le score n'est remplacé
+  QUE si les buts du déroulé redonnent exactement celui de Wikipédia (même match, même journée) : `score_source` / `score_espn`, `buts_incomplets` retiré, fichiers
+  déjà écrits et classement `calcule` compris ; le classement officiel ESPN n'est jamais touché.
 - **Interface** (étude § 12) : une seule application ; sans paramètre = ACCUEIL (`afficherAccueil` : en direct, derniers résultats, prochains matchs ; plus de tuiles depuis le 26/11/2026 : les compétitions sont dans la page Compétitions, § Navigation) ;
   `?c=ucl|uel|uecl` / `?soiree=` = coupes (inchangé) ; `?c=fl1|pl|liga|sa|bl&tour=jN` = championnat (mêmes composants, `LIGUE_KEYS`,
   `buildToursLigue`, `loadJourLigue`, `DONNEES` = Pages de donnees-football ou `?donnees=`). `entrer` (pushState) / `goAccueil` / `route`
