@@ -53,7 +53,8 @@ const { chromium, devices } = require('playwright');
   ok((await etat()).actif === 'matchs', 'accueil : Matchs actif');
   const geo = await page.$eval('#bnav', e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { h: r.height, bottom: r.bottom, pos: c.position, vh: innerHeight, cols: c.gridTemplateColumns.split(' ').length }; });
   ok(geo.pos === 'fixed' && Math.abs(geo.bottom - geo.vh) < 1 && geo.h >= 58 && geo.cols === 5, `barre fixe en bas, hauteur ${geo.h}, 5 colonnes`);
-  ok(!(await page.$('#menu-btn, #menu-modal, #tabs-bar, .acc-rac')), 'menu latéral, onglets et raccourcis supprimés');
+  // Le menu ☰ est revenu (décision du 23/12/2026) : changement de sport, socle commun ; l'ancien menu de compétitions, les onglets et les raccourcis restent supprimés
+  ok(!(await page.$('#menu-modal, #tabs-bar, .acc-rac')) && !!(await page.$('#menu-btn:not([hidden])')), 'ancien menu, onglets et raccourcis supprimés ; bouton ☰ présent');
   // contenu jamais masqué : le dernier élément de l'accueil est au-dessus de la barre après défilement
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await attente(300);
   const bas = await page.evaluate(() => { const b = document.getElementById('bnav').getBoundingClientRect().top; const acc = document.getElementById('accueil'); const dern = [...acc.querySelectorAll('*')].filter(e => e.getBoundingClientRect().height > 0).pop(); return { dernier: dern.getBoundingClientRect().bottom, barre: b }; });

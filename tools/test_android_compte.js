@@ -72,14 +72,18 @@ const fs = require('fs');
   const seed = (fav) => `try { if (!sessionStorage.getItem('__seme')) { sessionStorage.setItem('__seme', '1'); ${Object.entries(fav).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))});`).join(' ')} } } catch (e) {}`;
   const joueur = { n: 'Joueur Un', c: '52747', p: 'espn-1234', ids: ['espn-1234'], ph: 'https://upload.wikimedia.org/' + 'a'.repeat(1200) + '.jpg', d: 'fr' };
   const attendreSync = (page) => page.waitForFunction(() => /Synchronisé à/.test((document.querySelector('#compte-body') || {}).textContent || ''), null, { timeout: 8000 });
-  const ouvrirFeuille = async (page) => { await page.click('#cpt-btn'); await page.waitForSelector('#compte-modal.open'); await page.waitForTimeout(250); };
+  // Le compte s'ouvre depuis le menu latéral ☰ (socle commun) : plus de bouton dans l'en-tête de l'appli
+  const attendreEntree = (page) => page.waitForFunction(() => !!(window.menuEntrees && window.menuEntrees.compte), null, { timeout: 15000 });
+  const entree = (page) => page.evaluate(() => window.menuEntrees.compte());
+  const ouvrirFeuille = async (page) => { await page.click('#menu-btn'); await page.click('[data-cm-id="compte"]'); await page.waitForSelector('#compte-modal.open'); await page.waitForTimeout(250); };
 
   // 1. Hors appli : rien
   {
     const { page, erreurs, ctx } = await telephone(nouveauTel(), null, false);
     await page.goto(url);
     await page.waitForTimeout(1500);
-    ok((await page.$('#cpt-btn')) === null && (await page.$('#compte-modal')) === null && (await page.$('#cpt-css')) === null, 'site web : aucun bouton compte, aucune feuille, aucun style');
+    await page.click('#menu-btn');
+    ok((await page.$('[data-cm-id]')) === null && (await page.$('#cpt-btn')) === null && (await page.$('#compte-modal')) === null && (await page.$('#cpt-css')) === null, 'site web : aucune entrée compte dans le menu, aucune feuille, aucun style');
     ok(erreurs.length === 0, 'site web : aucune erreur console ' + erreurs.join('|'));
     await ctx.close();
   }
@@ -92,12 +96,16 @@ const fs = require('fs');
   {
     const { page } = A;
     await page.goto(url);
-    await page.waitForSelector('#cpt-btn', { timeout: 15000 });
-    ok(true, 'appli : bouton compte présent à côté de la cloche');
-    ok((await page.$eval('#cpt-btn', b => b.getAttribute('aria-label'))) === 'Compte : se connecter', 'bouton : libellé « se connecter » sans compte');
-    ok(!(await debordement(page)), 'pas de débordement horizontal (en-tête avec cloche et compte)');
-    const r = await page.$eval('#cpt-btn', b => b.getBoundingClientRect()); ok(r.width >= 36 && r.height >= 36, 'bouton : 36 px au moins');
+    await attendreEntree(page);
+    ok((await page.$('#cpt-btn')) === null && (await page.$('#ntf-cloche')) === null, 'appli : ni bouton compte ni cloche dans l\'en-tête');
+    ok(!(await debordement(page)), 'pas de débordement horizontal (en-tête)');
     await page.screenshot({ path: dossier + '/compte-0-entete.png', clip: { x: 0, y: 0, width: 390, height: 120 } });
+    await page.click('#menu-btn'); await page.waitForTimeout(350);
+    ok((await page.$$eval('[data-cm-id]', l => l.map(e => e.dataset.cmId).join())) === 'compte,notifs', 'menu : Compte puis Notifications');
+    ok((await page.$eval('[data-cm-id="compte"]', b => b.getAttribute('aria-label'))) === 'Compte : se connecter', 'entrée : libellé « se connecter » sans compte');
+    const r = await page.$eval('[data-cm-id="compte"]', b => b.getBoundingClientRect()); ok(r.height >= 48, 'entrée : 48 px au moins');
+    await page.screenshot({ path: dossier + '/compte-0-menu.png' });
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
     await ouvrirFeuille(page);
     const t = await page.textContent('#compte-body');
     ok(/Se connecter avec Google/.test(t) && /autre téléphone/.test(t) && /adresse e-mail/.test(t), 'feuille non connectée : bouton Google + phrase d\'explication');
@@ -130,8 +138,8 @@ const fs = require('fs');
     ok(d.reglages && d.reglages.version === 2 && d.reglages.regles.some(x => x.type === 'francais_continental'), 'document de réglages v2 envoyé (notifications actives)');
     ok(JSON.stringify(d.affichage) === '{"competitions-sections-ouvertes":{"europe":true}}', 'préférences d\'affichage envoyées');
     ok(telA.lie && telA.liaisons >= 1, 'appareil lié au compte');
-    ok((await page.$eval('#cpt-btn', b => b.textContent.trim())) === 'A' && (await page.$eval('#cpt-btn', b => b.classList.contains('on'))), 'bouton : initiale de l\'avatar');
-    ok((await page.$eval('#cpt-btn', b => b.getAttribute('aria-label'))).includes('alice@example.org'), 'bouton : libellé avec l\'adresse');
+    ok((await entree(page)).pastille === 'A', 'entrée du menu : initiale de l\'avatar en pastille');
+    ok((await entree(page)).libelle.includes('alice@example.org'), 'entrée du menu : libellé avec l\'adresse');
   }
 
   // 4. Modification locale : file + envoi différé (~2 s) ; hors connexion : mise en attente puis rejeu
@@ -164,7 +172,7 @@ const fs = require('fs');
   {
     const { page } = B;
     await page.goto(url);
-    await page.waitForSelector('#cpt-btn', { timeout: 15000 });
+    await attendreEntree(page);
     await ouvrirFeuille(page);
     await page.click('[data-act="connecter"]');
     await attendreSync(page);
@@ -188,7 +196,7 @@ const fs = require('fs');
     await attendre(2500);
     ok(JSON.stringify(serveur.compte.donnees.favoris.competitions) === '["sa","fl1"]', 'B a envoyé sa modification');
     await A.page.reload();
-    await A.page.waitForSelector('#cpt-btn', { timeout: 15000 }); await attendre(1500);
+    await attendreEntree(A.page); await attendre(1500);
     ok(JSON.stringify(await ls(A.page, 'favoris-competitions')) === '["sa","fl1"]', 'A relit le compte à l\'ouverture : favoris de B repris');
     // conflit : le serveur contient plus récent qu'un envoi retardé de A
     await A.page.evaluate(() => { const s = JSON.parse(localStorage.getItem('compte-sync')); s.modif = 5; localStorage.setItem('compte-sync', JSON.stringify(s)); });
@@ -205,7 +213,7 @@ const fs = require('fs');
       'notifs-prefs': { v: 2, regles: [{ t: 'france', n: 'detail', ev: ['but'] }], exclus: [], silence: null } }));
     const { page } = C2;
     await page.goto(url);
-    await page.waitForSelector('#cpt-btn', { timeout: 15000 });
+    await attendreEntree(page);
     await ouvrirFeuille(page);
     await page.click('[data-act="connecter"]');
     await page.waitForSelector('[data-act="fusionner"]');
@@ -228,7 +236,7 @@ const fs = require('fs');
     const telD = nouveauTel();
     const D = await telephone(telD, seed({ 'favoris-competitions': ['cdm'], 'favoris-equipes': ['c:espn-1'] }));
     await D.page.goto(url);
-    await D.page.waitForSelector('#cpt-btn', { timeout: 15000 });
+    await attendreEntree(D.page);
     await ouvrirFeuille(D.page);
     await D.page.click('[data-act="connecter"]');
     await D.page.waitForSelector('[data-act="compte"]');
@@ -240,7 +248,7 @@ const fs = require('fs');
     await D.page.waitForFunction(() => /Se connecter avec Google/.test(document.querySelector('#compte-body').textContent));
     ok(!telD.connecte && telD.delies === 1 && (await ls(D.page, 'compte-sync')) === null, 'déconnexion : session fermée, appareil délié, état de synchronisation effacé');
     ok((await ls(D.page, 'favoris-competitions')).join() === 'sa,fl1,uel', 'déconnexion : les favoris restent sur l\'appareil');
-    ok((await D.page.$eval('#cpt-btn', b => b.getAttribute('aria-label'))) === 'Compte : se connecter', 'bouton redevenu « se connecter »');
+    ok((await entree(D.page)).libelle === 'Compte : se connecter' && !(await entree(D.page)).pastille, 'entrée du menu redevenue « se connecter »');
     const av = serveur.ecritures;
     await D.page.evaluate(() => localStorage.setItem('favoris-competitions', JSON.stringify(['x1'])));
     await attendre(2600);
@@ -253,7 +261,7 @@ const fs = require('fs');
   {
     const { page } = A;
     await A.page.reload();
-    await A.page.waitForSelector('#cpt-btn', { timeout: 15000 }); await attendre(1200);
+    await attendreEntree(A.page); await attendre(1200);
     await ouvrirFeuille(page);
     await page.click('[data-act="suppr"]');
     await page.waitForSelector('[data-act="suppr-oui"]');
