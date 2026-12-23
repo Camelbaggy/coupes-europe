@@ -586,6 +586,21 @@ def liens_toutes_ligues(hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[
     return n
 
 
+def _ajouter_titres_sans_tableau(lignes: Dict[str, List[List[Any]]], hist: Dict[str, Any], champs: Optional[Dict[str, Optional[Dict[str, int]]]],
+                                 fiches: Dict[str, Dict[str, Any]], par_qid: Dict[str, Optional[str]]) -> None:
+    """Saisons où le club est CHAMPION d'après le palmarès mais absent de ses lignes (tableau illisible, douteux ou sans lui) : ligne sans rang, ni nombre de
+    clubs, ni points `[saison, None, None, None, "", titres]`. Club reconnu par `cle` puis par l'élément Wikidata de l'article du palmarès, jamais par le nom ;
+    une saison déjà présente dans son parcours n'est pas touchée. Le total de titres de la fiche égale ainsi celui de la vue « Général »."""
+    qids = {(c["s"], c.get("cle")): c.get("qid") for c in hist.get("champions") or []}
+    for saison, par_cle in (champs or {}).items():
+        for cle, n in (par_cle or {}).items():
+            cid = _resoudre_cid_ligne({"cle": cle}, None, fiches) or par_qid.get(qids.get((saison, cle)) or "")
+            if cid and not any(l[0] == saison for l in lignes.get(cid, [])):
+                lignes.setdefault(cid, []).append([saison, None, None, None, "", n])
+    for l in lignes.values():
+        l.sort(key=lambda x: str(x[0]))
+
+
 def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, Dict[str, Any]], cache: Dict[str, Dict[str, Any]],
                            ordre: List[str], prouves: Optional[Dict[str, str]] = None) -> Dict[str, List[Dict[str, Any]]]:
     """Parcours d'un club dans TOUS les championnats dont on a l'historique (club relégué : ses saisons en Ligue 1 ET en Ligue 2).
@@ -621,6 +636,7 @@ def parcours_toutes_ligues(fiches: Dict[str, Dict[str, Any]], hists: Dict[str, D
                 if len(rs) == 1:
                     r, nb_clubs = rs[0]
                     lignes.setdefault(cid, []).append(_ligne_parcours(saison, r, nb_clubs, champs))
+        _ajouter_titres_sans_tableau(lignes, hist, champs, fiches, par_qid)
         for cid, l in lignes.items():
             out.setdefault(cid, []).append({"ligue": hist.get("ligue") or lg, "nom": hist.get("nom"), "saisons": l})
     return out
@@ -808,6 +824,14 @@ def _test() -> None:
     lh_mix: Dict[str, Dict[str, str]] = {}
     assert liens_toutes_ligues({"egy": hist_fm}, cache_fm, {"Q517": "fm-517894"}, lh_mix) == 1
     assert lh_mix["egy"]["Pyramids_FC"] == "fm-517894"
+    # champion d'une saison dont le tableau est illisible ou douteux : saison ajoutée sans rang ni points ; ligne existante, champion retiré ou inconnu : rien
+    pt_ch = parcours_toutes_ligues({"espn-1": {"id": "espn-1"}, "fm-2": {"id": "fm-2", "wikidata": {"qid": "Q2"}}}, {"bel": {"ligue": "bel", "nom": "Pro League", "saisons": {
+        "2005-06": {"source": "Wikipédia FR", "statut": "illisible", "rows": []}, "2016-17": {"source": "ESPN", "statut": "douteux", "rows": []},
+        "2022-23": {"source": "ESPN", "statut": "ok", "rows": [{"rang": 2, "club": "A", "espn_id": "1", "cle": "espn-1", "pts": 60}]}},
+        "champions": [{"s": "2005-06", "cle": "espn-1"}, {"s": "2016-17", "cle": "wd-Q2", "qid": "Q2"}, {"s": "2022-23", "cle": "espn-1"}, {"s": "2004-05", "cle": "espn-1", "retire": True},
+                      {"s": "2003-04", "cle": "espn-99", "qid": "Q99"}]}}, {}, ["bel"])
+    assert pt_ch["espn-1"][0]["saisons"] == [["2005-06", None, None, None, "", 1], ["2022-23", 2, 1, 60, "", 1]], pt_ch
+    assert pt_ch["fm-2"][0]["saisons"] == [["2016-17", None, None, None, "", 1]] and set(pt_ch) == {"espn-1", "fm-2"}, pt_ch
     pt_mix = parcours_toutes_ligues(
         {"espn-100": {"id": "espn-100", "wikidata": {"qid": "Q100"}}, "fm-100": {"id": "fm-100", "wikidata": {"qid": "Q200"}},
          "fm-517894": {"id": "fm-517894", "wikidata": {"qid": "Q517"}}},
