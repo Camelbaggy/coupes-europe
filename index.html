@@ -2104,10 +2104,15 @@
     // source manquante ou plus ancienne que ce qui a déjà été lu : le fichier est lu seul, comme avant.
     let AGREGE = null;          // promesse de ses `sources` ({} s'il manque) ; vidée par l'actualisation (actuTable)
     const agVu = new Map();     // chemin -> `maj` le plus récent déjà lu ; jamais vidé : un agrégé resté en cache ne fait pas reculer l'affichage
-    const chargerAgrege = () => AGREGE || (AGREGE = fetchJson(DONNEES + 'championnats/agrege_matchs.json').then(d => (d && d.version === 1 && d.sources) || {}));
+    const chargerAgrege = () => AGREGE || (AGREGE = fetchJson(DONNEES + 'championnats/agrege_matchs.json').then(d => {
+      if (!d || d.version !== 1 || !d.sources) return {};
+      (d.absents || []).forEach(rel => { d.sources[rel] = { absent: true }; });   // non publié : pas de requête
+      return d.sources;
+    }));
     const majDe = (d) => Array.isArray(d) ? d.reduce((m, x) => x && x.maj > m ? x.maj : m, '') : String((d && d.maj) || '');
     async function lireSrc(rel) {   // `rel` = chemin sous DONNEES ; même contrat que fetchJson (null = absent ou panne)
       const s = (await chargerAgrege())[rel];
+      if (s && s.absent && !agVu.has(rel)) return null;
       const d = s && s.d != null && !((agVu.get(rel) || '') > majDe(s.d)) ? s.d : await fetchJson(DONNEES + rel);
       if (majDe(d) > (agVu.get(rel) || '')) agVu.set(rel, majDe(d));
       return d;
