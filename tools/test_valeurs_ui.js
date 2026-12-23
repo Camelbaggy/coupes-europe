@@ -1,4 +1,4 @@
-// Essai Playwright (390 x 844, tactile) des valeurs calculées par notre modèle : fiche joueur (courbe, fourchette, facteurs, comparables, Carrière), fiche de club, top valeurs, anciens fichiers ignorés.
+// Essai Playwright (390 x 844, tactile) des valeurs calculées par notre modèle : fiche joueur (courbe, fourchette, sans facteurs ni comparables, Carrière), fiche de club, top valeurs, anciens fichiers ignorés.
 // Usage : node tools/test_valeurs_ui.js http://localhost:PORT /tmp/caps donnees/      (le dossier de données doit contenir championnats/valeurs/, écrit par `python valeur_joueurs.py`)
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
@@ -27,7 +27,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
       if (!j) throw new Error('joueur absent : ' + n);
       openPlayerFromClub(j.id);
     }, [club, nom]);
-    await page.waitForSelector('#player-body .vj-l, #player-body .vj-p, #player-body .tm-graph', { timeout: 20000 }).catch(() => null);
+    await page.waitForSelector('#player-body .vj-p, #player-body .tm-graph', { timeout: 20000 }).catch(() => null);
   };
   let page = await nouvelle();
   await aller(page, 'p=equipes'); await page.waitForTimeout(1500);
@@ -35,7 +35,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
     await ouvrirJoueur(page, club, nom);
     const t = await page.$eval('#player-body', e => e.innerText);
     ok(/Valeur estimée/i.test(t) && /fourchette probable/i.test(t), `${nom} : valeur et fourchette`);
-    ok(/Ce qui explique cette valeur/i.test(t) && /Transferts comparables/i.test(t), `${nom} : facteurs et comparables`);
+    ok(!/Ce qui explique cette valeur|Transferts comparables/i.test(t), `${nom} : ni facteurs ni comparables affichés`);
     ok(!/SciSports|estimation FotMob|Valeur marchande/i.test(t), `${nom} : plus de valeur Transfermarkt / FotMob`);
     ok(/Estimation fragile/i.test(t) === (cap === 'fragile'), `${nom} : mention « fragile » ${cap === 'fragile' ? 'présente' : 'absente'}`);
     ok(await debord(page, '#player-body') <= 0, `${nom} : aucun débordement`);
