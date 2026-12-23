@@ -79,7 +79,7 @@ const { chromium, devices } = require('playwright');
   ok(await page.$$eval('#standings-container tr.is-fr-row', r => r.length) >= 1, 'France surlignée dans le tableau');
   ok(!(await page.isVisible('#bracket-section')), 'pas de tableau final pour un tour de groupes');
   await page.click('#standings-title .info-btn');
-  ok(/officiel actuel/.test(await page.textContent('#info-pop')) && /Qualifié/.test(await page.textContent('#info-pop')), 'info-bulle des classements : source + légende des zones');
+  ok(/Qualifié/.test(await page.textContent('#info-pop')), 'info-bulle des classements : légende des zones');
   await page.keyboard.press('Escape');
   await images();
   await page.screenshot({ path: `${out}/i04-cdm-groupes.png` });

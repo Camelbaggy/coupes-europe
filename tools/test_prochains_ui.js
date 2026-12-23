@@ -45,7 +45,7 @@ const { chromium, devices } = require('playwright');
     ok(l.length > 0 && l.length <= 5 && l.every(x => x.visible), `${k} : ${l.length} match(s) à venir dans l'Aperçu (5 au plus)`);
     ok(l.every(x => x.k === k), `${k} : uniquement la compétition`);
     ok((await page.$$('#cp-apercu .ap-j')).length >= 1 && (await page.$$eval('#cp-apercu .pm-liste .sc.av', e => e.every(x => /^\d{2}:\d{2}$|^—$/.test(x.textContent)))), `${k} : dates et heures`);
-    ok(await page.$$eval('#cp-apercu .section-title', t => t.some(x => /Prochains matchs/.test(x.textContent) && x.querySelector('.info-btn'))), `${k} : titre et info-bulle`);
+    ok(await page.$$eval('#cp-apercu .section-title', t => t.some(x => /Prochains matchs/.test(x.textContent) && !x.querySelector('.info-btn'))), `${k} : titre sans ⓘ`);
     if (k === 'fl1') ok(l.every(x => !x.fr.length), 'fl1 : pas de surlignage français en championnat');
     if (k === 'ldn') ok(l.every(x => !/France/.test(x.t) || x.fr.some(n => /France/.test(n))), 'ldn : la France surlignée quand elle joue');
     ok(await debord() <= 0, `${k} : pas de débordement horizontal`);

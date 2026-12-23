@@ -73,7 +73,7 @@ const path = require('path');
   await page.click('#modal-body-content .st-sec .info-btn');
   await page.waitForSelector('#info-pop.open');
   const bulle = await page.textContent('#info-pop');
-  ok(/Provisoire/.test(bulle) && /actions ESPN \(Opta\)/.test(bulle) && /recalculé après le match/.test(bulle), 'info-bulle : provisoire, ESPN (Opta), recalculé après le match');
+  ok(/au-dessus de la ligne/.test(bulle) && bulle.length < 200, 'info-bulle : lecture du graphique, courte');
   await page.screenshot({ path: path.join(out, 'direct-momentum-1.png') });
   await page.keyboard.press('Escape');
   ok(await debord() <= 0, 'pas de débordement horizontal');

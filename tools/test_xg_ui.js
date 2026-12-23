@@ -36,7 +36,7 @@ const ok = (c, msg) => { if (!c) { echecs++; console.log('ECHEC : ' + msg); } el
     return b ? { txt: b.innerText, vals: [...b.querySelectorAll('.poss-v')].map(e => e.textContent), info: !!b.querySelector('[aria-haspopup]') } : null;
   });
   ok(t && t.vals.length === 2 && t.vals.every(v => /^\d+,\d{2}$/.test(v)), 'xG en grand, 2 décimales, virgule française : ' + JSON.stringify(t && t.vals));
-  ok(t && t.info, 'infoBtn de définition / source présent dans le bloc xG');
+  ok(t && !t.info, 'bloc xG : aucun ⓘ');
   const ordre = await page.evaluate(() => [...document.querySelectorAll('#modal-body-content .poss-lbl, #modal-body-content .st-sec')].map(e => e.textContent.trim().slice(0, 22)));
   const ix = ordre.findIndex(s => /Buts attendus/.test(s));
   ok(ix >= 0 && (ix === 0 || /Possession/.test(ordre[ix - 1])), 'xG en tête des stats (sous la possession si elle existe) : ' + ordre.slice(0, 4).join(' | '));
@@ -45,10 +45,6 @@ const ok = (c, msg) => { if (!c) { echecs++; console.log('ECHEC : ' + msg); } el
   let d = await debord();
   ok(d.page <= 0 && d.corps <= 0 && d.bad.length === 0, 'avec xG : aucun débordement horizontal ' + JSON.stringify(d));
   await page.screenshot({ path: `${OUT}/stats-avec-xg.png` });
-  await page.evaluate(() => document.querySelector('.poss.xg [aria-haspopup]').click());
-  await sleep(200);
-  await page.screenshot({ path: `${OUT}/stats-avec-xg-info.png` });
-  await page.keyboard.press('Escape');
   // mi-temps : xG masqués
   await page.evaluate(() => switchStatsPeriod('1st'));
   await sleep(200);

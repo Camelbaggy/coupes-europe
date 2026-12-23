@@ -48,7 +48,7 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[KO] ') + m); if (!c) ko++; }
       ok(/€/.test(await page.$eval('.tm-graph .tm-bulle', e => e.innerText)), 'survol : valeur à la date');
       await page.click('.ps-section:has(.tm-kpi) h4 .info-btn'); await page.waitForTimeout(200);
       const info = await page.$eval('#info-pop', e => e.innerText);
-      ok(/Aucune valeur marchande de Transfermarkt ou de FotMob n'entre dans ce calcul/.test(info) && /transferts jamais vus/.test(info), 'info-bulle : méthode et contrôle');
+      ok(/notre modèle/.test(info) && /fourchette/.test(info) && info.length < 260, 'info-bulle : courte');
       await page.screenshot({ path: `${DOS}/joueur-info.png` });
       await page.keyboard.press('Escape');
       await page.evaluate(() => pjAller('carriere')); await page.waitForTimeout(400);

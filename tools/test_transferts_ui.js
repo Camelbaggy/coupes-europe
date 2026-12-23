@@ -171,8 +171,7 @@ const { chromium, devices } = require('playwright');
   await page.click('.tr-chip:has-text("21 ans ou moins")'); await attente();
   await cap('09-top-filtres');
   await page.click('.tr-chip:has-text("21 ans ou moins")'); await page.click('.tr-chip:has-text("Français")');
-  await page.click('.tr-resume .info-btn'); await attente();
-  ok(await page.$eval('#info-pop', e => /Transfermarkt/.test(e.textContent) && /FotMob/.test(e.textContent)), 'info-bulle : crédits Transfermarkt et FotMob');
+  ok(!(await page.$('#page-aux .info-btn')), 'page Transferts : aucun ⓘ');
   await cap('10-top-info');
   await page.keyboard.press('Escape'); await attente();
 
