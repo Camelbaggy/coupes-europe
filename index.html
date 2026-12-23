@@ -3751,8 +3751,12 @@
       closeInfo();
       if (window.Commun) window.Commun.fermerMenu();
       for (let i = 0; i < 6 && SHEET_IDS.some(s => s !== 'comp-modal' && document.getElementById(s).classList.contains('open')); i++) closeTopSheet();   // la feuille de compétition est remplacée par route()
+      if (window.Commun && window.Commun.retour) await window.Commun.retour.pret();   // entrées des feuilles fermées retirées avant d'en ajouter une
       const n = new URL(location.href); n.search = u.search; n.hash = u.hash;
-      try { history.pushState(n.searchParams.get('c') ? { depuisAccueil: 1, feuille: 1 } : { nav: 1 }, '', n); } catch (e) { /* aperçu hors page */ }
+      try {
+        if (feuilleOuverte() && n.searchParams.get('c')) history.replaceState(history.state, '', n);   // une compétition remplace l'autre : « retour » ne repasse pas par elle
+        else history.pushState(n.searchParams.get('c') ? { depuisAccueil: 1, feuille: 1 } : { nav: 1 }, '', n);
+      } catch (e) { /* aperçu hors page */ }
       await route();
       return true;
     }
@@ -3891,7 +3895,7 @@
     function closeComp() {
       if (!feuilleOuverte()) return;
       closeInfo();
-      if (history.state && history.state.feuille) { history.back(); return; }
+      if (history.state && history.state.feuille) { if (window.Commun && window.Commun.retour) window.Commun.retour.reculer(); else history.back(); return; }
       const u = new URL(location.href);
       ['c', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition', 'p'].forEach(x => u.searchParams.delete(x)); u.hash = '';
       if (vue in VUES_AUX) u.searchParams.set('p', vue);
@@ -6826,6 +6830,31 @@
       const haut = ouvertes.reduce((a, b) => Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a);
       if (haut.id === 'player-modal') closePlayer(); else if (haut.id === 'club-modal') closeClub(); else if (haut.id === 'nation-modal') closeNation(); else if (haut.id === 'tour-modal') closeTourMenu(); else if (haut.id === 'comp-modal') closeComp(); else if (haut.id === 'notif-modal') { if (window.ntfFermer) window.ntfFermer(); } else if (haut.id === 'compte-modal') { if (window.cptFermer) window.cptFermer(); } else closeMatchModal();
     }
+    // ===== RETOUR (bouton d'Android, navigateur) : début =====
+    // Une entrée d'historique par feuille ouverte (socle, Commun.retour) : « retour » ferme la feuille du dessus. La feuille d'une compétition ouverte par
+    // entrer() / ouvrirLien a déjà la sienne (history.state.feuille) ; ouverte directement par son adresse, elle est gardée comme les autres.
+    (() => {
+      const R = window.Commun && window.Commun.retour;
+      if (!R) return;
+      const gardes = [];
+      let compOuverte = false, compSaPropreEntree = false;
+      const aligner = () => {
+        const ouvertes = SHEET_IDS.filter(id => { const e = document.getElementById(id); return e && e.classList.contains('open'); });
+        const comp = ouvertes.includes('comp-modal');
+        if (comp && !compOuverte) compSaPropreEntree = !!(history.state && history.state.feuille && !history.state.cmGarde);
+        compOuverte = comp;
+        const n = ouvertes.length - (comp && compSaPropreEntree ? 1 : 0);
+        while (gardes.length < n) {
+          const g = {};
+          g.liberer = R.garder(() => { gardes.splice(gardes.indexOf(g), 1); closeInfo(); closeTopSheet(); });
+          gardes.push(g);
+        }
+        while (gardes.length > n) gardes.pop().liberer();
+      };
+      new MutationObserver((muts) => { if (muts.some(m => SHEET_IDS.includes(m.target.id))) aligner(); })
+        .observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
+    })();
+    // ===== RETOUR : fin =====
     const reduitMouvement = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     // ===== ACCESSIBILITÉ DES FEUILLES : début =====
     // Pour TOUTES les feuilles de SHEET_IDS (sauf le menu des tours, qui a son propre piège) : à l'ouverture le focus entre dans la feuille, Tab / Maj+Tab y restent
@@ -9560,9 +9589,10 @@
       trRenduRecords().then(() => { window.scrollTo(0, y); const s = document.getElementById(k === 'per' ? 'tr-r-p' : 'tr-r-l'); if (s) s.focus({ preventScroll: true }); });
     }
     // Fiche de club : lien vers la page Transferts filtrée sur ce club
-    function trVoirClub(id) {
+    async function trVoirClub(id) {
       closeInfo();
-      for (let i = 0; i < 6 && SHEET_IDS.some(s => document.getElementById(s).classList.contains('open')); i++) closeTopSheet();
+      for (let i = 0; i < 6 && SHEET_IDS.some(s => s !== 'comp-modal' && document.getElementById(s).classList.contains('open')); i++) closeTopSheet();   // la feuille de compétition est fermée par route()
+      if (window.Commun && window.Commun.retour) await window.Commun.retour.pret();
       trVue = 'transferts';
       const u = new URL(location.href);
       ['c', 'p', 'j', 'cl', 'tour', 'soiree', 'vue', 'onglet', 'saison', 'edition'].forEach(x => u.searchParams.delete(x)); u.hash = '';

@@ -16,7 +16,16 @@
      Commun.ouvrirMenu()   Commun.fermerMenu()   Commun.menuOuvert()
 
    Page résiliente : le bouton ☰ est `hidden` dans le HTML, à côté d'un simple lien vers l'autre sport ; la page masque le lien seulement si menu() rend true.
-   Le menu n'écrit jamais dans l'historique. Fermeture : voile, ✕, Échap, glissement vers la gauche, touche retour d'Android si CloseWatcher existe. */
+   Fermeture du menu : voile, ✕, Échap, glissement vers la gauche, retour (bouton d'Android, navigateur).
+
+   Retour (l'appli Android ne fait que history.back() tant que c'est possible, puis se ferme : tout ce qui est ouvert doit avoir son entrée d'historique) :
+     var liberer = Commun.retour.garder(fermer)     à appeler au toucher qui ouvre un niveau (une entrée d'historique par niveau, adresse inchangée)
+        retour : fermer() du niveau du DESSUS seulement ; la page ne reçoit pas ce popstate
+        liberer() : à appeler quand le niveau est fermé autrement (✕, voile, Échap, glissement) ; l'entrée est retirée au tour suivant, sans effet visible,
+                    ou réutilisée si un autre niveau s'ouvre aussitôt. Sans effet après un retour.
+     Commun.retour.pret()     -> Promise : entrées libérées retirées (à attendre avant un history.pushState qui suit des fermetures)
+     Commun.retour.reculer()  history.back() d'une entrée de la PAGE, entrées libérées en attente comprises (un seul à la fois)
+   La page doit conserver l'état dans ses history.replaceState (history.replaceState(history.state, …)). Le menu s'en sert d'office. */
 (function () {
   'use strict';
   if (window.Commun) return;
@@ -45,6 +54,97 @@
   };
   var adresse = function (s) { return String((cfg && cfg.base) || BASE_AUTO).replace(/\/+$/, '') + s.url; };
 
+  // ===== RETOUR : une entrée d'historique par niveau ouvert (menu, feuilles) =====
+  // Entrée de garde : { …état de la page, cmGarde: profondeur, cmId, cmSousUrl } ; l'entrée quittée reçoit cmSous: profondeur. Un popstate sur une entrée sans
+  // marque est à la page. `ids` = gardes valides de l'historique (une entrée périmée est sautée).
+  var niveaux = [], ids = [], enVol = null, attentes = [], suite = 0, sansHash = false;
+  var etatDe = function () { return window.history.state && typeof window.history.state === 'object' ? window.history.state : {}; };
+  var copieEtat = function () { var c = {}, e = etatDe(); for (var k in e) if (!/^cm(Garde|Id|Sous|SousUrl)$/.test(k)) c[k] = e[k]; return c; };
+  var profondeur = function () { var e = etatDe(); return e.cmGarde && ids[e.cmGarde - 1] === e.cmId ? e.cmGarde : 0; };
+  function poser(d) {
+    if (profondeur() >= d) return;   // entrée libérée juste avant : réutilisée
+    try {
+      var sous = copieEtat(), e = etatDe(), url = window.location.href;
+      if (e.cmGarde) { sous.cmGarde = e.cmGarde; sous.cmId = e.cmId; sous.cmSousUrl = e.cmSousUrl; }
+      sous.cmSous = d - 1;
+      window.history.replaceState(sous, '', url);
+      var g = copieEtat();
+      g.cmGarde = d; g.cmId = Date.now() + '-' + (++suite); g.cmSousUrl = url;
+      window.history.pushState(g, '', url);
+      ids[d - 1] = g.cmId; ids.length = d;
+    } catch (err) { if (window.console) console.warn('[retour]', err); }
+  }
+  function aller(n, pourPage) {   // traversée provoquée par le socle
+    enVol = { page: pourPage, url: window.location.href, minuteur: setTimeout(function () { atterrir(); }, 1000) };
+    window.history.go(n);
+  }
+  function atterrir() {
+    var v = enVol;
+    if (!v) return;
+    enVol = null; clearTimeout(v.minuteur);
+    if (!v.page) {
+      // l'adresse affichée avant le retrait de l'entrée reste (filtres posés par la page pendant que le niveau était ouvert)
+      if (window.location.href !== v.url) { try { window.history.replaceState(window.history.state, '', v.url); } catch (err) { /* aperçu hors page */ } }
+      for (var d = profondeur() + 1; d <= niveaux.length; d++) poser(d);   // niveaux ouverts pendant la traversée
+    }
+    synchroniser();
+  }
+  function synchroniser() {
+    if (enVol) return;
+    var trop = profondeur() - niveaux.length;
+    if (trop > 0) { aller(-trop, false); return; }
+    attentes.splice(0).forEach(function (ok) { ok(); });
+  }
+  function garder(fermer) {
+    var n = { fermer: fermer };
+    niveaux.push(n);
+    if (!enVol) poser(niveaux.length);
+    var libere = function (sansHistorique) {
+      var i = niveaux.indexOf(n);
+      if (i < 0) return;
+      niveaux.splice(i, 1);
+      if (sansHistorique !== true) setTimeout(synchroniser, 0);
+    };
+    return libere;
+  }
+  function jusqua(k) {   // retour de l'utilisateur : ferme les niveaux au-dessus de k
+    ids.length = Math.min(ids.length, k);
+    while (niveaux.length > k) {
+      var n = niveaux.pop();
+      try { n.fermer(); } catch (err) { if (window.console) console.warn('[retour]', err); }
+    }
+  }
+  var avaler = function (e) {
+    e.stopImmediatePropagation();
+    sansHash = true; setTimeout(function () { sansHash = false; }, 50);   // même traversée : hashchange éventuel
+  };
+  window.addEventListener('popstate', function (e) {
+    if (enVol) { var page = enVol.page; if (!page) avaler(e); atterrir(); return; }
+    var s = etatDe();
+    if (s.cmGarde) {
+      if (ids[s.cmGarde - 1] !== s.cmId || s.cmGarde > niveaux.length) { avaler(e); window.history.go(-1); return; }   // entrée périmée (retour avant, autre page)
+      if (s.cmGarde < niveaux.length) { avaler(e); jusqua(s.cmGarde); }
+    } else if (typeof s.cmSous === 'number' && s.cmSous < niveaux.length) { avaler(e); jusqua(s.cmSous); }
+  }, true);
+  window.addEventListener('hashchange', function (e) { if (sansHash) e.stopImmediatePropagation(); }, true);
+  var retour = {
+    garder: garder,
+    pret: function () { return new Promise(function (ok) { attentes.push(ok); synchroniser(); }); },
+    reculer: function () {
+      if (enVol) return;
+      aller(-(Math.max(0, profondeur() - niveaux.length) + 1), true);
+    },
+    // Quitter la page depuis un niveau : la nouvelle page remplace l'entrée de garde, « retour » ramène celle-ci telle qu'elle était
+    partir: function (url) { if (profondeur()) window.location.replace(url); else window.location.href = url; }
+  };
+  // Page rechargée sur une entrée de garde : même adresse dessous = on la retire ; sinon l'entrée redevient ordinaire
+  (function () {
+    var s = etatDe();
+    if (!s.cmGarde) return;
+    if (s.cmSousUrl === window.location.href) aller(-1, false);
+    else { try { window.history.replaceState(copieEtat(), '', window.location.href); } catch (err) { /* aperçu hors page */ } }
+  })();
+
   // Une ligne du tiroir (sport : lien ; entrée de la page : bouton). `picto` est du SVG écrit par le code, jamais une donnée.
   function ligne(balise, picto, nom) {
     var l = el(balise, 'cm-ligne'), p = el('span', 'cm-picto');
@@ -67,8 +167,9 @@
       if (ici) a.setAttribute('aria-current', 'page');
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        fermerMenu();
-        if (!ici) window.location.href = adresse(s);
+        if (ici) { fermerMenu(); return; }
+        fermerMenu(true);
+        retour.partir(adresse(s));
       });
       nav.appendChild(a);
     });
@@ -153,16 +254,13 @@
     document.documentElement.classList.add('cm-bloque');
     cfg.bouton.setAttribute('aria-expanded', 'true');
     tiroir.scrollTop = 0; tiroir.focus({ preventScroll: true });
-    // Touche retour d'Android : CloseWatcher quand il existe ; sinon rien (l'historique n'est jamais touché)
-    if (window.CloseWatcher) {
-      try { garde = new window.CloseWatcher(); garde.onclose = function () { garde = null; fermerMenu(); }; } catch (e) { garde = null; }
-    }
+    garde = garder(function () { fermerMenu(); });
   }
 
-  function fermerMenu() {
+  function fermerMenu(sansHistorique) {
     if (!ouvert) return;
     ouvert = false;
-    if (garde) { var g = garde; garde = null; g.onclose = null; g.destroy(); }
+    if (garde) { garde(sansHistorique === true); garde = null; }
     racine.classList.remove('cm-vu'); lacher();
     document.documentElement.classList.remove('cm-bloque');
     cfg.bouton.setAttribute('aria-expanded', 'false');
@@ -182,7 +280,9 @@
     if (f.length) f[i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
   }, true);
   // Un changement de page (retour arrière, lien ouvert par ailleurs, page restaurée) referme le menu
-  ['popstate', 'hashchange', 'pageshow', 'pagehide'].forEach(function (t) { window.addEventListener(t, function () { fermerMenu(); }); });
+  ['popstate', 'hashchange'].forEach(function (t) { window.addEventListener(t, function () { fermerMenu(); }); });
+  // Page quittée ou restaurée : jamais de traversée de l'historique à ce moment (l'entrée restée derrière sera sautée)
+  ['pageshow', 'pagehide'].forEach(function (t) { window.addEventListener(t, function () { fermerMenu(true); }); });
 
   function menu(options) {
     var o = options || {}, b = o.bouton;
@@ -200,5 +300,5 @@
     return true;
   }
 
-  window.Commun = { SPORTS: SPORTS, menu: menu, ouvrirMenu: ouvrirMenu, fermerMenu: fermerMenu, menuOuvert: function () { return ouvert; } };
+  window.Commun = { SPORTS: SPORTS, menu: menu, ouvrirMenu: ouvrirMenu, fermerMenu: function () { fermerMenu(); }, menuOuvert: function () { return ouvert; }, retour: retour };
 })();

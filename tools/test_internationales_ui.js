@@ -30,7 +30,8 @@ const { chromium, devices } = require('playwright');
   const q = `donnees=${encodeURIComponent(donnees)}`;
   const images = () => page.waitForFunction(() => [...document.images].every(i => i.complete), null, { timeout: 4000 }).catch(() => {});
   const calme = () => page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-  const aller = async (qs) => { await page.goto(`${base}/?${qs}&${q}`); await page.waitForSelector('#comp-tabs .subtab-btn.active', { timeout: 20000 }); await calme(); };
+  // une feuille fermée retire son entrée d'historique (traversée) : l'attendre avant de charger une autre adresse, sinon la navigation est annulée
+  const aller = async (qs) => { await page.evaluate(() => window.Commun && window.Commun.retour && window.Commun.retour.pret()).catch(() => {}); await page.goto(`${base}/?${qs}&${q}`); await page.waitForSelector('#comp-tabs .subtab-btn.active', { timeout: 20000 }); await calme(); };
   const onglet = async (o) => { await page.click(`#comp-tabs [data-cp="${o}"]`); await page.waitForSelector(`#cp-${o}:not([hidden])`); await calme(); };
   const onglets = () => page.$$eval('#comp-tabs .subtab-btn', b => b.map(x => x.dataset.cp));
   const sections = () => page.$$eval('#mt-liste .mt-s', s => s.map((x, i) => ({ i, t: x.querySelector('.mj-comp-h b').textContent, s: x.querySelector('.mj-comp-h small').textContent,
