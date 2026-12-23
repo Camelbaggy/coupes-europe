@@ -29,7 +29,11 @@ const fs = require('fs');
       if (opts.panne) return r.fulfill({ status: 500, body: '' });
       if (opts.lent) await new Promise(f => setTimeout(f, opts.lent));
       let m;
-      if ((m = /\/data\/jours-(2026|2027)\.json/.exec(u))) return r.fulfill(json(fix(`jours-${m[1]}.json`)));
+      if ((m = /\/data\/jours-(2026|2027)\.json/.exec(u))) {
+        const d = JSON.parse(fix(`jours-${m[1]}.json`));
+        if (opts.renommee) for (const c of Object.values(d.courses)) if (/Fourmies/.test(c.n)) c.k = 'ancien nom|FRA';
+        return r.fulfill(json(JSON.stringify(d)));
+      }
       if (/archives\/data\/archives\/2019\/jours\.json/.test(u)) return r.fulfill(json(fix('jours-2019.json')));
       if (/maillots\/pcmmod\/index\.json/.test(u)) return r.fulfill(json(fix('pcmmod-index.json')));
       if ((m = /maillots\/pcmmod\/(2019|2026)\.json/.exec(u))) return r.fulfill(json(fix(`pcmmod-${m[1]}.json`)));
@@ -104,6 +108,16 @@ const fs = require('fs');
     ok(b.lignes[0].href === '/courses-cyclistes/#course/uci-76380' && b.lignes[1].href === '/courses-cyclistes/#course/uci-77572/5', 'liens course d\'un jour / étape : ' + b.lignes.map(l => l.href).join());
     await capture(page, 'multi-2026-04-12-ouvert');
     ok(erreurs.length === 0, 'aucune erreur console ' + erreurs.join(' | '));
+    await ctx.close();
+  }
+  { // course renommée : la clé canonique `k` du calendrier l'emporte sur la clé calculée d'après le nom
+    const { ctx, page, erreurs } = await nouvelle({ heure: '2026-09-13T12:00:00Z', renommee: true });
+    await aller(page);
+    const dernier = (await bloc(page)).avant.slice(-1)[0];
+    await page.evaluate((k) => { localStorage.setItem('favoris-competitions', JSON.stringify([k])); localStorage.setItem('velo-favoris-courses', JSON.stringify([{ id: 'ancien nom|FRA', n: 'Ancien nom', f: 'fr' }])); }, dernier);
+    await aller(page);
+    const b = await bloc(page);
+    ok(b.rang === 1 && b.avant[0] === dernier && erreurs.length === 0, 'course renommée suivie par son ancienne clé (champ k) : ' + b.avant.join() + ' ' + erreurs.join());
     await ctx.close();
   }
   { // 13 septembre 2026 : place du bloc (compétitions majeures, favoris) et aller-retour
