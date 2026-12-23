@@ -3095,12 +3095,12 @@
       if (!v) { v = fetchJson(DONNEES + 'championnats/recherche_joueurs/' + l + '.json').then(d => { if (!Array.isArray(d)) { rjCache.delete(l); return null; } return d; }); rjCache.set(l, v); }
       return v;
     }
-    // Drapeau accolé au nom du joueur ; logo du club devant le nom de l'équipe, seulement sur l'identifiant de fiche `c` (jamais par nom)
-    function jLogo(c) {
-      const u = c && clubIndex && hasClub(c) ? logoFiche(c) : '';
+    // Drapeau accolé au nom du joueur ; logo du club devant le nom de l'équipe, seulement sur l'identifiant de fiche `c`, ou `ci` = fiche du club du monde d'un joueur international (jamais par nom)
+    function jLogo(c, lo) {   // `lo` : logo de la feuille de match, pour un club sans fiche (Coupe de France)
+      const u = (c && clubIndex && hasClub(c) ? logoFiche(c) : '') || (/^https:\/\//.test(lo || '') ? lo : '');
       return u ? `<img class="j-logo" src="${esc(u)}" alt="" width="16" height="16" loading="lazy" onerror="this.remove()">` : '';
     }
-    const jEquipe = (e, suite = '') => e.cn ? `${jLogo(e.c)}<span class="j-eq">${esc(e.cn)}${suite}</span>` : suite;
+    const jEquipe = (e, suite = '') => e.cn ? `${jLogo(e.c || e.ci, e.lo)}<span class="j-eq">${esc(e.cn)}${suite}</span>` : suite;
     function jLigne(e, fav) {
       const k = cleJ(e), i = favJ.findIndex(x => cleJ(x) === k), on = i >= 0, edit = fav && favJEdit;
       const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${esc(k)}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + e.n + ' d\'un rang')}"${off ? ' disabled' : ''} onclick="favJDeplacer(this.dataset.k, ${sens})">${signe}</button>`;
@@ -3422,8 +3422,7 @@
       const info = `<p>Classement <b>calculé</b> par le dashboard, pas le classement officiel de l'ESM : buts de championnat de la saison en cours (feuilles de match collectées) multipliés par le coefficient du championnat (barème publié de l'ESM : ×2 pour les championnats classés 1 à 5 au coefficient UEFA des pays, ×1,5 de 6 à 21, ×1 au-delà).</p><p>Championnats pris en compte : ${ligs}. Un buteur d'un championnat non suivi n'apparaît pas.</p>`;
       const lignes = S.lignes.slice(0, dTout ? 20 : 10).map(l => {
         const e = dEntree(l.cle, l.nom, l.d, l.club), k = l.cle;
-        const cid = (/^c:([^:]+):/.exec(k || '') || [])[1], f = cid && clubIndex && clubIndex.get(cid);
-        const logo = f && l.club && [f.nom, f.nom_court].some(n => n && normRech(n) === normRech(l.club)) ? jLogo(cid) : '';
+        const logo = jLogo(l.cid);   // identifiant du club publié avec la ligne (distinctions.py)
         const sous = `${logo}${esc(l.club || '')} · ${l.buts} but${l.buts > 1 ? 's' : ''}`;
         const droite = `<b class="ap-v">${esc(nfx(l.points, 1))}</b>`;
         const tag = e ? `button type="button" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)"` : 'div';

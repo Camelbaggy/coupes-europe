@@ -34,7 +34,7 @@ from typing import Any, Callable, Dict, List, Optional
 COUPES_BASE = "https://raw.githubusercontent.com/Camelbaggy/coupes-europe/main/clubs/"
 DOSSIER = os.path.join("championnats", "recherche_joueurs")
 INTERVALLE_H = 6
-REGLE = 4          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
+REGLE = 5          # version des règles de fusion : un index d'une règle plus ancienne est reconstruit sans attendre 6 h
 POSTES = {"GOALKEEPER": "G", "DEFENDER": "D", "MIDFIELDER": "M", "FORWARD": "A", "Gardien": "G", "Défenseur": "D", "Milieu": "M", "Attaquant": "A"}
 
 
@@ -193,6 +193,8 @@ def construire_entrees(ligues: Dict[str, Dict[str, Any]], coupes: Dict[str, Dict
             x: Dict[str, Any] = {"n": j.get("nom") or "", "i": iid, "cn": (club or sel or {}).get("nom", ""),
                                  "_eq": [eq.get("nom") or "" for eq in (j.get("equipes") or []) if eq.get("type") == "club"],
                                  "_eqid": [str(eq.get("id")) for eq in (j.get("equipes") or []) if eq.get("id")]}
+            if club and club.get("id"):
+                x["ci"] = str(club["id"])        # fiche du club du monde : logo devant l'équipe (n'ouvre pas la fiche du joueur, à la différence de `c`)
             if j.get("naissance"):
                 x["_nais"] = j["naissance"]
             if j.get("drapeau"):
@@ -540,6 +542,8 @@ def _test() -> None:
     assert "Kevin Tonnerre" in E2 and "Kelvin Tonnerre" in E2
     assert len([n for n in E2 if "Messi" in n]) == 1 and E2["Artem Dovbyk"]["c"] == "espn-3" and E2["Artem Dovbyk"]["ids"] == ["espn-226211", "250100997"]
     assert all("_nais" not in e for e in E2.values())
+    mdc = construire_entrees({}, {}, {"joueurs": [{"id": "espn-7", "nom": "Bao Shimeng", "equipes": [{"id": "espn-15515", "type": "club", "nom": "Shanghai Port"}]}]})
+    assert mdc == [{"n": "Bao Shimeng", "i": "espn-7", "cn": "Shanghai Port", "ci": "espn-15515"}] and "ci" not in par["Teuira Tehau"], mdc   # club du monde : identifiant pour le logo
     E3 = construire_entrees({"espn-160": {"nom": "PSG", "uefa_id": "52747", "effectif": [{"id": "espn-9", "nom": "Adam Mouak"}]}},
                             {"52747": {"nom": "Paris", "effectif": [{"id": 1, "nom": "Adam Mouak", "naissance": "2009-06-01"}]}}, None)
     assert len(E3) == 1 and E3[0]["ids"] == ["1", "espn-9"], E3
