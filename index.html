@@ -3708,6 +3708,7 @@
     }
 
     async function initDashboard() {
+      if (redirigerVelo()) return;
       const [idx, prog] = await Promise.all([fetchJson('soirees/index.json'), fetchJson('clubs/programme.json'), loadClubIndex()]);
       programmeCoupes = prog && prog.competitions ? prog : null;
       const lignes = Array.isArray(idx) ? idx.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(l.date)).sort((a, b) => b.date.localeCompare(a.date)) : [];
@@ -3719,7 +3720,14 @@
 
     // Aiguillage : sans paramètre = accueil ; ?c=<coupe|championnat>[&tour=] ; ?soiree= (ancien lien) = la coupe de cette soirée
     // Aiguillage + lien profond vers un match (?c=<comp>&match=<id>, notifications de l'appli) : la feuille de la compétition s'ouvre d'abord, puis la fiche par-dessus
+    // Notification cyclisme : ?velo=course/<id>[/<étape>] (identifiants uci-… seulement, jamais une adresse libre) ouvre la page cyclisme
+    function redirigerVelo() {
+      const m = /^course\/(uci-[a-z0-9-]{1,40})(\/(?:F|\d{1,3}[a-z]?))?$/.exec(new URLSearchParams(location.search).get('velo') || '');
+      if (m) location.replace(`/courses-cyclistes/#course/${m[1]}${m[2] || ''}`);
+      return !!m;
+    }
     async function route() {
+      if (redirigerVelo()) return;
       await routeBase();
       await ouvrirMatchLien();
     }
