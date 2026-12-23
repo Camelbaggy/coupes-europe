@@ -476,6 +476,7 @@ def soulier_calcule(donnees: str, coupes: Optional[str], index: Dict[str, Dict[s
             club = (clubs.get(str(j.get("club"))) or {}).get("nom")
             if club:
                 x["club"] = club
+                x["cid"] = str(j["club"])        # fiche du club DE CETTE LIGNE (identifiant des statistiques) : logo prouvé, même après un transfert
             if e and e.get("d"):
                 x["d"] = e["d"]
     lignes = sorted(pts.values(), key=lambda x: (-x["points"], -x["buts"], x["nom"] or ""))[:20]
@@ -742,6 +743,14 @@ def _tests() -> None:
     eds = [{"annee": 2025, "laureats": [{"rang": 1, "nom": "Ousmane Dembélé", "titre": "Ousmane Dembélé"}, {"rang": 2, "nom": "X", "titre": "X"}]}]
     assert relier(eds, {"Ousmane Dembélé": "Q1"}, {"Q1": "c:52747:1"}) == 1 and eds[0]["laureats"][0]["cle"] == "c:52747:1" and "qid" not in eds[0]["laureats"][1]
     assert coefficient_esm(5) == 2.0 and coefficient_esm(6) == 1.5 and coefficient_esm(21) == 1.5 and coefficient_esm(22) == 1.0
+    # Soulier d'or calculé : `cid` = club des statistiques (l'index du joueur peut déjà en donner un autre après un transfert)
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        _ecrire(os.path.join(d, "championnats", "saisons.json"), {"sa": "2026-27"})
+        _ecrire(os.path.join(d, "clubs", "coefficients_pays.json"), {"pays": [{"code": PAYS_LIGUE["sa"], "rang": 2}]})
+        _ecrire(os.path.join(d, "championnats", "sa", "2026-27", "stats.json"), {"equipes": {"espn-104": {"nom": "AS Roma"}}, "joueurs": {"espn-1": {"nom": "Donyell Malen", "club": "espn-104", "buts": 14}}})
+        l = soulier_calcule(d, d, {"espn-1": {"n": "Donyell Malen", "c": "50124", "p": "9", "cn": "Dortmund"}}, "x")["lignes"][0]
+        assert (l["club"], l["cid"], l["points"], l["cle"]) == ("AS Roma", "espn-104", 28.0, "c:50124:9"), l
     print("[OK] distinctions : tests passés")
 
 

@@ -42,7 +42,9 @@ AGE_JEUNE = 21
 PARTS = 32
 TOP = 20
 RE_JOUR = re.compile(r"^\d{4}-\d{2}-\d{2}\.json$")
-CHAMPS_ENTREE = ("n", "c", "p", "i", "ids", "cn", "d", "po", "fr", "ph")
+# Logo de CLUB d'une équipe de la feuille de match (jamais un drapeau de sélection ni l'image par défaut d'ESPN)
+LOGO_CLUB = re.compile(r"https://(a\.espncdn\.com/i/teamlogos/soccer/500/\d+\.png|images\.fotmob\.com/image_resources/logo/teamlogo/\d+[a-z_]*\.png|img\.uefa\.com/imgml/TP/teams/logos/\S+|media-sdp\.concacaf\.com/clubLogos/\S+)")
+CHAMPS_ENTREE = ("n", "c", "p", "i", "ids", "cn", "ci", "d", "po", "fr", "ph")
 
 
 def cle_entree(e: Dict[str, Any]) -> str:
@@ -109,6 +111,8 @@ def performances(jour: Dict[str, Any]) -> List[Dict[str, Any]]:
                 if sp is not None and so is not None:
                     perf["score"] = f"{int(sp)}-{int(so)}"
                     perf["res"] = "V" if sp > so else ("D" if sp < so else "N")
+                if LOGO_CLUB.fullmatch(str(t.get("logo") or "")):
+                    perf["logo"] = t["logo"]
                 if isinstance(p.get("photo"), str) and p["photo"].startswith("https://"):
                     perf["photo"] = p["photo"]
                 out.append(perf)
@@ -121,6 +125,8 @@ def _entree(perf: Dict[str, Any], index: Dict[str, Dict[str, Any]],
     if e:
         return cle_entree(e), {k: e[k] for k in CHAMPS_ENTREE if e.get(k) is not None}
     x: Dict[str, Any] = {"n": perf["nom"], "cn": perf["eq"]}
+    if perf.get("logo"):                       # club sans fiche (Coupe de France…) : logo de la feuille de match où il a joué
+        x["lo"] = perf["logo"]
     if perf["flag"]:
         x["d"] = perf["flag"]
     if perf["flag"] == "fr":
@@ -376,6 +382,9 @@ def _test() -> None:
     assert fil["forme"] and fil["forme"][0]["k"] == "c:50051:u1" and fil["forme"][0]["note"] == round((8.0 + 7.2 + 9.1) / 3, 2)
     assert not fil["jeunes"]                                         # Risser : un seul match
     # photo d'un joueur absent de l'index : celle de photos.json, sinon celle du match (toute source https)
+    esp = "https://a.espncdn.com/i/teamlogos/soccer/500/2990.png"
+    assert _entree({**perfs[0], "pid": "zz8", "logo": esp}, {})[1]["lo"] == esp and "lo" not in _entree({**perfs[0], "pid": "zz8"}, {})[1]
+    assert LOGO_CLUB.fullmatch(esp) and not LOGO_CLUB.fullmatch("https://a.espncdn.com/guid/x/logos/default.png") and not LOGO_CLUB.fullmatch("https://img.uefa.com/imgml/flags/70x70/FIN.png")
     p_ph = [{**perfs[0], "pid": "zz9", "photo": "https://a.espncdn.com/i/z.png"}]
     assert _entree(p_ph[0], {}, {"zz9": ["https://tm/z.jpg", "tm"]})[1]["ph"] == "https://tm/z.jpg"
     assert _entree(p_ph[0], {}, {})[1]["ph"] == "https://a.espncdn.com/i/z.png"

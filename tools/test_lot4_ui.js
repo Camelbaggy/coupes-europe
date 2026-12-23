@@ -130,6 +130,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
   ok(fil.drapeauBas === 0 && fil.drapeauNom > 0, `listes : drapeau devant le nom (${fil.drapeauNom}), aucun sur la ligne du club (${fil.drapeauBas})`);
   ok(fil.logos > 0, `listes : logo du club devant l'équipe (${fil.logos})`);
 
+  // Soulier d'or calculé : logo du club de chaque ligne qui porte l'identifiant `cid`
+  await aller(page, '?p=joueurs&vue=distinctions&d=soulier-or', '.d-rg'); await att(page, 800);
+  const so = await page.evaluate(async () => { const s = await dJson('soulier.json'); return { cid: s.lignes.slice(0, 10).filter(l => l.cid).length, logos: document.querySelectorAll('.ap-jr .d-rg ~ .cs-id small > img.j-logo').length }; });
+  ok(so.logos === so.cid, `Soulier d'or : ${so.logos} logos pour ${so.cid} clubs identifiés`);
+
   // ----- 9. records Transfermarkt : noms liés quand l'identifiant est prouvé
   await aller(page, '?c=fl1&onglet=histo', '#hist-container');
   await page.waitForSelector('details.tm-tab', { timeout: 20000 }).catch(() => null);
