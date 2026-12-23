@@ -241,6 +241,81 @@ const fs = require('fs');
     ok(erreurs.length === 0, 'aucune erreur console (réseau)');
     await ctx.close();
   }
+  // 3b. Section « Cyclisme » : jamais réglé (champ absent), « Activer », 4 positions, favoris de la page Cyclisme, coupé (`regles: []`)
+  {
+    const { page, erreurs, ctx } = await nouvelle(FAUX(true));
+    await page.goto(base + '/?p=competitions&donnees=donnees/');
+    await attendreEntree(page);
+    await ouvrirNotifs(page);
+    await page.waitForSelector('#notif-modal.open .ntf-velo');
+    const coche = () => page.$$eval('.ntf-velo [aria-checked=true]', l => l.map(e => e.dataset.n).join());
+    const note = () => page.textContent('.ntf-velo .ntf-note');
+    const interrupteur = (id) => page.$eval('#' + id, e => ({ coche: e.checked, off: e.disabled }));
+    ok((await coche()) === 'francais' && /4 par semaine/.test(await note()) && (await page.$('[data-act="velo-activer"]')) !== null, 'Cyclisme : « Les Français » proposé, bouton « Activer »');
+    ok((await interrupteur('ntf-velo-courses')).off && (await interrupteur('ntf-velo-coureurs')).off, 'sans favori cyclisme : interrupteurs désactivés');
+    ok(/Aucune course suivie dans Cyclisme/.test(await page.textContent('#ntf-c-velo')), 'raison affichée');
+    await page.click('label[for="ntf-general"]');
+    await page.waitForFunction(() => window.__notifs.some(x => x[0] === 'reglages'), null, { timeout: 8000 });
+    let doc = await dernierJson(page);
+    ok(doc.velo === undefined && validerReglages(doc).ok, 'jamais réglé : aucun champ `velo` envoyé');
+    await page.locator('.ntf-velo').scrollIntoViewIfNeeded();
+    await page.locator('#ntf-c-velo').screenshot({ path: dossier + '/velo-1-premier.png' });
+    await page.screenshot({ path: dossier + '/velo-1-ecran.png' });
+    const hauteurs = await page.$$eval('.ntf-velo button', l => l.map(b => b.getBoundingClientRect().height));
+    ok(hauteurs.length === 5 && hauteurs.every(h => h >= 44), 'boutons de 44 px au moins : ' + hauteurs.join());
+    await page.click('[data-act="velo-activer"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    let v = validerReglages(doc);
+    ok(v.ok && JSON.stringify(doc.velo) === JSON.stringify({ regles: [{ cible: 'francais', profil: 'francais', niveau: 'detail' }] }), 'Activer : règle « Les Français » acceptée par le serveur : ' + JSON.stringify(doc.velo));
+    ok((await page.$('[data-act="velo-activer"]')) === null, 'bouton « Activer » retiré');
+    for (const [n, f] of [['essentiel', '1 par semaine'], ['passionne', '7 par semaine']]) {
+      await page.click(`.ntf-velo [data-n="${n}"]`);
+      await page.waitForTimeout(1800);
+      doc = await dernierJson(page);
+      ok((await coche()) === n && (await note()).includes(f) && doc.velo.regles[0].profil === n && validerReglages(doc).ok, `position ${n} : « ${f} »`);
+    }
+    // Favoris écrits par la page Cyclisme : identifiants refusés par le serveur jamais envoyés
+    await page.evaluate(() => {
+      localStorage.setItem('velo-favoris-courses', JSON.stringify([{ id: 'tour de france|FRA', n: 'Tour de France', f: 'fr' }, { id: 'sans pays', n: 'X' }]));
+      localStorage.setItem('velo-favoris-coureurs', JSON.stringify([{ id: 'pogacar-tadej-19980921', n: 'Tadej Pogacar', f: 'si' }, { id: 'wd-Q123', n: 'Ancien' }]));
+    });
+    await page.click('[data-act="sugg"][data-s="ldc"]');   // redessine l'écran
+    await page.click('label[for="ntf-velo-courses"]'); await page.click('label[for="ntf-velo-coureurs"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page); v = validerReglages(doc);
+    ok(v.ok && JSON.stringify(doc.velo.regles.slice(1)) === JSON.stringify([{ cible: 'course', id: 'tour de france|FRA', niveau: 'detail' }, { cible: 'coureur', id: 'pogacar-tadej-19980921', niveau: 'detail' }]), 'courses et coureurs développés à l\'envoi : ' + JSON.stringify(doc.velo));
+    ok(/1 course suivie/.test(await page.textContent('#ntf-c-velo')), 'nombre de courses suivies');
+    await page.locator('#ntf-c-velo').screenshot({ path: dossier + '/velo-2-favoris.png' });
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.locator('.ntf-velo').scrollIntoViewIfNeeded();
+    await page.locator('#ntf-c-velo').screenshot({ path: dossier + '/velo-3-360.png' });
+    ok(!(await debordement(page)) && await page.$$eval('.ntf-velo .ntf-seg button', l => l.every(b => b.scrollWidth <= b.clientWidth)), '360 px : les 4 positions tiennent');
+    // Un favori ajouté depuis la page Cyclisme (stockage écrit hors de cette page) est renvoyé au retour
+    await page.goto('about:blank');
+    await ctx.addInitScript(`window.__etat = { actif: true, permission: 'accordee' };
+      try { if (location.protocol.startsWith('http') && !sessionStorage.getItem('__velo')) { sessionStorage.setItem('__velo', '1');
+        const l = JSON.parse(localStorage.getItem('velo-favoris-courses')); l.push({ id: 'paris roubaix|FRA', n: 'Paris-Roubaix', f: 'fr' }); localStorage.setItem('velo-favoris-courses', JSON.stringify(l)); } } catch (e) {}`);
+    await page.goto(base + '/?p=competitions&donnees=donnees/');
+    await attendreEntree(page);
+    await page.waitForTimeout(2200);
+    doc = await dernierJson(page);
+    ok(!!doc && doc.velo.regles.some(r => r.id === 'paris roubaix|FRA') && validerReglages(doc).ok, 'favori ajouté sur la page Cyclisme : renvoyé au serveur au retour');
+    // Coupé : « Aucune » et interrupteurs éteints
+    await ouvrirNotifs(page);
+    await page.waitForSelector('#notif-modal.open .ntf-velo');
+    await page.click('.ntf-velo [data-n="aucune"]');
+    await page.click('label[for="ntf-velo-courses"]'); await page.click('label[for="ntf-velo-coureurs"]');
+    await page.waitForTimeout(1800);
+    doc = await dernierJson(page);
+    ok(JSON.stringify(doc.velo) === '{"regles":[]}' && validerReglages(doc).ok, 'coupé : `regles: []` (distinct de « jamais réglé »)');
+    await page.focus('.ntf-velo [data-n="aucune"]'); await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(200);
+    ok((await coche()) === 'essentiel' && await page.evaluate(() => document.activeElement.dataset.n === 'essentiel'), 'flèche droite : position suivante, focus gardé');
+    ok((await page.$$('#ntf-c-velo .info-btn')).length === 0, 'aucune info-bulle');
+    ok(erreurs.length === 0, 'aucune erreur console (cyclisme)' + erreurs.join(' | '));
+    await ctx.close();
+  }
   // 4. Navigateur ordinaire / Capacitor non natif : rien ne change
   for (const [nom, init] of [['navigateur', null], ['non natif', FAUX(false)]]) {
     const { page, erreurs, ctx } = await nouvelle(init);

@@ -276,6 +276,48 @@ const fs = require('fs');
     await page.screenshot({ path: dossier + '/compte-7-supprime.png' });
     ok(A.erreurs.length === 0 && B.erreurs.length === 0, 'aucune erreur console (A, B) ' + A.erreurs.concat(B.erreurs).join('|'));
   }
+  // 9. Favoris cyclisme : écrits par la page Cyclisme (hors de cette page), synchronisés dans les deux sens ; un ancien écran n'efface rien
+  {
+    serveur.compte = null; serveur.refus = [];
+    const telE = nouveauTel(), telF = nouveauTel();
+    const course = { id: 'tour de france|FRA', n: 'Tour de France', f: 'fr' }, coureur = { id: 'pogacar-tadej-19980921', n: 'Tadej Pogacar', f: 'si' };
+    const E = await telephone(telE, seed({ 'velo-favoris-courses': [course], 'velo-favoris-coureurs': [coureur, { id: 'wd-Q1', n: 'Ancien' }],
+      'notifs-prefs': { v: 2, regles: [], exclus: [], silence: null, velo: { profil: 'essentiel', courses: true, coureurs: false } } }));
+    const ids = async (page, k) => ((await ls(page, 'velo-favoris-' + k)) || []).map(x => x.id).join();
+    const distant = (k) => (serveur.compte.donnees.favoris.velo[k] || []).join();
+    const connecter = async (t) => { await t.page.goto(url); await attendreEntree(t.page); await ouvrirFeuille(t.page); await t.page.click('[data-act="connecter"]'); await attendreSync(t.page); };
+    const relire = async (t) => { await t.page.reload(); await attendreEntree(t.page); await attendre(1500); };
+    await connecter(E);
+    ok(serveur.compte && serveur.refus.length === 0 && distant('courses') === 'tour de france|FRA' && distant('coureurs') === 'pogacar-tadej-19980921', 'compte : favoris cyclisme envoyés (identifiants refusés exclus) : ' + JSON.stringify(serveur.compte && serveur.compte.donnees.favoris.velo));
+    ok(serveur.compte.donnees.notifs.velo && serveur.compte.donnees.notifs.velo.profil === 'essentiel', 'compte : réglage « Les Français » envoyé');
+    const F = await telephone(telF, null);
+    await connecter(F);
+    ok(await ids(F.page, 'courses') === 'tour de france|FRA' && await ids(F.page, 'coureurs') === 'pogacar-tadej-19980921', 'second téléphone : favoris cyclisme repris');
+    ok((await ls(F.page, 'velo-favoris-coureurs'))[0].n === 'Pogacar Tadej', 'nom tiré de l\'identifiant sur un appareil qui ne le connaît pas');
+    ok((await ls(F.page, 'notifs-prefs')).velo.profil === 'essentiel', 'second téléphone : réglage cyclisme repris');
+    // Ajout sur E par la page Cyclisme, retrait sur F : les deux sont conservés
+    await E.page.evaluate(() => { const l = JSON.parse(localStorage.getItem('velo-favoris-courses')); l.push({ id: 'paris roubaix|FRA', n: 'Paris-Roubaix', f: 'fr' }); window.__ajout = l; });
+    const ajout = await E.page.evaluate(() => window.__ajout);
+    await E.page.goto('about:blank');
+    await F.page.evaluate(() => localStorage.setItem('velo-favoris-coureurs', '[]'));
+    await attendre(2600);
+    ok(distant('coureurs') === '', 'retrait sur F envoyé au compte');
+    // E : écriture hors de la page (stockage modifié avant le chargement)
+    await E.ctx.addInitScript(`try { if (!sessionStorage.getItem('__ajout')) { sessionStorage.setItem('__ajout', '1'); localStorage.setItem('velo-favoris-courses', ${JSON.stringify(JSON.stringify(ajout))}); } } catch (e) {}`);
+    const E2 = await E.ctx.newPage();
+    await E2.goto(url); await attendreEntree(E2); await attendre(1800);
+    ok(distant('courses') === 'tour de france|FRA,paris roubaix|FRA' && distant('coureurs') === '', 'retour de la page Cyclisme : ajout envoyé, retrait de F gardé : ' + JSON.stringify(serveur.compte.donnees.favoris.velo));
+    ok(await ids(E2, 'coureurs') === 'wd-Q1' && (await ls(E2, 'velo-favoris-courses'))[1].n === 'Paris-Roubaix', 'retrait repris sur E ; entrée locale non synchronisable et noms gardés');
+    await relire(F);
+    ok(await ids(F.page, 'courses') === 'tour de france|FRA,paris roubaix|FRA', 'F relit : course ajoutée sur E');
+    // Ancien écran : un compte écrit sans favoris cyclisme ni réglage cyclisme n'efface rien sur l'appareil
+    const sans = JSON.parse(JSON.stringify(serveur.compte.donnees)); delete sans.favoris.velo; delete sans.notifs.velo;
+    serveur.compte = { maj: serveur.compte.maj + 1000, donnees: sans };
+    await relire(F);
+    ok(await ids(F.page, 'courses') === 'tour de france|FRA,paris roubaix|FRA' && (await ls(F.page, 'notifs-prefs')).velo.profil === 'essentiel', 'compte sans champs cyclisme : l\'appareil les garde');
+    ok(serveur.refus.length === 0 && F.erreurs.length === 0, 'aucun refus du serveur, aucune erreur console ' + F.erreurs.join('|'));
+    await E.ctx.close(); await F.ctx.close();
+  }
   await browser.close();
   console.log(echecs ? `\n${echecs} échec(s)` : '\nTout est conforme.');
   process.exit(echecs ? 1 : 0);
