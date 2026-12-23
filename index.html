@@ -2039,13 +2039,13 @@
     // Dossier de la saison en cours de chaque championnat (championnats/saisons.json, écrit par la collecte : « 2026-27 », ou « 2026 »
     // pour un championnat sur l'année civile) ; repli sur la saison juillet-juin du jour
     let SAISONS = null;
-    const chargerSaisons = () => SAISONS || (SAISONS = fetchJson(DONNEES + 'championnats/saisons.json').then(d => d || {}));
+    const chargerSaisons = () => SAISONS || (SAISONS = lireSrc('championnats/saisons.json').then(d => d || {}));
     const saisonDe = {};
     // Coupes nationales : coupes/<cle>/<édition>/ ; `saisonDe[k]` y est l'édition COURANTE (défaut de coupes/index.json)
     const ligueBase = (k) => estNat(k) ? `${DONNEES}coupes/${k}/${saisonDe[k]}/` : `${DONNEES}championnats/${k}/${saisonDe[k] || SAISON_LIGUES}/`;
     let COUPES_NAT = null;      // promesse de coupes/index.json : {cle: {nom, editions[] (la plus récente d'abord), defaut}}
     let coupesNatInfo = {};     // son contenu une fois lu
-    const chargerCoupesNat = () => COUPES_NAT || (COUPES_NAT = fetchJson(DONNEES + 'coupes/index.json').then(d => (coupesNatInfo = d && typeof d === 'object' ? d : {})));
+    const chargerCoupesNat = () => COUPES_NAT || (COUPES_NAT = lireSrc('coupes/index.json').then(d => (coupesNatInfo = d && typeof d === 'object' ? d : {})));
     const EDITION_OK = /^\d{4}(-\d{2})?$/;
     // Éditions connues d'une coupe nationale (la plus récente d'abord) ; vide tant que coupes/index.json n'est pas lu
     const editionsNat = (k) => (((coupesNatInfo || {})[k] || {}).editions || []).map(String).filter(e => EDITION_OK.test(e));
@@ -2082,6 +2082,21 @@
       }
       return cache.get(cle);
     }
+
+    // ===== AGRÉGÉ DE L'ONGLET MATCHS : début =====
+    // championnats/agrege_matchs.json (agrege_matchs.py) réunit les index.json et programme.json lus au démarrage, copiés tels quels. Absent, illisible,
+    // source manquante ou plus ancienne que ce qui a déjà été lu : le fichier est lu seul, comme avant.
+    let AGREGE = null;          // promesse de ses `sources` ({} s'il manque) ; vidée par l'actualisation (actuTable)
+    const agVu = new Map();     // chemin -> `maj` le plus récent déjà lu ; jamais vidé : un agrégé resté en cache ne fait pas reculer l'affichage
+    const chargerAgrege = () => AGREGE || (AGREGE = fetchJson(DONNEES + 'championnats/agrege_matchs.json').then(d => (d && d.version === 1 && d.sources) || {}));
+    const majDe = (d) => Array.isArray(d) ? d.reduce((m, x) => x && x.maj > m ? x.maj : m, '') : String((d && d.maj) || '');
+    async function lireSrc(rel) {   // `rel` = chemin sous DONNEES ; même contrat que fetchJson (null = absent ou panne)
+      const s = (await chargerAgrege())[rel];
+      const d = s && s.d != null && !((agVu.get(rel) || '') > majDe(s.d)) ? s.d : await fetchJson(DONNEES + rel);
+      if (majDe(d) > (agVu.get(rel) || '')) agVu.set(rel, majDe(d));
+      return d;
+    }
+    // ===== AGRÉGÉ DE L'ONGLET MATCHS : fin =====
 
     // Typographie française : « 1er » pour le premier du mois, pluriel à partir de 2 (0 et 1 = singulier)
     function premier(t) { return String(t).replace(/(^|\s)1(?= [a-zéèûôîàç])/giu, '$11er'); }
@@ -2308,7 +2323,7 @@
         if (!ss[k] && Object.keys(ss).length) { programmeLigue[k] = []; ligueIndex[k] = []; buildToursLigue(k); return ligueIndex[k]; }
         saisonDe[k] = ss[k] || SAISON_LIGUES;
       }
-      const [idx, prog] = await Promise.all([fetchJson(ligueBase(k) + 'index.json'), fetchJson(ligueBase(k) + 'programme.json')]);
+      const [idx, prog] = await Promise.all([lireSrc(ligueBase(k).slice(DONNEES.length) + 'index.json'), lireSrc(ligueBase(k).slice(DONNEES.length) + 'programme.json')]);
       programmeLigue[k] = prog && Array.isArray(prog.matchs) ? prog.matchs : [];
       natSansDrapeau(k, programmeLigue[k]);
       ligueIndex[k] = Array.isArray(idx) ? idx.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(l.date)).sort((a, b) => b.date.localeCompare(a.date)) : [];
@@ -2436,13 +2451,13 @@
       return { ...x, home_team: home, away_team: away };
     }
     function loadIntlMeta() {
-      if (!intlMetaP) intlMetaP = fetchJson(DONNEES + 'internationales/index.json').then(d => (intlMeta = (d && d.competitions) || {}));
+      if (!intlMetaP) intlMetaP = lireSrc('internationales/index.json').then(d => (intlMeta = (d && d.competitions) || {}));
       return intlMetaP;
     }
     async function loadIntlEdition(k, ed) {
       const cle = k + '|' + ed;
       if (intlEds[cle]) return intlEds[cle];
-      const [idx, prog] = await Promise.all([fetchJson(intlBase(k, ed) + 'index.json'), fetchJson(intlBase(k, ed) + 'programme.json')]);
+      const [idx, prog] = await Promise.all([lireSrc(intlBase(k, ed).slice(DONNEES.length) + 'index.json'), lireSrc(intlBase(k, ed).slice(DONNEES.length) + 'programme.json')]);
       return (intlEds[cle] = {
         lignes: Array.isArray(idx) ? idx.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(l.date)).sort((a, b) => b.date.localeCompare(a.date)) : [],
         programme: prog && Array.isArray(prog.matchs) ? prog.matchs.map(intlProgNormalise) : [],
@@ -3964,7 +3979,7 @@
       await Promise.all(editionsNat(k).filter(e => e !== saisonDe[k]).map(async ed => {
         const cle = k + '|' + ed;
         if (histNatIdx.has(cle)) return;
-        const idx = await fetchJson(`${DONNEES}coupes/${k}/${ed}/index.json`);
+        const idx = await lireSrc(`coupes/${k}/${ed}/index.json`);
         if (Array.isArray(idx)) histNatIdx.set(cle, idx.filter(l => l && /^\d{4}-\d{2}-\d{2}$/.test(l.date)).sort((a, b) => b.date.localeCompare(a.date)));
       }));
     }
@@ -9704,7 +9719,7 @@
         carte(intlClassCache), carte(intlFinaleCache), carte(histLigueCache), carte(histNatIdx), carte(histIntlCache), carte(natClubsCache), carte(histoCache), carte(palmaresCache),
         carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
         objet(ligueIndex), objet(programmeLigue), objet(intlEds), objet(intlComplet), objet(dCache), objet(clCache), objet(FINALES), objet(saisonDe),
-        cellule(() => SAISONS, (v) => { SAISONS = v; }, null), cellule(() => COUPES_NAT, (v) => { COUPES_NAT = v; }, null), cellule(() => coupesNatInfo, (v) => { coupesNatInfo = v; }, {}),
+        cellule(() => AGREGE, (v) => { AGREGE = v; }, null), cellule(() => SAISONS, (v) => { SAISONS = v; }, null), cellule(() => COUPES_NAT, (v) => { COUPES_NAT = v; }, null), cellule(() => coupesNatInfo, (v) => { coupesNatInfo = v; }, {}),
         cellule(() => intlMetaP, (v) => { intlMetaP = v; }, null), cellule(() => tmClubsProm, (v) => { tmClubsProm = v; }, null), cellule(() => filJ, (v) => { filJ = v; }, null),
         cellule(() => trFluxP, (v) => { trFluxP = v; }, null), cellule(() => trTopP, (v) => { trTopP = v; }, null), cellule(() => trRecP, (v) => { trRecP = v; }, null),
         cellule(() => mjPret, (v) => { mjPret = v; }, null), cellule(() => tmRevProm, (v) => { tmRevProm = v; }, null),

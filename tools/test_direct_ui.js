@@ -155,6 +155,7 @@ const { chromium, devices } = require(process.env.PLAYWRIGHT_PATH || 'playwright
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) });
   });
 
+  await page.route('**/championnats/agrege_matchs.json*', r => r.fulfill({ status: 404, body: '' }));   // sinon l'agrégé remplace les programmes simulés ici
   // Mock programme.json pour cdm 2026 (phase Quarts de finale aujourd'hui)
   await page.route('**/internationales/cdm/2026/programme.json*', async route => {
     await route.fulfill({

@@ -41,6 +41,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import ligues
+import agrege_matchs
 
 SOURCE = "ESPN"
 COUPES_FR = ["cdf", "tdc"]
@@ -1168,6 +1169,7 @@ if __name__ == "__main__":
         raise SystemExit(0)
     if a.reconstituer:
         reconstituer(a.donnees, cles, a.budget_min, a.du)
+        agrege_matchs.ecrire(a.donnees)
         raise SystemExit(0)
     if a.du and a.au:
         d, fin = date.fromisoformat(a.du), date.fromisoformat(a.au)
@@ -1181,3 +1183,4 @@ if __name__ == "__main__":
         b = traiter_jour(j, a.donnees, cles, avec_programme=not a.sans_programme)
         if a.etat:
             ecrire_etat(a.donnees, j, b, datetime.now(timezone.utc))
+    agrege_matchs.ecrire(a.donnees)   # fichier de l'onglet Matchs : jamais bloquant
