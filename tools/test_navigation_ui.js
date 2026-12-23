@@ -73,10 +73,10 @@ const { chromium, devices } = require('playwright');
   ok(await ordre('uefa') === REPLI_UEFA, 'UEFA (repli UEFA du 11/12/2026, fichier absent) : ' + await ordre('uefa'));
   ok(await page.getAttribute('#cs-h-monde', 'aria-expanded') === 'true' && await page.getAttribute('#cs-h-uefa', 'aria-expanded') === 'true', 'Mondial et UEFA ouverts par défaut');
   ok(await page.getAttribute('#cs-h-conmebol', 'aria-expanded') === 'false' && await page.getAttribute('#cs-h-ofc', 'aria-expanded') === 'false', 'autres confédérations repliées par défaut');
-  ok(await page.$eval('.comp-sec[data-sec="uefa"] .info-btn', b => b.getAttribute('aria-label') === 'Ordre des championnats'), 'info-bulle de l\'ordre présente');
-  await page.click('.comp-sec[data-sec="uefa"] .info-btn'); await attente(250);
-  ok(/coefficient UEFA des pays.*relevé le 11 décembre 2026/.test(await page.$eval('#info-pop', e => e.textContent)), 'info-bulle (repli) : ' + (await page.$eval('#info-pop', e => e.textContent)).slice(0, 90));
-  await page.keyboard.press('Escape');
+  ok(!(await page.$('.comp-page .info-btn')), 'page Compétitions : aucun ⓘ');
+  await page.click('.src-page summary');
+  ok(await page.$eval('.src-page', e => ['UEFA', 'FIFA', 'ESPN', 'FotMob', 'Transfermarkt', 'LFP', 'AFC', 'CONCACAF', 'Wikipédia', 'CC BY-SA', 'xG'].every(x => e.innerText.includes(x))), 'Sources et méthode : tous les crédits réunis');
+  await page.click('.src-page summary');
   const ligne = await page.$eval('#cs-c-uefa .menu-ligne[data-k="fl1"]', e => e.textContent.replace(/\s+/g, ' ').trim());
   ok(/Ligue 1/.test(ligne) && await page.$('#cs-c-uefa .menu-ligne[data-k="fl1"] img.flag') !== null, 'ligne Ligue 1 : drapeau + nom + sous-titre (' + ligne + ')');
   // sections repliables, état mémorisé
@@ -136,8 +136,6 @@ const { chromium, devices } = require('playwright');
   await pf.goto(`${base}/?p=competitions&${q}`); await pf.waitForSelector('.comp-page'); await pf.waitForTimeout(600);
   const ordF = await pf.$$eval('#cs-c-uefa .menu-ligne', x => x.map(y => y.dataset.k).join(','));
   ok(ordF === 'ucl,uel,uecl,euro,ldn,fl1,fl2,fl3,cdf,tdc,pl,eng2,fac,sa,sb,cit,liga,ll2,cdr,bl,bl2,dfb,nor,aut,por,bel,ned,tur,gre,cze,pol,den,cyp,sui', 'ordre d\'après clubs/coefficients_pays.json : ' + ordF);
-  await pf.click('.comp-sec[data-sec="uefa"] .info-btn'); await pf.waitForTimeout(250);
-  ok(/mis à jour le 11 décembre 2026/.test(await pf.$eval('#info-pop', x => x.textContent)), 'info-bulle (fichier) : date de mise à jour');
   await ctxF.close();
   // fichier incomplet = repli entier (jamais un mélange)
   const ctxI = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 } });

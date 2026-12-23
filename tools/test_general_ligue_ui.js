@@ -23,20 +23,10 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) ko+
     ok(txt.length > 0, `${k} : bloc Général affiché`);
     if (attendu[k]) ok(attendu[k].test(top.join(' ; ').replace(/\s+/g, ' ')), `${k} : total attendu`);
     if (neuf) {
-      ok(/palmarès de Wikipédia/.test(txt), `${k} : champions d'après le palmarès`);
+      ok(/Wikipédia/.test(txt) && /CC BY-SA/.test(txt), `${k} : crédit du palmarès sous la liste`);
       if (['bel', 'mls', 'den', 'sa', 'pl'].includes(k)) ok(!/sans champion désigné/.test(partiel), `${k} : pas de « sans champion désigné »`);
-      await p.click('.gn h3 .info-btn').catch(() => null); await p.waitForTimeout(300);
-      const info = await p.$eval('#info-pop', e => e.innerText).catch(() => '');
-      ok(/CC BY-SA/.test(info) && /Période couverte/.test(info), `${k} : info-bulle (licence, période)`);
-      await p.screenshot({ path: `${out}/${mode}-${k}-methode.png` });
-      await p.keyboard.press('Escape');
     }
-    if (partiel) {
-      await p.click('.gn-partiel .info-btn, .gn-partiel button').catch(() => null); await p.waitForTimeout(300);
-      ok(await p.isVisible('#info-pop'), `${k} : info-bulle ouverte`);
-      await p.screenshot({ path: `${out}/${mode}-${k}-info.png` });
-      await p.keyboard.press('Escape');
-    }
+    ok(!(await p.$('.gn .info-btn')), `${k} : aucun ⓘ`);
     await p.screenshot({ path: `${out}/${mode}-${k}.png` });
     ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), `${k} : aucun débordement horizontal`);
   }
@@ -47,10 +37,6 @@ const ok = (c, m) => { console.log((c ? '[OK] ' : '[ÉCHEC] ') + m); if (!c) ko+
       await p.waitForSelector('.gn-per', { timeout: 15000 }).catch(() => null);
       const per = await p.$eval('.gn-per', e => e.innerText).catch(() => '');
       ok(per && /à vérifier/i.test(per) === attendue, `${k} : mention « à vérifier » ${attendue ? 'présente' : 'absente'} (${per})`);
-      await p.click('.gn h3 .info-btn').catch(() => null); await p.waitForTimeout(300);
-      const info = await p.$eval('#info-pop', e => e.innerText).catch(() => '');
-      ok(attendue ? /à prendre avec réserve/.test(info) : /hors période/.test(info), `${k} : info-bulle du contrôle`);
-      await p.keyboard.press('Escape');
     }
     await p.goto(`${base}/index.html?c=gre&vue=histo&donnees=${donnees}`);
     await p.waitForSelector('.gn', { timeout: 15000 }).catch(() => null);

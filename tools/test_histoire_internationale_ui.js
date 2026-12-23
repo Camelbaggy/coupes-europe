@@ -35,7 +35,6 @@ const { chromium, devices } = require('playwright');
   ok(/France/.test(await txt('#ie-edition .bracket')) && /Brésil/.test(await txt('#ie-edition .bracket')), '1998 : finale France - Brésil dans le tableau');
   ok(await page.$$eval('#ie-edition details.grp', e => e.length) >= 8, '1998 : 8 groupes repliables');
   ok(await page.$$eval('#ie-edition details.grp', d => d.filter(x => x.querySelector('table')).length) >= 8, '1998 : chaque groupe porte son classement (points seuls)');
-  ok(/points|2 points/i.test(await page.$$eval('#ie-edition .info-btn', bs => bs.map(b => b.getAttribute('aria-label') || '').join(' ') )) || (await page.$$('#ie-edition .info-btn')).length >= 1, '1998 : info-bulle sur la méthode des groupes');
   await page.click('#hist-container .hs-champ > summary');
   await page.waitForTimeout(250);
   const pal = await txt('#hist-container .hs-champ');
@@ -102,7 +101,7 @@ const { chromium, devices } = require('playwright');
   // Stats : couverture en info-bulle / texte
   await page.click('#nation-tabs [data-nview=stats]');
   await page.waitForTimeout(250);
-  ok(!!(await page.$('#nation-body .info-btn, #nation-body [aria-haspopup]')), 'nation : info-bulle de méthode des stats');
+  ok(!(await page.$('#nation-body .info-btn')), 'nation : aucun ⓘ');
   // score cliquable -> fiche de match
   await page.click('#nation-tabs [data-nview=matchs]');
   await page.waitForTimeout(250);

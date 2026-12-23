@@ -68,11 +68,7 @@ const ok = (c, msg) => { if (!c) { echecs++; console.log('ECHEC : ' + msg); } el
   await page.screenshot({ path: `${OUT}/real-madrid-3a-finales.png` });
   await page.evaluate(() => { document.getElementById('club-body').scrollTop = 0; });
   await page.tap('.essai-eur .hi-pal .t');   // toucher une ligne du palmarès ne plante pas
-  await page.tap('.essai-eur h4 .info-btn >> nth=0');
-  await sleep(150);
-  ok(await page.evaluate(() => document.getElementById('info-pop').classList.contains('open')), 'info-bulle du palmarès ouverte');
-  await page.screenshot({ path: `${OUT}/real-madrid-3-finales-info.png` });
-  await page.tap('.essai-eur h4 .info-btn >> nth=0');
+  ok(!(await page.$('.essai-eur .info-btn')), 'histoire : aucun ⓘ');
   // décennie ancienne : 1950-1959 (sous la première), puis une édition
   await page.evaluate(() => { const ds = [...document.querySelectorAll('.essai-eur details.hi-dec')]; ds[ds.length - 1].open = true; ds[ds.length - 1].scrollIntoView(); });
   await sleep(200);

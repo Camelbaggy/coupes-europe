@@ -124,7 +124,6 @@ const { chromium, devices } = require('playwright');
     });
     return res;
   });
-  ok(orph.length > 0, `titres à ⓘ examinés : ${orph.length}`);
   ok(orph.every(o => !o.orpheline), 'aucun ⓘ seul sur sa ligne ' + JSON.stringify(orph.filter(o => o.orpheline)));
   // titres synthétiques de longueur croissante : le bouton ⓘ ne doit jamais se retrouver seul sur une nouvelle ligne
   const synth = await page2.evaluate(() => {
