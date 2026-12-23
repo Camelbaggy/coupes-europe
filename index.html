@@ -2806,11 +2806,11 @@
       const total = groupes.reduce((s, g) => s + g.cles.length, 0);
       const fav = id === 'favoris';
       const coul = cf ? ` style="--c-accent:${(CONT_STYLE[cf] || CONT_STYLE['?'])[0]}"` : '';
-      const ic = cf ? `<img class="comp-globe" src="img/continents/${(CONT_STYLE[cf] || CONT_STYLE['?'])[1]}.svg" alt="" width="24" height="24" loading="lazy">` : '';
+      const ic = cf ? `<img class="comp-globe" src="img/continents/${(CONT_STYLE[cf] || CONT_STYLE['?'])[1]}.svg" alt="" width="24" height="24" loading="lazy">` : fav ? '<svg class="eq-fav-ic" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#facc15"/><path d="M12 5.2l2.05 4.16 4.6.67-3.33 3.24.79 4.57L12 15.68l-4.11 2.16.79-4.57-3.33-3.24 4.6-.67z" fill="#422006"/></svg>' : '';
       const corps = groupes.map(g => g.sous ? compSousMenuHtml(g, st, fav)
         : g.t ? `<div class="comp-grp"><div class="comp-sub">${esc(g.t)}</div>${g.cles.map(k => compLigneHtml(k, fav)).join('')}</div>`
         : g.cles.map(k => compLigneHtml(k, fav)).join('')).join('');
-      return `<section class="comp-sec${cf ? ' comp-conf' : ''}" data-sec="${id}"${coul}><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="cs-h-${id}" aria-expanded="${ouvert}" aria-controls="cs-c-${id}" onclick="compSecBascule('${id}')"><span class="chev" aria-hidden="true">›</span>${ic}<span>${esc(titre)}</span><span class="n">${total}</span></button>${extra}</div>
+      return `<section class="comp-sec${cf ? ' comp-conf' : fav ? ' eq-fav' : ''}" data-sec="${id}"${coul}><div class="comp-sec-head"><button type="button" class="comp-sec-h" id="cs-h-${id}" aria-expanded="${ouvert}" aria-controls="cs-c-${id}" onclick="compSecBascule('${id}')"><span class="chev" aria-hidden="true">›</span>${ic}<span>${esc(titre)}</span><span class="n">${total}</span></button>${extra}</div>
         <div class="comp-sec-c" id="cs-c-${id}" role="group" aria-labelledby="cs-h-${id}"${ouvert ? '' : ' hidden'}>${corps}</div></section>`;
     }
     // Sous-menu repliable dans une section de continent : « Compétitions continentales » ou un pays (drapeau + nom + nombre).
