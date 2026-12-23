@@ -1464,6 +1464,9 @@
     .j-l .j-av { width: 38px; height: 38px; flex: none; font-size: .8rem; }
     .j-t { display: flex; flex-direction: column; min-width: 0; } .j-t b, .j-t .ms { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .j-t .ms img { vertical-align: -2px; }
+    .j-page .j-t b .flag, .j-page .cs-id .nm .flag { margin-right: 5px; vertical-align: -2px; }
+    .j-page .cs-id small > .j-eq { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .j-page img.j-logo { width: 16px; height: 16px; object-fit: contain; flex: none; margin-right: 1px; vertical-align: -3px; }
     .j-vide { padding: 14px 12px; font-size: .85rem; }
     #ps-star { margin-left: auto; width: 40px; height: 40px; }
     .eq-l { border-left: none; } .eq-l b { display: inline-flex; align-items: center; gap: 6px; }
@@ -3092,12 +3095,18 @@
       if (!v) { v = fetchJson(DONNEES + 'championnats/recherche_joueurs/' + l + '.json').then(d => { if (!Array.isArray(d)) { rjCache.delete(l); return null; } return d; }); rjCache.set(l, v); }
       return v;
     }
+    // Drapeau accolé au nom du joueur ; logo du club devant le nom de l'équipe, seulement sur l'identifiant de fiche `c` (jamais par nom)
+    function jLogo(c) {
+      const u = c && clubIndex && hasClub(c) ? logoFiche(c) : '';
+      return u ? `<img class="j-logo" src="${esc(u)}" alt="" width="16" height="16" loading="lazy" onerror="this.remove()">` : '';
+    }
+    const jEquipe = (e, suite = '') => e.cn ? `${jLogo(e.c)}<span class="j-eq">${esc(e.cn)}${suite}</span>` : suite;
     function jLigne(e, fav) {
       const k = cleJ(e), i = favJ.findIndex(x => cleJ(x) === k), on = i >= 0, edit = fav && favJEdit;
       const mv = (sens, signe, off) => `<button type="button" class="fav-mv" data-k="${esc(k)}" data-sens="${sens}" aria-label="${esc((sens < 0 ? 'Monter ' : 'Descendre ') + e.n + ' d\'un rang')}"${off ? ' disabled' : ''} onclick="favJDeplacer(this.dataset.k, ${sens})">${signe}</button>`;
-      const sous = [e.d ? flag({ flag: e.d, country_name: '' }) : '', esc(e.cn || ''), e.po ? esc(POSTE_J[e.po]) : ''].filter(Boolean).join(' · ').replace(/^(<img[^>]*>) · /, '$1 ');
+      const sous = [jEquipe(e), e.po ? esc(POSTE_J[e.po]) : ''].filter(Boolean).join(' · ');
       return `<div class="comp-row"><button type="button" class="menu-ligne j-l" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)">${avatarJoueur({ nom: e.n, photo: e.ph, ids: idsJ(e) }, 'j-av')}`
-        + `<span class="j-t"><b>${esc(e.n)}</b><span class="ms">${sous}</span></span></button>`
+        + `<span class="j-t"><b>${trFlagJ(e.d)}${esc(e.n)}</b><span class="ms">${sous}</span></span></button>`
         + (edit ? mv(-1, '↑', i === 0) + mv(1, '↓', i === favJ.length - 1) : '')
         + `<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.n + (on ? ' des favoris' : ' aux favoris'))}" onclick="favJBascule(this.dataset.k)">${ETOILE}</button></div>`;
     }
@@ -3208,15 +3217,16 @@
       const e = (filJ && filJ.joueurs[k]) || jVus.get(k) || { n: '?' };
       const ouvrable = !/^x:/.test(k);
       const tag = ouvrable ? `button type="button" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)"` : 'div';
-      const id = sous != null ? sous : [e.d ? flag({ flag: e.d, country_name: '' }) : '', esc(e.cn || '')].filter(Boolean).join(' ');
-      const ligne = `<${tag} class="ap-jr fil-l">${avatarJoueur({ nom: e.n, photo: e.ph, ids: idsJ(e) })}<span class="cs-id"><b class="nm">${esc(e.n)}</b><small>${id}</small></span>${droite}</${ouvrable ? 'button' : 'div'}>`;
+      const id = sous != null ? sous : jEquipe(e);
+      const ligne = `<${tag} class="ap-jr fil-l">${avatarJoueur({ nom: e.n, photo: e.ph, ids: idsJ(e) })}<span class="cs-id"><b class="nm">${trFlagJ(e.d)}${esc(e.n)}</b><small>${id}</small></span>${droite}</${ouvrable ? 'button' : 'div'}>`;
       if (!ouvrable || !e.n || e.n === '?') return `<div class="fil-row">${ligne}</div>`;
       if (!jVus.has(k)) jVus.set(k, e);
       const on = favJ.some(x => cleJ(x) === k);
       return `<div class="fil-row">${ligne}<button type="button" class="star${on ? ' on' : ''}" data-k="${esc(k)}" aria-pressed="${on}" aria-label="${esc((on ? 'Retirer ' : 'Ajouter ') + e.n + (on ? ' des favoris' : ' aux favoris'))}" onclick="favJBascule(this.dataset.k)">${ETOILE}</button></div>`;
     }
     const noteBadge = (n) => n != null ? `<span class="rating-badge fil-n ${ratingClass(n)}">${nfx(n, 1)}</span>` : '';
-    function filEquipeHtml(E) {
+    function filEquipeHtml(E, francaise) {
+      const titre = francaise ? 'Équipe type française de la semaine' : 'Équipe type de la semaine';
       if (!E || !(E.lignes || []).length) return '';
       const joueur = (p) => {
         const e = (filJ.joueurs[p.id]) || {};
@@ -3229,8 +3239,8 @@
           <span class="et-av"${(!u || !phMap) && pids ? ` data-ph-id="${esc(pids)}" data-ph-kind="et"` : ''}><span class="et-ini"${u ? ' hidden' : ''}>${esc(initiales(p.nom))}</span>${u ? `<img src="${esc(u)}" alt="" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ''}</span>${lc ? `<img class="et-club" src="${esc(lc)}" alt="" width="16" height="16" loading="lazy" onerror="this.remove()">` : ''}<span class="rating-badge et-note ${ratingClass(p.note)}">${nfx(p.note, 1)}</span>
           <span class="et-nom">${e.d ? flag({ flag: e.d, country_name: '' }) : ''}<span>${esc(p.court || String(p.nom).split(' ').slice(-1)[0])}</span></span></button>`;
       };
-      const info = '<p>Les joueurs <b>notés</b> des 7 derniers jours (au moins 10 minutes jouées), toutes compétitions suivies avec des notes : chaque joueur compte pour sa <b>meilleure note</b> de la période. Un gardien et dix joueurs de champ ; la formation est celle, parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1 et 4-2-4, qui maximise la note moyenne. Toucher un joueur ouvre sa fiche.</p>';
-      return `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Équipe type de la semaine ${infoBtn(info, 'Méthode de l\'équipe type de la semaine')}</h2></div>
+      const info = `<p>Les joueurs ${francaise ? '<b>français</b> ' : ''}<b>notés</b> des 7 derniers jours (au moins 10 minutes jouées), toutes compétitions suivies avec des notes : chaque joueur compte pour la <b>moyenne de ses notes</b> de la période. Un gardien et dix joueurs de champ ; la formation est celle, parmi 4-4-2, 4-3-3, 4-2-3-1, 4-1-4-1, 3-5-2, 3-4-3, 5-3-2, 5-4-1 et 4-2-4, qui maximise la note moyenne. Toucher un joueur ouvre sa fiche.</p>`;
+      return `<section class="ap-sec fil-sec" data-et="${francaise ? 'fr' : 'toutes'}"><div class="section-header"><h2 class="section-title">${titre} ${infoBtn(info, 'Méthode : ' + titre.charAt(0).toLowerCase() + titre.slice(1))}</h2></div>
         <div class="et-meta"><b>${esc(E.formation)}</b> · moyenne ${nfx(E.note_moyenne, 2)} · du ${esc(jourCourt(E.du))} au ${esc(jourCourt(E.au))}</div>
         <div class="et-pitch" style="--n:${E.lignes.length}">${E.lignes.map(l => `<div class="et-row">${l.map(joueur).join('')}</div>`).join('')}</div></section>`;
     }
@@ -3259,7 +3269,7 @@
       const lignesFr = fr.slice(0, filJN).map(x => {
         const best = x.matchs.reduce((a, b) => (b.n || 0) > (a.n || 0) ? b : a, x.matchs[0]);
         const e = F.joueurs[x.k] || {};
-        const sous = `${esc(e.cn || '')}${x.matchs.length > 1 ? ` · ${x.matchs.length} matchs cette semaine` : ''}</small><small class="fil-m">${filMatchTxt(best)} ${resPastille(best.r)}`;
+        const sous = `${jEquipe(e, x.matchs.length > 1 ? ` · ${x.matchs.length} matchs cette semaine` : '')}</small><small class="fil-m">${filMatchTxt(best)} ${resPastille(best.r)}`;
         return filLigne(x.k, noteBadge(best.n), sous);
       }).join('');
       const plusFr = fr.length > filJN ? `<button type="button" class="pm-plus" onclick="filJN += 20; filJAfficher()">Voir plus (${fr.length - filJN})</button>` : '';
@@ -3270,8 +3280,8 @@
       const jeunesInfo = '<p>Joueurs de 21 ans ou moins, note moyenne des 30 derniers jours (au moins 3 matchs notés de 45 minutes ou plus).</p>';
       const top = (L, u) => (L || []).slice(0, 10).map((x, i) => filLigne(x.k, `<b class="ap-v"${i === 0 ? ' style="background:#ef4444;color:#fff"' : ''}>${x.valeur}</b>`, null)).join('');
       const saisonInfo = `<p>Cumul de la saison en cours, toutes compétitions suivies (championnats, coupes d\'Europe et nationales, compétitions internationales et continentales commencées depuis le 1er juillet), d\'après les feuilles de match collectées.</p>`;
-      box.innerHTML = (fr.length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Les Français · 7 derniers jours <span class="n-sec">${fr.length}</span> ${infoBtn(frInfo, 'Les Français de la semaine')}</h2></div><div class="cs-card fil-card">${lignesFr}${plusFr}</div></section>` : '')
-        + filEquipeHtml(F.equipe)
+      box.innerHTML = filEquipeHtml(F.equipe) + filEquipeHtml(F.equipe_fr, true)
+        + (fr.length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Les Français · 7 derniers jours <span class="n-sec">${fr.length}</span> ${infoBtn(frInfo, 'Les Français de la semaine')}</h2></div><div class="cs-card fil-card">${lignesFr}${plusFr}</div></section>` : '')
         + (forme || jeunes ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">En forme</h2></div>${forme ? filCarte('Meilleures notes · 30 jours', formeInfo, forme) : ''}${jeunes ? filCarte('Jeunes talents', jeunesInfo, jeunes) : ''}</section>` : '')
         + ((F.buteurs || []).length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Saison ${infoBtn(saisonInfo, 'Classements de la saison')}</h2></div>${filCarte('Meilleurs buteurs', '', top(F.buteurs))}${(F.passeurs || []).length ? filCarte('Passes décisives', '', top(F.passeurs)) : ''}</section>` : '');
       phHydrater(box);
@@ -3321,10 +3331,14 @@
       favJ = lsLire(FAV_J, []); if (!Array.isArray(favJ)) favJ = [];
       favJ = favJ.filter(e => e && typeof e === 'object' && e.n && (e.i || (e.c && e.p)));
       { const u = urlParams(); jVue = u.vue === 'distinctions' ? 'distinctions' : 'joueurs'; if (u.d) dChoix = u.d; }
+      if (!clubIndex) {
+        document.getElementById('page-aux').innerHTML = '<div class="comp-page j-page"><h1>Joueurs</h1><div class="empty-state" aria-busy="true">Chargement…</div></div>';
+        await loadClubIndex().catch(() => {});
+        if (vue !== 'joueurs') return;
+      }
       await renderJoueurs();
       majGlobale();
       window.scrollTo(0, 0);
-      if (!clubIndex) loadClubIndex().catch(() => {});
     }
 
     // ===== DISTINCTIONS (page Joueurs, étape 3, 13/12/2026) =====
@@ -3408,10 +3422,12 @@
       const info = `<p>Classement <b>calculé</b> par le dashboard, pas le classement officiel de l'ESM : buts de championnat de la saison en cours (feuilles de match collectées) multipliés par le coefficient du championnat (barème publié de l'ESM : ×2 pour les championnats classés 1 à 5 au coefficient UEFA des pays, ×1,5 de 6 à 21, ×1 au-delà).</p><p>Championnats pris en compte : ${ligs}. Un buteur d'un championnat non suivi n'apparaît pas.</p>`;
       const lignes = S.lignes.slice(0, dTout ? 20 : 10).map(l => {
         const e = dEntree(l.cle, l.nom, l.d, l.club), k = l.cle;
-        const sous = `${l.d ? flag({ flag: l.d, country_name: '' }) + ' ' : ''}${esc(l.club || '')} · ${l.buts} but${l.buts > 1 ? 's' : ''}`;
+        const cid = (/^c:([^:]+):/.exec(k || '') || [])[1], f = cid && clubIndex && clubIndex.get(cid);
+        const logo = f && l.club && [f.nom, f.nom_court].some(n => n && normRech(n) === normRech(l.club)) ? jLogo(cid) : '';
+        const sous = `${logo}${esc(l.club || '')} · ${l.buts} but${l.buts > 1 ? 's' : ''}`;
         const droite = `<b class="ap-v">${esc(nfx(l.points, 1))}</b>`;
         const tag = e ? `button type="button" data-k="${esc(k)}" onclick="joueurOuvrir(this.dataset.k)"` : 'div';
-        return `<${tag} class="ap-jr fil-l"><span class="d-rg">${l.rang}</span><span class="cs-id"><b class="nm">${esc(l.nom)}</b><small>${sous}</small></span>${droite}</${e ? 'button' : 'div'}>`;
+        return `<${tag} class="ap-jr fil-l"><span class="d-rg">${l.rang}</span><span class="cs-id"><b class="nm">${trFlagJ(l.d)}${esc(l.nom)}</b><small>${sous}</small></span>${droite}</${e ? 'button' : 'div'}>`;
       }).join('');
       return `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Soulier d'or · saison en cours <span class="d-calc">calculé</span> ${infoBtn(info, "Méthode du Soulier d'or calculé")}</h2></div>
         <div class="cs-card fil-card">${lignes}${S.lignes.length > 10 && !dTout ? `<button type="button" class="pm-plus" onclick="dTout=true;renderJoueurs()">Voir le top ${Math.min(20, S.lignes.length)}</button>` : ''}</div></section>`;
