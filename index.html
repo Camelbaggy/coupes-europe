@@ -1591,10 +1591,6 @@
     .tm-de { display: block; color: var(--text-muted); font-size: 0.72rem; } .tm-poste { color: var(--text-muted); font-size: 0.68rem; margin-left: 3px; }
     .tm-kpi { flex-wrap: wrap; row-gap: 6px; } .tm-kpi b.vj-k { font-size: 0.98rem; line-height: 1.38rem; white-space: nowrap; }
     .vj-int { stroke: var(--text-main); stroke-width: 1.4; opacity: 0.6; fill: none; } .vj-p { margin: 0 0 6px; }
-    .vj-l { display: grid; grid-template-columns: minmax(0, 1fr) 84px 52px; gap: 8px; align-items: center; padding: 4px 0; font-size: 0.8rem; } .vj-l > b { text-align: right; font-variant-numeric: tabular-nums; }
-    .vj-b { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, transparent calc(50% - 0.5px), var(--text-muted) 0, var(--text-muted) calc(50% + 0.5px), transparent 0), rgba(255, 255, 255, 0.06); }
-    .vj-b i { position: absolute; top: 0; bottom: 0; border-radius: 3px; } .vj-b .p { left: 50%; background: var(--accent-ucl); } .vj-b .n { right: 50%; background: var(--text-muted); }
-    .vj-c { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; } .vj-c small { display: block; color: var(--text-muted); font-size: 0.74rem; } .vj-c > b { white-space: nowrap; }
     .cl-h5 { font-size: 0.8rem; margin: 10px 0 2px; } .cl-h5 small { color: var(--text-muted); font-weight: 400; }
     .tm-src { color: var(--text-muted); font-size: 0.64rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 4px; padding: 0 4px; margin-left: 4px; white-space: nowrap; }
     .tm-tr { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 6px; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.82rem; align-items: center; }
@@ -9052,7 +9048,6 @@
       return { v: tm.concat(fm), dernierTm, nTm: tm.length, nFm: fm.length };
     }
     // ----- Valeur des joueurs : NOTRE modèle (championnats/valeurs/, écrit par valeur_joueurs.py ; méthode : docs/valeur_joueurs.md) -----
-    const VJ_FACTEURS = { age: 'Âge', poste: 'Poste', club: 'Club et championnat', jeu: 'Temps de jeu et niveau des matchs', production: 'Buts et passes décisives', achats: 'Transferts passés', selection: 'Sélection et nationalité', marche: 'Marché des transferts', contrat: 'Durée de contrat restante' };
     async function vjJoueur(M) {
       const E = await fcJson(VJ + 'etat.json');
       if (!E || !Array.isArray(E.dates)) return null;
@@ -9061,8 +9056,8 @@
         let x = await lire(id);
         if (typeof x === 'string') x = await lire(x);   // identifiant secondaire du même joueur
         if (!x || !(x.v || []).length) continue;
-        const C = (x.c || []).length ? await fcJson(VJ + 'comparables.json') : null, d = E.dates.slice(-x.v.length);
-        return { ...x, serie: x.v.map((v, i) => [d[i], v * 1000]), comp: (x.c || []).map(i => C && C[i]).filter(Boolean), etat: E };
+        const d = E.dates.slice(-x.v.length);
+        return { ...x, serie: x.v.map((v, i) => [d[i], v * 1000]), etat: E };
       }
       return null;
     }
@@ -9154,18 +9149,6 @@
     }
     document.addEventListener('pointerdown', (e) => { if (tmMvOuvert && !e.target.closest('.tm-mv, .tm-mv-bulle')) tmMvFermer(); }, true);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && tmMvOuvert) { const b = tmMvOuvert; tmMvFermer(); b.focus(); e.stopPropagation(); } }, true);
-    function vjFacteursHtml(V) {
-      const l = Object.entries(V.f || {}).filter(([k, x]) => VJ_FACTEURS[k] && Math.abs(x) >= 0.05).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-      if (!l.length) return '';
-      const m = Math.max(...l.map(x => Math.abs(x[1])), 0.7);
-      const info = infoBtn('<p>Effet de chaque famille de données sur l\'estimation, par rapport au joueur <b>moyen</b> des transferts payants qui ont servi à l\'apprentissage : × 2 = l\'estimation est doublée, ÷ 2 = divisée par deux. Les effets se multiplient.</p><p>Ce sont des associations apprises sur les transferts passés, pas des causes. Effets inférieurs à 5 % non affichés. Ils décrivent le prix estimé en cas de vente, avant la prise en compte du risque de départ gratuit et le lissage de la courbe.</p>', 'Lecture des facteurs');
-      return `<h5 class="cl-h5">Ce qui explique cette valeur ${info}</h5><div class="vj-f">${l.map(([k, x]) => `<div class="vj-l"><span>${esc(VJ_FACTEURS[k])}</span><span class="vj-b" aria-hidden="true"><i class="${x > 0 ? 'p' : 'n'}" style="width:${(Math.abs(x) / m * 50).toFixed(1)}%"></i></span><b>${x > 0 ? '×' : '÷'}&nbsp;${esc(nfx(Math.exp(Math.abs(x)), Math.exp(Math.abs(x)) < 1.95 ? 2 : 1))}</b></div>`).join('')}</div>`;
-    }
-    function vjComparablesHtml(V) {
-      if (!V.comp.length) return '';
-      const info = infoBtn('<p>Transferts <b>réellement payés</b> les plus proches pour le modèle (prix estimé, âge, poste, club, temps de jeu, date). Ils servent de repère ; la valeur n\'est pas leur moyenne.</p><p>Montants : Transfermarkt et FotMob.</p>', 'Méthode des transferts comparables');
-      return `<h5 class="cl-h5">Transferts comparables ${info}</h5>${V.comp.map(([n, age, d, de, a, m]) => `<div class="vj-c"><span><b>${esc(n)}</b><small>${esc(age)} ans · ${esc(tmMois(d))} · ${esc(de)} → ${esc(a)}</small></span><b>${esc(euros(m))}</b></div>`).join('')}`;
-    }
     function vjHtml(V, T, F) {
       const v = V.serie, der = v[v.length - 1], max = v.reduce((m, x) => x[1] > m[1] ? x : m, v[0]);
       const W = 340, H = 150, g = 42, d = 16, h0 = 20, b = 22;
@@ -9200,7 +9183,6 @@
           <text x="${g}" y="${H - 6}" class="tm-ax">${esc(v[0][0].slice(0, 4))}</text><text x="${W - d}" y="${H - 6}" class="tm-ax" text-anchor="end">${esc(der[0].slice(0, 4))}</text>
           <g class="tm-sv" style="display:none"><line class="tm-cur" y1="${h0}" y2="${H - b}"/><circle r="5" class="tm-pt tm-on"/></g></svg>
           <div class="tm-bulle" hidden></div>${logos}<div class="tm-mv-bulle" role="status" hidden></div></div>
-        ${vjFacteursHtml(V)}${vjComparablesHtml(V)}
         <details class="tm-tab"><summary>Voir les ${v.length} valeurs</summary><table class="cl-table"><thead><tr><th>Date</th><th>Valeur</th></tr></thead><tbody>${tableau}</tbody></table></details></div>`;
     }
     function tmValeurHtml(T, F) {
