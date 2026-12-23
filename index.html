@@ -436,6 +436,22 @@
     .mj-m.report .mj-h, .mj-m.annule .mj-h { color: var(--zone-playoff); }
     .mj-voir { width: 100%; min-height: 44px; border: none; border-top: 1px solid var(--border); background: none; color: var(--c-accent, var(--accent-ucl)); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .mj-voir:hover { background: var(--bg-card-hover); }
+    .mj-sport .mj-marque svg { width: 22px; height: 22px; color: var(--c-accent); }
+    .mj-v { width: 100%; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: none; border-top: 1px solid var(--border); background: none; color: var(--text-main); font: inherit; text-align: left; }
+    button.mj-v { cursor: pointer; }
+    button.mj-v:hover { background: var(--bg-card-hover); }
+    .mj-v:focus-visible { outline: 2px solid var(--accent-ucl); outline-offset: -2px; }
+    .mj-v-drap { align-self: start; padding-top: 3px; }
+    .mj-v .flag { flex: none; margin: 0; }
+    .mj-v-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .mj-v-txt > b { font-size: 0.9rem; overflow-wrap: anywhere; }
+    .mj-v-txt > small, .mj-v-r small, .mj-v-r.etat { color: var(--text-muted); font-size: 0.72rem; font-weight: 600; }
+    .mj-v-r { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.86rem; }
+    .mj-v-r small { flex: none; }
+    .mj-v-nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mj-v-r.is-fr .mj-v-nm { color: var(--french-accent); font-weight: 700; }
+    .mj-v-mail { position: relative; display: block; width: 34px; aspect-ratio: 213 / 242; overflow: hidden; }
+    .mj-v-mail img { position: absolute; width: 120.19%; left: -10.33%; top: -2.89%; }
     .mj-sk { display: flex; flex-direction: column; gap: 10px; }
     .mj-sk i { display: block; height: 76px; border-radius: 14px; background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-hover) 50%, var(--bg-card) 75%); background-size: 200% 100%; animation: mj-sk 1.3s linear infinite; }
     @keyframes mj-sk { to { background-position: -200% 0; } }
@@ -2697,6 +2713,7 @@
     // Seul endroit où sont réunis les crédits (exigés par nos accords et par les licences) et les méthodes : pas d'info-bulle ailleurs (décision du propriétaire du 23/12/2026)
     const SOURCES_HTML = `<details class="src-page"><summary>Sources et méthode</summary>
       <p><b>Matchs, statistiques et classements</b> : UEFA, FIFA, ESPN (Opta), FotMob, LFP, 365Scores, AFC, CONCACAF, CAF, CONMEBOL.</p>
+      <p><b>Courses cyclistes du jour</b> : UCI ; maillots : PCM Mod.</p>
       <p><b>Joueurs, transferts et photos</b> : Transfermarkt, FotMob, UEFA, ESPN, LFP, Premier League, LaLiga, Lega Serie A, CONCACAF, Wikimedia Commons (auteur et licence sous la photo) ; valeurs historiques : Transfermarkt et jeu minmaxxxer sur Hugging Face (CC BY 4.0).</p>
       <p><b>Palmarès, présentations, niveaux de la Coupe de France</b> : <a href="https://fr.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipédia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>) et Wikidata.</p>
       <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
@@ -4165,6 +4182,110 @@
         <div id="mj-c-${esc(k)}" role="group" aria-label="${esc(COMP_FULL[k] || nomCompetition(k))}"${ouvert ? '' : ' hidden'}>${rows.map(r => mjLigneHtml(r, k, jour)).join('')}
           <button type="button" class="mj-voir" onclick="mjVoir('${esc(k)}')">Voir la compétition ›</button></div></section>`;
     }
+    // ===== AUTRES SPORTS DU JOUR : début =====
+    // Les autres sports de `Commun.SPORTS` qui ont un fournisseur ci-dessous ajoutent UN bloc à la liste du jour, lu APRÈS l'affichage du football (jamais bloquant).
+    // Fournisseur : `charger(jour, sport)` -> { lignes (HTML), resume, favori } | null (rien ce jour-là) ; une panne est une exception (l'ancien bloc est gardé).
+    // Cyclisme : calendrier par jour publié par courses-cyclistes (docs/SPEC.md §4.6 de ce dépôt), année civile ; saisons passées sorties du calendrier =
+    // dépôt d'archives ; rien avant 2009. Pas de direct : le bloc n'est pas dans le filtre « En direct » et aucune heure n'est affichée.
+    const VELO_ARCHIVES = 'https://camelbaggy.github.io/courses-cyclistes-archives/data/archives/';
+    const veloJoursCache = new Map(), veloMaillotsCache = new Map();
+    const veloSlug = (t) => String(t || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/ /g, '-');
+    // Clé d'édition « nom|PAYS » des courses suivies : copie de `cleEdition` de la page Cyclisme (alias manuels non appliqués)
+    function veloCle(nom, pays) {
+      const p = String(pays || '').trim().toUpperCase();
+      const mots = String(nom || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').split(' ')
+        .filter(m => m && !/^(19|20)\d\d$/.test(m) && !/^\d+(e|er|ere|eme|th|st|nd|rd)$/.test(m));
+      return mots.length && p ? mots.join(' ') + '|' + p : null;
+    }
+    const veloAnnee = (annee, base) => cachePromesses(veloJoursCache, annee, async () => {
+      const d = await fetchJsonBrut(`${base}data/jours-${annee}.json`);
+      return d || (Number(annee) < Number(jourParis().slice(0, 4)) ? await fetchJsonBrut(`${VELO_ARCHIVES}${annee}/jours.json`) : null);
+    });
+    // Maillots PCM Mod de la saison (images servies par pcmmod.com, avec l'accord de ses administrateurs) : nom d'équipe identique seulement, sinon aucun
+    const veloMaillots = (annee, base) => cachePromesses(veloMaillotsCache, annee, async () => {
+      const idx = await fetchJsonBrut(`${base}maillots/pcmmod/index.json`);
+      if (!idx || !(idx.saisons || []).includes(Number(annee))) return null;
+      const l = await fetchJsonBrut(`${base}maillots/pcmmod/${annee}.json`);
+      return { image: String(idx.image || ''), liste: Array.isArray(l) ? l : [] };
+    });
+    function veloMaillot(m, equipe) {
+      const slug = equipe ? veloSlug(equipe) : '';
+      const x = m && slug ? m.liste.filter(e => e[2] === slug) : [];
+      return x.length === 1 && /^https:\/\//.test(m.image) ? `<span class="mj-v-mail" title="${esc(equipe)}"><img src="${esc(m.image.replace('{id}', encodeURIComponent(x[0][3])))}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : '';
+    }
+    function veloLigne(e, c, sport, maillots) {
+      const coureur = (x, avant, rang) => `<span class="mj-v-r${x.fr ? ' is-fr' : ''}">${avant}${x.f ? flag({ flag: x.f }) : ''}<span class="mj-v-nm">${esc(x.n)}</span>${rang}</span>`;
+      const v = e.v && e.v.n ? e.v : null, fr = e.fr && e.fr.n && e.fr.rg ? e.fr : null;
+      let res = '';
+      if (e.st === 'annule') res = '<span class="mj-v-r etat">Annulé</span>';
+      else if (e.st === 'prevu') res = '<span class="mj-v-r etat">À venir</span>';
+      else {
+        if (v) res += coureur({ n: v.n, f: v.f, fr: v.fr }, '', '');
+        if (fr && !(v && v.fr && fr.rg === 1)) res += coureur({ n: fr.n, fr: 1 }, '<small>1er Français</small>', `<small>${fr.rg === 1 ? '1er' : esc(fr.rg) + 'e'}</small>`);
+      }
+      const sous = [e.l, c.cl || c.cat].filter(Boolean).join(' · ');
+      const corps = `<span class="mj-v-drap">${c.f ? flag({ flag: c.f }) : ''}</span><span class="mj-v-txt"><b>${esc(c.n)}</b>${sous ? `<small>${esc(sous)}</small>` : ''}${res}</span>`
+        + (v && !v.equipe && e.st === 'fini' ? veloMaillot(maillots, v.eq) : '');
+      if (c.av || !/^[a-z0-9-]{1,80}$/.test(e.r)) return `<div class="mj-v">${corps}</div>`;   // course sans fiche : pas de lien
+      const href = `${sport.url}#course/${e.r}` + (/^(F|\d{1,3}[a-z]?)$/.test(e.s || '') ? '/' + e.s : '');
+      return `<button type="button" class="mj-v" data-k="${esc(sport.id)}" data-id="${esc(e.r + '/' + (e.s || ''))}" data-href="${esc(href)}" onclick="mjPartir(this)">${corps}</button>`;
+    }
+    const MJ_FOURNISSEURS = {
+      velo: {
+        async charger(jour, sport) {
+          const annee = jour.slice(0, 4);
+          if (Number(annee) < 2009) return null;
+          const d = await veloAnnee(annee, sport.url);
+          if (d === null && !veloJoursCache.has(annee)) throw new Error('calendrier illisible');   // panne (entrée retirée du cache), pas une absence
+          const courses = (d && d.courses) || {};
+          const liste = ((d && d.jours && d.jours[jour]) || []).filter(e => e && courses[e.r] && courses[e.r].n);
+          if (!liste.length) return null;
+          const maillots = liste.some(e => e.st === 'fini' && e.v && e.v.eq) ? await veloMaillots(annee, sport.url) : null;
+          const suivis = (k) => new Set(veloEntrees(k).map(x => x.id));
+          const sc = suivis('courses'), sr = suivis('coureurs');
+          const favori = liste.some(e => sc.has(veloCle(courses[e.r].n, courses[e.r].p)) || [e.v, e.fr].some(x => x && x.id && sr.has(x.id)));
+          return { lignes: liste.map(e => veloLigne(e, courses[e.r], sport, maillots)).join(''), resume: `${liste.length} course${plu(liste.length)}`, favori };
+        },
+      },
+    };
+    const MJ_SPORTS = ((window.Commun && window.Commun.SPORTS) || []).filter(x => MJ_FOURNISSEURS[x.id]).map(x => Object.assign({}, x, MJ_FOURNISSEURS[x.id]));
+    let mjSportsPret = Promise.resolve();
+    async function mjSportsCharger(d) {
+      await Promise.all(MJ_SPORTS.map(async x => {
+        try { const v = await x.charger(d.jour, x); (d.sports = d.sports || {})[x.id] = v; } catch (e) { /* illisible : rien de plus qu'avant */ }
+      }));
+      if (mjDonnees === d) mjDessiner();
+    }
+    // Place du bloc : un sport favori (course ou coureur suivi) se range avec les favoris du football, sinon après les compétitions majeures
+    function mjInsererSports(blocs, d) {
+      const favoris = lireFavoris(), majeures = new Set([...favoris, ...COMP_KEYS, ...LIGUE_MAJEURS, 'cdm', 'euro']), jours = blocs.length;
+      MJ_SPORTS.forEach(x => {
+        const b = d.sports && d.sports[x.id];
+        if (!b) return;
+        const avant = new Set(b.favori ? favoris : majeures);
+        const i = blocs.reduce((n, l, j) => avant.has(l.k) ? j + 1 : n, 0);
+        const ouvert = mjOuvert.has(x.id) ? mjOuvert.get(x.id) : jours <= 2;   // jour chargé : replié, le résumé reste sur la ligne
+        blocs.splice(i, 0, { k: x.id, html: `<section class="mj-comp mj-sport" style="--c-accent: ${esc(x.couleur)}" data-k="${esc(x.id)}">
+          <h2><button type="button" class="mj-comp-h" data-k="${esc(x.id)}" aria-expanded="${ouvert}" aria-controls="mj-c-${esc(x.id)}" onclick="mjBascule('${esc(x.id)}')">
+            <span class="mj-marque" aria-hidden="true">${x.picto}</span><span class="mj-txt"><b>${esc(x.nom)}</b><small>${esc(b.resume)}</small></span>${CHEVRON_MJ}</button></h2>
+          <div id="mj-c-${esc(x.id)}" role="group" aria-label="${esc(x.nom)}"${ouvert ? '' : ' hidden'}>${b.lignes}</div></section>` });
+      });
+      return blocs;
+    }
+    // Ouvre la page de l'autre sport : la date est dans l'adresse (?j=), sections ouvertes et position dans l'état de cette entrée d'historique
+    function mjPartir(el) {
+      closeInfo();
+      try { history.replaceState(Object.assign({}, history.state, { mjRetour: { j: mjJour(), y: window.scrollY, o: [...document.querySelectorAll('#mj-liste .mj-comp-h')].map(h => [h.dataset.k, h.getAttribute('aria-expanded') === 'true']) } }), ''); }
+      catch (e) { /* aperçu hors page */ }
+      window.Commun.retour.partir(el.dataset.href);
+    }
+    async function mjRevenir(r) {
+      await mjSportsPret;
+      if (vue !== 'accueil' || mjJour() !== r.j) return;
+      window.scrollTo(0, r.y);
+      try { const e = Object.assign({}, history.state); delete e.mjRetour; history.replaceState(e, ''); } catch (x) { /* aperçu hors page */ }
+    }
+    // ===== AUTRES SPORTS DU JOUR : fin =====
     // Pastille « En direct » (jour d'aujourd'hui seulement) et libellé de la date ; la valeur du sélecteur natif suit le jour affiché
     function mjMajBarre() {
       const jour = mjJour(), auj = jour === jourParis();
@@ -4190,18 +4311,19 @@
         const ordre = mjOrdre(), blocs = [];
         d.groupes.slice().sort((a, b) => ordre.indexOf(a.k) - ordre.indexOf(b.k)).forEach(g => {
           const rows = mjLignes(g, auj).filter(r => !filtre || (r.live && r.live.state === 'in'));
-          if (rows.length) blocs.push(mjSectionHtml(g, rows, d.jour, filtre));
+          if (rows.length) blocs.push({ k: g.k, html: mjSectionHtml(g, rows, d.jour, filtre) });
         });
+        if (!filtre) mjInsererSports(blocs, d);
         html = (d.erreurs ? '<div class="acc-note" role="status">Certaines données du jour n\'ont pas pu être chargées.</div>' : '')
-          + (blocs.join('') || `<div class="empty-state" role="status">${filtre ? 'Aucun match en cours' : 'Aucun match ce jour-là'}</div>`);
+          + (blocs.map(b => b.html).join('') || `<div class="empty-state" role="status">${filtre ? 'Aucun match en cours' : 'Aucun match ce jour-là'}</div>`);
       }
       if (html === mjHtml) return;
       mjHtml = html;
-      const f = document.activeElement, cle = f && liste.contains(f) ? (f.matches('.mj-comp-h') ? 'h:' + f.dataset.k : f.matches('.mj-voir') ? 'v:' + f.closest('.mj-comp').dataset.k : f.dataset.id ? 'm:' + f.dataset.k + ':' + f.dataset.id : '') : '';
+      const f = document.activeElement, cle = f && liste.contains(f) ? (f.matches('.mj-comp-h') ? 'h:' + f.dataset.k : f.matches('.mj-voir') ? 'v:' + f.closest('.mj-comp').dataset.k : f.dataset.id ? (f.matches('.mj-v') ? 'c:' : 'm:') + f.dataset.k + ':' + f.dataset.id : '') : '';
       liste.innerHTML = html;
       if (cle) {
         const [t, k, id] = cle.split(':');
-        const n = t === 'h' ? liste.querySelector(`.mj-comp-h[data-k="${k}"]`) : t === 'v' ? liste.querySelector(`.mj-comp[data-k="${k}"] .mj-voir`) : liste.querySelector(`.mj-m[data-k="${k}"][data-id="${id}"]`);
+        const n = t === 'h' ? liste.querySelector(`.mj-comp-h[data-k="${k}"]`) : t === 'v' ? liste.querySelector(`.mj-comp[data-k="${k}"] .mj-voir`) : liste.querySelector(`.mj-${t === 'c' ? 'v' : 'm'}[data-k="${k}"][data-id="${id}"]`);
         if (n) n.focus({ preventScroll: true });
       }
     }
@@ -4223,6 +4345,7 @@
       liste.removeAttribute('aria-busy');
       mjDonnees = data;
       mjDessiner();
+      mjSportsPret = mjSportsCharger(data);   // après le football, sans le retarder
       if (slide) slideIn(liste, slide);
       if (!feuilleOuverte()) majGlobale();
     }
@@ -4298,12 +4421,15 @@
       const j = urlParams().j;
       mjJourSel = jourValide(j) && j !== jourParis() ? j : null;
       mjOuvert.clear(); mjFiltreDirect = false; mjHtml = null;
+      const retour = history.state && history.state.mjRetour && history.state.mjRetour.j === mjJour() ? history.state.mjRetour : null;   // retour d'un autre sport
+      if (retour) (retour.o || []).forEach(([k, o]) => mjOuvert.set(k, o));
       afficherVue('accueil');
       mjCadre();
       syncUrl();
       mjMajBarre();
       directDemarrer();
       await mjRendre();
+      if (retour) await mjRevenir(retour);
     }
 
 
@@ -9717,7 +9843,7 @@
       return [
         carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
         carte(intlClassCache), carte(intlFinaleCache), carte(histLigueCache), carte(histNatIdx), carte(histIntlCache), carte(natClubsCache), carte(histoCache), carte(palmaresCache),
-        carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
+        carte(veloJoursCache), carte(veloMaillotsCache), carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
         objet(ligueIndex), objet(programmeLigue), objet(intlEds), objet(intlComplet), objet(dCache), objet(clCache), objet(FINALES), objet(saisonDe),
         cellule(() => AGREGE, (v) => { AGREGE = v; }, null), cellule(() => SAISONS, (v) => { SAISONS = v; }, null), cellule(() => COUPES_NAT, (v) => { COUPES_NAT = v; }, null), cellule(() => coupesNatInfo, (v) => { coupesNatInfo = v; }, {}),
         cellule(() => intlMetaP, (v) => { intlMetaP = v; }, null), cellule(() => tmClubsProm, (v) => { tmClubsProm = v; }, null), cellule(() => filJ, (v) => { filJ = v; }, null),
@@ -9769,6 +9895,8 @@
       if (vue === 'accueil') {
         const jour = mjJour(), d = await mjCharger(jour);
         if (d.erreurs) throw new Error('jour incomplet');
+        if (mjDonnees && mjDonnees.jour === jour) d.sports = Object.assign({}, mjDonnees.sports);
+        await mjSportsCharger(d);
         mjCache.set(jour, d);
         await mjRendre();
       } else if (vue === 'competitions') { renderCompetitions(); marquerDirect(); completerSousTitres(); }
