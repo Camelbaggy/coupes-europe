@@ -37,7 +37,7 @@ trap fin EXIT
 # --- essais : nom ; arguments après l'URL ({o} = dossier de captures, {d} = donnees/) ---
 ESSAIS=(
   "accueil:{o} {d}" "actualisation:{o} {d}" "agrege:{o} {d}" "android_compte:{o}" "android_notifs:{o}" "android_pont:"
-  "club_apercu:{o} {d}" "couleurs:{o}" "coupes_nationales:{o} {d}" "direct:{o} {d}"
+  "club_apercu:{o} {d}" "multisport:{o} {d}" "couleurs:{o}" "coupes_nationales:{o} {d}" "direct:{o} {d}"
   "fiche_competition:{o} {d}" "fiche_joueur:{o} {d}" "general_ligue:{o} {d}"
   "histoire_internationale:{o} {d}" "histoire:{o}" "internationales:{o} {d}" "lien_match:{o}" "lot1:{o} {d}" "lot4:{o} {d}"
   "commun:{o}" "matchs:{o} {d}" "menu:{o} {d}" "momentum:{o}" "navigation:{o} {d}" "prochains:{o} {d}" "recherche_competitions:{o} {d}" "retour:{o} {d}"

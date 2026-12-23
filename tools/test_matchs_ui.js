@@ -33,6 +33,8 @@ const { chromium, devices } = require('playwright');
     page.on('pageerror', e => erreurs.push(String(e)));
     await page.clock.setFixedTime(new Date(heure));
     page.espn = espn;
+    // Essai du football seul : le bloc « Cyclisme » (essayé par test_multisport_ui.js) n'a pas de calendrier ici, et rien n'est lu sur le réseau
+    await page.route(/courses-cyclistes/, r => r.fulfill({ status: 404, body: '', headers: { 'access-control-allow-origin': '*' } }));
     page.appelsCore = [];
     await page.route(/site\.web\.api\.espn\.com\/.*\/scoreboard/, r => { const m = /\/soccer\/([^/]+)\/scoreboard/.exec(r.request().url()); return r.fulfill(jsonEspn(page.espn[m && m[1]] || [])); });
     await page.route(/site\.web\.api\.espn\.com\/.*\/summary/, r => resume ? r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(resume) }) : r.fulfill({ status: 404, body: '' }));
