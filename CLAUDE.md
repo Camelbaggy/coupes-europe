@@ -917,6 +917,8 @@ OmniScore = une page par sport (foot ici, vélo dans courses-cyclistes), même o
 - **Résilience** : le ☰ est `hidden` dans le HTML à côté d'un lien simple (`#lien-sport`) ; socle en 404 = lien visible, et dans l'appli la cloche et le bouton compte restent dans l'en-tête. Menu en place = ils sont des entrées du menu (`window.menuEntrees.compte / notifs`) et quittent l'en-tête. Le tirage vers le bas et `ouvrirLien` tiennent compte du menu.
 - **Ajouter un sport** : une ligne dans `SPORTS` (`id, nom, url` du dossier publié, `couleur`, `picto` SVG au trait 24 px), puis la page du sport charge le socle et appelle `Commun.menu`.
 - **Version** : ajout compatible = modifier v1 ; toute rupture de l'interface (noms, signature, classes utilisées par les pages) = nouveau dossier `commun/v2/`, v1 conservé (pages en cache ou pas encore migrées).
+- **Composants (étape 3, 23/12/2026)** : `Commun.feuille` / `.feuilles` (tiroirs empilables, gestes de `attachSheetDrag`), `.glisserOnglets` / `.animerOnglet`, `.tirer`, `.message`, `.favoris` ; portage des composants du foot, seuils compris (contrat en tête de `commun.js`). Chaque feuille a son entrée de retour (option `retour: false` si la page gère elle-même l'historique). Le foot garde son propre code : un seuil changé dans `index.html` se reporte dans le socle, et inversement.
+  `--cm-composants` (CSS) garde contre une ancienne feuille de style en cache ; essai : `node tools/test_commun_ui.js <url> <dossier>` (page d'essai interceptée, vrais `TouchEvent`).
 
 ## Actualisation (bloc `ACTUALISATION` d'`index.html`, 22/12/2026)
 
