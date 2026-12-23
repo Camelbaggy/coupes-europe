@@ -16,7 +16,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Choix de la compétition du widget « Compétition » à la pose : les compétitions favorites ; sans favori, toutes celles de l'agenda.
+ * Choix du widget « Compétition » à la pose : les compétitions favorites (sans favori, toutes celles de l'agenda), puis le cyclisme (courses
+ * favorites, courses publiées, catégories).
  * Écran simple (vues natives) au thème sombre de la page.
  */
 class ConfigCompetitionActivity : Activity() {
@@ -30,6 +31,17 @@ class ConfigCompetitionActivity : Activity() {
             finish()
             return
         }
+        dessiner()
+        // Courses jamais lues (aucun favori cycliste jusqu'ici) : les lire une fois, puis redessiner la liste
+        if (Donnees.courses(this) == null) {
+            val contexte = applicationContext
+            CoroutineScope(Dispatchers.IO).launch {
+                if (Donnees.rafraichirVelo(contexte)) withContext(Dispatchers.Main) { if (!isFinishing && !isDestroyed) dessiner() }
+            }
+        }
+    }
+
+    private fun dessiner() {
         val ag = Donnees.agenda(this)
         val fav = Donnees.favoris(this)
         val noms = ag?.competitions ?: emptyMap()
@@ -56,9 +68,21 @@ class ConfigCompetitionActivity : Activity() {
                 setPadding(0, (16 * dp).toInt(), 0, 0)
             })
         }
-        for (k in choix) {
+        val courses = LinkedHashMap<String, String>()
+        Donnees.favorisVelo(this).courses.forEach { (k, n) -> courses[Velo.CHOIX_COURSE + k] = n }
+        (Donnees.courses(this) ?: emptyList()).forEach { courses.putIfAbsent(Velo.CHOIX_COURSE + it.cle, it.nom) }
+        Velo.CATEGORIES.forEach { (t, n) -> courses[Velo.CHOIX_CATEGORIE + t] = n }
+        val libelles = choix.map { it to (noms[it]?.nom ?: it.uppercase()) } + courses.toList()
+        for ((i, paire) in libelles.withIndex()) {
+            val (k, libelle) = paire
+            if (i == choix.size) colonne.addView(TextView(this).apply {
+                text = Sport.CYCLISME.libelle
+                setTextColor(texte)
+                textSize = 15f
+                setPadding(0, (20 * dp).toInt(), 0, 0)
+            })
             colonne.addView(TextView(this).apply {
-                text = noms[k]?.nom ?: k.uppercase()
+                text = libelle
                 setTextColor(texte)
                 textSize = 16f
                 gravity = Gravity.CENTER_VERTICAL
@@ -68,7 +92,8 @@ class ConfigCompetitionActivity : Activity() {
                 setOnClickListener { choisir(k) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (8 * dp).toInt() })
         }
-        setContentView(ScrollView(this).apply { setBackgroundColor(fond); addView(colonne) })
+        // Plein écran (Android 15) : la liste ne passe pas sous les barres du système
+        setContentView(ScrollView(this).apply { setBackgroundColor(fond); fitsSystemWindows = true; clipToPadding = false; addView(colonne) })
     }
 
     private fun choisir(cle: String) {

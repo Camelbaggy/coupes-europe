@@ -50,7 +50,8 @@ class ServiceMessages : FirebaseMessagingService() {
             val id = ((matchId ?: "") + (type ?: "") + titre).hashCode()
             val pi = PendingIntent.getActivity(ctx, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val resume = type == "resume"
-            val notif = NotificationCompat.Builder(ctx, if (resume) Canaux.RESUMES else Canaux.EVENEMENTS)
+            val canal = when { resume -> Canaux.RESUMES; type == "velo" -> Canaux.CYCLISME; else -> Canaux.EVENEMENTS }
+            val notif = NotificationCompat.Builder(ctx, canal)
                 .setSmallIcon(R.drawable.ic_stat_omniscore)
                 .setColor(ContextCompat.getColor(ctx, R.color.accent_notification))
                 .setContentTitle(titre)

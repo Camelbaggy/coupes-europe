@@ -12,6 +12,17 @@ object Enregistrement {
     } catch (e: Exception) { null }
 
     /**
+     * Après une mise à jour de l'APK, le jeton FCM ne change pas forcément : un appareil déjà enregistré réannonce sa version (dont les canaux
+     * connus) une fois. Sans effet si les notifications sont inactives ou la version déjà annoncée ; échec = réessayé au lancement suivant.
+     */
+    fun reannoncerSiNouvelleVersion(ctx: Context) {
+        val s = Stockage(ctx)
+        val jeton = s.jeton ?: return
+        if (!s.actif || s.appareilId == null || s.versionAnnoncee == ApiNotifs.versionAnnoncee(versionAppli(ctx))) return
+        Thread { try { envoyerJeton(ctx, Stockage(ctx), jeton) } catch (e: Exception) { /* au prochain lancement */ } }.start()
+    }
+
+    /**
      * `POST /appareil` avec le jeton FCM. Appareil déjà connu : l'en-tête d'autorisation rafraîchit son jeton ; 401 (supprimé côté serveur) : identité
      * oubliée puis nouvel enregistrement. Renvoie après avoir gardé identifiant et secret (jamais exposés à la page).
      */
@@ -27,6 +38,7 @@ object Enregistrement {
         s.appareilId = id.id
         if (id.secret != null) s.secret = id.secret
         s.jeton = jeton
+        s.versionAnnoncee = ApiNotifs.versionAnnoncee(versionAppli(ctx))
         if (s.secret == null) throw ErreurServeur("serveur", "secret d'appareil absent de la réponse")
     }
 }

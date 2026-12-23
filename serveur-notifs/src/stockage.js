@@ -71,7 +71,7 @@ export const requeteEnvoi = (db, appareilId, cle, prio, msg, maintenant) =>
 export async function lireEnvoisEnAttente(db, limite, maintenant, perimeApres) {
   await db.prepare("UPDATE envois SET etat = 'abandon', fini_le = ?1 WHERE etat = 'attente' AND (cree_le < ?2 OR essais >= 3)").bind(maintenant, maintenant - perimeApres).run();
   const { results } = await db.prepare(
-    "SELECT e.id, e.appareil_id, e.titre, e.corps, e.data, e.cle, e.essais, a.jeton_fcm AS jeton FROM envois e JOIN appareils a ON a.id = e.appareil_id WHERE e.etat = 'attente' ORDER BY e.prio, e.id LIMIT ?").bind(limite).all();
+    "SELECT e.id, e.appareil_id, e.titre, e.corps, e.data, e.cle, e.essais, a.jeton_fcm AS jeton, a.version_appli AS version FROM envois e JOIN appareils a ON a.id = e.appareil_id WHERE e.etat = 'attente' ORDER BY e.prio, e.id LIMIT ?").bind(limite).all();
   return results || [];
 }
 export async function compterEnvoisEnAttente(db) { const r = await db.prepare("SELECT COUNT(*) AS n FROM envois WHERE etat = 'attente'").first(); return (r && r.n) || 0; }

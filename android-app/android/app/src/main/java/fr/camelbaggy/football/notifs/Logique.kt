@@ -11,15 +11,25 @@ import org.json.JSONObject
  */
 
 object Liens {
-    /** Seule page ouverte depuis une notification ou un widget : la page publiée (même règle que MainActivity pour les widgets). */
+    /** Seules pages ouvertes depuis une notification ou un widget : les deux pages publiées (même règle que MainActivity pour les widgets). */
     const val BASE_PAGE = "https://camelbaggy.github.io/coupes-europe/"
+    const val BASE_VELO = "https://camelbaggy.github.io/courses-cyclistes/"
+    private val BASES = listOf(BASE_PAGE, BASE_VELO)
 
-    /** Vrai pour une adresse de NOTRE page seulement (jamais une adresse arbitraire, jamais d'espace ni de contre-oblique). */
+    /**
+     * Vrai pour une adresse de NOS pages seulement : la base exacte, « index.html » au plus comme chemin (donc aucune remontée « .. »), puis la requête
+     * ou l'ancre ; jamais d'espace ni de contre-oblique.
+     */
     fun autorise(url: String?): Boolean {
         if (url.isNullOrEmpty() || url.length > 2048) return false
-        if (!url.startsWith(BASE_PAGE)) return false
+        val base = BASES.firstOrNull { url.startsWith(it) } ?: return false
+        val reste = url.removePrefix(base).removePrefix("index.html")
+        if (reste.isNotEmpty() && reste[0] != '?' && reste[0] != '#') return false
         return url.none { it.isWhitespace() || it == '\\' || it.isISOControl() }
     }
+
+    /** Les deux adresses sont-elles sur la même page publiée ? Sinon il faut la charger (`ouvrirLien` n'applique que des adresses de sa page). */
+    fun memePage(courante: String?, cible: String): Boolean = BASES.any { cible.startsWith(it) && courante?.startsWith(it) == true }
 
     /** Adresse à ouvrir pour un message FCM (`data.lien` posé par le serveur) ; null si absente ou refusée. */
     fun depuisData(data: Map<String, String>?): String? = data?.get("lien")?.takeIf { autorise(it) }
@@ -55,10 +65,18 @@ object ApiNotifs {
 
     fun enteteAppareil(id: String, secret: String) = "Appareil $id.$secret"
 
+    /**
+     * Suffixe de `version_appli` : cet APK connaît le canal `cyclisme_resultats` (serveur : cron.js, CANAL_CYCLISME). Un serveur antérieur le
+     * garde comme une version ordinaire ; un APK sans suffixe ne reçoit jamais ce canal.
+     */
+    const val CAPACITES = "+c2"
+
+    fun versionAnnoncee(versionAppli: String?): String = (versionAppli ?: "").take(32 - CAPACITES.length) + CAPACITES
+
     /** Corps de `POST /appareil` : seuls champs permis par le serveur (jeton_fcm, plateforme, version_appli). */
     fun corpsEnregistrement(jeton: String, versionAppli: String?): String {
         val o = JSONObject().put("jeton_fcm", jeton).put("plateforme", "android")
-        if (!versionAppli.isNullOrEmpty()) o.put("version_appli", versionAppli.take(32))
+        o.put("version_appli", versionAnnoncee(versionAppli))
         return o.toString()
     }
 

@@ -57,9 +57,13 @@ class MajWidgetsWorker(contexte: Context, params: WorkerParameters) : CoroutineW
         } else {
             reussi = true
         }
-        val ag = Donnees.agenda(c) ?: return false
         val fav = Donnees.favoris(c)
         val compsWidgets = competitionsDesWidgets(c)
+        // Cyclisme : une lecture, seulement s'il y a un favori cycliste ou un widget réglé sur une course ; aucun appel ESPN
+        if (!Donnees.favorisVelo(c).vide || compsWidgets.any { it.startsWith("velo:") }) {
+            if (Donnees.rafraichirVelo(c)) reussi = true
+        }
+        val ag = Donnees.agenda(c) ?: return false
         val maintenant = Instant.now()
         val cibles = Selection.aInterroger(ag, fav, compsWidgets, maintenant, PARIS)
         if (Donnees.rafraichirDirect(c, cibles) && cibles.isNotEmpty()) reussi = true

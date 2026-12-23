@@ -354,6 +354,20 @@ Réglage, facultatif, du document v2 : `"velo": {"regles": [...]}` avec `{cible:
 `niveau` = `detail` | `score_final` | `resume` (envoyé à partir de 20 h) | `aucune` ; `faits` facultatif (`resultat`, `victoire_fr`, `podium_fr`, `general_fr`, `maillot_fr`, `final`, `abandon_fr`, `rappel`). Compte : `favoris.velo {courses[], categories[], coureurs[]}`.
 Champ absent = valeur conservée (compte et appareil) ; effacement par `velo: {regles: []}` (favoris : listes vides). Une notification par course et par jour, silence = reporté, au-delà de 4 = groupée, canaux `evenements_match` / `resumes_resultats`, lien `?velo=course/<id>/<étape>`.
 
+## Cyclisme dans l'appli (APK « +c2 », 23/12/2026)
+
+- **Widgets** : `widgets/Velo.kt` lit la section `courses` de `courses-cyclistes/data/evenements.json` (version 1), au plus toutes les 25 min (passe de 30 min), seulement avec un favori cycliste
+  (`velo-favoris-courses` / `velo-favoris-coureurs`) ou un widget réglé sur une course ; aucun appel ESPN. « Mes favoris » (ex « Mes matchs ») : courses favorites et courses dont un coureur favori
+  est dans le résultat, sous leur jour, sous l'en-tête « Cyclisme ». « Compétition » : course (`velo:c:<clé>`) ou catégorie (`velo:t:<tag>`). Ligne de course : « nom · ét. n/N » + date, puis
+  résultat (maillot et drapeau) ou « Départ aujourd'hui » / « Départ demain » / « Départ <jour> » / « Pas encore de résultat » / « Étape à venir ». Jamais d'heure ni de direct. Le total d'étapes n'est
+  connu qu'en fin de course. Un sport de plus : `Sport` (Velo.kt) et son icône (`WidgetUi.icone`).
+- **Liens** : les deux pages publiées (`Liens.autorise`, chemin « index.html » au plus) ; un lien vers l'autre page est chargé (`Liens.memePage`), sinon appliqué par `window.ouvrirLien`.
+- **Canaux** : `cyclisme_resultats` (importance normale). L'APK annonce ses capacités par le suffixe `+c2` de `version_appli` (réannoncée après une mise à jour) ; le serveur n'emploie le canal
+  cyclisme que pour ces appareils, les autres gardent `evenements_match`. Le résumé groupé reste sur `resumes_resultats`.
+- La page cyclisme porte le même pont `Reglages` (même origine que la page football) : un favori posé sur l'une ou l'autre arrive aussitôt aux widgets.
+- Ligne de course : l'étape et la date sont à droite ; la deuxième ligne ne garde que ce qui tient (vainqueur, puis coureurs favoris, puis le reste) et les
+  hauteurs suivent la taille de police du système.
+
 ## Surveillance des collectes par le serveur (jeton GitHub, facultatif)
 
 Les collectes de données sont menées par un « battement » dans chaque dépôt (`battement.yml`, un programme GitHub qui tourne en permanence).
