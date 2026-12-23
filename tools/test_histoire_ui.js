@@ -125,7 +125,8 @@ const ok = (c, msg) => { if (!c) { echecs++; console.log('ECHEC : ' + msg); } el
   // club sans historique (fichier absent) : message, pas d'erreur
   await page.route('**/clubs/historique/52277.json*', r => r.fulfill({ status: 404, body: '' }));
   await page.evaluate(() => { histoCache.delete('52277'); openClub('52277', 'histoire'); });
-  await page.waitForSelector('#club-body .empty-state');
+  // le message est dans un menu replié (jamais « visible ») : attendre le texte, pas un état transitoire
+  await page.waitForFunction(() => document.querySelector('#club-body').textContent.includes('pas encore disponible'));
   ok((await page.textContent('#club-body')).includes('pas encore disponible'), 'historique absent : message clair');
   await page.screenshot({ path: `${OUT}/lens-historique-absent.png` });
 

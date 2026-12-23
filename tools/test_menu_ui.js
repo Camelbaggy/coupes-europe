@@ -95,7 +95,7 @@ const fs = require('fs');
     await p.mouse.move(370, 400); await p.mouse.wheel(0, 500); await p.waitForTimeout(200);
     ok((await etat(p)).y === 0, 'la page ne défile pas derrière le menu');
     await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-    ok((await etat(p)).hist === h0, 'aucune entrée d\'historique ajoutée');
+    ok((await etat(p)).hist === h0 + 1 && !(await p.evaluate(() => history.state && history.state.cmGarde)), 'fermé : une seule entrée réutilisée (retour), plus aucune entrée de garde courante');
     // glissement depuis le bord : n'ouvre pas
     await glisser(p, 4, 500, 260, 500); await p.waitForTimeout(300);
     ok(!(await etat(p)).ouvert, 'pas d\'ouverture par glissement depuis le bord');
