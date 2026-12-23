@@ -4277,6 +4277,7 @@
       closeInfo();
       try { history.replaceState(Object.assign({}, history.state, { mjRetour: { j: mjJour(), y: window.scrollY, o: [...document.querySelectorAll('#mj-liste .mj-comp-h')].map(h => [h.dataset.k, h.getAttribute('aria-expanded') === 'true']) } }), ''); }
       catch (e) { /* aperçu hors page */ }
+      try { sessionStorage.setItem('cm-depuis', el.dataset.href); } catch (e) { /* stockage indisponible */ }   // lu puis effacé par l'autre page : « retour » revient directement ici
       window.Commun.retour.partir(el.dataset.href);
     }
     async function mjRevenir(r) {
