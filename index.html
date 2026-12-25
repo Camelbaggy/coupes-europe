@@ -10189,7 +10189,7 @@
       // ---------- Préférences : règles (côté appli) ----------
       // t = 'groupe' (g : equipes | joueurs | competitions = les favoris, développés à l'envoi : un nouveau favori est suivi tout de suite), 'francais', 'france',
       // 'competition' (comp, ph), 'equipe' / 'joueur' (id, comps, nom) ; n = niveau ; ev = événements (niveau Détaillé seulement) ; ph = toutes | finale.
-      const defPrefs = () => ({ regles: [], exclus: [], silence: null, transferts: { eq: false, jo: false }, velo: null });   // velo null = jamais réglé (champ non envoyé)
+      const defPrefs = () => ({ regles: [], exclus: [], silence: null, transferts: { eq: false, jo: false }, velo: null, pannes: false });   // velo null = jamais réglé (champ non envoyé)
       const cleRegle = (r) => r.t === 'groupe' ? 'g:' + r.g : r.t === 'competition' ? 'k:' + r.comp : (r.t === 'equipe' || r.t === 'joueur') ? r.t[0] + ':' + r.id : r.t;
       const evDefaut = (r) => (r.t === 'joueur' || (r.t === 'groupe' && r.g === 'joueurs')) ? [...EV_JOUEUR] : [...EV_DETAIL];
       const estJoueur = (r) => r.t === 'joueur' || (r.t === 'groupe' && r.g === 'joueurs');
@@ -10216,6 +10216,7 @@
           const v = JSON.parse(localStorage.getItem(CLE_PREFS));
           if (v && typeof v === 'object') {
             p.velo = veloValide(v.velo);
+            p.pannes = v.pannes === true;
             if (v.transferts && typeof v.transferts === 'object') p.transferts = { eq: v.transferts.eq === true, jo: v.transferts.jo === true };
             if (Array.isArray(v.exclus)) p.exclus = v.exclus.filter(x => typeof x === 'string').slice(0, 500);
             if (v.silence && HM.test(v.silence.debut) && HM.test(v.silence.fin) && v.silence.debut !== v.silence.fin) p.silence = { debut: v.silence.debut, fin: v.silence.fin };
@@ -10370,6 +10371,7 @@
         if (tr.equipes.length || tr.joueurs.length) doc.transferts = tr;   // champ absent sans alerte demandée
         const velo = veloDoc(pleins);
         if (velo) doc.velo = velo;
+        if (prefs.pannes) doc.pannes = true;   // alertes de panne des collectes (serveur : pannes.js) ; champ absent = coupées
         return { doc, f, pleins };
       }
 
@@ -10480,6 +10482,7 @@
             prefs.regles = reglesDepuisServeur(s);
             if (s.transferts) prefs.transferts = { eq: !!(s.transferts.equipes || []).length, jo: !!(s.transferts.joueurs || []).length };
             prefs.silence = s.silence && HM.test(s.silence.debut) && HM.test(s.silence.fin) ? { debut: s.silence.debut, fin: s.silence.fin } : null;
+            prefs.pannes = s.pannes === true;
             ecrirePrefs();
           }
           if (s && s.version === 2 && s.velo && !prefs.velo) { prefs.velo = veloDepuisServeur(s.velo); ecrirePrefs(); }
@@ -10705,7 +10708,8 @@
           + section('transferts', 'Transferts', sw('ntf-tr-eq', prefs.transferts.eq, 'Mes équipes favorites', sousTr(lsTab('favoris-equipes').filter(k => String(k).startsWith('c:')).length, 'club favori', 'clubs favoris'))
             + sw('ntf-tr-jo', prefs.transferts.jo, 'Mes joueurs favoris', sousTr(lsTab('favoris-joueurs').length, 'joueur favori', 'joueurs favoris')))
           + section('velo', 'Cyclisme', veloHtml())
-          + section('silence', 'Heures de silence', sw('ntf-silence', !!sil, 'Ne pas déranger', 'Heure de Paris') + (sil ? `<div class="ntf-heures"><label for="ntf-sd">De</label><input type="time" id="ntf-sd" value="${esc(sil.debut)}"><label for="ntf-sf">à</label><input type="time" id="ntf-sf" value="${esc(sil.fin)}"></div>` : ''));
+          + section('silence', 'Heures de silence', sw('ntf-silence', !!sil, 'Ne pas déranger', 'Heure de Paris') + (sil ? `<div class="ntf-heures"><label for="ntf-sd">De</label><input type="time" id="ntf-sd" value="${esc(sil.debut)}"><label for="ntf-sf">à</label><input type="time" id="ntf-sf" value="${esc(sil.fin)}"></div>` : ''))
+          + section('technique', 'Technique', sw('ntf-pannes', prefs.pannes, 'Alertes de panne', 'Collectes de données en échec'));
         corps.scrollTop = haut;
       }
 
@@ -10762,6 +10766,7 @@
         } else if (t.dataset.act === 'phase' && r) r.ph = t.value === 'finale' ? 'finale' : 'toutes';
         else if (id === 'ntf-tr-eq') prefs.transferts = { ...prefs.transferts, eq: t.checked };
         else if (id === 'ntf-tr-jo') prefs.transferts = { ...prefs.transferts, jo: t.checked };
+        else if (id === 'ntf-pannes') prefs.pannes = t.checked;
         else if (id === 'ntf-velo-courses' || id === 'ntf-velo-coureurs') { reglerVelo({ [id.slice('ntf-velo-'.length)]: t.checked }); return; }
         else if (id === 'ntf-silence') prefs.silence = t.checked ? { debut: '23:00', fin: '07:00' } : null;
         else if (id === 'ntf-sd' || id === 'ntf-sf') {
@@ -10879,7 +10884,7 @@
             equipes: unique(lsListe('favoris-equipes').filter(x => typeof x === 'string' && MOTIF_CLE.test(x)), x => x).slice(0, 400),
             joueurs: unique(lsListe('favoris-joueurs').map(joueurLeger).filter(Boolean), cleJ).slice(0, 300),
           },
-          notifs: p && Array.isArray(p.regles) ? { v: 2, regles: p.regles, exclus: Array.isArray(p.exclus) ? p.exclus : [], silence: p.silence || null, transferts: p.transferts || null, ...(p.velo ? { velo: p.velo } : {}) } : null,
+          notifs: p && Array.isArray(p.regles) ? { v: 2, regles: p.regles, exclus: Array.isArray(p.exclus) ? p.exclus : [], silence: p.silence || null, transferts: p.transferts || null, ...(p.velo ? { velo: p.velo } : {}), ...(p.pannes ? { pannes: true } : {}) } : null,
           affichage: aff,
         };
       }
@@ -10903,7 +10908,7 @@
         appliquant = true;
         try {
           const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
-          if (d.notifs) { const velo = d.notifs.velo || (lsObj(K_PREFS) || {}).velo; ecrire(K_PREFS, { v: 2, regles: d.notifs.regles || [], exclus: d.notifs.exclus || [], silence: d.notifs.silence || null, transferts: d.notifs.transferts || null, ...(velo ? { velo } : {}) }); if (typeof window.ntfRelirePrefs === 'function') window.ntfRelirePrefs(); }
+          if (d.notifs) { const velo = d.notifs.velo || (lsObj(K_PREFS) || {}).velo; ecrire(K_PREFS, { v: 2, regles: d.notifs.regles || [], exclus: d.notifs.exclus || [], silence: d.notifs.silence || null, transferts: d.notifs.transferts || null, ...(velo ? { velo } : {}), ...(d.notifs.pannes === true ? { pannes: true } : {}) }); if (typeof window.ntfRelirePrefs === 'function') window.ntfRelirePrefs(); }
           const f = d.favoris || {};
           if (f.velo && !sansVelo) ecrireVelo(veloListes(f.velo));
           ecrire('favoris-competitions', f.competitions || []); ecrire('favoris-equipes', f.equipes || []); ecrire('favoris-joueurs', f.joueurs || []);

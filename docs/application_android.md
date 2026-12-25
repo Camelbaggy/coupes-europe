@@ -347,6 +347,13 @@ cd android && ./gradlew assembleDebug        # android/app/build/outputs/apk/deb
 Workflow `transferts_recents.yml` (donnees-football) lancé par `veille_ligues.passage_transferts` : 60 min en mercato, 30 min les derniers jours, sinon 6 h (`delai_min`, fenêtres `MERCATOS` / `FINS`). Serveur : champ FACULTATIF `transferts: {equipes[], joueurs[]}` du document v2 (identifiants de fiche), `src/transferts.js` lit `alertes.json` toutes les 10 min, compare des identifiants (jamais un nom),
 clé d'envoi `transfert:<id>` = une seule fois par appareil, silence = reporté à la fin, plus de 4 d'un coup = une notification groupée, mouvement vu plus de 2 h avant le dernier réglage = rien, lien `?p=transferts&club=<fiche>`, canal Android `evenements_match` (aucun nouvel APK). Page : section « Transferts » des réglages (`prefs.transferts {eq, jo}`, suivie par le compte), `ciblesTransferts`.
 
+## Alertes de panne des collectes dans l'appli (25/12/2026)
+
+`serveur-notifs/src/pannes.js`, avec le jeton `GITHUB_JETON` (§ Surveillance des collectes). Réglage facultatif du document v2 : `pannes: true` (absent ou `false` = coupé) ; page : section « Technique » de l'écran Notifications, « Alertes de panne », coupé par défaut, suivi par le compte.
+Aucun abonné : aucune requête. Un dépôt par minute au plus, chacun toutes les 10 min, après les matchs et le déclencheur : 20 derniers passages terminés sur `main` + les `failure` des 48 h ; le programme est relu avant toute annonce (sans conclusion possible : rien).
+Alerte si l'échec (`failure`, `timed_out`, `startup_failure`) dure depuis 20 min, date de moins de 24 h et qu'aucun passage ultérieur n'a réussi ; une par programme jusqu'à la réussite suivante ; rien d'antérieur à l'activation (ligne `panne:actif` de `envois`, aucune migration ; les clés `panne:` sont gardées 400 jours).
+Aussi : jeton refusé (401 / 403 hors limite de débit, une fois par jour), battement encore arrêté 30 min après une relance. Silence : reporté ; plus de 3 d'un coup : groupées. Canal `evenements_match`, lien = la page (aucun nouvel APK). `/sante` : `pannes {derniere_lecture, en_cours}`. ntfy reste inchangé.
+
 ## Alertes cyclisme (23/12/2026, serveur et pipeline seulement : aucun écran)
 
 `courses-cyclistes/evenements.py` publie `data/evenements.json` (version 1 : `courses`, `alertes` de 48 h avec faits déjà rédigés, `profils`, `tags`) ; `serveur-notifs/src/velo.js` le lit toutes les 10 min (`VELO_URL`) si un appareil a des règles.

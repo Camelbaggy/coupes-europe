@@ -15,7 +15,11 @@ export const CLE_ETAT = 'declencheur';
 export const jetonGithub = (env) => String(env.GITHUB_JETON || '').trim();
 
 const adresse = (depot, suite) => `https://api.github.com/repos/${PROPRIETAIRE}/${depot}/actions/workflows/battement.yml/${suite}`;
-const entetes = (jeton) => ({ authorization: `Bearer ${jeton}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'football-notifs/1.0' });
+export const entetes = (jeton) => ({ authorization: `Bearer ${jeton}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'football-notifs/1.0' });
+
+/** 403 / 429 dus à la limite de débit de GitHub : ce n'est pas un jeton refusé. */
+export const limiteDeDebit = (r, texte) => r.status === 429 || (r.status === 403 && (r.headers?.get('x-ratelimit-remaining') === '0' || !!r.headers?.get('retry-after') || /rate limit/i.test(texte)));
+const motifHttp = (r, texte) => (r.status === 403 && limiteDeDebit(r, texte) ? 'limite de débit' : `HTTP ${r.status}`);
 
 /** Le dépôt à vérifier maintenant : celui qui attend depuis le plus longtemps parmi ceux dus (null : aucun). */
 export function depotDu(depots, maintenant) {
@@ -42,13 +46,15 @@ export async function declencher({ env, stock, fetchFn, budget, maintenant }) {
   try {
     const r = await fetchFn(adresse(depot, 'runs?per_page=5&exclude_pull_requests=true'), { headers: entetes(jeton), redirect: 'manual' });
     const texte = await r.text();
-    if (!r.ok) return await echec('lecture', `HTTP ${r.status}`);
+    if (!r.ok) return await echec('lecture', motifHttp(r, texte));
     budget.noterOctets(texte.length);
     passages = JSON.parse(texte).workflow_runs;
   } catch { return await echec('lecture', 'réseau ou réponse illisible'); }
   if (!Array.isArray(passages)) return await echec('lecture', 'réponse illisible');
 
-  if (passages.some((p) => p && p.status !== 'completed')) { reussite('actif'); await garder(); return { depot, ...d }; }
+  if (passages.some((p) => p && p.status !== 'completed')) { reussite('actif'); delete d.arret_depuis; delete d.arret_vu; await garder(); return { depot, ...d }; }
+  d.arret_depuis = d.arret_depuis || maintenant;   // vu arrêté (pannes.js : alerte si cela dure 30 minutes)
+  d.arret_vu = maintenant;
   if (maintenant - (d.tentative || 0) < PAS_RELANCE_MS) {   // arrêté mais relancé il y a peu : l'erreur éventuelle reste visible
     if (!d.erreur) d.etat = 'arrete_en_attente';
     await garder(); return { depot, ...d };
@@ -58,8 +64,8 @@ export async function declencher({ env, stock, fetchFn, budget, maintenant }) {
   budget.reserverFetch(1);
   try {
     const r = await fetchFn(adresse(depot, 'dispatches'), { method: 'POST', headers: entetes(jeton), body: JSON.stringify({ ref: 'main' }), redirect: 'manual' });
-    await r.text().catch(() => '');
-    if (!r.ok) return await echec('relance', `HTTP ${r.status}`);
+    const texte = await r.text().catch(() => '');
+    if (!r.ok) return await echec('relance', motifHttp(r, texte));
   } catch { return await echec('relance', 'réseau'); }
   d.relance = maintenant;
   reussite('relance');

@@ -54,6 +54,9 @@ function transfertsValides(x, erreurs) {
 }
 export const suitTransferts = (r) => !!r.transferts;
 
+// Alertes de panne des collectes (facultatif, pannes.js) : `pannes: true` ; absent ou false = aucune alerte.
+export const suitPannes = (r) => r.pannes === true;
+
 // Cyclisme (facultatif, velo.js) : champ ABSENT = valeur déjà enregistrée conservée (un ancien écran n'efface rien) ; effacement par `velo: { regles: [] }`.
 //   { "cible": "francais", "profil": "essentiel" | "francais" | "passionne", "niveau": "detail" }         // profils calculés par le pipeline (défaut : "francais")
 //   { "cible": "course", "id": "tour de france|FRA", "niveau": "detail", "faits": [...] }                 // id = clé d'édition (`cleEdition` de la page cyclisme)
@@ -191,7 +194,7 @@ export const suitAgenda = (r) => r.regles.some(regleAgenda);
 
 function validerV2(brut) {
   const erreurs = [], avertissements = [];
-  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence', 'transferts', 'velo'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
+  for (const k of Object.keys(brut)) if (!['version', 'regles', 'silence', 'transferts', 'velo', 'pannes'].includes(k)) erreurs.push(`champ inconnu « ${k.slice(0, 24)} »`);
   const r = reglagesParDefaut();
   if (brut.regles !== undefined) {
     if (!Array.isArray(brut.regles)) erreurs.push('regles : tableau attendu');
@@ -214,6 +217,7 @@ function validerV2(brut) {
   }
   if (brut.silence !== undefined && brut.silence !== null) r.silence = silenceValide(brut.silence, erreurs);
   if (brut.transferts !== undefined && brut.transferts !== null) { const t = transfertsValides(brut.transferts, erreurs); if (t) r.transferts = t; }
+  if (brut.pannes !== undefined && brut.pannes !== null) { if (typeof brut.pannes !== 'boolean') erreurs.push('pannes : booléen attendu'); else if (brut.pannes) r.pannes = true; }
   if (brut.velo !== undefined && brut.velo !== null) { const v = veloValide(brut.velo, erreurs); if (v) r.velo = v; }
   return erreurs.length ? { ok: false, erreurs: erreurs.slice(0, 20) } : { ok: true, reglages: r, avertissements };
 }

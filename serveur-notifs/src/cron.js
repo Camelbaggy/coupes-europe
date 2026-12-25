@@ -1,7 +1,7 @@
 // Exécution planifiée (chaque minute). Ordre de priorité du budget de 50 sous-requêtes : (1) tableaux ESPN des compétitions qui ont un abonné et un
 // match en cours / imminent, (2) référence publiée et agenda (rares), compositions (au plus un résumé par exécution : ~500 Ko), (3) envois FCM (+ jeton OAuth,
 // rare). Une part du budget est réservée aux envois en attente ; ce qui n'a pas été fait reste en base (relevés dus, envois en attente) et reprend
-// à la minute suivante. La surveillance des battements GitHub (declencheur.js) passe en dernier, sur ce qui reste. Cadence d'une compétition selon le niveau le plus détaillé demandé par ses abonnés : 1 min (détail), 2 min (score final),
+// à la minute suivante. La surveillance des battements GitHub (declencheur.js) puis les alertes de panne des collectes (pannes.js) passent en dernier, sur ce qui reste. Cadence d'une compétition selon le niveau le plus détaillé demandé par ses abonnés : 1 min (détail), 2 min (score final),
 // 5 min (résumé seulement : le résumé groupé n'a pas besoin de la minute). Le résumé groupé d'un appareil part quand plus aucun de ses matchs
 // « résumé » n'est en cours ni ne commence dans les 20 minutes (ou 3 h après le premier résultat retenu), hors heures de silence.
 import { Budget, TAILLE_TABLEAU, TAILLE_RESUME } from './budget.js';
@@ -15,6 +15,7 @@ import { traiterTransferts } from './transferts.js';
 import { traiterVelo } from './velo.js';
 import { chargerReference } from './reference.js';
 import { declencher } from './declencheur.js';
+import { traiterPannes } from './pannes.js';
 import { lireCompteService, jetonAcces, envoyerMessage, oublierJeton } from './fcm.js';
 import { validerReglages, niveauxParCompetition, suitAgenda } from './reglages.js';
 import { jourParis, jourCompact, heureParis, minutesParis, veilleDe } from './temps.js';
@@ -124,19 +125,24 @@ export async function traiterAgenda({ env, db, appareils, candidats, maintenant,
   if (ecritures.length) await db.batch(ecritures);
 }
 
-/** Les notifications d'abord ; puis, sur le budget qu'elles laissent (même si elles ont échoué), la surveillance des battements (declencheur.js). */
+/** Les notifications d'abord ; puis, sur le budget qu'elles laissent (même si elles ont échoué), les battements (declencheur.js) et les pannes (pannes.js). */
 export async function executerCron(env, deps = {}) {
   const maintenant = deps.maintenant ?? Date.now();
   const fetchFn = deps.fetch ?? fetch;
   const budget = new Budget();
+  const suite = {};   // abonnés des alertes de panne, relevés avec les autres
   try {
-    return await executerNotifications(env, { maintenant, fetchFn, budget });
+    return await executerNotifications(env, { maintenant, fetchFn, budget, suite });
   } finally {
     try { await declencher({ env, stock: S.stockageCache(env.DB), fetchFn, budget, maintenant }); } catch { /* base indisponible : repris à la minute suivante */ }
+    if (suite.pannes) {
+      try { await traiterPannes({ env, db: env.DB, devices: suite.pannes, fetchFn, budget, maintenant }); }
+      catch (e) { try { await S.requeteJournal(env.DB, maintenant, 'erreur', `pannes: ${e && e.message ? e.message : e}`).run(); } catch { /* base indisponible */ } }
+    }
   }
 }
 
-async function executerNotifications(env, { maintenant, fetchFn, budget }) {
+async function executerNotifications(env, { maintenant, fetchFn, budget, suite }) {
   const db = env.DB, stock = S.stockageCache(db);
   const bilan = { t: maintenant, releves: 0, matchs: 0, evenements: 0, resumes: 0, envoyes: 0, echecs: 0, erreurs: [] };
   const compte = lireCompteService(env.FIREBASE_COMPTE_SERVICE);
@@ -144,6 +150,7 @@ async function executerNotifications(env, { maintenant, fetchFn, budget }) {
   if (new Date(maintenant).getUTCMinutes() === 7) await S.purger(db, maintenant);
 
   const abonnes = await S.lireAbonnes(db, analyserReglages); budget.noterD1();
+  suite.pannes = abonnes.get('pannes');
   const attente = await S.compterEnvoisEnAttente(db); budget.noterD1();
   if (!abonnes.size && !attente) { await stock.ecrire('derniere_exec', bilan); return bilan; }
 
