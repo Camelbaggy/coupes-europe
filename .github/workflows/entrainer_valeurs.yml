@@ -91,7 +91,7 @@ jobs:
       - name: Alerte si le dernier essai échoue
         if: ${{ failure() && github.event_name == 'schedule' }}
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # ntfy coupé (25/12/2026) : les pannes sont annoncées dans l'appli par le serveur (serveur-notifs/src/pannes.js) ; ici, trace dans le journal
           LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$(date -u +%d)" -lt 14 ] || [ -z "$NTFY_TOPIC" ]; then exit 0; fi

@@ -201,7 +201,7 @@ Secrets / variables : `GEMINI_API_KEY` (facultatif : sans clé, résumés déter
 ### Fiabilité des passages : état par soirée, notification unique, battement
 
 **ntfy coupé pour les résultats du foot (demande du propriétaire, 25/12/2026)** : ni notification commune du jour, ni alertes en direct (`veille_direct.sh` ne lance plus `direct_clubs.yml` sans `DIRECT_NTFY=oui`) ; `NTFY_TOPIC` n'est plus passé
-à ces étapes, les états (`notifie`, `etat_notifications.json`) sont tenus comme avant. Les alertes d'ÉCHEC de collecte restent sur ntfy (l'appli n'a pas d'équivalent). Cette règle prime sur les mentions de push ntfy ci-dessous.
+à ces étapes, les états (`notifie`, `etat_notifications.json`) sont tenus comme avant. Les alertes d'ÉCHEC de collecte sont elles aussi coupées sur ntfy depuis le 25/12/2026 : le serveur les annonce dans l'appli (`serveur-notifs/src/pannes.js`), le bilan quotidien est `bilan.yml` de courses-cyclistes. Cette règle prime sur les mentions de push ntfy ci-dessous.
 
 GitHub retarde ou saute les crons ; plusieurs mécanismes garantissent une mise à jour sans intervention.
 - **État par soirée** `etat_soirees.json` (racine, commité avec `data.json` par `update_dashboard.yml`, 60 jours gardés ; logique pure dans
