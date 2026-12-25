@@ -135,6 +135,17 @@ const fs = require('fs');
     await page.click('label[for="ntf-tr-jo"]'); await page.waitForTimeout(1800);
     doc = await dernierJson(page);
     ok(doc.transferts.equipes.length === 3 && doc.transferts.joueurs.length === 0, 'joueurs décochés : clubs seuls');
+    // Alertes de panne : section « Technique » en bas, coupées par défaut, champ envoyé seulement si coché, sans info-bulle
+    ok(doc.pannes === undefined && !(await page.isChecked('#ntf-pannes')), 'pannes : coupées par défaut, aucun champ envoyé');
+    ok((await page.$$eval('#notif-body .ntf-sec[data-sec]', l => l.map(e => e.dataset.sec).pop())) === 'technique' && (await page.$$('#ntf-c-technique .info-btn')).length === 0, 'section « Technique » en dernier, sans info-bulle');
+    await page.click('label[for="ntf-pannes"]'); await page.waitForTimeout(1800);
+    doc = await dernierJson(page); v = validerReglages(doc);
+    ok(v.ok && doc.pannes === true && v.reglages.pannes === true, 'pannes cochées : envoyées et acceptées');
+    ok(await page.evaluate(() => JSON.parse(localStorage.getItem('notifs-prefs')).pannes === true), 'choix des pannes enregistré');
+    await page.locator('#ntf-c-technique').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: dossier + '/pannes-ecran.png' });
+    await page.click('label[for="ntf-pannes"]'); await page.waitForTimeout(1800);
+    ok((await dernierJson(page)).pannes === undefined, 'pannes décochées : champ retiré');
     // Décocher une équipe du groupe
     await page.click('label[for="ntf-f-c_52747"]');
     await page.waitForTimeout(1800);
@@ -211,6 +222,18 @@ const fs = require('fs');
     const doc = await dernierJson(page);
     ok(validerReglages(doc).ok === true && !doc.regles.some(r => r.comp === 'fl1'), 'document migré valide, favori exclu respecté');
     ok(erreurs.length === 0, 'aucune erreur console (migration)');
+    await ctx.close();
+  }
+  // 1c. Réinstallation : l'interrupteur des pannes est relu depuis le serveur
+  {
+    const serveur = `window.__etat = { actif: true, permission: 'accordee' }; window.Capacitor.Plugins.Notifs.lireReglages = () => Promise.resolve({ reglages: { version: 2, regles: [], silence: null, pannes: true }, competitions_suivies: [] });`;
+    const { page, erreurs, ctx } = await nouvelle(FAUX(true) + serveur);
+    await page.goto(base + '/?p=competitions&donnees=donnees/');
+    await attendreEntree(page);
+    await ouvrirNotifs(page);
+    await page.waitForFunction(() => { const c = document.getElementById('ntf-pannes'); return c && c.checked; }, null, { timeout: 8000 }).catch(() => {});
+    ok(await page.isChecked('#ntf-pannes'), 'réinstallation : « Alertes de panne » relu du serveur');
+    ok(erreurs.length === 0, 'aucune erreur console (réinstallation)');
     await ctx.close();
   }
   // 2. Permission refusée : message clair

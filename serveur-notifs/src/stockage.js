@@ -1,6 +1,6 @@
 // Accès D1. Toutes les fonctions prennent la liaison `db` (API D1 : prepare().bind().all() / first() / run(), batch()). Le moins de requêtes
 // possible : les écritures d'un même relevé partent dans UN batch.
-import { competitionsAbonnees, suitAgenda, suitTransferts, suitVelo } from './reglages.js';
+import { competitionsAbonnees, suitAgenda, suitPannes, suitTransferts, suitVelo } from './reglages.js';
 const JSON_LISTE = (s) => { try { const x = JSON.parse(s); return Array.isArray(x) ? x : []; } catch { return []; } };
 
 export const stockageCache = (db) => ({
@@ -25,6 +25,7 @@ export async function lireAbonnes(db, parseReglages) {
     if (suitAgenda(reglages)) comps.push('agenda');
     if (suitTransferts(reglages)) comps.push('transferts');   // pseudo-compétition : alertes de transferts seules (aucun relevé de match)
     if (suitVelo(reglages)) comps.push('velo');               // pseudo-compétition : cyclisme (velo.js)
+    if (suitPannes(reglages)) comps.push('pannes');           // pseudo-compétition : alertes de panne des collectes (pannes.js)
     for (const comp of comps) {
       if (!parComp.has(comp)) parComp.set(comp, []);
       parComp.get(comp).push({ id: l.id, jeton: l.jeton, reglages, maj: l.maj });
@@ -86,6 +87,16 @@ export async function lireVeloAnnonces(db) {
   const { results } = await db.prepare("SELECT appareil_id, cle FROM envois WHERE cle >= 'velo:' AND cle < 'velo;'").all();
   return new Set((results || []).map((r) => `${r.appareil_id}|${r.cle}`));
 }
+/**
+ * Alertes de panne déjà annoncées, et marque d'activation de chaque appareil (`panne:actif`) : Map appareil -> Map clé -> date. Ces lignes ne suivent pas la
+ * purge de 3 jours (une panne qui dure ne doit pas être réannoncée).
+ */
+export async function lirePannesAnnoncees(db) {
+  const { results } = await db.prepare("SELECT appareil_id, cle, cree_le FROM envois WHERE cle >= 'panne:' AND cle < 'panne;'").all();
+  const m = new Map();
+  for (const r of results || []) { if (!m.has(r.appareil_id)) m.set(r.appareil_id, new Map()); m.get(r.appareil_id).set(r.cle, r.cree_le); }
+  return m;
+}
 /** Retient une alerte cyclisme pour le résumé du soir (table des résumés : titre et texte à la place des deux équipes). */
 export const requeteResumeVelo = (db, appareilId, id, titre, texte, maintenant) =>
   db.prepare("INSERT OR IGNORE INTO resume_attente (appareil_id, comp, match_id, dom_nom, ext_nom, score_dom, score_ext, fin_le) VALUES (?,'velo',?,?,?,0,0,?)").bind(appareilId, id, titre, texte, maintenant);
@@ -102,12 +113,12 @@ export const requeteSupprimerAppareil = (db, id) => [
 
 export const requeteJournal = (db, t, niveau, msg) => db.prepare('INSERT INTO journal (t, niveau, msg) VALUES (?,?,?)').bind(t, niveau, String(msg).slice(0, 400));
 
-/** Nettoyage (au plus une fois par heure) : journal et envois de plus de 3 jours, résumés envoyés depuis plus de 3 jours ou jamais envoyés depuis 24 h, matchs de plus de 3 jours, matchs jamais terminés depuis 8 h. */
+/** Nettoyage (au plus une fois par heure) : journal et envois de plus de 3 jours (alertes de panne : 400 jours, marque d'activation gardée), résumés envoyés depuis plus de 3 jours ou jamais envoyés depuis 24 h, matchs de plus de 3 jours, matchs jamais terminés depuis 8 h. */
 export async function purger(db, maintenant) {
   const J3 = maintenant - 3 * 86_400_000;
   await db.batch([
     db.prepare('DELETE FROM journal WHERE t < ?').bind(J3),
-    db.prepare("DELETE FROM envois WHERE etat != 'attente' AND cree_le < ?").bind(J3),
+    db.prepare("DELETE FROM envois WHERE etat != 'attente' AND cree_le < ?1 AND cle != 'panne:actif' AND (cle < 'panne:' OR cle >= 'panne;' OR cree_le < ?2)").bind(J3, maintenant - 400 * 86_400_000),
     db.prepare('DELETE FROM matchs_suivis WHERE debut < ?').bind(J3),
     db.prepare('DELETE FROM resume_attente WHERE (envoye_le IS NOT NULL AND envoye_le < ?1) OR (envoye_le IS NULL AND fin_le < ?2)').bind(J3, maintenant - 86_400_000),
     db.prepare("UPDATE matchs_suivis SET statut = 'post' WHERE statut IN ('pre','in') AND debut < ?").bind(maintenant - 8 * 3600_000),

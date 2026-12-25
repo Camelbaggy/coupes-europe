@@ -11,12 +11,13 @@
 // migré à la lecture (GET). Le serveur ne renvoie que la version 2.
 // Authorization : `Appareil <appareil_id>.<secret>` (le secret n'est renvoyé qu'à l'enregistrement ; seule son empreinte SHA-256 est stockée).
 // Étape 4 : les routes /compte* acceptent un jeton Firebase Auth (`Bearer <jeton>`), sans changer les routes ci-dessus.
-import { validerReglages, reglagesParDefaut, competitionsAbonnees, suitAgenda, TAILLE_MAX, VERSION_REGLAGES } from './reglages.js';
+import { validerReglages, reglagesParDefaut, competitionsAbonnees, suitAgenda, suitPannes, TAILLE_MAX, VERSION_REGLAGES } from './reglages.js';
 import { hex, octetsAleatoires, b64url, sha256Hex, egalConstant } from './util.js';
-import { requeteSupprimerAppareil } from './stockage.js';
+import { requeteSupprimerAppareil, requeteEnvoiGroupe } from './stockage.js';
 import { lireCompteService } from './fcm.js';
 import { gererCompte } from './compte.js';
 import { etatPublic, CLE_ETAT } from './declencheur.js';
+import { pannesPublic, CLE_PANNES } from './pannes.js';
 import { stockageCache } from './stockage.js';
 
 export const VERSION_API = 1;
@@ -71,6 +72,8 @@ export async function ecrireReglages(db, id, r, maintenant) {
     db.prepare('INSERT INTO reglages (appareil_id, version, json, maj_le) VALUES (?1,?2,?3,?4) ON CONFLICT(appareil_id) DO UPDATE SET version=?2, json=?3, maj_le=?4').bind(id, r.version, JSON.stringify(r), maintenant),
     db.prepare('DELETE FROM abonnements_comp WHERE appareil_id = ?').bind(id),
     ...comps.map((c) => db.prepare('INSERT INTO abonnements_comp (appareil_id, competition) VALUES (?,?)').bind(id, c)),
+    // Alertes de panne : date d'activation gardée tant qu'elles sont demandées (rien d'antérieur n'est annoncé).
+    suitPannes(r) ? requeteEnvoiGroupe(db, id, 'panne:actif', maintenant) : db.prepare("DELETE FROM envois WHERE appareil_id = ? AND cle = 'panne:actif'").bind(id),
     // Pseudo-compétition « agenda » : appareil à servir par l'agenda publié (résultats différés), sans relevé ESPN (jamais renvoyée comme compétition suivie).
     ...(suitAgenda(r) ? [db.prepare("INSERT INTO abonnements_comp (appareil_id, competition) VALUES (?, 'agenda')").bind(id)] : []),
   ]);
@@ -91,8 +94,9 @@ export async function gererRequete(req, env, deps = {}) {
       const derniere = bd ? await db.prepare("SELECT json FROM cache_ref WHERE cle = 'derniere_exec'").first().catch(() => null) : null;
       let exec = null; try { exec = derniere ? JSON.parse(derniere.json) : null; } catch { /* ignoré */ }
       const collectes = bd ? await stockageCache(db).lire(CLE_ETAT).catch(() => null) : null;
+      const pannes = bd ? await stockageCache(db).lire(CLE_PANNES).catch(() => null) : null;
       return reponse({ ok: bd, api: VERSION_API, reglages_version: VERSION_REGLAGES, fcm_configure: !!lireCompteService(env.FIREBASE_COMPTE_SERVICE), maintenant,
-        derniere_execution: exec ? { t: exec.t, releves: exec.releves, evenements: exec.evenements, envoyes: exec.envoyes, erreurs: (exec.erreurs || []).length, erreurs_detail: (exec.erreurs || []).slice(0, 5).map((e) => String(e).slice(0, 200)), inactif: exec.inactif || null, budget: exec.budget || null, matchs: exec.matchs, resumes: exec.resumes, echecs: exec.echecs } : null, declencheur: etatPublic(env, collectes) }, bd ? 200 : 503, cors);
+        derniere_execution: exec ? { t: exec.t, releves: exec.releves, evenements: exec.evenements, envoyes: exec.envoyes, erreurs: (exec.erreurs || []).length, erreurs_detail: (exec.erreurs || []).slice(0, 5).map((e) => String(e).slice(0, 200)), inactif: exec.inactif || null, budget: exec.budget || null, matchs: exec.matchs, resumes: exec.resumes, echecs: exec.echecs } : null, declencheur: etatPublic(env, collectes), pannes: pannesPublic(pannes) }, bd ? 200 : 503, cors);
     }
     if (url.pathname === '/appareil' && req.method === 'POST') return await enregistrer(req, env, cors, maintenant);
     if (url.pathname === '/appareil' && req.method === 'DELETE') {
