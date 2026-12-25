@@ -162,7 +162,7 @@ ligne (cold start et `onNewIntent`), la lecture du scoreboard ESPN depuis un té
 ### Étape 3 : serveur de notifications (3a LIVRÉE : serveur ; 3b LIVRÉE : réglages et réception dans l'appli)
 
 Dossier `serveur-notifs/` : Worker **Cloudflare** (JavaScript, modules ES, aucune dépendance d'exécution ; `wrangler` 4.169.1 épinglé, `package-lock.json` commité) + base **D1** + **FCM HTTP v1**
-(projet Firebase `fr-camelbaggy-football`, appli `fr.camelbaggy.football`). Déployé par `.github/workflows/serveur_notifs.yml`. Cohabite avec les alertes ntfy (`direct_clubs.py`, notification commune) sans les remplacer.
+(projet Firebase `fr-camelbaggy-football`, appli `fr.camelbaggy.football`). Déployé par `.github/workflows/serveur_notifs.yml`. Remplace depuis le 25/12/2026 les notifications ntfy du foot (résultats du jour et direct) ; seules les alertes d'échec de collecte restent sur ntfy.
 
 **Fichiers** : `wrangler.toml` (nom `football-notifs`, cron `* * * * *`, liaison D1 `DB`, variables non secrètes), `migrations/0001_initial.sql` (schéma), `src/index.js` (fetch + scheduled),
 `src/api.js` (routes), `src/reglages.js` (modèle et validation), `src/cron.js` (orchestration et budget), `src/suivi.js` (changements, anti-doublon, cadence), `src/decision.js` (qui est notifié),

@@ -40,7 +40,7 @@ jobs:
       - name: Décision et push
         env:
           PYTHONUNBUFFERED: "1"
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # ntfy COUPÉ pour les résultats du foot (demande du propriétaire, 25/12/2026 : l'appli Android les notifie) : sans NTFY_TOPIC, le jour est seulement enregistré
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
           JOUR: ${{ inputs.date }}
         run: python notification_jour.py --date "$JOUR"

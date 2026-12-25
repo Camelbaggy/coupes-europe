@@ -3,7 +3,10 @@
 # de Coupe d'Europe d'un club français commence dans moins de 20 min ou est en cours (direct_clubs.py --veille, API UEFA)
 # et qu'aucun passage de direct_clubs.yml n'est en file ou en cours : gh workflow run direct_clubs.yml --ref main.
 # Environnement : REPO, GH_TOKEN. Dépend de gh, python3.
+# ntfy COUPÉ pour les résultats du foot (demande du propriétaire, 25/12/2026 : l'appli Android les notifie) : plus aucun lancement
+# sauf DIRECT_NTFY=oui (rétablir aussi NTFY_TOPIC dans direct_clubs.yml).
 set -u
+if [ "${DIRECT_NTFY:-non}" != "oui" ]; then exit 0; fi
 RACINE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 . "$RACINE/commun.sh"
 : "${REPO:?REPO manquant}"
