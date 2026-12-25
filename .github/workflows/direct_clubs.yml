@@ -26,7 +26,7 @@ jobs:
           python-version: '3.11'
       - name: Suivi en direct
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # ntfy COUPÉ pour les résultats du foot (demande du propriétaire, 25/12/2026 : l'appli Android les notifie) : sans NTFY_TOPIC, simple affichage
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
           PYTHONUNBUFFERED: '1'
         run: python direct_clubs.py --boucle --duree-min 330 --pas 30

@@ -108,7 +108,7 @@ jobs:
         if: success() && steps.cible.outputs.soiree != ''
         env:
           PYTHONUNBUFFERED: "1"
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # ntfy COUPÉ pour les résultats du foot (demande du propriétaire, 25/12/2026 : l'appli Android les notifie) ; la vérification de la page reste
           DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
           SOIREE: ${{ steps.cible.outputs.soiree }}
           RENOTIFIER: ${{ inputs.renotifier }}
