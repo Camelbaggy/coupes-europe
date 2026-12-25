@@ -121,13 +121,13 @@ jobs:
         if: success() && steps.cible.outputs.soiree != ''
         run: bash .github/scripts/publier.sh --etat-seul
 
-      - name: Alerte ntfy d'échec de publication
+      - name: Alerte d'échec de publication (journal et état)
         # TOUT échec du job (y compris une étape préparatoire comme « cible ») déclenche l'alerte, sauf la semaine de test.
         # La soirée est recalculée ici si l'étape « cible » n'a rien produit.
         if: failure() && !(github.event_name == 'workflow_dispatch' && inputs.date_specifique == '' && inputs.mode_test_semaine)
         continue-on-error: true
         env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # ntfy coupé (25/12/2026) : les pannes sont annoncées dans l'appli par le serveur (serveur-notifs/src/pannes.js) ; ici, trace dans le journal
           SOIREE: ${{ steps.cible.outputs.soiree }}
           DATE_SPECIFIQUE: ${{ inputs.date_specifique }}
           OUTCOME_COLLECTE: ${{ steps.collecte.outcome }}
