@@ -159,6 +159,42 @@ const fs = require('fs');
   ok(await debord(p) === 0, '[ucl] 0 débordement horizontal');
   await p.close();
 
+  // ---- liens des joueurs (26/12/2026) : le nom ET la photo ouvrent la fiche du joueur, jamais l'effectif du club (club en coupe d'Europe compris) ----
+  const fermerTout = async (p) => { for (let i = 0; i < 3 && await p.$('#player-modal.open, #club-modal.open'); i++) { await p.keyboard.press('Escape'); await sleep(350); } };
+  async function verifierLiens(p, k, zone, n) {
+    const L = await p.$$(zone), rates = [];
+    let vus = 0;
+    for (const l of L.slice(0, n)) {
+      const nom = await l.$('.nm .club-link'), photo = await l.$('.av-lien');
+      if (!nom || !photo) { rates.push('sans lien : ' + (await l.innerText()).replace(/\s+/g, ' ')); continue; }
+      const attendu = (await nom.innerText()).trim();
+      for (const [quoi, b] of [['nom', nom], ['photo', photo]]) {
+        await b.scrollIntoViewIfNeeded(); await b.click();
+        await p.waitForSelector('#player-modal.open, #club-modal.open', { timeout: 8000 }).catch(() => {});
+        const lu = await p.$('#player-modal.open') ? (await p.$eval('#player-head .ps-name', e => e.innerText)).trim() : '';
+        const mot = attendu.split(' ').pop();
+        if (!lu.includes(mot) || await p.$('#club-modal.open')) rates.push(`${attendu} (${quoi}) -> ${lu || 'pas de fiche joueur'}`);
+        vus++; await fermerTout(p);
+      }
+    }
+    ok(vus > 0 && !rates.length, `[${k}] ${vus} liens de joueurs (nom et photo) -> fiche du joueur` + (rates.length ? ' ; ratés : ' + rates.join(' | ') : ''));
+  }
+  for (const k of ['pl', 'ucl']) {
+    p = await nouvelle(); await ouvrir(p, 'c=' + k);
+    await verifierLiens(p, k + ' aperçu', '#cp-apercu .ap-jr', 6);
+    await p.click('#comp-tabs [data-cp=stats]'); await sleep(500);
+    await verifierLiens(p, k + ' statistiques', '#cp-stats .cs-card:first-of-type > .cs-l', 5);
+    // joueur absent de tout effectif publié : fiche réduite d'après stats.json, pas l'effectif
+    const cid = await p.evaluate((k) => {
+      const S = ficheEtat.S, id = Object.keys(S.joueurs)[0], x = S.joueurs[id];
+      S.joueurs['absent-1'] = { ...x, ids: undefined }; ouvrirJoueurStat(k, x.club, 'absent-1'); return x.nom;
+    }, k);
+    await p.waitForSelector('#player-modal.open', { timeout: 8000 }).catch(() => {});
+    ok(await p.$('#player-modal.open') !== null && await p.$('#club-modal.open') === null && (await p.$eval('#player-head', e => e.innerText)).includes(cid), `[${k}] joueur absent des effectifs -> fiche réduite (${cid})`);
+    await cap(p, `21-${k}-fiche-reduite`);
+    await p.close();
+  }
+
   // ---- fl2 et cdf : la règle d'affichage de l'Aperçu (équipe type OU catégorie « note » dans stats.json) se vérifie sur le fichier servi ----
   // (avant l'enrichissement FotMob, fl2 et cdf étaient en flux réduit sans Aperçu ; aujourd'hui l'Aperçu existe dès que le fichier le permet)
   for (const k of ['fl2', 'cdf']) {
