@@ -1,9 +1,13 @@
 # Avancement du projet Coupes d'Europe + championnats (point de reprise)
 
-Dernière mise à jour : 22 décembre 2026 (**valeurs des joueurs calculées par notre modèle** et chantier d'audit, sections ci-dessous). À lire avec `CLAUDE.md` (règles, architecture, méthodes, une section par fonction),
+Dernière mise à jour : 26 décembre 2026 (**valeurs des joueurs calculées par notre modèle** et chantier d'audit, sections ci-dessous). À lire avec `CLAUDE.md` (essentiel et sommaire) et `docs/regles/` (règles détaillées, un fichier par sujet),
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
+## Documentation découpée (26/12/2026)
+
+`CLAUDE.md` (260 Ko, chargé à chaque conversation) est réduit à l'essentiel et à un sommaire ; ses sections sont déplacées mot pour mot dans `docs/regles/` (15 fichiers).
+Un ancien renvoi « `CLAUDE.md` § X » se retrouve par `grep -rn "X" docs/regles/`. Toute nouvelle règle va dans le fichier du sujet, pas dans `CLAUDE.md`.
 
 ## Alertes de transferts des favoris (22/12/2026)
 

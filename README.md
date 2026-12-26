@@ -19,7 +19,7 @@ avec focus sur les clubs français. Spécifications : `Projet_foot.md`.
 mise à jour si besoin. L'accueil propose, pour chaque coupe, un menu des journées et tours (toutes les soirées de la saison,
 `?c=ucl&tour=j5`). Les soirées passées ont été reconstituées (`historique_soirees.yml`), leurs résumés rattrapés par Gemini
 (`rattrapage_ia.yml`) et leurs xG ajoutés (`completer_xg.yml`). Chaque club a une fiche (aperçu, matchs, stats, effectif,
-histoire européenne complète et palmarès), mise à jour chaque lundi (`clubs.yml`). Le détail technique est dans `CLAUDE.md`.
+histoire européenne complète et palmarès), mise à jour chaque lundi (`clubs.yml`). Le détail technique est dans `docs/regles/` (sommaire : `CLAUDE.md`).
 
 **Championnats nationaux** (même application, données dans le dépôt `Camelbaggy/donnees-football`) : big 5 et Ligue 2
 (notifiés), Portugal, Pays-Bas, Belgique, Turquie, Autriche, Grèce, Norvège (affichés seulement), collectés chaque jour sur ESPN
@@ -61,7 +61,7 @@ C'est une estimation, présentée comme telle.
   corners, arrêts adverses, hors-jeu, coups francs obtenus) sont pondérées et créditées à l'équipe qui attaque,
   puis lissées sur environ 5 minutes ;
 - *statistiques par mi-temps* : comptage des actions officielles de chaque période (tirs, tirs cadrés, corners, cartons jaunes) ;
-- *classement d'une soirée passée*, *palmarès européen*, *couleurs d'équipe* : calculés à partir des données officielles (voir `CLAUDE.md`).
+- *classement d'une soirée passée*, *palmarès européen*, *couleurs d'équipe* : calculés à partir des données officielles (voir `docs/regles/`).
 
 FotMob et SofaScore ont été écartés : leurs protections anti-robots (en-tête signé, Cloudflare) bloquent les
 serveurs de GitHub Actions.
