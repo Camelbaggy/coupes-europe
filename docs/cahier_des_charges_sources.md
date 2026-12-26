@@ -50,15 +50,11 @@ une partie des données. Les sources sont ensuite combinées si besoin, sans jam
 
 ---
 
-## 2. Accès et conditions (à vérifier pour chaque source)
+## 2. Accès (à vérifier pour chaque source)
 
 - [ ] **Format** : API JSON, fichiers CSV, ou pages web (dans cet ordre, du plus simple et fiable au moins fiable).
 - [ ] **Clé ou compte** : aucun / clé gratuite / payant. Quotas (requêtes par minute et par jour).
-- [ ] **Conditions d'utilisation** : réutilisation et affichage autorisés pour un projet personnel non commercial ? Crédit à afficher ?
-      Si c'est flou : accord écrit de l'éditeur (comme pour les sources du cyclisme).
-- [ ] **robots.txt** : les pages utiles sont-elles autorisées aux robots ?
-- [ ] **Accès depuis un serveur** : pas de protection anti-robot (page « Vérification que vous êtes humain », Cloudflare…). La collecte
-      tourne sur GitHub Actions.
+- [ ] **Accès depuis un serveur** : la source répond-elle depuis GitHub Actions, où tourne la collecte ?
 - [ ] **Délai** : combien de temps après la fin d'un match les données sont-elles complètes ?
 - [ ] **Profondeur** : toute la saison en cours est-elle disponible, ou seulement les derniers matchs ?
 
@@ -72,10 +68,7 @@ Pays couverts :
 Niveaux couverts : A ☐  B ☐  C ☐  D ☐  E ☐   (préciser ce qui manque)
 Format : API JSON / CSV / pages web
 Clé ou compte : non / gratuit / payant — quotas :
-Conditions d'utilisation (lien) :
-Réutilisation autorisée : oui / non / à demander
 Crédit à afficher :
-Anti-robot constaté : non / oui (lequel)
 Délai après match :
 Profondeur (saison complète ? saisons passées ?) :
 Exemple d'adresse d'un match terminé :

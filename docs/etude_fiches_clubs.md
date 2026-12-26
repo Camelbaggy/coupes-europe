@@ -48,7 +48,7 @@ UEFA n'ont opposé aucune limite pendant les mesures).
 ## 2. Wikidata et Wikipédia FR
 
 - **Propriété d'identifiant : P7361 « UEFA team ID »** (valeur numérique = l'`id` d'équipe UEFA, ex. 7889). Requête SPARQL
-  unique (`query.wikidata.org`, User-Agent honnête, ~5 s) sur nos 108 ids : **103 clubs rapprochés par identifiant, aucun
+  unique (`query.wikidata.org`, User-Agent du projet, ~5 s) sur nos 108 ids : **103 clubs rapprochés par identifiant, aucun
   doublon d'élément, 0 erreur de rapprochement** (les 17 noms Wikidata différents du nom UEFA sont de simples variantes :
   « Manchester City F.C. » / « Man City », etc., pays concordant). Les 5 absents n'ont pas de P7361 : Como (Q1120838),
   Sunderland (Q18739), Torreense (Q1853273), Mjällby (Q749138), Sint-Truidense (Q138248). Chacun a un unique candidat par
