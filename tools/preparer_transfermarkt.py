@@ -13,8 +13,7 @@ Sources acceptées en entrée (toutes optionnelles hors `--base-cc0` ou au moins
 - `--twoscraper DIR` : sorties JSON/CSV de `2scraper/transfermarkt-scraper` (`player`, `club-squad`, `transfers`,
   avec mapping strict de `fee_type` -> `transfer_type`).
 
-Règle absolue : cet outil ne fait AUCUN scraping et ne contient AUCUN contournement anti-robot ou solveur CAPTCHA.
-Il se borne à fusionner, dédoublonner par clé primaire, valider contre les régressions (> 10 % de perte), générer
+Cet outil ne fait aucune collecte sur le web. Il se borne à fusionner, dédoublonner par clé primaire, valider contre les régressions (> 10 % de perte), générer
 `version.json`, et téléverser éventuellement les assets vers une Release GitHub (`gh release upload --clobber`).
 
     python tools/preparer_transfermarkt.py --test

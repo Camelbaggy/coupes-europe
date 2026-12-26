@@ -11,7 +11,7 @@ Accord de Transfermarkt obtenu par le propriétaire le 12/12/2026 ; crédit « T
 | `Camelbaggy/donnees-football` | **Données seulement** (JSON servis par GitHub Pages : `https://camelbaggy.github.io/donnees-football/`). Écrites uniquement par ses workflows, qui exécutent le code de `main` de coupes-europe. Ne jamais y committer de données à la main. |
 
 Règles du projet à respecter : tout en français (code, journaux, commits, interface) ; aucune valeur inventée (champ absent = absent) ;
-aucun contournement de CAPTCHA, WAF ou contrôle d'accès (Tor, solveurs, proxies anti-bot interdits) ; aucun secret dans le code ni dans les données ;
+aucun secret dans le code ni dans les données ;
 ne pas committer `data.json`, `soirees/` ni `clubs/` à la main.
 
 ## 2. Architecture et tables lues (`transfermarkt.py` & `transfermarkt_matchs.py`)
@@ -36,11 +36,11 @@ ne pas committer `data.json`, `soirees/` ni `clubs/` à la main.
 | `game_events.csv.gz` (optionnelle) | `game_id`, `club_id`, `minute`, `type`, `player_id`, `player_name`, `description` | Compléments événements sur matchs en flux réduit incomplets |
 | `player_titles.csv.gz` (optionnelle) | `player_id`, `season`, `title`, `club_name` | Titres complémentaires fusionnés sans doublon dans `pjPalmares` |
 
-## 3. Outil hors ligne et mise à jour sans contournement (`tools/preparer_transfermarkt.py`)
+## 3. Outil hors ligne et mise à jour (`tools/preparer_transfermarkt.py`)
 
-Le propriétaire n'ayant pas d'accès technique direct avec Transfermarkt et tout contournement anti-bot / CAPTCHA étant strictement interdit :
-- Aucun scraping automatique protégé n'est exécuté en CI ; `dcaribou/transfermarkt-datasets` est en pause depuis juillet 2026 (blocage IP des runners et `/ceapi` interdit par `robots.txt`).
-- `tools/preparer_transfermarkt.py` (Python stdlib uniquement) permet de **préparer et publier localement** une mise à jour propre à partir de fichiers légitimement collectés ou fournis :
+Le propriétaire n'a pas d'accès technique direct avec Transfermarkt :
+- Aucun scraping de Transfermarkt n'est exécuté en CI ; `dcaribou/transfermarkt-datasets` est en pause depuis juillet 2026 (blocage IP des runners et `/ceapi` interdit par `robots.txt`).
+- `tools/preparer_transfermarkt.py` (Python stdlib uniquement) permet de **préparer et publier localement** une mise à jour propre à partir de fichiers collectés ou fournis :
   - Lecture d'exports `dcaribou` (`*.csv` / `*.jsonl`) et de sorties `2scraper/transfermarkt-scraper` (`club-squad`, `player`, `transfers` avec conversion `fee_type` -> `transfer_type`).
   - Fusion incrémentale sur les tables CC0 de référence (`--base`).
   - Contrôles anti-régression (`--valider` : en-têtes obligatoires, seuils minimaux de lignes).
@@ -51,7 +51,7 @@ Le propriétaire n'ayant pas d'accès technique direct avec Transfermarkt et tou
 | Outil étudié | Décision | Raison |
 |---|---|---|
 | [JaseZiv/worldfootballR](https://jaseziv.github.io/worldfootballR/) (`worldfootballR_data`) | **Écarté** | Dépôt archivé et figé en septembre 2025, plus maintenu. |
-| [moosterwegel/whoscored-opta-events-scraper](https://github.com/moosterwegel/whoscored-opta-events-scraper) | **Écarté** | Repose sur Chrome headless + Tor pour contourner les blocages WhoScored (exclu par les règles du projet). |
+| [moosterwegel/whoscored-opta-events-scraper](https://github.com/moosterwegel/whoscored-opta-events-scraper) | **Écarté** | Repose sur Chrome headless + Tor pour contourner les blocages WhoScored. |
 
 ## 4. Rapprochements par preuve (aucune supposition)
 

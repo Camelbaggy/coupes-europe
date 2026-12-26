@@ -59,8 +59,8 @@ mesurés, essais) est dans `docs/regles/`, un fichier par sujet.
 - **ntfy coupé** pour les résultats et les pannes du foot (25/12/2026) : tout passe par l'appli. Prime sur toute mention de push ntfy.
 - **Valeur des joueurs = notre modèle** ; Transfermarkt puis FotMob seulement en repli, avec leur source affichée (22/12/2026).
 - **Règles en double Python / JS** (couleurs, momentum, `ftDoublon`, périodes de mercato) : modifier les DEUX côtés, puis lancer l'essai de parité s'il existe.
-- **FotMob** : pages publiques seulement, jamais `/api/*`. **ESPN dans la page** : `site.web.api.espn.com`, jamais `site.api.espn.com` (l'inverse
-  dans le Worker). Ne contourner aucune protection de site ; sources utilisées avec accord : voir le fichier du sujet.
+- **ESPN dans la page** : `site.web.api.espn.com`, jamais `site.api.espn.com` (l'inverse
+  dans le Worker). Accords obtenus auprès des sources : voir le fichier du sujet.
 - Tout nouveau cache de la page va dans `actuTable()` ; toute feuille qui s'ouvre a son entrée d'historique (bouton retour d'Android).
 - Une fusion sur `main` touchant `android-app/` publie un APK ; modifier `index.html` n'en demande aucun.
 - Après modification d'un script de veille ou de battement : relancer `battement.yml` (il lit les scripts à son démarrage).

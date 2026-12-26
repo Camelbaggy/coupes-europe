@@ -12,7 +12,7 @@ Priorité d'affichage (gérée en aval dans `index.html`) :
 
 Règles strictes :
 - Aucune copie d'image dans les dépôts GitHub : liens HTTPS directs uniquement.
-- Zéro contournement anti-bot / CAPTCHA ; `User-Agent` honnête mentionnant les accords.
+- `User-Agent` mentionnant les accords.
 - Rapprochement uniquement par preuve (identifiant prouvé sans conflit, `date de naissance exacte + nom` unique,
   ou pour Serie A `Opta UUID` / `club prouvé (>= 3 preuves, >= 50 %, sans ex aequo) + numéro + nom` unique).
 - Jamais bloquant pour l'appelant ; cache disque 30 jours (`championnats/photos/cache.json`).

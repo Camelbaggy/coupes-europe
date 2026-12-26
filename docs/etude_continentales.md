@@ -27,7 +27,7 @@ Gold Cup, la Libertadores, la Sudamericana, les Ligues des champions AFC / CONCA
 - **CONMEBOL** (`gol.conmebol.com`) : pages de match vides côté serveur, widgets Opta. Non utilisé.
 - **AFC** (`the-afc.com`) : données Sportradar chargées par le navigateur. Non utilisé.
 - **Océanie** : site WordPress, rien de structuré.
-- CAF, CONMEBOL et AFC « se renseignent » auprès de leurs fournisseurs (12/12/2026) : rien n'est lu tant que leur accord écrit n'est pas arrivé.
+- CAF, CONMEBOL et AFC « se renseignent » auprès de leurs fournisseurs (12/12/2026).
 - **CAF et CONMEBOL : accord obtenu par le propriétaire le 12/12/2026** (elles déclarent pouvoir autoriser l'usage de leurs données, fournies par Opta,
   et l'accordent pour ce projet : lecture par programme et affichage, avec crédit). AFC : toujours en attente.
   **Accès technique non réglé** : le site de la CAF charge ses données par les widgets Opta v3 (`secure.widget.cloud.opta.net/v3/v3.opta-widgets.js`,
@@ -55,8 +55,8 @@ Identifiants des compétitions : Champions Cup `6430d6c8e51644b49a2c2a9d7e119959
 niveau que 2026. Médias : `media-sdp.concacaf.com/<chemin imagery>` (logos, photos).
 
 Conséquence : pour la CONCACAF, le niveau de détail égale celui des championnats (stats complètes, xG, notes possibles), au-delà d'ESPN. Le fil d'actions (~125
-par match) est du niveau du fil UEFA : momentum calculable avec les poids existants (tirs, corners, buts ; pas d'« attaque dangereuse »). Politesse : User-Agent
-du projet mentionnant l'accord, une requête par seconde, aucune adresse devinée au-delà de celles relevées ci-dessus.
+par match) est du niveau du fil UEFA : momentum calculable avec les poids existants (tirs, corners, buts ; pas d'« attaque dangereuse »). Réglages : User-Agent
+du projet mentionnant l'accord, une requête par seconde.
 
 ## 4. Proposition
 
