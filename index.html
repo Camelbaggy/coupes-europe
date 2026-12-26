@@ -345,6 +345,7 @@
     .cs-l .v { font-size: 0.92rem; font-variant-numeric: tabular-nums; flex: none; }
     .ap-av { position: relative; overflow: hidden; width: 34px; height: 34px; border-radius: 50%; background: var(--bg-card); display: grid; place-items: center; flex: none; }
     .ap-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--bg-card); }
+    .av-lien { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; cursor: pointer; flex: none; border-radius: 50%; }
     .cs-av { width: 30px; height: 30px; font-size: 0.66rem; }
     .fil-sec { margin-top: 18px; }
     .fil-l { width: 100%; background: none; border: none; border-top: 1px solid var(--border); color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -3336,6 +3337,11 @@
         + ((F.buteurs || []).length ? `<section class="ap-sec fil-sec"><div class="section-header"><h2 class="section-title">Saison</h2></div>${filCarte('Meilleurs buteurs', top(F.buteurs))}${(F.passeurs || []).length ? filCarte('Passes décisives', top(F.passeurs)) : ''}</section>` : '');
       phHydrater(box);
     }
+    // Joueur d'un effectif par n'importe lequel de ses identifiants : une fiche fusionnée (coupe + championnat) garde l'id UEFA dans `id`, les deux dans `ids`
+    function joueurEffectif(f, ids) {
+      const s = new Set([].concat(ids).filter(Boolean).map(String)), E = (f && f.effectif) || [];
+      return E.find(x => s.has(String(x.id))) || E.find(x => (x.ids || []).some(y => s.has(String(y)))) || null;
+    }
     async function joueurOuvrir(k) {
       const e = jVus.get(k); if (!e) return;
       closeInfo();
@@ -3343,9 +3349,12 @@
       if (!clubIndex) await loadClubIndex();
       const f = hasClub(e.c) ? await loadClub(e.c) : null;
       if (!f) { if (e.ids && e.ids.length) { const x = e.ids.find(y => !/^espn-/.test(y)); if (x) { openJoueurIntl(x); return; } } toast('La fiche de ce joueur n\'est pas disponible.'); return; }
-      const ids = new Set(idsJ(e).map(String));
-      const j = (f.effectif || []).find(x => String(x.id) === String(e.p)) || (f.effectif || []).find(x => ids.has(String(x.id)) || (x.ids || []).some(y => ids.has(String(y))));
-      if (!j) { openClub(e.c, 'effectif'); return; }
+      const j = joueurEffectif(f, e.p) || joueurEffectif(f, idsJ(e));
+      if (!j) {   // absent de l'effectif publié : fiche réduite à ce que la liste publie, jamais l'effectif du club
+        const ids = [...new Set([e.p, ...idsJ(e)].filter(Boolean).map(String))];
+        pjOuvrir({ ids, j: { id: ids[0], ids, nom: e.n, drapeau: e.d, photo: PHOTO_OK(e.ph) ? e.ph : undefined, poste_fr: POSTE_J[e.po] || '' }, clubId: String(e.c), clubNom: e.cn || '' });
+        return;
+      }
       const prec = activeClub;
       activeClub = f;
       try { openPlayerFromClub(j.id); } finally { activeClub = prec; }
@@ -6724,7 +6733,7 @@
         const c = (S.classements || []).find(x => x.cle === cle && x.cible === 'joueurs');
         if (!c || !(c.lignes || []).length) return '';
         const lignes = c.lignes.slice(0, 3).map((r, i) => `<div class="ap-jr">
-          ${avatarJoueur(r)}
+          ${photoStatLien(k, r)}
           <span class="cs-id"><b class="nm">${joueurStatLien(k, r, esc(r.nom === '—' ? 'Nom non publié' : r.nom))}</b><small>${ecusson(k, S, r.club)} ${equipeStatLien(k, S, r.club, esc(clubNom(k, S, r.club)))}</small></span>
           <b class="ap-v" ${i === 0 ? `style="background:${bg};color:${fg}"` : ''}>${esc(fmtStatC(c.unite, r.valeur))}</b></div>`).join('');
         return `<div class="cs-card"><h4>${esc(titre)}<button type="button" class="cs-tous" onclick="ficheStatsVers('${cle}')">Tous ›</button></h4>${lignes}
@@ -6912,19 +6921,35 @@
       if (!r || !r.id || r.nom === '—') return html;
       return `<button type="button" class="club-link" onclick="event.stopPropagation(); ouvrirJoueurStat('${esc(k)}', '${esc(r.club || '')}', '${esc(r.id)}')">${html}</button>`;
     }
-    // Fiche d'un joueur depuis un classement : sélection -> fiche internationale ; sinon fiche de son club (effectif), fiche réduite ou de saison ;
-    // joueur absent de l'effectif publié -> fiche internationale (compétition internationale) ou fiche de son club
+    // Photo d'un joueur dans une liste : même action que son nom (doublon du lien du nom, donc hors de l'ordre de tabulation et des lecteurs d'écran)
+    const photoLien = (av, attrs) => `<button type="button" class="av-lien" tabindex="-1" aria-hidden="true" ${attrs}>${av}</button>`;
+    function photoStatLien(k, r, cls) {
+      const av = avatarJoueur(r, cls);
+      return !r || !r.id || r.nom === '—' ? av : photoLien(av, `onclick="event.stopPropagation(); ouvrirJoueurStat('${esc(k)}', '${esc(r.club || '')}', '${esc(r.id)}')"`);
+    }
+    // Fiche d'un joueur depuis un classement : sélection -> fiche internationale ; sinon joueur de l'effectif de son club (par tous ses identifiants) ;
+    // absent de l'effectif ou club sans fiche -> fiche internationale (compétition internationale) ou fiche réduite tirée de stats.json, jamais l'effectif du club
     async function ouvrirJoueurStat(k, cid, pid) {
       closeInfo();
       if (estSelection(k)) { openJoueurIntl(pid); return; }
+      const S = ficheEtat.S;
+      if (!clubIndex) await loadClubIndex();
       const id = estIntl(k) ? cibleClub({ id: cid }) : (hasClub(cid) ? cid : null);
-      if (!id) { if (estIntl(k)) openJoueurIntl(pid); else toast('La fiche de ce joueur n\'est pas disponible.'); return; }
-      const f = await loadClub(id);
-      const j = f && (f.effectif || []).find(x => x.id === pid);
-      if (!j) { if (estIntl(k)) openJoueurIntl(pid); else openClub(id, 'effectif'); return; }
+      const f = id ? await loadClub(id) : null, j = joueurEffectif(f, pid);
+      if (!j) { if (estIntl(k)) openJoueurIntl(pid); else ficheJoueurStat(k, S, cid, pid, id); return; }
       const prec = activeClub;
       activeClub = f;
-      try { openPlayerFromClub(pid); } finally { activeClub = prec; }
+      try { openPlayerFromClub(j.id); } finally { activeClub = prec; }
+    }
+    // Fiche réduite : seulement les valeurs du joueur dans stats.json (une valeur absente reste absente)
+    function ficheJoueurStat(k, S, cid, pid, clubId) {
+      const x = S && S.joueurs && S.joueurs[pid];
+      if (!x) { toast('La fiche de ce joueur n\'est pas disponible.'); return; }
+      const poste = { G: 'GOALKEEPER', D: 'DEFENDER', M: 'MIDFIELDER', A: 'FORWARD' }[x.poste], st = x.st || {}, nomC = clubNom(k, S, cid);
+      const stats = { reduit: true, matches_appearance: x.matchs, minutes_played_official: x.min, goals: x.buts, assists: x.passes, clean_sheet: x.cs, note_moyenne: x.note, matchs_notes: x.notes, xg: st.xg, xa: st.xa };
+      const ids = [...new Set([pid, ...(x.ids || [])].map(String))];
+      pjOuvrir({ ids, j: { id: String(pid), ids, nom: x.nom, photo: PHOTO_OK(x.photo) ? x.photo : undefined, poste, poste_fr: POSTE_J[x.poste] || '', stats: { [k]: stats } },
+        clubId: clubId || null, clubNom: nomC, sous: clubId ? '' : esc(nomC) });
     }
     function csLigne(k, S, c, r, i, L) {
       const tie = (L[i - 1] && L[i - 1].rang === r.rang) || (L[i + 1] && L[i + 1].rang === r.rang);
@@ -6936,7 +6961,7 @@
       }
       const ec = clubNom(k, S, r.club);
       const det = [ec ? ecusson(k, S, r.club) + ' ' + equipeStatLien(k, S, r.club, esc(ec)) : '', r.matchs != null ? `${r.matchs} match${r.matchs > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
-      return `<div class="cs-l">${rang}${avatarJoueur(r, 'cs-av')}<span class="cs-id"><b class="nm">${joueurStatLien(k, r, esc(r.nom === '—' ? 'Nom non publié' : r.nom))}</b><small>${det}</small></span>${val}</div>`;
+      return `<div class="cs-l">${rang}${photoStatLien(k, r, 'cs-av')}<span class="cs-id"><b class="nm">${joueurStatLien(k, r, esc(r.nom === '—' ? 'Nom non publié' : r.nom))}</b><small>${det}</small></span>${val}</div>`;
     }
     function csCarte(k, S, c) {
       const L = c.lignes || [];
@@ -8956,7 +8981,7 @@
       const g = j.poste === 'GOALKEEPER';
       const lignes = Object.entries(j.stats || {}).map(([comp, s]) => `<tr><td>${marqueComp(comp)}${esc(nomCompetition(comp) || COMP_FULL[comp] || comp)}</td>
         <td>${esc(nf(s.matches_appearance || 0))}</td><td>${esc(nf(s.minutes_played_official || 0))}</td>
-        <td>${esc(nf(g ? (s.clean_sheet || 0) : (s.goals || 0)))}</td><td>${esc(nf(g ? (s.goals_conceded || 0) : (s.assists || 0)))}</td>
+        <td>${esc(nf(g ? (s.clean_sheet || 0) : (s.goals || 0)))}</td><td>${g && s.reduit && s.goals_conceded == null ? '–' : esc(nf(g ? (s.goals_conceded || 0) : (s.assists || 0)))}</td>
         <td><b>${s.note_moyenne != null ? esc(nfx(s.note_moyenne, 1)) : '–'}</b></td></tr>`);
       const intl = M.intl;
       const debJ = debutSaisonClub(), parEd = new Map();   // sélection : lignes CALCULÉES sur ses matchs de la saison (depuis le 1er juillet)
@@ -9490,13 +9515,22 @@
       return `<span class="tr-club">${img}${f ? clubBtn(f, nom) : nom}</span>`;
     }
     const trFlagJ = (d) => /^[a-z]{2}(-[a-z]{3})?$/.test(d || '') ? flag({ flag: d, country_name: '' }) : '';
-    function trJoueurHtml(j) {
-      j = j || {};
-      const nom = esc(j.n || '?'), dr = trFlagJ(j.d);
-      if (!j.f) return dr + nom;
+    function trCleJ(j) {   // clé d'ouverture de la fiche (entrée enregistrée dans jVus), '' sans fiche
+      if (!j || !j.f) return '';
       const e = j.f.c ? { n: j.n, c: String(j.f.c), p: String(j.f.p) } : { n: j.n, i: String(j.f.i) }, k = cleJ(e);
       if (!jVus.has(k)) jVus.set(k, e);
-      return dr + `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`;
+      return k;
+    }
+    const trOuvrirJ = (k) => `data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)"`;
+    function trJoueurHtml(j) {
+      j = j || {};
+      const nom = esc(j.n || '?'), k = trCleJ(j);
+      return trFlagJ(j.d) + (k ? `<button type="button" class="club-link" ${trOuvrirJ(k)}>${nom}</button>` : nom);
+    }
+    function trPhotoHtml(j) {
+      j = j || {};
+      const av = avatarJoueur({ nom: j.n, ids: j.ph ? [j.ph] : [] }, 'tr-av'), k = trCleJ(j);
+      return k ? photoLien(av, trOuvrirJ(k)) : av;
     }
     function trMontantHtml(r) {
       const m = r.m ? esc(euros(r.m)) : '';
@@ -9511,7 +9545,7 @@
       const j = r.j || {}, auj = trIso(new Date());
       const val = r.v ? `valeur ${esc(euros(r.v))}${vjSource(r.vs, r.vd)}` : '';
       const dateTxt = esc(trDate(r.d)) + (r.d > auj ? ' <small class="tm-src">annoncé</small>' : '');
-      return `<div class="tr-l${rang ? ' tr-rang' : ''}">${rang ? `<span class="tr-r">${rang}</span>` : ''}${avatarJoueur({ nom: j.n, ids: j.ph ? [j.ph] : [] }, 'tr-av')}`
+      return `<div class="tr-l${rang ? ' tr-rang' : ''}">${rang ? `<span class="tr-r">${rang}</span>` : ''}${trPhotoHtml(j)}`
         + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(j)}</b><span class="tr-cl">${trClubHtml(r.de)}<span class="tm-fl">→</span>${trClubHtml(r.a)}${r.s === 'f' ? '<small class="tm-src">FotMob</small>' : ''}</span>`
         + `<small class="tr-d">${dateTxt}${val ? ' · ' + val : ''}</small></div><div class="tr-i">${trMontantHtml(r)}</div></div>`;
     }
@@ -9665,15 +9699,11 @@
         && (!f.u21 || (trAge(x.nais) != null && trAge(x.nais) <= 21))), x => x.v, x => x.n, 100);
       const l = L.map(z => z[0]);
       const lignes = L.map(([x, rg]) => {
-        const e = x.f ? (x.f.c ? { n: x.n, c: String(x.f.c), p: String(x.f.p) } : { n: x.n, i: String(x.f.i) }) : null;
-        let nom = esc(x.n);
-        if (e) { const k = cleJ(e); if (!jVus.has(k)) jVus.set(k, e); nom = `<button type="button" class="club-link" data-k="${esc(k)}" onclick="event.stopPropagation(); joueurOuvrir(this.dataset.k)">${nom}</button>`; }
         const age = trAge(x.nais);
         const club = x.club ? trClubHtml(x.club) : '';
         const sous = [club, x.po ? esc(POSTE_J[x.po]) : '', age != null ? age + ' ans' : ''].filter(Boolean).map(t => `<span>${t}</span>`).join('<span class="tm-fl">·</span>');
-        nom = trFlagJ(x.d) + nom;
-        return `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${avatarJoueur({ nom: x.n, ids: x.ph ? [x.ph] : [] }, 'tr-av')}`
-          + `<div class="tr-c"><b class="tr-n">${nom}</b><span class="tr-cl">${sous}</span><small class="tr-d">${x.h ? `fourchette ${esc(vjFourchette(x.b, x.h))}` : vjSource(x.vs, x.vd)}</small></div>`
+        return `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${trPhotoHtml(x)}`
+          + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(x)}</b><span class="tr-cl">${sous}</span><small class="tr-d">${x.h ? `fourchette ${esc(vjFourchette(x.b, x.h))}` : vjSource(x.vs, x.vd)}</small></div>`
           + `<div class="tr-i"><b>${esc(euros(x.v))}</b></div></div>`;
       }).join('');
       document.getElementById('tr-res').innerHTML = `<div class="tr-resume"><span>${l.length} joueur${l.length > 1 ? 's' : ''}</span></div>`
@@ -9711,7 +9741,7 @@
       const totalTxt = per.total_m ? `<p class="tr-note">${esc(euros(per.total_m))} de montants connus sur ${per.n_payants || 0} transferts payants ; ${per.n_sans_montant || 0} transfert${(per.n_sans_montant || 0) > 1 ? 's' : ''} sans montant publié (non additionnés).</p>` : '';
       const pc = (R.par_championnat || {})[lg] || {};
       const chers = classerEx(lg ? (pc.plus_chers || []) : (R.plus_chers || []), x => x.m, nomJ, 20).map(([x, rg]) => trLigneHtml({ ...x, j: x.j || {}, de: x.de || {}, a: x.a || {}, t: x.t || '', m: x.m || 0, v: R.valeurs === VJ_SRC ? x.v || 0 : 0, s: '' }, rg)).join('');
-      const pv = classerEx((R.plus_values || []).filter(x => !lg || [x.club, (x.achat || {}).de, (x.vente || {}).a].some(c => c && c.g === lg)), x => x.plus_value, nomJ, 15).map(([x, rg]) => `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${avatarJoueur({ nom: (x.j || {}).n, ids: (x.j || {}).ph ? [x.j.ph] : [] }, 'tr-av')}`
+      const pv = classerEx((R.plus_values || []).filter(x => !lg || [x.club, (x.achat || {}).de, (x.vente || {}).a].some(c => c && c.g === lg)), x => x.plus_value, nomJ, 15).map(([x, rg]) => `<div class="tr-l tr-rang"><span class="tr-r">${rg}</span>${trPhotoHtml(x.j)}`
         + `<div class="tr-c"><b class="tr-n">${trJoueurHtml(x.j)}</b><span class="tr-cl">${trClubHtml(x.club)}</span><small class="tr-d">acheté ${esc(euros(x.achat.m))} (${esc(x.achat.d.slice(0, 4))}) → vendu ${esc(euros(x.vente.m))} (${esc(x.vente.d.slice(0, 4))})</small></div>`
         + `<div class="tr-i"><b class="tr-pos">+${esc(euros(x.plus_value))}</b></div></div>`).join('');
       const tot = (pc.periodes || {})[trRecF.per] || {};
