@@ -31,7 +31,7 @@ CANAL+ Sport Afrique (`preuve_fr`) est ignorée tant que la lecture en France n'
 ## Données et workflow
 
 - `championnats/videos/<comp>.json` (donnees-football, coupes d'Europe comprises) : `{version, matchs: {id: [vidéo, chaîne, langue, lisible dans la page 1/0]}}` ; `etat.json` : essais par match et fiches des vidéos.
-- `videos.yml` (donnees-football) : lancé par la veille toutes les heures (3 h la nuit) ; entrée `depuis` = rattrapage de la saison, se relance tant qu'il reste des matchs.
+- `videos.yml` (donnees-football) : lancé par la veille toutes les heures, nuit comprise ; entrée `depuis` = rattrapage de la saison, se relance tant qu'il reste des matchs.
 - Essai réel du 30/12/2026 sans clé (219 matchs du 20 au 29/12) : 124 résumés, aucun mauvais match relevé. Rien chez FotMob pour l'Algérie, la Tunisie, la 2. Bundesliga, l'Afrique du Sud, les Ligues Europa et Conférence.
 
 ## Page
