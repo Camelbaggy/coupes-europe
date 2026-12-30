@@ -22,7 +22,8 @@ Critères mesurables et poids du rapport autant que possible.
 
 ## Données
 
-Pas de note si le déroulé des buts ne redonne pas le score ou si les tirs manquent.
+Pas de note si le déroulé des buts ne redonne pas le score (demande du propriétaire non faite pour ceux-là : le scénario serait inventé).
+- **Sans tirs, le match est noté** (accord du propriétaire, 30/12/2026) : xG et tirs cadrés estimés d'après les buts et penalties (`VOLUME_BUTS`, `CADRES_BUTS`), moins `BIAIS_SANS_TIRS`. Mesuré sur 3 171 matchs complets non utilisés pour l'ajustement : écart moyen 0,29 point, sous 0,7 dans 95 % des cas, 1,5 au plus (avant la correction de biais de 0,12).
 - **Équipe non évaluée = niveau faible** (décision du propriétaire, 30/12/2026) : « on peut fixer une note de valeur plancher en fonction de l'importance de la ligue (une équipe de D1 colombienne doit quand même avoir plus de valeur qu'une équipe amateure d'outre-mer) ».
   Ordre : valeur des titulaires (4 au moins) > médiane des autres matchs de l'équipe > amateur de coupe (`niveau`) = 0,3 M€ > `PLANCHERS[compétition]` (0,3 à 3 M€, ÉDITORIAL, calé sur le bas des valeurs connues ; 0,6 M€ = niveau médian mesuré des équipes connues par 1 à 3 titulaires). Un plancher n'est jamais figé dans `etat.json`.
 - **Sans xG, le match est noté quand même** (demande du propriétaire, 30/12/2026) : `volume_occasions` estime le volume d'occasions d'après tirs, tirs cadrés, buts et penalties marqués (régression `VOLUME` sur 6 258 matchs qui ont des xG).
