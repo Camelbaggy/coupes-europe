@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,7 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -42,6 +44,7 @@ import androidx.glance.unit.ColorProvider
 import fr.camelbaggy.football.MainActivity
 import fr.camelbaggy.football.R
 import java.time.Instant
+import java.time.LocalDate
 
 /** Couleurs de la page (jetons de :root d'index.html) et accent de l'appli. */
 object Theme {
@@ -60,9 +63,10 @@ object Theme {
     val entete = ColorProvider(Color(0xFF151C28))
     /** Pastille de la note d'intérêt : mêmes couleurs et seuils que la page (`intClasse`). */
     val encreNote = ColorProvider(Color(0xFF0B0F17))
-    fun fondNote(n: Double): ColorProvider = ColorProvider(
-        Color(if (n >= 8) 0xFF38BDF8 else if (n >= 6.5) 0xFF22C55E else if (n >= 5) 0xFFEAB308 else if (n >= 3.5) 0xFFF97316 else 0xFFEF4444)
-    )
+    fun couleurNote(n: Double): Int =
+        (if (n >= 8) 0xFF38BDF8 else if (n >= 6.5) 0xFF22C55E else if (n >= 5) 0xFFEAB308 else if (n >= 3.5) 0xFFF97316 else 0xFFEF4444).toInt()
+
+    fun fondNote(n: Double): ColorProvider = ColorProvider(Color(couleurNote(n)))
 }
 
 private const val HAUTEUR_TITRE = 30
@@ -156,6 +160,16 @@ fun ContenuWidget(
             ) {
                 Text(messageVide, style = TextStyle(color = Theme.discret, fontSize = 12.sp, textAlign = TextAlign.Center))
             }
+        } else if (Build.VERSION.SDK_INT >= 31) {
+            // Liste native : elle s'ouvre sur les matchs du jour, la liste Glance ne sait pas défiler
+            val taille = LocalSize.current
+            AndroidRemoteViews(
+                listeNative(
+                    contexte, items, competitions, images, favorisEquipes, LocalDate.now(MajWidgetsWorker.PARIS), echellePolice(contexte),
+                    taille.width.value, taille.height.value - hauteurTitre.value - 8f,
+                ),
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+            )
         } else {
             LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
                 items(items, itemId = { it.cle.hashCode().toLong() }) { item ->

@@ -188,10 +188,10 @@ object Selection {
         }
         val res = ArrayList<ItemWidget>()
         val parJour = lignes.groupBy(::jour)
-        // Le dernier jour AVANT aujourd'hui avec des résultats (la veille, sinon plus ancien) suit les matchs d'aujourd'hui
+        // Le dernier jour AVANT aujourd'hui avec des résultats (la veille, sinon plus ancien) est AU-DESSUS d'aujourd'hui
         val precedent = parJour.filter { (j, l) -> j.isBefore(aujourdhui) && l.any { it.etat == EtatAffiche.TERMINE } }.keys.maxOrNull()
         val jours = parJour.keys.filter { !it.isBefore(aujourdhui) && !it.isAfter(derniere) }.sorted().toMutableList()
-        if (precedent != null) jours.add(if (jours.firstOrNull() == aujourdhui) 1 else 0, precedent)
+        if (precedent != null) jours.add(0, precedent)
         for (j in jours) {
             val duJour = parJour.getValue(j).filter { j != precedent || it.etat == EtatAffiche.TERMINE }
             res.add(ItemWidget.Jour(j, titreJour(j, aujourdhui), urlJour(j)))
