@@ -26,6 +26,13 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'ECHEC ') + m); if (!c) echecs
     ok(R.notes > 0 && !R.bad, `${w} px : ${R.notes} match(s) noté(s) sur ${R.n} en Ligue 1, libellés justes`);
     ok(!R.deborde && R.page <= 0, `${w} px : aucun débordement dans la liste`);
     await p.locator('.mj-comp[data-k="fl1"]').screenshot({ path: `${dossier}/liste_${w}.png` });
+    const T = await p.evaluate(() => {
+      const L = [...document.querySelectorAll('#mj-liste .mj-top .mj-m')], v = L.map(e => parseFloat(e.querySelector('.mj-int').textContent.replace(',', '.')));
+      const attendus = [...document.querySelectorAll('#mj-liste .mj-comp .mj-int')].filter(e => parseFloat(e.textContent.replace(',', '.')) >= 7).length;
+      return { v, attendus, premier: document.querySelector('#mj-liste > *') === document.querySelector('#mj-liste .mj-top'), deborde: L.filter(e => e.scrollWidth > e.clientWidth).length };
+    });
+    ok(T.v.length === T.attendus && T.v.every((x, i) => x >= 7 && (!i || x <= T.v[i - 1])) && !T.deborde && (!T.v.length || T.premier), `${w} px : section « À voir » (${T.v.join(' ') || 'vide'})`);
+    if (T.v.length) await p.locator('#mj-liste .mj-top').screenshot({ path: `${dossier}/avoir_${w}.png` });
     const note = await p.evaluate(() => { const e = document.querySelector('.mj-comp[data-k="fl1"] .mj-int'); const t = e.textContent; e.closest('button').click(); return t; });
     await p.waitForSelector('#match-modal.open .int-bloc');
     const F = await p.evaluate(() => { const e = document.querySelector('.int-bloc'); return { t: e.querySelector('.int-tot b').textContent, d: [...e.querySelectorAll('.int-det span')].map(x => x.textContent), o: e.scrollWidth - e.clientWidth }; });
