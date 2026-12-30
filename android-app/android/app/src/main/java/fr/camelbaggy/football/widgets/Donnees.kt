@@ -13,7 +13,7 @@ import java.time.Instant
  */
 object Donnees {
     const val URL_AGENDA = "https://camelbaggy.github.io/donnees-football/agenda/agenda.json"
-    const val URL_RESULTATS = "https://camelbaggy.github.io/donnees-football/agenda/resultats.json"
+    const val URL_JOURS = "https://camelbaggy.github.io/donnees-football/agenda/jours/"
     const val PREFS_PAGE = "reglages"       // copie du localStorage de la page (ReglagesPlugin)
     const val PREFS_WIDGETS = "widgets"     // état propre aux widgets
     private const val CLE_MAJ = "derniere_maj"
@@ -62,7 +62,6 @@ object Donnees {
 
     fun agenda(c: Context): Agenda? = try {
         AgendaJson.lire(fichier(c, "agenda.json").takeIf { it.exists() }?.readText())
-            ?.avecResultats(AgendaJson.lire(fichier(c, "resultats.json").takeIf { it.exists() }?.readText()))
     } catch (e: Exception) {
         null
     }
@@ -111,7 +110,6 @@ object Donnees {
 
     /** Récupère l'agenda publié. Un document illisible ou d'une autre version ne remplace JAMAIS l'agenda gardé. */
     fun rafraichirAgenda(c: Context): Boolean {
-        rafraichirResultats(c)
         val texte = telecharger(URL_AGENDA) ?: return false
         if (AgendaJson.lire(texte) == null) return false
         return try {
@@ -123,19 +121,32 @@ object Donnees {
         }
     }
 
-    /** Résultats plus anciens, au plus toutes les 25 min ; échec : les précédents restent. */
-    private fun rafraichirResultats(c: Context) {
-        val f = fichier(c, "resultats.json")
-        if (f.exists() && System.currentTimeMillis() - f.lastModified() < 25 * 60_000L) return
-        val texte = telecharger(URL_RESULTATS) ?: return
-        if (AgendaJson.lire(texte) == null) return
-        try {
-            val tmp = fichier(c, "resultats.json.tmp")
-            tmp.writeText(texte)
-            tmp.renameTo(f)
-        } catch (e: Exception) {
-            // disque plein : les précédents restent
+    /**
+     * Agenda pour un jour donné : l'agenda courant s'il le couvre, sinon le fichier du jour (`agenda/jours/<date>.json`, relu après 30 min ;
+     * réseau). Null : jour indisponible (hors saison publiée ou pas de réseau).
+     */
+    fun agendaDuJour(c: Context, jour: java.time.LocalDate): Agenda? {
+        val base = agenda(c)
+        if (base != null && base.couvre(jour.toString())) return base
+        val dossier = File(c.filesDir, "jours")
+        val f = File(dossier, "$jour.json")
+        var lu = if (f.exists()) AgendaJson.lire(f.readText()) else null
+        if (lu == null || System.currentTimeMillis() - f.lastModified() > 30 * 60_000L) {
+            val texte = telecharger("$URL_JOURS$jour.json", 8_000)
+            val neuf = AgendaJson.lire(texte)
+            if (neuf != null) {
+                lu = neuf
+                try {
+                    dossier.mkdirs()
+                    dossier.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 7 * 86_400_000L }?.forEach { it.delete() }
+                    f.writeText(texte!!)
+                } catch (e: Exception) {
+                    // disque plein : le jour est montré sans être gardé
+                }
+            }
         }
+        val j = lu ?: return null
+        return Agenda(j.maj, base?.competitions ?: emptyMap(), j.matchs, j.du, j.au)
     }
 
     fun urlScoreboard(slug: String, jour: String) =

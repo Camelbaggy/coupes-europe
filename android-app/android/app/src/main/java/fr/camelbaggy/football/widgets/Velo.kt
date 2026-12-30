@@ -190,11 +190,10 @@ object Velo {
     }
 
     /**
-     * Ligne d'une course pour les widgets : le résultat du jour (ou d'après), sinon le prochain jour de course dans la semaine. `dernier` = à défaut,
-     * le dernier résultat publié même passé (widget « Compétition »). Null : rien à montrer.
+     * Ligne d'une course : le résultat publié à partir de `aujourdhui`, sinon le prochain jour de course dans les six jours. Null : rien à montrer.
      */
-    fun ligne(c: Course, f: FavorisVelo, aujourdhui: LocalDate, dernier: Boolean = false): LigneCourse? {
-        val limite = aujourdhui.plusDays((Selection.JOURS_SEMAINE - 1).toLong())
+    fun ligne(c: Course, f: FavorisVelo, aujourdhui: LocalDate): LigneCourse? {
+        val limite = aujourdhui.plusDays(6)
         val dv = c.jourResultat?.takeIf { c.vainqueur != null || c.podium.isNotEmpty() || c.finalVainqueur != null }
         val prochain = c.jours.filter { !it.isBefore(aujourdhui) && !it.isAfter(limite) && (dv == null || it.isAfter(dv)) }.minOrNull()
         val jour: LocalDate
@@ -217,11 +216,6 @@ object Velo {
             }
             segments = listOf(Segment(texte))
             etape = c.etape?.takeIf { c.jourEtape == jour }
-        } else if (dernier && dv != null && dv.isBefore(aujourdhui)) {
-            jour = dv
-            segments = resultat(c, f)
-            etape = c.etape
-            fin = c.finalVainqueur != null
         } else {
             return null
         }
@@ -254,26 +248,33 @@ object Velo {
         return segments.filterIndexed { i, _ -> i in gardes }
     }
 
-    private fun trier(l: List<LigneCourse>) = l.sortedWith(compareBy({ it.jour }, { if (it.favorite) 0 else 1 }, { it.course.nom }))
+    private fun trier(l: List<LigneCourse>) = l.sortedWith(compareBy({ if (it.favorite) 0 else 1 }, { it.course.nom }))
 
-    /** « Mes favoris » : les courses favorites et celles dont un coureur favori figure dans le résultat. Sans favori cycliste : rien. */
-    fun mesCourses(courses: List<Course>, f: FavorisVelo, aujourdhui: LocalDate): List<LigneCourse> {
-        if (f.vide) return emptyList()
-        return trier(courses.filter { it.cle in f.courses || coureurFavori(it, f) }.mapNotNull { ligne(it, f, aujourdhui) })
+    /** La course ce jour-là : son résultat publié, ou (aujourd'hui et après) un jour de course sans résultat ; null : rien. */
+    fun ligneDuJour(c: Course, f: FavorisVelo, date: LocalDate, aujourdhui: LocalDate): LigneCourse? {
+        val l = ligne(c, f, date)?.takeIf { it.jour == date } ?: return null
+        val resultat = c.jourResultat == date && (c.vainqueur != null || c.podium.isNotEmpty() || c.finalVainqueur != null)
+        return when {
+            resultat || date == aujourdhui -> l
+            date.isAfter(aujourdhui) -> l.copy(segments = listOf(Segment(if (date == c.du) "Départ" else "Étape à venir")))
+            else -> null
+        }
     }
 
-    /** Widget « Compétition » réglé sur une course ou une catégorie cycliste ; sans course cette semaine : le dernier résultat publié. */
-    fun choix(courses: List<Course>, choix: String, f: FavorisVelo, aujourdhui: LocalDate): List<LigneCourse> {
+    /** « Mes favoris » : les courses favorites et celles dont un coureur favori figure dans le résultat. Sans favori cycliste : rien. */
+    fun mesCourses(courses: List<Course>, f: FavorisVelo, date: LocalDate, aujourdhui: LocalDate): List<LigneCourse> {
+        if (f.vide) return emptyList()
+        return trier(courses.filter { it.cle in f.courses || coureurFavori(it, f) }.mapNotNull { ligneDuJour(it, f, date, aujourdhui) })
+    }
+
+    /** Widget « Compétition » réglé sur une course ou une catégorie cycliste. */
+    fun choix(courses: List<Course>, choix: String, f: FavorisVelo, date: LocalDate, aujourdhui: LocalDate): List<LigneCourse> {
         val voulues = when {
             choix.startsWith(CHOIX_COURSE) -> courses.filter { it.cle == choix.removePrefix(CHOIX_COURSE) }
             choix.startsWith(CHOIX_CATEGORIE) -> courses.filter { choix.removePrefix(CHOIX_CATEGORIE) in it.tags }
             else -> emptyList()
         }
-        val semaine = voulues.mapNotNull { ligne(it, f, aujourdhui) }
-        if (semaine.isNotEmpty()) return trier(semaine)
-        val passees = voulues.mapNotNull { ligne(it, f, aujourdhui, dernier = true) }
-        val dernier = passees.maxOfOrNull { it.jour } ?: return emptyList()
-        return trier(passees.filter { ChronoUnit.DAYS.between(it.jour, dernier) == 0L })
+        return trier(voulues.mapNotNull { ligneDuJour(it, f, date, aujourdhui) })
     }
 
     /** Titre d'un choix cycliste : la catégorie, sinon le nom de la course (publiée ou favorite). */
@@ -283,20 +284,10 @@ object Velo {
         return courses.firstOrNull { it.cle == k }?.nom ?: f.courses[k] ?: Sport.CYCLISME.libelle
     }
 
-    /** Intercale les courses dans la liste des matchs : sous leur jour, après le football, sous l'en-tête « Cyclisme ». */
-    fun fusionner(matchs: List<ItemWidget>, courses: List<LigneCourse>, aujourdhui: LocalDate): List<ItemWidget> {
+    /** Les courses du jour après le football, sous l'en-tête « Cyclisme ». */
+    fun fusionner(matchs: List<ItemWidget>, courses: List<LigneCourse>, date: LocalDate): List<ItemWidget> {
         if (courses.isEmpty()) return matchs
-        val blocs = sortedMapOf<LocalDate, MutableList<ItemWidget>>()
-        var courant: MutableList<ItemWidget>? = null
-        for (i in matchs) {
-            if (i is ItemWidget.Jour) courant = blocs.getOrPut(i.date) { ArrayList() }
-            courant?.add(i)
-        }
-        for ((j, lignes) in courses.groupBy { it.jour }) {
-            val bloc = blocs.getOrPut(j) { arrayListOf<ItemWidget>(ItemWidget.Jour(j, Selection.titreJour(j, aujourdhui), Selection.urlJour(j))) }
-            bloc.add(ItemWidget.Sport(j, fr.camelbaggy.football.widgets.Sport.CYCLISME, BASE))
-            lignes.forEach { bloc.add(ItemWidget.Course(it)) }
-        }
-        return blocs.values.flatten().take(Selection.MAX_ITEMS)
+        val entete = ItemWidget.Sport(date, fr.camelbaggy.football.widgets.Sport.CYCLISME, BASE)
+        return (matchs + entete + courses.map { ItemWidget.Course(it) }).take(Selection.MAX_ITEMS)
     }
 }

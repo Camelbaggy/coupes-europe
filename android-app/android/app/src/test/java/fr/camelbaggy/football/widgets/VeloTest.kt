@@ -20,11 +20,12 @@ class VeloTest {
         val l = Velo.ligne(courses("roubaix")[0], aucun, jour("2026-04-12"))!!
         assertTrue(l.segments[0].maillot!!.startsWith("https://pcmmod.com/") && l.segments[0].drapeau == "be")
         assertEquals("https://camelbaggy.github.io/courses-cyclistes/#course/uci-76380", l.url)
-        // lendemain : la course n'est plus dans « Mes favoris » ; le widget réglé sur elle garde le dernier résultat
-        assertNull(Velo.ligne(courses("roubaix")[0], aucun, jour("2026-04-13")))
-        assertEquals(1, Velo.choix(courses("roubaix"), "velo:c:paris roubaix|FRA", aucun, jour("2026-04-13")).size)
-        assertEquals(1, Velo.choix(courses("roubaix"), "velo:t:monument", aucun, jour("2026-04-12")).size)
-        assertTrue(Velo.choix(courses("roubaix"), "velo:t:grand_tour", aucun, jour("2026-04-12")).isEmpty())
+        // jour par jour : le résultat le jour même, rien le lendemain
+        val c = courses("roubaix")[0]
+        assertNull(Velo.ligneDuJour(c, aucun, jour("2026-04-13"), jour("2026-04-13")))
+        assertEquals(1, Velo.choix(courses("roubaix"), "velo:c:paris roubaix|FRA", aucun, jour("2026-04-12"), jour("2026-04-14")).size)
+        assertEquals(1, Velo.choix(courses("roubaix"), "velo:t:monument", aucun, jour("2026-04-12"), jour("2026-04-12")).size)
+        assertTrue(Velo.choix(courses("roubaix"), "velo:t:grand_tour", aucun, jour("2026-04-12"), jour("2026-04-12")).isEmpty())
     }
 
     @Test
@@ -56,26 +57,25 @@ class VeloTest {
         assertEquals(listOf("Tour de France | ét. 5/21 · 8 juil. | 1. Kooij · Jaune : Træen · Anthony Turgis 9e"), lignes("tour-5", "2026-07-08", f))
         // au classement final, le rang est celui du général ; la course apparaît dans « Mes favoris » grâce au coureur
         val s = FavorisVelo.lire(null, """[{"id":"seixas-paul-20060924","n":"Paul Seixas"}]""")
-        val mes = Velo.mesCourses(courses("tour-21"), s, jour("2026-07-26"))
+        val mes = Velo.mesCourses(courses("tour-21"), s, jour("2026-07-26"), jour("2026-07-27"))
         assertEquals("1. Pogačar · Paul Seixas 4e", mes.single().segments.joinToString(" · ") { it.texte })
         assertTrue(mes.single().favorite)
     }
 
     @Test
     fun sansFavoriCyclisteRienNeChange() {
-        assertTrue(Velo.mesCourses(courses("roubaix"), aucun, jour("2026-04-12")).isEmpty())
+        assertTrue(Velo.mesCourses(courses("roubaix"), aucun, jour("2026-04-12"), jour("2026-04-12")).isEmpty())
         val matchs = listOf<ItemWidget>(ItemWidget.Jour(jour("2026-04-12"), "Aujourd'hui", "u"))
         assertTrue(Velo.fusionner(matchs, emptyList(), jour("2026-04-12")) === matchs)
     }
 
     @Test
-    fun coursesSousLeurJourApresLeFootball() {
+    fun coursesDuJourApresLeFootball() {
         val f = FavorisVelo.lire("""[{"id":"paris roubaix|FRA","n":"Paris-Roubaix"}]""", null)
-        val auj = jour("2026-04-11")
-        val matchs = listOf<ItemWidget>(ItemWidget.Jour(auj, "Aujourd'hui", "u"), ItemWidget.Comp(auj, "fl1", "u"))
-        val items = Velo.fusionner(matchs, Velo.mesCourses(courses("roubaix"), f, auj), auj)
-        assertEquals(listOf("Jour", "Comp", "Jour", "Sport", "Course"), items.map { it.javaClass.simpleName })
-        assertEquals("Demain", (items[2] as ItemWidget.Jour).titre)
+        val j = jour("2026-04-12")
+        val matchs = listOf<ItemWidget>(ItemWidget.Comp(j, "fl1", "u"))
+        val items = Velo.fusionner(matchs, Velo.mesCourses(courses("roubaix"), f, j, j), j)
+        assertEquals(listOf("Comp", "Sport", "Course"), items.map { it.javaClass.simpleName })
         assertEquals(items.size, items.map { it.cle }.toSet().size)
     }
 

@@ -103,7 +103,7 @@ class ConfigCompetitionActivity : Activity() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val gm = GlanceAppWidgetManager(contexte)
-                CompetitionWidget().update(contexte, gm.getGlanceIdBy(id))
+                redessiner(contexte, CompetitionWidget(), gm.getGlanceIdBy(id))
             } catch (e: Exception) {
                 // le passage de mise à jour suivant redessinera le widget
             }

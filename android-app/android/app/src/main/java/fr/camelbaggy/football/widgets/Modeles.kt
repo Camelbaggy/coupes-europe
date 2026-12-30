@@ -58,13 +58,12 @@ data class CompAgenda(
     val drapeau: String? = null,
 )
 
-data class Agenda(val maj: String?, val competitions: Map<String, CompAgenda>, val matchs: List<MatchAgenda>) {
-    /** Ajoute les résultats plus anciens (`agenda/resultats.json`) ; un match déjà dans l'agenda garde l'entrée de l'agenda. */
-    fun avecResultats(anciens: Agenda?): Agenda {
-        if (anciens == null) return this
-        val vus = matchs.mapTo(HashSet()) { it.id }
-        return copy(matchs = matchs + anciens.matchs.filter { it.statut == Statut.TERMINE && it.id !in vus })
-    }
+data class Agenda(
+    val maj: String?, val competitions: Map<String, CompAgenda>, val matchs: List<MatchAgenda>,
+    /** Premier et dernier jour (heure de Paris) couverts par le fichier. */
+    val du: String? = null, val au: String? = null,
+) {
+    fun couvre(jour: String): Boolean = du != null && au != null && jour >= du && jour <= au
 }
 
 object AgendaJson {
@@ -133,7 +132,7 @@ object AgendaJson {
                     )
                 )
             }
-            Agenda(texte(racine, "maj"), comps, matchs)
+            Agenda(texte(racine, "maj"), comps, matchs, texte(racine, "du"), texte(racine, "au"))
         } catch (e: Exception) {
             null
         }
