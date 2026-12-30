@@ -1,13 +1,14 @@
-# Résumés vidéo officiels des matchs (`videos_matchs.py`)
+# Résumés vidéo des matchs (`videos_matchs.py`)
 
 Demande du propriétaire (30/12/2026) : un résumé vidéo sur chaque fiche de match (puis de course), tiré de chaînes OFFICIELLES (télévisions, compétitions, clubs, diffuseurs tiers comme Zack Nani).
 - **Langue** : français, puis anglais, puis les autres. **Pays** : vidéo lisible partout ou en France ; une vidéo connue comme bloquée en France n'est jamais affichée.
+- **Chaînes non officielles en repli** (décision du propriétaire, 30/12/2026 : « tant qu'on trouve un résumé, c'est le principal » ; la question des droits de la chaîne ne nous concerne pas). L'officielle passe toujours avant.
+  Une autre chaîne n'est prise que sur un lien de FotMob (pas de recherche libre) et lisible en France.
 - **Ne pas se contenter du mot « résumé »** : Téléfoot et L'Équipe racontent le match (« SCÉNARIO DE DINGUE ! La FOLLE REMONTADA… »). Toute chaîne est jugée sur un faisceau d'indices. Vaut aussi pour le cyclisme.
 
 ## Deux voies
 
-1. **FotMob** : `content.matchFacts.highlights.url` de la page de match (celle d'`enrichir_matchs.py`). Accepté si la chaîne est dans `CHAINES` (liste fermée, relevée une à une) ou porte le nom de l'un des deux clubs. Sinon rien
-   (écartées faute de preuve de leurs droits : « kora plus », « ΣΠΟΡ FM TV »). Relu à chaque passage les 2 premiers jours, puis une fois par jour jusqu'à J + 10, puis plus jamais.
+1. **FotMob** : `content.matchFacts.highlights.url` de la page de match (celle d'`enrichir_matchs.py`). Chaîne de `CHAINES` ou d'un des deux clubs : officielle ; toute autre : repli. Relu à chaque passage les 2 premiers jours, puis une fois par jour jusqu'à J + 10, puis plus jamais.
 2. **Chaînes en français** (`LECTURE`) : dernières vidéos (flux RSS, 15 par chaîne, sans les « shorts » ; avec la clé, liste complète). Une vidéo est retenue si :
    - rien d'exclu (`EXCLUS` : débrief, réaction, conférence, tirage, top buts, archives, féminines, jeunes, autres sports) ; durée de 1 à 30 min si elle est connue ;
    - **résumé annoncé** par le titre OU par la description (paragraphes répétés d'une vidéo à l'autre retirés : « tous les résumés sont sur l'application »), OU forme propre à la chaîne (`souple` : compétition nommée, sans score : chez L'Équipe
@@ -18,7 +19,7 @@ Demande du propriétaire (30/12/2026) : un résumé vidéo sur chaque fiche de m
 
 - **Ligue 1 et Ligue 2** (signalé par le propriétaire, 30/12/2026) : la chaîne de la ligue publie DEUX versions de chaque match. L'anglaise (« Week 14 », celle que donne FotMob) est bloquée en France pour la Ligue 1 ; la française
   (« … | 14ème journée - Ligue 1 McDonald's ») est lue dans `LECTURE`, avec l'affiche et le score de sa description (`AFFICHE`) et `preuve_fr`.
-- **Chaînes ajoutées le 30/12/2026** après l'audit, droits vérifiés un à un (Argentine, Colombie, Norvège, Tchéquie, Corée, DFB, etc.). Écartées faute de preuve : « kora plus », TNT Sports Brasil (droits de la LDC seulement, pas du championnat), Deník Sport, UOL Esporte, TV100, ORF Sport (LDC seulement).
+- **Chaînes ajoutées le 30/12/2026** après l'audit, droits vérifiés un à un (Argentine, Colombie, Norvège, Tchéquie, Corée, DFB, etc.).
 - « Manchester », « Paris », « Madrid », « Inter » seuls ne désignent personne (`COMMUNS`). DAZN France publie du basket avec des villes de foot. ZACK publie des réactions « Al Ahli vs Al-Nassr : … » sans résumé.
 - FFF, « French Cup : A - B I Round of 64 » : diffusion INTÉGRALE commentée en anglais (la description dit « Watch live coverage »), pas un résumé.
 - Pro League belge : chaque résumé existe en français et en néerlandais (« Samenvatting ») ; le français est retenu.
