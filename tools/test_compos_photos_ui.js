@@ -20,8 +20,12 @@ const mesurer = () => {
   const rangs = {}; C.forEach(c => (rangs[c.y] = rangs[c.y] || []).push(c.x));
   const decentre = Object.values(rangs).filter(r => Math.abs(r.reduce((a, b) => a + b, 0) / r.length) > 1).length, L = Object.keys(rangs).map(Number).sort((a, b) => a - b);
   const gardiens = rangs[L[0]].length === 1 && rangs[L[L.length - 1]].length === 1;
+  // Étiquette de chaque équipe : dans sa moitié de terrain, sans toucher un joueur
+  const mil = P.top + P.height / 2, E = ['home', 'away'].map(c => document.querySelector('#pitch .pitch-eq.' + c)).map(e => e && e.getBoundingClientRect());
+  const etiq = E.every(Boolean) && E[0].bottom < mil && E[1].top > mil && E[0].left > P.left && E[1].right < P.right && E.every(e => e.width > 20)
+    && !E.some(e => B.some(a => a.some(q => Math.min(e.right, q.right) > Math.max(e.left, q.left) && Math.min(e.bottom, q.bottom) > Math.max(e.top, q.top))));
   const ph = [...document.querySelectorAll('#modal-body-content .pn-ph')];
-  return { decentre, rangs: L.length, gardiens, n: N.length, chev, hors, haut: Math.round(P.height), photos: ph.filter(e => e.querySelector('img')).length, total: ph.length,
+  return { etiq, decentre, rangs: L.length, gardiens, n: N.length, chev, hors, haut: Math.round(P.height), photos: ph.filter(e => e.querySelector('img')).length, total: ph.length,
     cassees: ph.filter(e => { const i = e.querySelector('img'); return i && i.complete && !i.naturalWidth; }).length,
     sansNumero: ph.filter(e => !e.querySelector('img') && !/\d/.test(e.textContent)).length,
     deborde: document.getElementById('modal-body-content').scrollWidth - document.getElementById('modal-body-content').clientWidth };
@@ -54,17 +58,18 @@ const mesurer = () => {
       window.__M = out; return out.map(x => [x[0], x[1]]);
     }, donnees);
     ok(matchs.length > 5, `${w} px : ${matchs.length} matchs à onze contre onze`);
-    let chev = 0, hors = 0, cassees = 0, dec = 0, gar = 0, rmax = 0, sansNum = 0, deb = 0, photos = 0, total = 0, hmax = 0; const vus = {};
+    let chev = 0, hors = 0, cassees = 0, dec = 0, gar = 0, etq = 0, rmax = 0, sansNum = 0, deb = 0, photos = 0, total = 0, hmax = 0; const vus = {};
     for (let i = 0; i < matchs.length; i++) {
       await p.evaluate((i) => { const [k, id, d] = window.__M[i]; openMatchModal(id, d, k); switchModalView('lineups'); }, i);
       await p.waitForTimeout(60);
       await p.waitForFunction(() => ![...document.querySelectorAll('#modal-body-content .pn-ph img')].some(i => !i.complete || !i.naturalWidth), null, { timeout: 3000 }).catch(() => {});
       const r = await p.evaluate(mesurer);
-      chev += r.chev; dec += r.decentre; gar += !r.gardiens; rmax = Math.max(rmax, r.rangs); hors += r.hors; cassees += r.cassees; sansNum += r.sansNumero; deb = Math.max(deb, r.deborde); photos += r.photos; total += r.total; hmax = Math.max(hmax, r.haut);
+      chev += r.chev; dec += r.decentre; gar += !r.gardiens; etq += !r.etiq; rmax = Math.max(rmax, r.rangs); hors += r.hors; cassees += r.cassees; sansNum += r.sansNumero; deb = Math.max(deb, r.deborde); photos += r.photos; total += r.total; hmax = Math.max(hmax, r.haut);
       if (!vus[matchs[i][0]]) { vus[matchs[i][0]] = 1; await p.screenshot({ path: `${dossier}/compos-${w}-${matchs[i][0]}.png` }); }
     }
     ok(chev === 0 && hors === 0, `${w} px : aucun chevauchement (${chev}) ni élément hors terrain (${hors}), hauteur max ${hmax}`);
     ok(dec === 0 && gar === 0 && rmax <= 12, `${w} px : rangées droites et centrées (décentrées ${dec}, gardien mal placé ${gar}, au plus ${rmax} rangées)`);
+    ok(etq === 0, `${w} px : étiquette de chaque équipe dans sa moitié, sans toucher un joueur (${etq} en défaut)`);
     ok(photos / total > 0.7, `${w} px : photos affichées ${photos}/${total} (une sur sept en échec volontaire)`);
     ok(cassees === 0 && sansNum === 0, `${w} px : image en échec = numéro (cassées ${cassees}, sans numéro ${sansNum})`);
     ok(deb <= 0, `${w} px : pas de débordement horizontal (${deb})`);

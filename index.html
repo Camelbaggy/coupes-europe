@@ -1081,6 +1081,13 @@
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 50%;
     }
+    /* Équipe de chaque moitié de terrain : à côté de son gardien (en haut à gauche / en bas à droite), largeur bornée par layoutPitch */
+    .pitch-eq { position: absolute; z-index: 1; display: flex; flex-direction: column; gap: 2px; font-size: 0.8rem; line-height: 1.25; color: rgba(255,255,255,0.9); }
+    .pitch-eq.home { top: 10px; left: 10px; }
+    .pitch-eq.away { bottom: 10px; right: 10px; align-items: flex-end; text-align: right; }
+    .pe-n { display: flex; align-items: center; max-width: 100%; font-weight: 700; color: #fff; }
+    .pe-n .club-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pe-f { font-variant-numeric: tabular-nums; }
     .player-node {
       position: absolute;
       transform: translateX(-50%);
@@ -5908,13 +5915,13 @@
           ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b>${xiEvalues(tm.valeur_xi)}</div>`
           : '';
         container.innerHTML = `
-          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:8px">
-            <span><i class="sw-eq home"></i>${equipeLien(m.home_team, esc(m.home_team.short))} ${esc(m.home_team.formation || (tm && (tm.formations || [])[0]) || '')}</span>
-            <span><i class="sw-eq away"></i>${equipeLien(m.away_team, esc(m.away_team.short))} ${esc(m.away_team.formation || (tm && (tm.formations || [])[1]) || '')}</span>
-          </div>
           <div class="pitch-container" id="pitch">
             <div class="pitch-midline"></div>
             <div class="pitch-circle"></div>
+            ${[['home', 0], ['away', 1]].map(([c, i]) => {
+              const t = m[c + '_team'], f = t.formation || (tm && (tm.formations || [])[i]) || '';
+              return `<div class="pitch-eq ${c}"><span class="pe-n"><i class="sw-eq ${c}"></i>${equipeLien(t, esc(t.short || t.name))}</span>${f ? `<span class="pe-f">${esc(f)}</span>` : ''}</div>`;
+            }).join('')}
           </div>
           ${valXiHtml}
           <div class="subs-list">
@@ -6041,6 +6048,10 @@
           n.el.style.left = (W * (n.i + 0.5) / n.k).toFixed(1) + 'px';
           n.el.style.top = (S.side === 'home' ? tops[n.row] : 2 * Hh - tops[n.row] - h[n.row]).toFixed(1) + 'px';
         });
+      });
+      ['home', 'away'].forEach(c => {
+        const g = nodes.find(n => n.side === c && n.row === 0), et = pitch.querySelector('.pitch-eq.' + c);
+        if (et) et.style.maxWidth = Math.floor(W / 2 - (g ? Math.max(g.el.offsetWidth / 2, dot / 2 + 14) : 0) - 16) + 'px';
       });
       pitch.style.height = (2 * Hh + 4) + 'px';
     }
