@@ -2758,7 +2758,7 @@
       <p><b>Résumés vidéo</b> : chaînes YouTube officielles des compétitions, des diffuseurs et des clubs ; lecteur et <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">conditions de YouTube</a>.</p>
       <p><b>Joueurs, transferts et photos</b> : Transfermarkt, FotMob, UEFA, ESPN, LFP, Premier League, LaLiga, Lega Serie A, CONCACAF, Wikimedia Commons (auteur et licence sous la photo) ; valeurs historiques : Transfermarkt et jeu minmaxxxer sur Hugging Face (CC BY 4.0).</p>
       <p><b>Palmarès, présentations, niveaux de la Coupe de France</b> : <a href="https://fr.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipédia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>) et Wikidata.</p>
-      <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), homme du match quand l'UEFA n'en désigne pas (meilleure note ; ex aequo : équipe gagnante, puis buts et passes décisives), intérêt des matchs (spectacle, scénario, niveau des équipes alignées, enjeu), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
+      <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), homme du match quand l'UEFA n'en désigne pas (meilleure note ; ex aequo : équipe gagnante, puis temps de jeu), intérêt des matchs (spectacle, scénario, niveau des équipes alignées, enjeu), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
       <p><b>xG</b> : buts attendus d'après la qualité des tirs · <b>xGOT</b> : xG des tirs cadrés · <b>xA</b> : passes décisives attendues · <b>PPDA</b> : passes laissées à l'adversaire par action défensive.</p>
       <p>Résumés des matchs rédigés et vérifiés par une IA (Gemini) ou, à défaut, générés à partir des données. Une donnée absente à la source n'est jamais inventée.</p></details>`;
     // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
@@ -4188,16 +4188,17 @@
       return m.tab_vainqueur === 'home' || m.tab_vainqueur === 'away' ? m.tab_vainqueur : null;
     }
     // Homme du match : celui de l'UEFA s'il existe, sinon la meilleure de NOS notes (match terminé, 14 joueurs notés au moins). Ex aequo :
-    // équipe gagnante, puis buts + passes décisives, buts, détail de la note (facteurs, plus fin que la note arrondie), temps de jeu, identifiant.
+    // équipe gagnante, puis temps de jeu, détail de la note (facteurs, plus fin que la note arrondie), identifiant. Jamais les buts / passes en
+    // départage (30/12/2026) : ils sont déjà dans la note et pénalisaient défenseurs et gardiens (mesuré : attaquants 44 %, défenseurs 17 %).
     function hommeDuMatch(m) {
       const tous = Object.entries((m && m.players) || {}).map(([id, p]) => ({ ...p, id: p.id || id }));
       const uefa = tous.find(p => p.potm);
       if (uefa) return { id: String(uefa.id), uefa: true };
       const notes = tous.filter(p => Number.isFinite(p.rating));
       if (m.en_cours || !(m.finished || m.status === 'Terminé') || notes.length < 14) return null;
-      const gagnant = vainqueurMatch(m), st = (p, k) => Number((p.stats || {})[k]) || 0;
-      const criteres = [p => p.rating, p => p.team === gagnant ? 1 : 0, p => st(p, 'goals') + st(p, 'assists'), p => st(p, 'goals'),
-        p => Math.round((p.factors || []).reduce((t, f) => t + (Number(f.value) || 0), 0) * 100), p => Number(p.minutes) || 0];
+      const gagnant = vainqueurMatch(m);
+      const criteres = [p => p.rating, p => p.team === gagnant ? 1 : 0, p => Number(p.minutes) || 0,
+        p => Math.round((p.factors || []).reduce((t, f) => t + (Number(f.value) || 0), 0) * 100)];
       notes.sort((a, b) => { for (const c of criteres) { const d = c(b) - c(a); if (d) return d; } return String(a.id).localeCompare(String(b.id)); });
       return { id: String(notes[0].id), uefa: false };
     }
