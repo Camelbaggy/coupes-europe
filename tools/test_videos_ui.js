@@ -28,6 +28,9 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'ECHEC ') + m); if (!c) echecs
     await ouvrir();
     ids = [await p.evaluate(() => activeMatch.match_id)];
     await ouvrir();
+    const L = await p.evaluate(() => { const l = [...document.querySelectorAll('.mj-comp[data-k="fl1"] .mj-m')], a = l[0], s = a.querySelector('.mj-tv'), r = s && s.getBoundingClientRect(), n = a.querySelector('.mj-scs').getBoundingClientRect(), q = a.querySelector('.mj-eqs').getBoundingClientRect();
+      return { nb: l.length, tv: document.querySelectorAll('.mj-tv').length, place: !!r && r.left >= q.right && r.right <= n.left && r.top >= a.getBoundingClientRect().top, lu: /résumé vidéo disponible/.test(a.getAttribute('aria-label')), o: a.scrollWidth - a.clientWidth }; });
+    ok(L.nb > 1 && L.tv === 1 && L.place && L.lu && L.o <= 0, `${w} px : petite télé sur le seul match qui a un résumé, entre les équipes et le score ${JSON.stringify(L)}`);
     const R = await p.evaluate(() => { const e = document.querySelector('.vid-bloc'), s = e && e.querySelector('.vid-ecran').getBoundingClientRect(), a = e && e.querySelector('.vid-pied a');
       return e && { t: e.querySelector('.vid-pied span').textContent, tag: e.querySelector('.vid-ecran').tagName, w: s.width, h: s.height, o: e.scrollWidth - e.clientWidth, lien: a.href, ha: a.getBoundingClientRect().height, iframe: !!e.querySelector('iframe'), avant: !!e.nextElementSibling }; });
     ok(R && R.t === 'Résumé vidéo · Ligue 1 <b>' && R.tag === 'BUTTON' && !R.iframe && !refs.length, `${w} px : aperçu, chaîne échappée, aucun lecteur chargé d'avance`);
@@ -45,7 +48,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'ECHEC ') + m); if (!c) echecs
     video = ['"><script>', 'x', 'fr', 1]; await ouvrir();
     ok(await p.evaluate(() => !document.querySelector('.vid-bloc')), `${w} px : identifiant invalide = rien`);
     video = null; await ouvrir();
-    ok(await p.evaluate(() => !document.querySelector('.vid-bloc') && !!document.querySelector('.event-row')), `${w} px : sans fichier, fiche intacte`);
+    ok(await p.evaluate(() => !document.querySelector('.vid-bloc') && !document.querySelector('.mj-tv') && !!document.querySelector('.event-row')), `${w} px : sans fichier, fiche intacte`);
     ok(!err.length, `${w} px : aucune erreur JavaScript ${err[0] || ''}`);
     await ctx.close();
   }
