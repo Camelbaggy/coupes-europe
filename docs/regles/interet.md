@@ -22,7 +22,13 @@ Critères mesurables et poids du rapport autant que possible.
 
 ## Données
 
-Pas de note si le déroulé des buts ne redonne pas le score, si les xG ou tirs cadrés manquent, ou si une équipe n'a pas de valeur. Mesuré le 30/12/2026 : 6 313 matchs notés sur 11 532, médiane 5,0, 5 % sous 3,1 et 5 % au-dessus de 7,1, maximum 9,3
+Pas de note si le déroulé des buts ne redonne pas le score, si les tirs manquent, ou si une équipe n'a pas de valeur.
+- **Sans xG, le match est noté quand même** (demande du propriétaire, 30/12/2026) : `volume_occasions` estime le volume d'occasions d'après tirs, tirs cadrés, buts et penalties marqués (régression `VOLUME` sur 6 258 matchs qui ont des xG).
+  C'est un intermédiaire de calcul : jamais publié ni affiché comme un xG. Écart avec la note à xG réels, mesuré sur la moitié des matchs non utilisée pour la régression : 0,14 point en moyenne, sous 0,4 dans 95 % des cas, 0,7 au plus ; sans grosses occasions non plus : environ 0,2.
+  Essayé et écarté : répartir le poids des xG sur le reste (0,21 en moyenne, 1,0 au plus). Quand les xG arrivent, la note est refaite avec eux.
+- Au 30/12/2026 : 7 448 matchs notés sur 11 534 ; sans note : 3 404 sans valeur d'équipe, 658 au déroulé des buts incomplet, 24 sans tirs.
+
+Mesuré sur la première version (xG exigés) : 6 313 matchs notés, médiane 5,0, 5 % sous 3,1 et 5 % au-dessus de 7,1, maximum 9,3
 (Paris 4-2 Barcelone) ; écart de buts = 3,2 × écart de niveau + 0,3 (régression, r = 0,36).
 - Sortie `championnats/interet/<comp>.json` (donnees-football, coupes d'Europe comprises) `{version, matchs: {id: [note, spectacle, scénario, niveau, enjeu]}}` + `etat.json` (empreinte des fichiers lus, valeurs FIGÉES des équipes : un modèle de valeur réappris ne change pas une note publiée).
 - `interet.ecrire` : fin de `run_ligues`, `run_internationales`, `coupes_nationales`, jamais bloquant ; ~13 s si un fichier de jour a changé, < 1 s sinon. Il lui faut `soirees/` (copie partielle du dépôt = rien) : les notes d'une soirée d'Europe
