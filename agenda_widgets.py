@@ -60,7 +60,7 @@ except Exception:   # pragma: no cover : environnement sans base de fuseaux
 VERSION = 2
 FENETRE_AVANT = 3          # jours avant aujourd'hui (heure de Paris)
 FENETRE_APRES = 7          # jours après
-RESULTATS_AVANT = 90      # jours relus pour agenda/resultats.json (derniers résultats)
+APRES_SAISON = 240        # jours à venir publiés dans agenda/jours/
 URL_DONNEES = "https://camelbaggy.github.io/donnees-football/"
 URL_COUPES = "https://camelbaggy.github.io/coupes-europe/"
 COUPES_EUROPE = {"ucl": ("Ligue des Champions", "LDC", "uefa.champions"), "uel": ("Ligue Europa", "LE", "uefa.europa"),
@@ -616,27 +616,35 @@ def noter(matchs: List[Dict[str, Any]], donnees: Depot) -> None:
                 x["v"] = True
 
 
-def derniers_resultats(matchs: List[Dict[str, Any]], auj: str) -> List[Dict[str, Any]]:
-    """Parmi les matchs terminés AVANT aujourd'hui (triés par heure) : le dernier de chaque équipe et le dernier jour joué de chaque
-    compétition. Les widgets y trouvent les résultats précédents quand la fenêtre de l'agenda (J-3) ne suffit pas."""
-    finis = [(jour_paris(_parse_utc(x["d"])), x) for x in matchs if x.get("s") == "F"]
-    finis = [(j, x) for j, x in finis if j < auj]
-    dernier_comp: Dict[str, str] = {}
-    dernier_eq: Dict[str, str] = {}
-    for j, x in finis:
-        dernier_comp[x["k"]] = max(j, dernier_comp.get(x["k"], j))
-        for e in (x["h"], x["a"]):
-            for i in e.get("i") or []:
-                dernier_eq[i] = x["id"]
-    ids = set(dernier_eq.values())
-    return [x for j, x in finis if x["id"] in ids or j == dernier_comp[x["k"]]]
+def fenetre(large: Dict[str, Any], du: str, au: str) -> Dict[str, Any]:
+    """Partie de l'agenda `large` entre deux jours de Paris : `agenda.json`."""
+    return dict(large, du=du, au=au, matchs=[x for x in large["matchs"] if du <= jour_paris(_parse_utc(x["d"])) <= au])
 
 
-def construire_resultats(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent: Optional[Dict[str, Any]] = None,
-                         page: Optional[str] = None) -> Dict[str, Any]:
-    """`agenda/resultats.json` : mêmes entrées que l'agenda, lu par les seuls widgets."""
-    ag = construire(donnees, coupes, maintenant, precedent, page, avant_j=RESULTATS_AVANT, apres_j=0)
-    return {"version": VERSION, "maj": ag["maj"], "matchs": derniers_resultats(ag["matchs"], jour_paris(maintenant))}
+def lire_jours(dossier: str) -> Dict[str, Dict[str, Any]]:
+    """Fichiers de jour déjà écrits (matchs gardés si une source tombe en panne)."""
+    res: Dict[str, Dict[str, Any]] = {}
+    for nom in sorted(os.listdir(dossier)) if os.path.isdir(dossier) else []:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", nom):
+            try:
+                with open(os.path.join(dossier, nom), encoding="utf-8") as f:
+                    res[nom[:-5]] = json.load(f)
+            except (OSError, ValueError):
+                pass
+    return res
+
+
+def ecrire_jours(large: Dict[str, Any], dossier: str) -> int:
+    """`agenda/jours/<date>.json` pour CHAQUE jour de la période, même vide (les widgets naviguent jour par jour) ; nombre de fichiers écrits."""
+    par: Dict[str, List[Dict[str, Any]]] = {}
+    for x in large["matchs"]:
+        par.setdefault(jour_paris(_parse_utc(x["d"])), []).append(x)
+    j, fin, n = dt.date.fromisoformat(large["du"]), dt.date.fromisoformat(large["au"]), 0
+    while j <= fin:
+        d = j.isoformat()
+        n += ecrire({"version": VERSION, "maj": large["maj"], "du": d, "au": d, "matchs": par.get(d, [])}, os.path.join(dossier, d + ".json"))
+        j += dt.timedelta(days=1)
+    return n
 
 
 def sans_maj(a: Optional[Dict[str, Any]]) -> Any:
@@ -770,12 +778,12 @@ def _test() -> None:
     ms = [{"id": i, "k": "fl1", "s": s} for i, s in (("1", "F"), ("2", "A"), ("3", "F"))]
     noter(ms, Faux())
     assert ms[0]["n"] == 7.5 and ms[0]["v"] is True and all("n" not in x and "v" not in x for x in ms[1:]), ms
-    # derniers résultats : dernier match de chaque équipe + dernier jour de la compétition, jamais aujourd'hui
-    def rm(i, d, h, a):
-        return {"id": i, "k": "fl1", "s": "F", "d": d, "h": {"i": [h]}, "a": {"i": [a]}}
-    der = derniers_resultats([rm("1", "2026-10-01T18:00Z", "a", "b"), rm("2", "2026-11-01T18:00Z", "a", "b"), rm("3", "2026-11-20T18:00Z", "c", "d"),
-                              rm("4", "2026-12-13T18:00Z", "a", "b")], "2026-12-13")
-    assert [x["id"] for x in der] == ["2", "3"], der
+    # fichiers de jour : un par date de la période, même vide ; l'agenda en est une tranche
+    large = {"maj": "x", "du": "2026-12-12", "au": "2026-12-14", "matchs": [{"id": "1", "d": "2026-12-12T23:30Z"}]}
+    assert [x["id"] for x in fenetre(large, "2026-12-13", "2026-12-13")["matchs"]] == ["1"] and fenetre(large, "2026-12-14", "2026-12-14")["matchs"] == []
+    with tempfile.TemporaryDirectory() as t:
+        assert ecrire_jours(large, t) == 3 and ecrire_jours(large, t) == 0
+        assert sorted(lire_jours(t)) == ["2026-12-12", "2026-12-13", "2026-12-14"] and lire_jours(t)["2026-12-13"]["matchs"][0]["id"] == "1"
     # veille
     mini = {"matchs": [{"d": "2026-12-15T20:00Z", "s": "A"}]}
     assert fenetre_active(mini, dt.datetime(2026, 12, 15, 19, 15, tzinfo=u)) is True      # dans l'heure avant le coup d'envoi
@@ -848,22 +856,27 @@ def main() -> int:
                 precedent = json.load(f)
         except (OSError, ValueError):
             pass
-    ag = construire(donnees, coupes, maintenant, precedent)
+    auj = dt.date.fromisoformat(jour_paris(maintenant))
+    du = (auj - dt.timedelta(days=FENETRE_AVANT)).isoformat()
+    au = (auj + dt.timedelta(days=FENETRE_APRES)).isoformat()
+    if a.sortie:
+        # toute la saison d'un coup (depuis le 1er juillet), puis découpage : l'agenda (J-3..J+7) et un fichier par jour
+        dossier_jours = os.path.join(os.path.dirname(os.path.abspath(a.sortie)), "jours")
+        avant = {x["id"]: x for f in lire_jours(dossier_jours).values() for x in f.get("matchs", [])}
+        avant.update({x["id"]: x for x in (precedent or {}).get("matchs", [])})
+        debut = dt.date(auj.year if auj.month >= 7 else auj.year - 1, 7, 1)
+        large = construire(donnees, coupes, maintenant, {"matchs": list(avant.values())},
+                           avant_j=max(FENETRE_AVANT, (auj - debut).days), apres_j=APRES_SAISON)
+        ag = fenetre(large, du, au)
+    else:
+        ag = construire(donnees, coupes, maintenant, precedent)
     n = len(ag["matchs"])
     print(f"[AGENDA] {n} match(s) du {ag['du']} au {ag['au']}, {len({x['k'] for x in ag['matchs']})} compétition(s), {donnees.erreurs + coupes.erreurs} lecture(s) en erreur")
     if a.sortie:
         ecrit = ecrire(ag, a.sortie)
         print(f"[AGENDA] {a.sortie} : {'écrit' if ecrit else 'inchangé'} ({os.path.getsize(a.sortie)} octets)")
-        sortie_res = os.path.join(os.path.dirname(os.path.abspath(a.sortie)), "resultats.json")
-        avant_res = None
-        try:
-            with open(sortie_res, encoding="utf-8") as f:
-                avant_res = json.load(f)
-        except (OSError, ValueError):
-            pass
-        res = construire_resultats(donnees, coupes, maintenant, avant_res)
-        ecrit = ecrire(res, sortie_res)
-        print(f"[AGENDA] {sortie_res} : {len(res['matchs'])} résultat(s), {'écrit' if ecrit else 'inchangé'} ({os.path.getsize(sortie_res)} octets)")
+        n_jours = ecrire_jours(large, dossier_jours)
+        print(f"[AGENDA] {dossier_jours} : {large['du']} au {large['au']}, {len(large['matchs'])} match(s), {n_jours} fichier(s) écrit(s)")
         if os.path.isdir(a.donnees):
             agrege_matchs.ecrire(a.donnees)   # filet : reconstruit après deux collectes simultanées (rebase -X theirs)
     else:

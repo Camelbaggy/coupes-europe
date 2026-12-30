@@ -2,7 +2,6 @@ package fr.camelbaggy.football.widgets
 
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.updateAll
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -36,8 +35,9 @@ class MajWidgetsWorker(contexte: Context, params: WorkerParameters) : CoroutineW
                 return Result.success()
             }
             val suivre = withContext(Dispatchers.IO) { passage(c) }
-            MesMatchsWidget().updateAll(c)
-            CompetitionWidget().updateAll(c)
+            val gm = GlanceAppWidgetManager(c)
+            MesMatchsWidget().let { w -> gm.getGlanceIds(MesMatchsWidget::class.java).forEach { redessiner(c, w, it) } }
+            CompetitionWidget().let { w -> gm.getGlanceIds(CompetitionWidget::class.java).forEach { redessiner(c, w, it) } }
             // Dernier geste du passage : le remplacement d'une tâche de suivi en cours est sans effet sur ce qui précède
             if (suivre) planifierSuivi(c) else WorkManager.getInstance(c).cancelUniqueWork(SUIVI)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
