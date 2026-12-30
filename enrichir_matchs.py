@@ -1182,24 +1182,44 @@ def _momentum_valide(actions: List[Dict[str, Any]]) -> bool:
 # ------------------------------------------------------------------------------
 # Construction d'un match sans `players` (ex. `cdf` 32es+, `cafcl`, `cafcc`)
 # ------------------------------------------------------------------------------
-def _pos_depuis_id(pos_id: Any, is_gk: bool) -> str:
+def _pos_depuis_id(pos_id: Any, is_gk: bool, usuel: Any = None) -> str:
+    """Poste FotMob. `usuel` = `usualPlayingPositionId` (0 gardien, 1 défenseur, 2 milieu, 3 attaquant), prioritaire ;
+    `pos_id` = `positionId`, la place dans la formation (11 gardien, 3x défense, 8x et plus attaque)."""
     if is_gk:
         return "GOALKEEPER"
+    if isinstance(usuel, int) and not isinstance(usuel, bool) and 0 <= usuel <= 3:
+        return ("GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD")[usuel]
     try:
         v = int(pos_id or 0)
     except (ValueError, TypeError):
         return "MIDFIELDER"
-    if v in (11, 1):
+    if v == 11:
         return "GOALKEEPER"
-    if 30 <= v <= 39 or v == 2:
+    if 30 <= v <= 39:
         return "DEFENDER"
-    if 80 <= v <= 119 or v == 4:
+    if 80 <= v <= 119:
         return "FORWARD"
     return "MIDFIELDER"
 
 
 def _poste_opta(pos: str) -> str:
     return {"GOALKEEPER": "G", "DEFENDER": "D", "MIDFIELDER": "M", "FORWARD": "F"}.get(pos, "M")
+
+
+def _placer_formation(n: int, formation: str, side: str) -> Optional[List[Tuple[float, float]]]:
+    """Positions des titulaires FotMob, listés dans l'ordre de la formation (gardien, puis chaque ligne de droite à gauche) :
+    même échelle que `ligues.placer`. None si la formation publiée ne correspond pas aux titulaires."""
+    try:
+        lignes = [int(v) for v in str(formation or "").split("-")]
+    except ValueError:
+        return None
+    if len(lignes) < 2 or min(lignes) < 1 or sum(lignes) != n - 1:
+        return None
+    pos = [(50.0, 6.2)]
+    for r, k in enumerate(lignes):
+        y = 15.0 + 30.0 * r / (len(lignes) - 1)
+        pos += [(15 + 70 * i / (k - 1) if k > 1 else 50.0, y) for i in range(k)]
+    return [(round(x if side == "home" else 100 - x, 1), round(y if side == "home" else 100 - y, 1)) for x, y in pos]
 
 
 def _nom_court(nom: str) -> str:
@@ -1324,7 +1344,7 @@ def _construire_compos_fotmob(match: Dict[str, Any], content: Dict[str, Any]) ->
                 st["yellow_cards"] = y
             if r and not st.get("red_cards"):
                 st["red_cards"] = r
-            pos = _pos_depuis_id(pl.get("usualPlayingPositionId") or pl.get("positionId"), bool(pv.get("isGoalkeeper") or idx_s == 0))
+            pos = _pos_depuis_id(pl.get("positionId"), bool(pv.get("isGoalkeeper") or idx_s == 0), pl.get("usualPlayingPositionId"))
             mins = st.get("minutes_played_official")
             if mins is None:
                 mins = max(0, (subs_out_min.get(pid, 90)))
@@ -1356,7 +1376,7 @@ def _construire_compos_fotmob(match: Dict[str, Any], content: Dict[str, Any]) ->
                 st["yellow_cards"] = y
             if r and not st.get("red_cards"):
                 st["red_cards"] = r
-            pos = _pos_depuis_id(pl.get("usualPlayingPositionId") or pl.get("positionId"), bool(pv.get("isGoalkeeper")))
+            pos = _pos_depuis_id(pl.get("positionId"), bool(pv.get("isGoalkeeper")), pl.get("usualPlayingPositionId"))
             nom = str(pl.get("name") or pv.get("name") or "")
             if not mins and pid in subs_in_min:
                 mins = max(1, (subs_out_min.get(pid, 90)) - subs_in_min[pid])
@@ -1376,7 +1396,7 @@ def _construire_compos_fotmob(match: Dict[str, Any], content: Dict[str, Any]) ->
                 "minute": p_obj["subbed_in"], "potm": False, "rating": None,
             })
         if tits:
-            for t, (x, y) in zip(tits, ligues.placer(tits, side)):
+            for t, (x, y) in zip(tits, _placer_formation(len(tits), out[f"{side}_formation"], side) or ligues.placer(tits, side)):
                 c = players[t["pid"]]
                 out[side].append({
                     "id": c["id"], "number": c["number"], "name": c["short"], "pos": c["pos"],
@@ -2580,6 +2600,13 @@ def _test() -> None:
     }
     assert _construire_compos_fotmob(m_mar, cont_mar)
     assert len(m_mar["players"]) == 22 and "fm-700" in m_mar["players"]
+    # Postes FotMob : `usualPlayingPositionId` va de 0 (gardien) à 3 (attaquant), un défenseur (1) n'est pas un gardien
+    assert [_pos_depuis_id(35, False, u) for u in range(4)] == ["GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD"]
+    assert [_pos_depuis_id(v, False) for v in (11, 35, 64, 105)] == ["GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD"]
+    pl_dom, pl_ext = _placer_formation(11, "4-2-3-1", "home"), _placer_formation(11, "4-2-3-1", "away")
+    assert pl_dom[0] == (50.0, 6.2) and pl_dom[1] == (15.0, 15.0) and pl_dom[4] == (85.0, 15.0) and pl_dom[10] == (50.0, 45.0)
+    assert pl_ext == [(round(100 - x, 1), round(100 - y, 1)) for x, y in pl_dom]
+    assert _placer_formation(11, "", "home") is None and _placer_formation(11, "4-4-3", "home") is None
     assert besoins_match("championnats", "mar", m_mar) == {"notes", "mi_temps", "xg"}
     assert _source_notes_intl(m_mar) == "fotmob"
 
