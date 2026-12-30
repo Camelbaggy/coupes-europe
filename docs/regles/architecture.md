@@ -131,3 +131,4 @@ appliqué à la seule partie « statistiques » (buts, passes décisives et cart
 échelle fixe ; z-scores bornés à ±3 ; compression au-delà de 9 ; pas de note sous 10 min. Après tout changement,
 vérifier dans les logs `[NOTES]` la moyenne (~6,9), l'écart-type (~0,75), l'équilibre entre postes et le taux
 d'accord avec l'homme du match UEFA (renseigné pour les matchs de LDC uniquement).
+**Homme du match de la page** (30/12/2026, demande du propriétaire) : `hommeDuMatch` d'`index.html` = celui de l'UEFA s'il existe, sinon la meilleure de nos notes (match terminé, 14 notés au moins ; ex aequo : équipe gagnante, buts + passes, buts, somme des facteurs, minutes, identifiant). Calculé à l'affichage, jamais écrit dans les données (la validation des notes compare toujours au seul choix UEFA).
