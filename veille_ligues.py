@@ -259,12 +259,12 @@ def passage_transferts(repo: str, wf: str, maintenant: Optional[dt.datetime] = N
 
 
 def videos_a_lancer(runs: Optional[List[Dict[str, Any]]], maintenant: dt.datetime) -> Tuple[bool, str]:
-    """Décision pure : relancer le relevé des résumés vidéo ? Toutes les heures (les résumés paraissent dans les heures qui suivent un match), 3 h la nuit (1 h - 7 h UTC)."""
+    """Décision pure : relancer le relevé des résumés vidéo ? Toutes les heures, nuit comprise (demande du 30/12/2026)."""
     if runs is None:
         return False, "vidéos : liste des passages illisible"
     if any(r.get("status") != "completed" for r in runs):
         return False, "vidéos : un passage est en file ou en cours"
-    delai = 180 if 1 <= maintenant.hour < 7 else 60
+    delai = 60
     if runs:
         age = (maintenant - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))).total_seconds() / 60
         if age < delai - 5:
@@ -517,9 +517,9 @@ def _test() -> None:
     assert transferts_a_lancer([run(20, 5)], dt.datetime(2026, 12, 15, 20, 55, tzinfo=u))[0] is False
     assert transferts_a_lancer([run(20, 5, "in_progress")], dt.datetime(2026, 12, 15, 23, 0, tzinfo=u))[0] is False
     assert transferts_a_lancer([], t0)[0] is True and transferts_a_lancer(None, t0)[0] is False
-    # résumés vidéo : toutes les heures, 3 h la nuit
+    # résumés vidéo : toutes les heures, nuit comprise
     assert videos_a_lancer([run(20, 5)], dt.datetime(2026, 12, 15, 21, 0, tzinfo=u))[0] is True and videos_a_lancer([run(20, 5)], t0)[0] is False
-    assert videos_a_lancer([run(1, 0)], dt.datetime(2026, 12, 15, 3, 0, tzinfo=u))[0] is False and videos_a_lancer([run(1, 0)], dt.datetime(2026, 12, 15, 4, 0, tzinfo=u))[0] is True
+    assert videos_a_lancer([run(1, 0)], dt.datetime(2026, 12, 15, 1, 30, tzinfo=u))[0] is False and videos_a_lancer([run(1, 0)], dt.datetime(2026, 12, 15, 3, 0, tzinfo=u))[0] is True
     assert videos_a_lancer([run(20, 5, "queued")], dt.datetime(2026, 12, 15, 23, 0, tzinfo=u))[0] is False and videos_a_lancer(None, t0)[0] is False and videos_a_lancer([], t0)[0] is True
     print("[OK] veille_ligues : tests passés")
 
