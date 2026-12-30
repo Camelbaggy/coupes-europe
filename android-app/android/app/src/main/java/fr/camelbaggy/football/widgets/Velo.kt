@@ -286,9 +286,7 @@ object Velo {
     /** Intercale les courses dans la liste des matchs : sous leur jour, après le football, sous l'en-tête « Cyclisme ». */
     fun fusionner(matchs: List<ItemWidget>, courses: List<LigneCourse>, aujourdhui: LocalDate): List<ItemWidget> {
         if (courses.isEmpty()) return matchs
-        // Même ordre que les matchs : aujourd'hui, puis les jours passés, puis les jours à venir
-        val rang = compareBy<LocalDate> { if (it.isBefore(aujourdhui)) aujourdhui.toEpochDay() * 2 + 1 else it.toEpochDay() * 2 }.thenBy { it }
-        val blocs = java.util.TreeMap<LocalDate, MutableList<ItemWidget>>(rang)
+        val blocs = sortedMapOf<LocalDate, MutableList<ItemWidget>>()
         var courant: MutableList<ItemWidget>? = null
         for (i in matchs) {
             if (i is ItemWidget.Jour) courant = blocs.getOrPut(i.date) { ArrayList() }

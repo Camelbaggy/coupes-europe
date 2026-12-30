@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <FrameLayout android:id="@+id/bloc" android:layout_width="match_parent" android:layout_height="44dp" android:paddingTop="2dp" android:paddingBottom="2dp">
+        <LinearLayout android:id="@+id/fond" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="4dp">
+            <ImageView android:id="@+id/logo_dom" android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no"  />
+            <TextView android:id="@+id/nom_dom" android:textSize="12sp" android:textColor="#F1F5F9" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="start" android:layout_marginStart="6dp" android:layout_marginEnd="2dp" />
+            <LinearLayout android:layout_width="76dp" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView android:id="@+id/score" android:textSize="15sp" android:textColor="#F1F5F9" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView android:id="@+id/note" android:textSize="9sp" android:textColor="#0B0F17" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textStyle="bold" android:paddingStart="4dp" android:paddingEnd="4dp" android:background="@drawable/widget_fond_note" />
+                    <TextView android:id="@+id/statut" android:textSize="9sp" android:textColor="#94A3B8" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" />
+                    <ImageView android:id="@+id/tele" android:layout_width="12dp" android:layout_height="12dp" android:importantForAccessibility="no" android:layout_marginStart="3dp" android:src="@drawable/ic_tele" android:tint="#94A3B8" android:contentDescription="Résumé vidéo disponible" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/nom_ext" android:textSize="12sp" android:textColor="#F1F5F9" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:layout_marginStart="2dp" android:layout_marginEnd="6dp" />
+            <ImageView android:id="@+id/logo_ext" android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no"  />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
