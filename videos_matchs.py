@@ -54,6 +54,10 @@ for _k, _v in ligues.LIGUES.items():
         FM_IDS.setdefault(_k, [int(_v["fm_id"])])
 for _k, _i in fotmob_effectifs.FM_SUPPL.items():
     FM_IDS.setdefault(_k, [_i])
+# Ligues B à D, qualifications et coupes que les fiches de match n'ont pas (identifiants relevés sur FotMob le 30/12/2026)
+for _k, _l in {"ldn": [9806, 9807, 9808, 9809], "cnl": [9821], "cafcc": [9468], "cafcl": [526, 10619]}.items():
+    FM_IDS[_k] = list(dict.fromkeys(FM_IDS.get(_k, []) + _l))
+RAPPROCHEMENT = 2           # à augmenter quand le rapprochement change : les matchs restés sans lien FotMob sont repris
 
 # Chaînes officielles : id -> (nom affiché, langue, identifiant public). Relevées une à une le 30/12/2026. Elles passent avant toute autre (`officielle`).
 CHAINES: Dict[str, Tuple[str, str, str]] = {
@@ -126,6 +130,19 @@ CHAINES: Dict[str, Tuple[str, str, str]] = {
     "UCjuyq44hUUh0BKa7y4r5OiQ": ("Prima Sport", "ro", "PrimaSportTV"),
     "UCdZuGHA8fV0oKQRCE4AYV0A": ("MAXSport", "hr", "max-sport"),
     "UC3PLCyEg6eElkWF-aLDL5Rw": ("M4 Sport", "hu", "M4Sport-Hivatalos"),
+    "UCD3rTNWI-2AdprNnsXlC0nQ": ("Go Ahead Eagles", "nl", "UCD3rTNWI-2AdprNnsXlC0nQ"),
+    "UCQ9ElvawvfGZip6ZtUvo2hQ": ("PEC Zwolle", "nl", "UCQ9ElvawvfGZip6ZtUvo2hQ"),
+    "UCMAgISeFFMzClo_72HIL6GA": ("ADO Den Haag", "nl", "UCMAgISeFFMzClo_72HIL6GA"),
+    "UCywIk9gmEzBbjE7cGT0FG8Q": ("FC Twente", "nl", "UCywIk9gmEzBbjE7cGT0FG8Q"),
+    "UCnZJsm8wS5_ZWPRHPINWeEw": ("SC Cambuur", "nl", "UCnZJsm8wS5_ZWPRHPINWeEw"),
+    "UC4YFrHs1ZzkW0BSuy0r7n6Q": ("FC Groningen", "nl", "UC4YFrHs1ZzkW0BSuy0r7n6Q"),
+    "UCXuBAfEJGzrDI962POtwOdA": ("AZ Alkmaar", "nl", "UCXuBAfEJGzrDI962POtwOdA"),
+    "UC_2ynsXrRrKP8zYrU7Hc06A": ("PSV", "nl", "UC_2ynsXrRrKP8zYrU7Hc06A"),
+    "UCAm1W5LwDRIVo4sCfjsImWg": ("scHeerenveen", "nl", "UCAm1W5LwDRIVo4sCfjsImWg"),
+    "UCGpf7WX7R1one-NwOvg_PbQ": ("AFC Ajax", "nl", "UCGpf7WX7R1one-NwOvg_PbQ"),
+    "UC4dZheVrm6gwxta9HQwoaHg": ("FC Utrecht", "nl", "UC4dZheVrm6gwxta9HQwoaHg"),
+    "UC8jk5fdSMwHt6-cLYXTAYuA": ("Sparta Rotterdam", "nl", "UC8jk5fdSMwHt6-cLYXTAYuA"),
+    "UCg_DGzRRIQlXpHxCrMMiAIQ": ("Feyenoord", "nl", "UCg_DGzRRIQlXpHxCrMMiAIQ"),
 }
 # Chaînes dont la lecture dans notre page est refusée (réclamation Content ID) alors que l'API les dit intégrables : on ouvre YouTube
 HORS_PAGE = {"UCfj4kQ6_mYO5r4hzX5KloVw"}      # beIN SPORTS France, constaté par le propriétaire (Benfica - Sporting, 30/12/2026)
@@ -134,6 +151,8 @@ PAR_HANDLE = {v[2].casefold(): k for k, v in CHAINES.items()}
 # Chaînes en français lues à chaque passage. `comps` : compétitions qu'elle peut couvrir (None = toutes) ; `comp_citee` : la compétition doit être nommée ;
 # `souple` : deux équipes + compétition nommée suffisent (le titre n'annonce pas le résumé) ; `preuve_fr` : ignorée tant que la lecture en France n'est pas prouvée.
 SELECTIONS = {"ldn", "euro", "cdm", "cnl", "can", "copa", "gold", "acup", "ofcn", "sud_q"}
+# clubs des Pays-Bas : « Samenvatting A - B » (la chaîne d'ESPN, elle, est souvent bloquée hors du pays)
+CLUBS_NL = (('UCD3rTNWI-2AdprNnsXlC0nQ', 'UCQ9ElvawvfGZip6ZtUvo2hQ', 'UCMAgISeFFMzClo_72HIL6GA', 'UCywIk9gmEzBbjE7cGT0FG8Q', 'UCnZJsm8wS5_ZWPRHPINWeEw', 'UC4YFrHs1ZzkW0BSuy0r7n6Q', 'UCXuBAfEJGzrDI962POtwOdA', 'UC_2ynsXrRrKP8zYrU7Hc06A', 'UCAm1W5LwDRIVo4sCfjsImWg', 'UCGpf7WX7R1one-NwOvg_PbQ', 'UC4dZheVrm6gwxta9HQwoaHg', 'UC8jk5fdSMwHt6-cLYXTAYuA', 'UCg_DGzRRIQlXpHxCrMMiAIQ'))
 ETRANGER = {"liga", "ll2", "por", "bl", "bl2", "sa", "tur", "pl", "eng2", "cdr", "dfb", "cit", "fac"}
 LECTURE: Dict[str, Dict[str, Any]] = {
     # Ligue 1 et Ligue 2 : la version française de chaque match (l'anglaise, donnée par FotMob, est bloquée en France pour la Ligue 1)
@@ -175,15 +194,20 @@ borussia bayer arabie saoudite coree congo guinee irlande new york los angeles s
 AFFICHE = re.compile(r"meilleurs moments de ([^\n(]+?) - ([^\n(]+?) \((\d+) ?- ?(\d+)\)", re.I)
 
 
+LECTURE.update({c: {"comps": {"ned", "ucl", "uel", "uecl"}, "preuve_fr": True, "nl": True} for c in CLUBS_NL})
+LECTURE["UCXnPiEv1DoUCDAqDUXT9shQ"] = {"comps": {"ned"}, "preuve_fr": True, "nl": True}          # ESPN NL
+LECTURE["UC6UL29enLNe4mqwTfAyeNuw"] = {"comps": {"bl2"}, "preuve_fr": True}                      # Bundesliga (2. Bundesliga)
+
+
 # Indices d'un résumé : dans le titre, ou dans la partie de la description propre à la vidéo
 RESUME = re.compile(r"\b(resumes?|temps forts|meilleurs moments|faits marquants|highlights?|tous les buts|les buts d|resumen|samenvatting|zusammenfassung|ozet)")
 RESUME_DESC = re.compile(r"\b(le resume (du match|de la rencontre|de )|resume video|revivez (le match|la rencontre|les |tous les buts|l integralite des buts)|temps forts (du|de la) (match|rencontre)|meilleurs moments|faits marquants)")
 # Ce qui n'est jamais le résumé du match des équipes premières
 EXCLUS = re.compile(r"\b(samenvatting|debriefs?|debats?|reactions?|conf|conference|interviews?|entretien|notes|tirage|compos?|composition|avant match|pronostics?|prono|preview|avant gout|coulisses|inside|vestiaire|tunnel|"
                     r"replays?|en direct|live|watch along|ref cam|top (buts|arrets|\d+)|plus beaux?|le jour ou|retro|souvenir|histoire|legende|parcours|recap|bande annonce|resumes? des|journee en|"
-                    r"feminin\w*|feminines?|dames|women s?|femmes|bleues|bleuets|bleuettes|espoirs|olympiques?|arkema|lyonnes|u ?(15|16|17|18|19|20|21|23)|moins de \d+|youth|primavera|futsal|beach soccer|"
+                    r"feminin\w*|feminines?|dames|vrouwen|jong|onder \d+|women s?|femmes|bleues|bleuets|bleuettes|espoirs|olympiques?|arkema|lyonnes|u ?(15|16|17|18|19|20|21|23)|moins de \d+|youth|primavera|futsal|beach soccer|"
                     r"rugby|top 14|champions cup|basket\w*|betclic elite|euroleague|eurocup|nba|nfl|nhl|volley\w*|handball|starligue|hockey|tennis|flechettes|darts|mma|boxe|esports?|efootball|ea sports fc \d+)\b")
-EXCLUS_FEMININ = re.compile(r"\b(feminin\w*|femenin\w*|frauen|women s?|wsl|u ?(17|18|19|20|21|23)|youth|primavera)\b")
+EXCLUS_FEMININ = re.compile(r"\b(feminin\w*|femenin\w*|frauen|women s?|wsl|u ?(17|18|19|20|21|23)|youth|primavera|vrouwen|jong|onder \d+)\b")
 EXCLUS_SOUPLE = re.compile(r"\"|«|“")          # déclaration citée : une réaction, pas un résumé
 COMPS_TITRE = [(re.compile(r), set(c.split())) for r, c in (
     (r"\bligue des nations\b|\bnations league\b", "ldn cnl"), (r"\bcoupe du monde des clubs\b|\bclub world cup\b", "cdmc"), (r"\b(qualif\w*|eliminatoires|barrages?)\b.*\b(mondial|coupe du monde|euro)\b|\bcoupe du monde(?! des clubs)|\bmondial\b", "cdm euro"),
@@ -362,7 +386,7 @@ def description_propre(videos: List[Dict[str, Any]]) -> None:
 def est_resume(v: Dict[str, Any], regle: Dict[str, Any]) -> bool:
     """Faisceau d'indices : rien d'exclu, durée plausible (si connue), et le résumé annoncé par le titre ou la description, ou la forme propre à la chaîne."""
     t, d = norm(v["t"]), norm(v.get("propre") or "")
-    if EXCLUS.search(t) or re.search(r"\b(live coverage|en direct|en replay|watch live|english commentary)\b", d) or "#shorts" in v["t"].lower():
+    if EXCLUS.search(t.replace("samenvatting", "") if regle.get("nl") else t) or re.search(r"\b(live coverage|en direct|en replay|watch live|english commentary)\b", d) or "#shorts" in v["t"].lower():
         return False
     if v.get("d") is not None and not DUREE_MIN <= v["d"] <= DUREE_MAX:
         return False
@@ -477,9 +501,22 @@ def a_relire(e: Dict[str, Any], jour: str, maintenant: dt.datetime) -> bool:
         return False
     age = (maintenant.date() - dt.date.fromisoformat(jour)).days
     vu = e.get("vu")
+    if not e.get("fm") and e.get("r") != RAPPROCHEMENT:
+        return True
     if not vu or age <= 2:
         return True
     return age <= JOURS_SUIVI and (maintenant - dt.datetime.fromisoformat(vu + ":00+00:00")).total_seconds() > 20 * 3600
+
+
+def trouver_fotmob(m: Dict[str, Any], catalogue: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Le match chez FotMob : par ses deux noms ; à défaut, même score, date à un jour près et UNE équipe reconnue, dans un seul match de la compétition
+    (« Odense » s'appelle « OB », « Guadalajara » « Chivas »). Une équipe ne joue pas deux fois en deux jours."""
+    x = em._trouver_match(m["m"], catalogue)
+    if x:
+        return x
+    cands = [i for i in catalogue if (i.get("hs"), i.get("as")) == (m["sh"], m["sa"]) and em._dates_proches(m["jour"], i.get("date", ""), 1)
+             and (cite(norm(i.get("h", "")), m["nh"]) > 1 or cite(norm(i.get("a", "")), m["na"]) > 1)]
+    return cands[0] if len(cands) == 1 else None
 
 
 def lien_fotmob(mid: str) -> Tuple[Optional[str], str]:
@@ -532,7 +569,7 @@ def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, 
         fid = e.get("fm") or m["fm"]
         if not fid:
             catalogue = em._fm_fixtures(FM_IDS[m["comp"]], dates[m["comp"]])
-            x = em._trouver_match(m["m"], catalogue)
+            x = trouver_fotmob(m, catalogue)
             if x:
                 fid = x["id"]
         if fid:
@@ -543,6 +580,7 @@ def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, 
             if vid:
                 e["fmv"] = vid
                 trouves += 1
+        e["r"] = RAPPROCHEMENT
         e["vu"] = maintenant.strftime("%Y-%m-%dT%H:%M")
         lus += 1
     restants = len(a_lire) - lus
@@ -682,10 +720,18 @@ def _test() -> None:
     assert presenter("v", f("x", "kora plus", fr=1), ms[2], True) == ["v", "kora plus", "en", 1] and presenter("v", f("x", "kora plus"), ms[2], True) is None
     assert officielle(f(TF), ms[0]) and officielle(f("", "Everton Football Club"), ms[2]) and not officielle(f("x", "kora plus"), ms[2])
     assert min([["a", "", "es", 1], ["b", "", "en", 0], ["c", "", "en", 1], ["d", "", "fr", 0]], key=rang)[0] == "d"
+    # FotMob : un surnom d'un côté, le score, la date et l'autre équipe suffisent ; jamais deux candidats
+    cat = [{"id": "1", "h": "OB", "a": "Viborg", "hs": 1, "as": 2, "date": "2026-11-07"}, {"id": "2", "h": "AGF", "a": "Randers FC", "hs": 1, "as": 2, "date": "2026-11-07"}]
+    mo = {**M("14", "den", "2026-11-07", "Odense", "Viborg", 1, 2), "m": {"date": "2026-11-07", "home_team": {"name": "Odense", "score": 1}, "away_team": {"name": "Viborg", "score": 2}}}
+    assert trouver_fotmob(mo, cat)["id"] == "1" and trouver_fotmob(mo, cat[1:]) is None and trouver_fotmob(mo, cat[:1] * 2) is None
+    NL = CLUBS_NL[0]
+    n1 = [M("15", "ned", "2026-12-20", "Go Ahead Eagles", "Ajax", 1, 2)]
+    assert associer({"t": "Samenvatting Go Ahead Eagles - Ajax", "p": "2026-12-20", "propre": ""}, LECTURE[NL], n1)["id"] == "15"
+    assert associer({"t": "Samenvatting Jong Ajax - Go Ahead Eagles", "p": "2026-12-20", "propre": ""}, LECTURE[NL], n1) is None
     # reprises
     t0 = dt.datetime(2026, 12, 30, 18, 0, tzinfo=dt.timezone.utc)
-    assert a_relire({}, "2026-09-01", t0) and not a_relire({"vu": "2026-12-01T10:00"}, "2026-09-01", t0) and a_relire({"vu": "2026-12-30T17:00"}, "2026-12-29", t0)
-    assert not a_relire({"vu": "2026-12-30T10:00"}, "2026-12-24", t0) and a_relire({"vu": "2026-12-29T10:00"}, "2026-12-24", t0) and not a_relire({"fmv": "x"}, "2026-12-30", t0)
+    assert a_relire({}, "2026-09-01", t0) and not a_relire({"vu": "2026-12-01T10:00", "r": RAPPROCHEMENT}, "2026-09-01", t0) and a_relire({"vu": "2026-12-30T17:00"}, "2026-12-29", t0)
+    assert not a_relire({"vu": "2026-12-30T10:00", "r": RAPPROCHEMENT}, "2026-12-24", t0) and a_relire({"vu": "2026-12-29T10:00"}, "2026-12-24", t0) and not a_relire({"fmv": "x"}, "2026-12-30", t0)
     assert len(PAR_HANDLE) == len(CHAINES) and set(LECTURE) <= set(CHAINES) and all(re.fullmatch(r"UC[\w-]{22}|@CAF_TV", c) for c in CHAINES)
     assert presenter("v", {**f("UCZYeLruZnUvYvO6QRTiy88Q"), "t": "Samenvatting | KAA Gent - Antwerp"}, ms[0], False)[2] == "nl"
     print("[OK] videos_matchs : tests passés")
