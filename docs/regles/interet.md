@@ -13,7 +13,7 @@ Critères mesurables et poids du rapport autant que possible.
     directe = probabilité de QUALIFICATION, avance de l'aller comprise. Puis *ampleur inattendue* : une large victoire compte selon son improbabilité vu l'écart de niveau (5-0 entre égaux : fort ; contre bien plus faible : peu).
 - **Affiche** = 60 % niveau + 40 % √niveau × enjeu.
   - *Niveau* : valeur moyenne des titulaires à la date du match (NOTRE modèle, échelle logarithmique 0,3 à 60 M€), corrigée de l'équilibre (proportion 50 / 20 du rapport).
-    Moins de 4 titulaires évalués : médiane des autres matchs de l'équipe ; équipe amateur de coupe (champ `niveau`) : bas de l'échelle ; sinon pas de note.
+    Moins de 4 titulaires évalués : voir « Équipe non évaluée » ci-dessous.
   - *Enjeu* : 0,65 importance + 0,25 élimination directe (rapport), rapporté à 1. Importance = P(objectif | victoire) − P(objectif | défaite) d'après le classement au matin du match et les coupures de zones publiées (approximation normale,
     pas de Monte-Carlo) ; à élimination directe, part du titre en jeu (finale 1, demie 1/2, quart 1/4…). Multiplié par le poids de la compétition : sélections = coefficients officiels du classement FIFA (15 à 60) ;
     clubs = échelle ÉDITORIALE `CLUBS` (LDC 1, championnat 0,9, LE 0,7, coupe nationale 0,55, supercoupe 0,3…), à ajuster si le propriétaire le demande.
@@ -22,11 +22,13 @@ Critères mesurables et poids du rapport autant que possible.
 
 ## Données
 
-Pas de note si le déroulé des buts ne redonne pas le score, si les tirs manquent, ou si une équipe n'a pas de valeur.
+Pas de note si le déroulé des buts ne redonne pas le score ou si les tirs manquent.
+- **Équipe non évaluée = niveau faible** (décision du propriétaire, 30/12/2026) : « on peut fixer une note de valeur plancher en fonction de l'importance de la ligue (une équipe de D1 colombienne doit quand même avoir plus de valeur qu'une équipe amateure d'outre-mer) ».
+  Ordre : valeur des titulaires (4 au moins) > médiane des autres matchs de l'équipe > amateur de coupe (`niveau`) = 0,3 M€ > `PLANCHERS[compétition]` (0,3 à 3 M€, ÉDITORIAL, calé sur le bas des valeurs connues ; 0,6 M€ = niveau médian mesuré des équipes connues par 1 à 3 titulaires). Un plancher n'est jamais figé dans `etat.json`.
 - **Sans xG, le match est noté quand même** (demande du propriétaire, 30/12/2026) : `volume_occasions` estime le volume d'occasions d'après tirs, tirs cadrés, buts et penalties marqués (régression `VOLUME` sur 6 258 matchs qui ont des xG).
   C'est un intermédiaire de calcul : jamais publié ni affiché comme un xG. Écart avec la note à xG réels, mesuré sur la moitié des matchs non utilisée pour la régression : 0,14 point en moyenne, sous 0,4 dans 95 % des cas, 0,7 au plus ; sans grosses occasions non plus : environ 0,2.
   Essayé et écarté : répartir le poids des xG sur le reste (0,21 en moyenne, 1,0 au plus). Quand les xG arrivent, la note est refaite avec eux.
-- Au 30/12/2026 : 7 448 matchs notés sur 11 534 ; sans note : 3 404 sans valeur d'équipe, 658 au déroulé des buts incomplet, 24 sans tirs.
+- Avant les planchers (30/12/2026) : 7 448 matchs notés sur 11 534, 3 404 sans valeur d'équipe.
 
 Mesuré sur la première version (xG exigés) : 6 313 matchs notés, médiane 5,0, 5 % sous 3,1 et 5 % au-dessus de 7,1, maximum 9,3
 (Paris 4-2 Barcelone) ; écart de buts = 3,2 × écart de niveau + 0,3 (régression, r = 0,36).
