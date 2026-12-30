@@ -43,6 +43,7 @@ JOURS_SUIVI = 10            # un match est relu pendant 10 jours (à chaque pass
 JOURS_PUBLICATION = 5       # une vidéo est publiée entre le jour du match et J + 5
 JOURS_VERIF = 25            # données YouTube relues avant 30 jours (conditions de l'API)
 DUREE_MIN, DUREE_MAX = 60, 30 * 60
+DUREE_LONG = 40 * 60        # résumé donné par FotMob : certaines ligues en publient de plus de 30 minutes (K League)
 FM_IDS: Dict[str, List[int]] = {}
 for _fam in em.COMPETITIONS.values():
     for _k, _v in _fam.items():
@@ -54,7 +55,7 @@ for _k, _v in ligues.LIGUES.items():
 for _k, _i in fotmob_effectifs.FM_SUPPL.items():
     FM_IDS.setdefault(_k, [_i])
 
-# Chaînes officielles : id -> (nom affiché, langue, identifiant public). Relevées une à une le 30/12/2026 ; jamais une chaîne de fans.
+# Chaînes officielles : id -> (nom affiché, langue, identifiant public). Relevées une à une le 30/12/2026. Elles passent avant toute autre (`officielle`).
 CHAINES: Dict[str, Tuple[str, str, str]] = {
     "UCQsH5XtIc9hONE1BQjucM0g": ("Ligue 1", "fr", "Ligue1"),
     "UCvahPKdJhfMHDN0PbJ3nSNg": ("Ligue 2", "fr", "ligue2fr"),
@@ -149,7 +150,8 @@ LECTURE: Dict[str, Dict[str, Any]] = {
 }
 LANGUE_COMP = {"eng2": "en", "pl": "en", "fac": "en", "ned": "nl", "den": "da", "sa": "it", "sb": "it", "cit": "it", "liga": "es", "ll2": "es", "cdr": "es", "bl": "de", "bl2": "de",
                "dfb": "de", "aut": "de", "por": "pt", "tur": "tr", "gre": "el", "pol": "pl", "nor": "no", "cze": "cs", "arg": "es", "col": "es", "ecu": "es", "uru": "es",
-               "mex": "es", "fl1": "fr", "fl2": "fr", "fl3": "fr", "cdf": "fr", "tdc": "fr", "mls": "en", "rsa": "en"}
+               "mex": "es", "fl1": "fr", "fl2": "fr", "fl3": "fr", "cdf": "fr", "tdc": "fr", "mls": "en", "rsa": "en",
+               "bra": "pt", "egy": "ar", "hon": "es", "kor": "ko"}
 
 # Noms français d'usage dans les titres (clé = nom normalisé de nos données ou de FotMob)
 ALIAS_FR = {"sevilla": ("seville",), "napoli": ("naples",), "barcelona": ("barcelone", "barca"), "manchester city": ("man city",), "manchester united": ("man united", "man utd"),
@@ -415,7 +417,7 @@ def chaine_de_club(nom: str, m: Dict[str, Any]) -> bool:
 
 
 def presenter(vid: str, f: Dict[str, Any], m: Dict[str, Any], avec_cle: bool) -> Optional[List[Any]]:
-    """[vidéo, chaîne, langue, lisible dans la page], ou None si la vidéo n'est pas officielle, supprimée ou bloquée en France."""
+    """[vidéo, chaîne, langue, lisible dans la page], ou None si la vidéo est supprimée, bloquée en France, ou d'une chaîne non officielle sans preuve de lecture en France."""
     if f.get("fr") == 0 or f.get("x"):
         return None
     if f["c"] in CHAINES:
@@ -427,11 +429,17 @@ def presenter(vid: str, f: Dict[str, Any], m: Dict[str, Any], avec_cle: bool) ->
     elif chaine_de_club(f["n"], m):
         nom = f["n"].strip()
         langue = "fr" if re.search(r"\bresume\b", norm(f["t"])) or "psg" in norm(nom).split() else LANGUE_COMP.get(m["comp"], "")
+    elif f.get("fr") == 1 and f["n"].strip():      # autre chaîne, en repli : le lien vient de FotMob, qui l'a rattaché à ce match
+        nom, langue = f["n"].strip(), LANGUE_COMP.get(m["comp"], "")
     else:
         return None
-    if EXCLUS_FEMININ.search(norm(f["t"])) or f.get("d") is not None and not 30 <= f["d"] <= DUREE_MAX:
+    if EXCLUS_FEMININ.search(norm(f["t"])) or f.get("d") is not None and not 30 <= f["d"] <= DUREE_LONG:
         return None
     return [vid, nom, langue, f["i"]]
+
+
+def officielle(f: Dict[str, Any], m: Dict[str, Any]) -> bool:
+    return f.get("c") in CHAINES or chaine_de_club(f.get("n") or "", m)
 
 
 def rang(x: List[Any]) -> Tuple[int, int]:
@@ -592,7 +600,7 @@ def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, 
         if m:
             choix = [x for x in (presenter(i, ev[i], m, bool(cle)) for i in dict.fromkeys(ids) if i in ev) if x]
             if choix:
-                sorties[comp][mid] = min(choix, key=rang)
+                sorties[comp][mid] = min(choix, key=lambda x: (not officielle(ev[x[0]], m), rang(x)))
                 continue
             if all(i in ev for i in ids):
                 sorties[comp].pop(mid, None)
@@ -667,6 +675,9 @@ def _test() -> None:
     assert presenter("v", f(CA), ms[2], False) is None and presenter("v", f(CA, fr=1), ms[2], True)[1] == "CANAL+ Sport Afrique"
     assert presenter("v", f("", "CHEFON FF"), ms[2], False) is None and presenter("v", f("", "Everton Football Club"), ms[2], False) == ["v", "Everton Football Club", "en", 1]
     assert presenter("v", f("", "Everton Fan TV"), ms[2], False) is None
+    # autre chaîne : en repli seulement (après les officielles), et seulement si la lecture en France est prouvée
+    assert presenter("v", f("x", "kora plus", fr=1), ms[2], True) == ["v", "kora plus", "en", 1] and presenter("v", f("x", "kora plus"), ms[2], True) is None
+    assert officielle(f(TF), ms[0]) and officielle(f("", "Everton Football Club"), ms[2]) and not officielle(f("x", "kora plus"), ms[2])
     assert min([["a", "", "es", 1], ["b", "", "en", 0], ["c", "", "en", 1], ["d", "", "fr", 0]], key=rang)[0] == "d"
     # reprises
     t0 = dt.datetime(2026, 12, 30, 18, 0, tzinfo=dt.timezone.utc)
