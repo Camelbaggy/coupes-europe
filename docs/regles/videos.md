@@ -20,6 +20,7 @@ Demande du propriétaire (30/12/2026) : un résumé vidéo sur chaque fiche de m
 - **Ligue 1 et Ligue 2** (signalé par le propriétaire, 30/12/2026) : la chaîne de la ligue publie DEUX versions de chaque match. L'anglaise (« Week 14 », celle que donne FotMob) est bloquée en France pour la Ligue 1 ; la française
   (« … | 14ème journée - Ligue 1 McDonald's ») est lue dans `LECTURE`, avec l'affiche et le score de sa description (`AFFICHE`) et `preuve_fr`.
 - **Chaînes ajoutées le 30/12/2026** après l'audit, droits vérifiés un à un (Argentine, Colombie, Norvège, Tchéquie, Corée, DFB, etc.).
+- **beIN SPORTS France** : le lecteur refuse la vidéo dans notre page (« a bloqué sa diffusion sur ce site »), alors que l'API la dit intégrable. Pas de contournement : `HORS_PAGE` ouvre directement YouTube.
 - « Manchester », « Paris », « Madrid », « Inter » seuls ne désignent personne (`COMMUNS`). DAZN France publie du basket avec des villes de foot. ZACK publie des réactions « Al Ahli vs Al-Nassr : … » sans résumé.
 - FFF, « French Cup : A - B I Round of 64 » : diffusion INTÉGRALE commentée en anglais (la description dit « Watch live coverage »), pas un résumé.
 - Pro League belge : chaque résumé existe en français et en néerlandais (« Samenvatting ») ; le français est retenu.
