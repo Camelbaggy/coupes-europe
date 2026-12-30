@@ -415,6 +415,12 @@ def _fm_saisons_candidates(dates: Set[str], avail: List[str]) -> List[str]:
     return choisies or avail[:2]
 
 
+def _liste_fraiche(entree: Optional[Dict[str, Any]], dates: Set[str], auj: str) -> bool:
+    """Liste de matchs gardée en cache encore utilisable : lue aujourd'hui, et aucun match cherché n'est d'aujourd'hui (il a pu finir
+    après la lecture : le 29/12/2026, la liste lue à 15 h a privé d'xG les matchs du soir)."""
+    return bool(entree and entree.get("lu") == auj and entree.get("items")) and not any(str(d)[:10] >= auj for d in dates)
+
+
 def _fm_fixtures(league_ids: List[int], dates: Set[str], cache: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
     tous: List[Dict[str, Any]] = []
     vus: Set[str] = set()
@@ -423,7 +429,7 @@ def _fm_fixtures(league_ids: List[int], dates: Set[str], cache: Optional[Dict[st
     for lid in league_ids:
         cle_def = f"fm:{lid}:default"
         if (lid, "") not in _FM_FIXTURES_MEM:
-            if cle_def in cfix and cfix[cle_def].get("lu") == auj and cfix[cle_def].get("items"):
+            if _liste_fraiche(cfix.get(cle_def), dates, auj):
                 _FM_FIXTURES_MEM[(lid, "")] = (cfix[cle_def]["items"], cfix[cle_def].get("seasons") or [])
             else:
                 pp, st = _fm_page_props(f"https://www.fotmob.com/leagues/{lid}/fixtures/x")
@@ -516,13 +522,13 @@ def _lfp_get(path: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def _lfp_fixtures(cid: int, annee: int, cache: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+def _lfp_fixtures(cid: int, annee: int, cache: Optional[Dict[str, Any]] = None, dates: Optional[Set[str]] = None) -> List[Dict[str, Any]]:
     if (cid, annee) in _LFP_FIXTURES_MEM:
         return _LFP_FIXTURES_MEM[(cid, annee)]
     auj = dt.datetime.now(dt.timezone.utc).date().isoformat()
     cfix = (cache or {}).setdefault("fixtures", {}) if cache is not None else {}
     cle = f"lfp:{cid}:{annee}"
-    if cle in cfix and cfix[cle].get("lu") == auj and cfix[cle].get("items"):
+    if _liste_fraiche(cfix.get(cle), dates or set(), auj):
         _LFP_FIXTURES_MEM[(cid, annee)] = cfix[cle]["items"]
         return _LFP_FIXTURES_MEM[(cid, annee)]
     out: List[Dict[str, Any]] = []
@@ -583,13 +589,13 @@ def _s365_get(url: str) -> Optional[Dict[str, Any]]:
         return None
 
 
-def _s365_fixtures(cid: int, min_date: str = "2020-01-01", cache: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+def _s365_fixtures(cid: int, min_date: str = "2020-01-01", cache: Optional[Dict[str, Any]] = None, dates: Optional[Set[str]] = None) -> List[Dict[str, Any]]:
     if cid in _S365_FIXTURES_MEM:
         return _S365_FIXTURES_MEM[cid]
     auj = dt.datetime.now(dt.timezone.utc).date().isoformat()
     cfix = (cache or {}).setdefault("fixtures", {}) if cache is not None else {}
     cle = f"s365:{cid}"
-    if cle in cfix and cfix[cle].get("lu") == auj and cfix[cle].get("items"):
+    if _liste_fraiche(cfix.get(cle), dates or set(), auj):
         _S365_FIXTURES_MEM[cid] = cfix[cle]["items"]
         return _S365_FIXTURES_MEM[cid]
     url = f"https://webws.365scores.com/web/games/results/?appTypeId=5&langId=1&competitions={cid}"
@@ -1946,7 +1952,7 @@ def _enrichir_un_match(
     if cfg.get("lfp") and not match_a_stats_joueurs_externes(m):
         an_str = re.findall(r"\d{4}", saison or str(m.get("date") or ""))
         annee = int(an_str[0]) if an_str else dt.date.today().year
-        cat_lfp = _lfp_fixtures(cfg["lfp"], annee, cache=cache)
+        cat_lfp = _lfp_fixtures(cfg["lfp"], annee, cache=cache, dates=dates)
         cand_l = _trouver_match(m, cat_lfp)
         if cand_l:
             trouve = True
@@ -1962,7 +1968,7 @@ def _enrichir_un_match(
         min_d = min(dates) if dates else "2020-01-01"
         min_d_safe = (dt.date.fromisoformat(min_d[:10]) - dt.timedelta(days=2)).isoformat() if re.match(r"\d{4}-\d{2}-\d{2}", min_d) else "2020-01-01"
         for cid_365 in cfg["s365"]:
-            cat_365 = _s365_fixtures(cid_365, min_date=min_d_safe, cache=cache)
+            cat_365 = _s365_fixtures(cid_365, min_date=min_d_safe, cache=cache, dates=dates)
             cand_3 = _trouver_match(m, cat_365)
             if cand_3:
                 trouve = True
@@ -2844,6 +2850,10 @@ def _test() -> None:
         sain = {"match_id": "b", "players": {"fm-1": {"pos": "DEFENDER"}}, "lineups": {"home": [{"id": "fm-1", "pos": "DEFENDER"}], "away": []}}
         assert not _postes_decales(sain, "2026-12-30T20:00:00Z") and _postes_decales(sain, "2026-12-29T20:00:00Z")
         assert not _postes_decales({**sain, "compos_note": "LFP"}, "2026-12-29T20:00:00Z")
+    # Liste en cache : jamais réutilisée pour un match du jour même (fini après la lecture)
+    lue = {"lu": "2026-12-29", "items": [{"id": "1"}]}
+    assert _liste_fraiche(lue, {"2026-12-28"}, "2026-12-29") and not _liste_fraiche(lue, {"2026-12-28", "2026-12-29"}, "2026-12-29")
+    assert not _liste_fraiche(lue, {"2026-12-28"}, "2026-12-30") and not _liste_fraiche(None, set(), "2026-12-29")
     print("[OK] enrichir_matchs : tests passés")
 
 
@@ -2870,6 +2880,8 @@ if __name__ == "__main__":
         nettoyer_xg_donnees(args.donnees, args.famille, {c.strip() for c in args.cibles.split(",") if c.strip()} or None)
     elif args.donnees:
         enrichir_donnees(args.donnees, args.famille, args.cibles, args.budget_min, args.forcer)
+        import interet
+        interet.ecrire(args.donnees)   # un xG arrivé après coup donne sa note au match : jamais bloquant
     elif args.soirees:
         enrichir_soirees(args.soirees, args.du, args.au, args.cibles or "ucl,uel,uecl", args.budget_min)
     else:
