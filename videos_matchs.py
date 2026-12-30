@@ -127,6 +127,8 @@ CHAINES: Dict[str, Tuple[str, str, str]] = {
     "UCdZuGHA8fV0oKQRCE4AYV0A": ("MAXSport", "hr", "max-sport"),
     "UC3PLCyEg6eElkWF-aLDL5Rw": ("M4 Sport", "hu", "M4Sport-Hivatalos"),
 }
+# Chaînes dont la lecture dans notre page est refusée (réclamation Content ID) alors que l'API les dit intégrables : on ouvre YouTube
+HORS_PAGE = {"UCfj4kQ6_mYO5r4hzX5KloVw"}      # beIN SPORTS France, constaté par le propriétaire (Benfica - Sporting, 30/12/2026)
 PAR_HANDLE = {v[2].casefold(): k for k, v in CHAINES.items()}
 
 # Chaînes en français lues à chaque passage. `comps` : compétitions qu'elle peut couvrir (None = toutes) ; `comp_citee` : la compétition doit être nommée ;
@@ -435,7 +437,7 @@ def presenter(vid: str, f: Dict[str, Any], m: Dict[str, Any], avec_cle: bool) ->
         return None
     if EXCLUS_FEMININ.search(norm(f["t"])) or f.get("d") is not None and not 30 <= f["d"] <= DUREE_LONG:
         return None
-    return [vid, nom, langue, f["i"]]
+    return [vid, nom, langue, 0 if f["c"] in HORS_PAGE else f["i"]]
 
 
 def officielle(f: Dict[str, Any], m: Dict[str, Any]) -> bool:
@@ -671,6 +673,7 @@ def _test() -> None:
     assert duree_s("PT8M5S") == 485 and duree_s("PT1H") == 3600 and duree_s("x") is None
     assert lisible_fr(None) and lisible_fr({"blocked": ["US"]}) and not lisible_fr({"blocked": ["FR"]}) and lisible_fr({"allowed": ["FR", "MC"]}) and not lisible_fr({"allowed": []})
     f = lambda c, n="", **k: {"c": c, "n": n, "t": "", "i": 1, "v": "2026-12-30", **k}
+    assert presenter("v", f(BE), ms[3], False) == ["v", "beIN SPORTS", "fr", 0]
     assert presenter("v", f(TF), ms[0], False) == ["v", "Téléfoot", "fr", 1] and presenter("v", f(TF, fr=0), ms[0], True) is None
     assert presenter("v", f(CA), ms[2], False) is None and presenter("v", f(CA, fr=1), ms[2], True)[1] == "CANAL+ Sport Afrique"
     assert presenter("v", f("", "CHEFON FF"), ms[2], False) is None and presenter("v", f("", "Everton Football Club"), ms[2], False) == ["v", "Everton Football Club", "en", 1]
