@@ -4265,7 +4265,7 @@
       f.focus();
     }
     // ===== RÉSUMÉS VIDÉO : fin =====
-    // « marque » : ligne de la section « À voir », le logo de la compétition prend la place de « Terminé »
+    // « marque » : ligne de la section « Matchs du jour », le logo de la compétition prend la place de « Terminé »
     function mjLigneHtml(r, k, jour, marque) {
       const it = r.it, x = r.live, m = it && it.m;
       const H = it ? m.home_team : x.home, A = it ? m.away_team : x.away;
@@ -4439,7 +4439,7 @@
       }));
       if (!L.length) return '';
       L.sort((a, b) => b.v - a.v);
-      return `<section class="mj-top" aria-labelledby="mj-top-t"><h2 id="mj-top-t">À voir</h2>${L.map(x => mjLigneHtml(x.r, x.k, d.jour, true)).join('')}</section>`;
+      return `<section class="mj-top" aria-labelledby="mj-top-t"><h2 id="mj-top-t">Matchs du jour</h2>${L.map(x => mjLigneHtml(x.r, x.k, d.jour, true)).join('')}</section>`;
     }
     function mjDessiner() {
       const d = mjDonnees, liste = document.getElementById('mj-liste');

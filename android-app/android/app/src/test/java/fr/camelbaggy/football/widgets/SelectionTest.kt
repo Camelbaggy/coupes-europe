@@ -72,7 +72,7 @@ class SelectionTest {
         // Favori écrit avec l'id UEFA ; le match de championnat ne porte que l'id ESPN : l'agenda les relie par preuve
         val f = Favoris.lire(null, """["c:52748"]""", null)
         val l = matchsDe(Selection.mesMatchs(agenda, f, emptyList(), true, maintenant, paris))
-        assertEquals(listOf("m3"), l.map { it.match.id })   // m1 (hier) est hors de la semaine : aujourd'hui + 6 jours
+        assertEquals(listOf("m3", "m1"), l.map { it.match.id })   // aujourd'hui, puis le résultat d'hier
     }
 
     @Test
@@ -81,7 +81,7 @@ class SelectionTest {
         val items = Selection.mesMatchs(agenda, f, listOf(direct), true, maintenant, paris)
         // Aujourd'hui : Ligue 1 (m2 direct, m3, groupe du club en direct d'abord par l'heure) puis Premier League (m5)
         assertEquals(
-            listOf("jAujourd'hui", "cfl1", "m2", "m3", "cpl", "m5"),   // m4 (20/12) est le 8e jour : hors de la semaine
+            listOf("jAujourd'hui", "cfl1", "m2", "m3", "cpl", "m5", "j12/12", "cfl1", "m1"),   // m4 (20/12) est le 8e jour : hors de la semaine
             items.map {
                 when (it) {
                     is ItemWidget.Jour -> "j" + (if (it.titre == "Aujourd'hui") it.titre else "%02d/%02d".format(it.date.dayOfMonth, it.date.monthValue))
@@ -92,7 +92,7 @@ class SelectionTest {
             },
         )
         val avecM4 = Selection.mesMatchs(agenda, f, listOf(direct), true, Instant.parse("2026-12-15T12:00:00Z"), paris)
-        assertEquals(listOf("Aujourd'hui"), items.filterIsInstance<ItemWidget.Jour>().map { it.titre })
+        assertEquals(listOf("Aujourd'hui", "Hier"), items.filterIsInstance<ItemWidget.Jour>().map { it.titre })
         assertTrue(matchsDe(avecM4).any { it.match.id == "m4" })           // le 20/12 entre dans la semaine du 15/12
         assertEquals(EtatAffiche.DIRECT, matchsDe(items)[0].etat)
         assertEquals("20:45", matchsDe(items)[1].statut)           // 19:45 UTC = 20:45 à Paris
@@ -117,10 +117,10 @@ class SelectionTest {
     }
 
     @Test
-    fun directDeLaVeilleResteAujourdhuiEtLesAnciensSontHorsSemaine() {
+    fun directDeLaVeilleResteAujourdhuiAvantLesResultatsDHier() {
         val hier = match("h", "fl1", "2026-12-12T22:00Z", Statut.A_VENIR, psg, lens, espn = "900")
         val items = Selection.semaine(listOf(hier, matchs[0]), listOf(direct), true, maintenant, paris, false) { "u" }
-        assertEquals(listOf("h"), matchsDe(items).map { it.match.id })
+        assertEquals(listOf("h", "m1"), matchsDe(items).map { it.match.id })
         assertEquals("Aujourd'hui", (items[0] as ItemWidget.Jour).titre)
     }
 
@@ -143,13 +143,27 @@ class SelectionTest {
     fun widgetCompetitionMontreLaSemaineSansEnteteDeCompetition() {
         val v = Selection.competition(agenda, "fl1", emptyList(), true, maintenant, paris)
         assertTrue(v.none { it is ItemWidget.Comp })
-        assertEquals(listOf("m2", "m3"), matchsDe(v).map { it.match.id })
+        assertEquals(listOf("m2", "m3", "m1"), matchsDe(v).map { it.match.id })
         assertEquals("https://camelbaggy.github.io/coupes-europe/?c=fl1", matchsDe(v)[0].url)
-        // Plus rien dans la semaine : dernier jour joué
+        // Plus rien dans la semaine : dernier jour avec des résultats
         val tard = Instant.parse("2026-12-30T12:00:00Z")
         val v3 = Selection.competition(agenda, "fl1", emptyList(), true, tard, paris)
-        assertEquals(listOf("m4"), matchsDe(v3).map { it.match.id })
+        assertEquals(listOf("m1"), matchsDe(v3).map { it.match.id })
         assertTrue(Selection.competition(agenda, "zzz", emptyList(), true, maintenant, paris).isEmpty())
+    }
+
+    @Test
+    fun notesResumesEtResultatsPlusAnciens() {
+        fun doc(vararg m: String) = AgendaJson.lire("""{"version":2,"matchs":[${m.joinToString(",")}]}""")!!
+        fun un(id: String, d: String, reste: String = "") =
+            """{"id":"$id","k":"fl1","d":"$d","s":"F","h":{"n":"A","s":1},"a":{"n":"B","s":0}$reste}"""
+        val agenda = doc(un("1", "2026-12-12T20:00Z", ""","n":7.5,"v":true"""))
+        val tout = agenda.avecResultats(doc(un("1", "2026-12-12T20:00Z"), un("0", "2026-11-01T20:00Z")))
+        assertEquals(listOf("1", "0"), tout.matchs.map { it.id })
+        assertEquals(7.5, tout.matchs[0].note!!, 0.0)
+        assertTrue(tout.matchs[0].resume)
+        assertNull(tout.matchs[1].note)
+        assertFalse(tout.matchs[1].resume)
     }
 
     @Test

@@ -13,6 +13,7 @@ import java.time.Instant
  */
 object Donnees {
     const val URL_AGENDA = "https://camelbaggy.github.io/donnees-football/agenda/agenda.json"
+    const val URL_RESULTATS = "https://camelbaggy.github.io/donnees-football/agenda/resultats.json"
     const val PREFS_PAGE = "reglages"       // copie du localStorage de la page (ReglagesPlugin)
     const val PREFS_WIDGETS = "widgets"     // état propre aux widgets
     private const val CLE_MAJ = "derniere_maj"
@@ -61,6 +62,7 @@ object Donnees {
 
     fun agenda(c: Context): Agenda? = try {
         AgendaJson.lire(fichier(c, "agenda.json").takeIf { it.exists() }?.readText())
+            ?.avecResultats(AgendaJson.lire(fichier(c, "resultats.json").takeIf { it.exists() }?.readText()))
     } catch (e: Exception) {
         null
     }
@@ -109,6 +111,7 @@ object Donnees {
 
     /** Récupère l'agenda publié. Un document illisible ou d'une autre version ne remplace JAMAIS l'agenda gardé. */
     fun rafraichirAgenda(c: Context): Boolean {
+        rafraichirResultats(c)
         val texte = telecharger(URL_AGENDA) ?: return false
         if (AgendaJson.lire(texte) == null) return false
         return try {
@@ -117,6 +120,21 @@ object Donnees {
             tmp.renameTo(fichier(c, "agenda.json"))
         } catch (e: Exception) {
             false
+        }
+    }
+
+    /** Résultats plus anciens, au plus toutes les 25 min ; échec : les précédents restent. */
+    private fun rafraichirResultats(c: Context) {
+        val f = fichier(c, "resultats.json")
+        if (f.exists() && System.currentTimeMillis() - f.lastModified() < 25 * 60_000L) return
+        val texte = telecharger(URL_RESULTATS) ?: return
+        if (AgendaJson.lire(texte) == null) return
+        try {
+            val tmp = fichier(c, "resultats.json.tmp")
+            tmp.writeText(texte)
+            tmp.renameTo(f)
+        } catch (e: Exception) {
+            // disque plein : les précédents restent
         }
     }
 

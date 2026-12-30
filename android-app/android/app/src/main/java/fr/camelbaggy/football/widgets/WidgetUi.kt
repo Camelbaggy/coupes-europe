@@ -58,6 +58,11 @@ object Theme {
     val voileFavori = ColorProvider(Color(0x1FF5B82E))
     val voileFrancais = ColorProvider(Color(0x1F60A5FA))
     val entete = ColorProvider(Color(0xFF151C28))
+    /** Pastille de la note d'intérêt : mêmes couleurs et seuils que la page (`intClasse`). */
+    val encreNote = ColorProvider(Color(0xFF0B0F17))
+    fun fondNote(n: Double): ColorProvider = ColorProvider(
+        Color(if (n >= 8) 0xFF38BDF8 else if (n >= 6.5) 0xFF22C55E else if (n >= 5) 0xFFEAB308 else if (n >= 3.5) 0xFFF97316 else 0xFFEF4444)
+    )
 }
 
 private const val HAUTEUR_TITRE = 30
@@ -287,7 +292,11 @@ private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>,
                 ),
                 maxLines = 1,
             )
-            if (secondaire != null) {
+            val note = m.note.takeIf { l.etat == EtatAffiche.TERMINE }
+            val resume = m.resume && l.etat == EtatAffiche.TERMINE
+            if (note != null || resume) {
+                PiedTermine(l.statut, note, resume)
+            } else if (secondaire != null) {
                 Text(
                     secondaire,
                     style = TextStyle(
@@ -300,6 +309,30 @@ private fun LigneMatch(contexte: Context, l: Ligne, images: Map<String, Bitmap>,
         }
         NomEquipe(m.ext, favExt, TextAlign.End, GlanceModifier.defaultWeight().padding(start = 2.dp, end = 6.dp))
         Vignette(images, Images.refEquipe(m.ext), 24)
+    }
+}
+
+/** Sous le score d'un match terminé : la note (à la place de « Terminé »), les tirs au but, la petite télé d'un résumé disponible. */
+@Composable
+private fun PiedTermine(statut: String, note: Double?, resume: Boolean) {
+    Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
+        if (note != null) {
+            Box(modifier = GlanceModifier.background(Theme.fondNote(note)).cornerRadius(4.dp).padding(horizontal = 4.dp)) {
+                Text(
+                    String.format(java.util.Locale.FRANCE, "%.1f", note),
+                    style = TextStyle(color = Theme.encreNote, fontSize = 9.sp, fontWeight = FontWeight.Bold), maxLines = 1,
+                )
+            }
+        }
+        // « Terminé · t.a.b. 4-3 » : avec la note ou la télé, seuls les tirs au but restent
+        val texte = if (note == null) statut else statut.substringAfter("· ", "")
+        if (texte.isNotEmpty()) {
+            Text(texte, style = TextStyle(color = Theme.discret, fontSize = 9.sp), maxLines = 1, modifier = GlanceModifier.padding(start = 3.dp))
+        }
+        if (resume) {
+            Spacer(GlanceModifier.width(3.dp))
+            Icone(R.drawable.ic_tele, "Résumé vidéo disponible", 12, Theme.discret)
+        }
     }
 }
 

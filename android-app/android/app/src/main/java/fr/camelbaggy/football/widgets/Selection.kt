@@ -187,8 +187,13 @@ object Selection {
             return if (l.etat == EtatAffiche.DIRECT && j.isBefore(aujourdhui)) aujourdhui else j
         }
         val res = ArrayList<ItemWidget>()
-        for ((j, duJour) in lignes.groupBy(::jour).toSortedMap()) {
-            if (j.isBefore(aujourdhui) || j.isAfter(derniere)) continue
+        val parJour = lignes.groupBy(::jour)
+        // Le dernier jour AVANT aujourd'hui avec des résultats (la veille, sinon plus ancien) suit les matchs d'aujourd'hui
+        val precedent = parJour.filter { (j, l) -> j.isBefore(aujourdhui) && l.any { it.etat == EtatAffiche.TERMINE } }.keys.maxOrNull()
+        val jours = parJour.keys.filter { !it.isBefore(aujourdhui) && !it.isAfter(derniere) }.sorted().toMutableList()
+        if (precedent != null) jours.add(if (jours.firstOrNull() == aujourdhui) 1 else 0, precedent)
+        for (j in jours) {
+            val duJour = parJour.getValue(j).filter { j != precedent || it.etat == EtatAffiche.TERMINE }
             res.add(ItemWidget.Jour(j, titreJour(j, aujourdhui), urlJour(j)))
             if (parCompetition) {
                 val groupes = duJour.groupBy { it.match.cle }.values
@@ -212,23 +217,12 @@ object Selection {
         return semaine(ag.matchs.filter { pertinent(it, f) }, directs, directsFrais, maintenant, zone, true) { urlJour(it.debut.atZone(zone).toLocalDate()) }
     }
 
-    /**
-     * Widget d'une compétition : sa semaine, par jour (l'en-tête du widget la nomme). Sans match cette semaine : le dernier jour joué, à défaut rien
-     * (intersaison : le widget le dit).
-     */
+    /** Widget d'une compétition : ses derniers résultats puis sa semaine, par jour (l'en-tête du widget la nomme). */
     fun competition(
         ag: Agenda, cle: String, directs: List<DirectEvent>, directsFrais: Boolean, maintenant: Instant, zone: ZoneId,
     ): List<ItemWidget> {
-        val matchs = ag.matchs.filter { it.cle == cle }
         val url = urlCompetition(cle)
-        val liste = semaine(matchs, directs, directsFrais, maintenant, zone, false) { url }
-        if (liste.isNotEmpty()) return liste
-        val aujourdhui = maintenant.atZone(zone).toLocalDate()
-        val dernier = matchs.filter { it.statut != Statut.ANNULE }.map { it.debut.atZone(zone).toLocalDate() }.filter { it.isBefore(aujourdhui) }.maxOrNull()
-            ?: return emptyList()
-        val duJour = matchs.filter { it.statut != Statut.ANNULE && it.debut.atZone(zone).toLocalDate() == dernier }.sortedBy { it.debut }
-        return listOf<ItemWidget>(ItemWidget.Jour(dernier, titreJour(dernier, aujourdhui), urlJour(dernier))) +
-            duJour.map { ItemWidget.Match(ligne(it, directs, directsFrais, maintenant, zone, url)) }
+        return semaine(ag.matchs.filter { it.cle == cle }, directs, directsFrais, maintenant, zone, false) { url }
     }
 
     /**
