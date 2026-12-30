@@ -41,7 +41,7 @@ ESSAIS=(
   "fiche_competition:{o} {d}" "fiche_joueur:{o} {d}" "general_ligue:{o} {d}"
   "histoire_internationale:{o} {d}" "histoire:{o}" "internationales:{o} {d}" "lien_match:{o}" "lot1:{o} {d}" "lot4:{o} {d}"
   "commun:{o}" "compos_photos:{o} {d}" "matchs:{o} {d}" "menu:{o} {d}" "momentum:{o}" "navigation:{o} {d}" "prochains:{o} {d}" "recherche_competitions:{o} {d}" "retour:{o} {d}"
-  "transferts:{o} {d}" "xg:{o}"
+  "transferts:{o} {d}" "videos:{o} {d}" "xg:{o}"
 )
 choisis=()
 for e in "${ESSAIS[@]}"; do n="${e%%:*}"

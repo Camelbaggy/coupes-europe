@@ -699,6 +699,15 @@
     }
 
     .mt-resume { margin: 0 0 12px; }
+    .vid-bloc { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--bg-card); }
+    .vid-ecran { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; padding: 0; border: 0; background: #000; cursor: pointer; }
+    .vid-ecran img, .vid-ecran iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+    .vid-jouer { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(11, 15, 23, 0.78); display: grid; place-items: center; }
+    .vid-jouer svg { width: 26px; height: 26px; margin-left: 4px; fill: #fff; }
+    .vid-pied { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 12px; font-size: 0.8rem; color: var(--text-muted); }
+    .vid-pied b { color: var(--text-main); }
+    .vid-pied span { min-width: 0; overflow-wrap: anywhere; }
+    .vid-pied a { flex: none; display: inline-flex; align-items: center; min-height: 44px; color: var(--text-main); }
     .mt-resume-club { display: block; font-size: 0.78rem; margin-bottom: 4px; }
     .ai-summary-text {
       font-size: 0.87rem;
@@ -2735,6 +2744,7 @@
     const SOURCES_HTML = `<details class="src-page"><summary>Sources et méthode</summary>
       <p><b>Matchs, statistiques et classements</b> : UEFA, FIFA, ESPN (Opta), FotMob, LFP, 365Scores, AFC, CONCACAF, CAF, CONMEBOL.</p>
       <p><b>Courses cyclistes du jour</b> : UCI ; maillots : PCM Mod.</p>
+      <p><b>Résumés vidéo</b> : chaînes YouTube officielles des compétitions, des diffuseurs et des clubs ; lecteur et <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">conditions de YouTube</a>.</p>
       <p><b>Joueurs, transferts et photos</b> : Transfermarkt, FotMob, UEFA, ESPN, LFP, Premier League, LaLiga, Lega Serie A, CONCACAF, Wikimedia Commons (auteur et licence sous la photo) ; valeurs historiques : Transfermarkt et jeu minmaxxxer sur Hugging Face (CC BY 4.0).</p>
       <p><b>Palmarès, présentations, niveaux de la Coupe de France</b> : <a href="https://fr.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipédia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>) et Wikidata.</p>
       <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), intérêt des matchs (spectacle, scénario, niveau des équipes alignées, enjeu), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
@@ -4190,6 +4200,35 @@
         <div class="int-det">${['Spectacle', 'Scénario', 'Niveau', 'Enjeu'].map((t, i) => `<span>${t}<b>${intTexte(n[i + 1])}</b></span>`).join('')}</div></div>`;
     }
     // ===== INTÉRÊT DES MATCHS : fin =====
+    // ===== RÉSUMÉS VIDÉO : début =====
+    // Résumé officiel choisi par videos_matchs.py : championnats/videos/<comp>.json (donnees-football), {id: [vidéo YouTube, chaîne, langue, lisible dans la page 1/0]} ; match absent = rien d'affiché.
+    // Le lecteur n'est chargé qu'au toucher ; tant qu'il est ouvert, un complément qui arrive ne redessine pas le Déroulé (la lecture serait coupée).
+    const videosCache = new Map();
+    const chargerVideos = (k) => cachePromesses(videosCache, k, () => fetchJsonBrut(`${DONNEES}championnats/videos/${k}.json`).then(d => (d && d.matchs) || null));
+    const VID_LANGUES = { en: 'en anglais', es: 'en espagnol', de: 'en allemand', it: 'en italien', pt: 'en portugais', nl: 'en néerlandais', tr: 'en turc', pl: 'en polonais', el: 'en grec', ar: 'en arabe', ko: 'en coréen', da: 'en danois', no: 'en norvégien', cs: 'en tchèque' };
+    const videoEnLecture = () => currentModalView === 'events' && !!document.querySelector('#modal-body-content .vid-ecran iframe');
+    function videoHtml(m) {
+      const v = m.direct ? null : m._video;
+      if (!Array.isArray(v) || !/^[\w-]{11}$/.test(v[0])) return '';
+      const url = 'https://www.youtube.com/watch?v=' + v[0], titre = `Résumé vidéo de ${m.home_team.name} - ${m.away_team.name}`;
+      const image = `<img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vid-jouer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span>`;
+      return `<div class="vid-bloc">${v[3] ? `<button type="button" class="vid-ecran" data-v="${v[0]}" aria-label="Lire : ${esc(titre)}" onclick="lireVideo(this)">${image}</button>`
+        : `<a class="vid-ecran" href="${url}" target="_blank" rel="noopener" aria-label="${esc(titre)}, sur YouTube">${image}</a>`}
+        <div class="vid-pied"><span><b>Résumé vidéo</b> · ${esc(v[1])}${VID_LANGUES[v[2]] ? ' · ' + VID_LANGUES[v[2]] : ''}</span><a href="${url}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></div></div>`;
+    }
+    function lireVideo(b) {
+      const d = document.createElement('div'), f = document.createElement('iframe');
+      d.className = 'vid-ecran';
+      f.title = b.getAttribute('aria-label').replace(/^Lire : /, '');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';     // exigé par le lecteur (erreur 153 sinon)
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.v}?autoplay=1&playsinline=1&rel=0&hl=fr`;
+      d.appendChild(f);
+      b.replaceWith(d);
+      f.focus();
+    }
+    // ===== RÉSUMÉS VIDÉO : fin =====
     function mjLigneHtml(r, k, jour) {
       const it = r.it, x = r.live, m = it && it.m;
       const H = it ? m.home_team : x.home, A = it ? m.away_team : x.away;
@@ -5746,14 +5785,22 @@
       syncBodyLock();
       switchModalView('events');
       if (!found.direct && !interetNotes.has(ctxComp)) {
-        chargerInteret(ctxComp).then(n => { if (n && n[found.match_id] && activeMatch === found && currentModalView === 'events') renderModalContent(); });
+        chargerInteret(ctxComp).then(n => { if (n && n[found.match_id] && activeMatch === found && currentModalView === 'events' && !videoEnLecture()) renderModalContent(); });
+      }
+      if (!found.direct) {
+        const kv = ctxComp;
+        chargerVideos(kv).then(n => {
+          const v = (n && n[found.match_id]) || null, avant = found._video;
+          found._video = v;
+          if (activeMatch === found && currentModalView === 'events' && !videoEnLecture() && String(v) !== String(avant || null)) renderModalContent();
+        }).catch(() => {});
       }
       const tok = ++matchTmToken;
       if (!found._tm && !found.direct) {
         tmMatch(found, ctxComp).then(tm => {
           if (tm && tok === matchTmToken && activeMatch === found && document.getElementById('match-modal').classList.contains('open')) {
             found._tm = tm;
-            renderModalContent();
+            if (!videoEnLecture()) renderModalContent();
           }
         }).catch(() => {});
       }
@@ -5812,7 +5859,7 @@
         // Flux réduit sans déroulé (coupes nationales : ESPN ne publie souvent que le score) : on le dit, sans rien inventer
         const manque = estNat(ctxComp) && m.flux === 'reduit' && m.finished && (m.buts_incomplets || !evs.length) && (Number(m.home_team.score) || 0) + (Number(m.away_team.score) || 0) > 0;
         const noteManque = manque && evs.length ? `<p class="momentum-note" style="margin:0 0 10px">ESPN ne publie pas le détail de tous les buts de ce match : la liste ci-dessous est incomplète.</p>` : '';
-        const resume = interetHtml(m) + resumeMatchHtml();
+        const resume = interetHtml(m) + videoHtml(m) + resumeMatchHtml();
         if (evs.length === 0 && tmEvs.length === 0) {
           container.innerHTML = resume + (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.detail === 'resultat' ? "Résultat seul : " + esc(m.source || 'la source') + " ne publie ni le déroulé, ni les compositions, ni les statistiques de ce match." : estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
           return;
@@ -9906,7 +9953,7 @@
       const objet = (x) => ({ s: () => Object.assign({}, x), v: () => { Object.keys(x).forEach(k => delete x[k]); }, r: (c) => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, c); } });
       const cellule = (lire, ecrire, vide) => ({ s: lire, v: () => ecrire(vide), r: ecrire });
       return [
-        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(interetCache), carte(interetNotes), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
+        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(interetCache), carte(interetNotes), carte(videosCache), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
         carte(intlClassCache), carte(intlFinaleCache), carte(histLigueCache), carte(histNatIdx), carte(histIntlCache), carte(natClubsCache), carte(histoCache), carte(palmaresCache),
         carte(veloJoursCache), carte(veloMaillotsCache), carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
         objet(ligueIndex), objet(programmeLigue), objet(intlEds), objet(intlComplet), objet(dCache), objet(clCache), objet(FINALES), objet(saisonDe),

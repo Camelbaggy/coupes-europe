@@ -4,6 +4,12 @@ Dernière mise à jour : 30 décembre 2026 (**valeurs des joueurs calculées par
 `docs/etude_fiches_clubs.md` (étapes 1 à 5 des coupes), `docs/etude_championnats.md` (championnats), `docs/histoire_europeenne.md`,
 `docs/historique_classements.md`, `docs/cahier_des_charges_sources.md` (sources à trouver par le propriétaire).
 
+## Résumés vidéo officiels : foot (30/12/2026)
+
+Fiche de match, Déroulé : résumé YouTube officiel (français, puis anglais, puis autre). Règles, chaînes et mesures : `docs/regles/videos.md`.
+- **À vérifier** : lecture dans l'appli Android (plein écran compris) ; pays bloqués, dès que le secret `YOUTUBE_API_KEY` existe dans donnees-football (puis relancer `videos.yml` avec `depuis=2026-07-01`).
+- **Reste à faire** : le cyclisme (courses-cyclistes).
+
 ## Photos dans les compos de match (30/12/2026)
 
 Pastilles des titulaires et liste des entrés : photo du joueur à la place du numéro, numéro en repli. Règle : `docs/regles/interface.md` (§ Compos).

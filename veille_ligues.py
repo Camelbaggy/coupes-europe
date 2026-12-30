@@ -51,6 +51,7 @@ WF_COUPES_NATIONALES = "collecte_coupes_nationales.yml"
 ETAT_COUPES_NATIONALES = "etat_coupes_nationales.json"
 COUPES_NATIONALES = ["cdf", "tdc", "fac", "dfb", "cit", "cdr"]
 WF_AGENDA = "agenda_widgets.yml"
+WF_VIDEOS = "videos.yml"                   # résumés vidéo officiels (videos_matchs.py)
 WF_TRANSFERTS = "transferts_recents.yml"   # alertes de transferts (alertes_transferts.py)
 FICHIER_AGENDA = "agenda/agenda.json"
 API = "https://api.github.com"
@@ -257,6 +258,27 @@ def passage_transferts(repo: str, wf: str, maintenant: Optional[dt.datetime] = N
         print("[VEILLE-LIGUES] relevé des transferts lancé")
 
 
+def videos_a_lancer(runs: Optional[List[Dict[str, Any]]], maintenant: dt.datetime) -> Tuple[bool, str]:
+    """Décision pure : relancer le relevé des résumés vidéo ? Toutes les heures (les résumés paraissent dans les heures qui suivent un match), 3 h la nuit (1 h - 7 h UTC)."""
+    if runs is None:
+        return False, "vidéos : liste des passages illisible"
+    if any(r.get("status") != "completed" for r in runs):
+        return False, "vidéos : un passage est en file ou en cours"
+    delai = 180 if 1 <= maintenant.hour < 7 else 60
+    if runs:
+        age = (maintenant - dt.datetime.fromisoformat(runs[0]["created_at"].replace("Z", "+00:00"))).total_seconds() / 60
+        if age < delai - 5:
+            return False, f"vidéos : dernier relevé il y a {age:.0f} min (< {delai})"
+    return True, f"vidéos : relevé nécessaire (délai {delai} min)"
+
+
+def passage_videos(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> None:
+    ok, raison = videos_a_lancer(passages(repo, wf), maintenant or dt.datetime.now(dt.timezone.utc))
+    print(f"[VEILLE-LIGUES] {raison}")
+    if ok and lancer(repo, wf, {}):
+        print("[VEILLE-LIGUES] relevé des résumés vidéo lancé")
+
+
 def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> None:
     """Un passage pour chaque famille (principaux : `wf`, alerte d'échec ; secondaires : collecte_secondaires.yml, sans alerte)."""
     import ligues
@@ -287,6 +309,11 @@ def un_passage(repo: str, wf: str, maintenant: Optional[dt.datetime] = None) -> 
         passage_transferts(repo, os.environ.get("WF_TRANSFERTS", WF_TRANSFERTS), maintenant)
     except Exception as e:
         print(f"[VEILLE-LIGUES] transferts : passage en erreur ({e})")
+    print("[VEILLE-LIGUES] — résumés vidéo —")
+    try:
+        passage_videos(repo, os.environ.get("WF_VIDEOS", WF_VIDEOS), maintenant)
+    except Exception as e:
+        print(f"[VEILLE-LIGUES] vidéos : passage en erreur ({e})")
 
 
 def prets_internationaux(entrees: List[Dict[str, Any]], maintenant: dt.datetime) -> int:
@@ -490,6 +517,10 @@ def _test() -> None:
     assert transferts_a_lancer([run(20, 5)], dt.datetime(2026, 12, 15, 20, 55, tzinfo=u))[0] is False
     assert transferts_a_lancer([run(20, 5, "in_progress")], dt.datetime(2026, 12, 15, 23, 0, tzinfo=u))[0] is False
     assert transferts_a_lancer([], t0)[0] is True and transferts_a_lancer(None, t0)[0] is False
+    # résumés vidéo : toutes les heures, 3 h la nuit
+    assert videos_a_lancer([run(20, 5)], dt.datetime(2026, 12, 15, 21, 0, tzinfo=u))[0] is True and videos_a_lancer([run(20, 5)], t0)[0] is False
+    assert videos_a_lancer([run(1, 0)], dt.datetime(2026, 12, 15, 3, 0, tzinfo=u))[0] is False and videos_a_lancer([run(1, 0)], dt.datetime(2026, 12, 15, 4, 0, tzinfo=u))[0] is True
+    assert videos_a_lancer([run(20, 5, "queued")], dt.datetime(2026, 12, 15, 23, 0, tzinfo=u))[0] is False and videos_a_lancer(None, t0)[0] is False and videos_a_lancer([], t0)[0] is True
     print("[OK] veille_ligues : tests passés")
 
 

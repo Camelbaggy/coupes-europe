@@ -42,6 +42,7 @@ mesurés, essais) est dans `docs/regles/`, un fichier par sujet.
 | Feuille de compétition (5 onglets), `stats.json`, équipe type | `docs/regles/fiche_competition.md` |
 | Toute modification visuelle d'`index.html` : fiche de match, gestes, info-bulles, logos sombres, accessibilité, socle `commun/v1/`, retour Android, actualisation | `docs/regles/interface.md` |
 | Note d'intérêt des matchs (`interet.py`, badge et bloc de la fiche) | `docs/regles/interet.md` |
+| Résumés vidéo des matchs (`videos_matchs.py`, chaînes officielles, lecteur de la fiche) | `docs/regles/videos.md` |
 | Ajouter une compétition | `docs/ajouter_competition.md` |
 
 Études, mesures et modes d'emploi longs : les autres fichiers de `docs/` (cités dans les fichiers de règles).
