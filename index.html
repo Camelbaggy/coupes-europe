@@ -2758,7 +2758,7 @@
       <p><b>Résumés vidéo</b> : chaînes YouTube officielles des compétitions, des diffuseurs et des clubs ; lecteur et <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">conditions de YouTube</a>.</p>
       <p><b>Joueurs, transferts et photos</b> : Transfermarkt, FotMob, UEFA, ESPN, LFP, Premier League, LaLiga, Lega Serie A, CONCACAF, Wikimedia Commons (auteur et licence sous la photo) ; valeurs historiques : Transfermarkt et jeu minmaxxxer sur Hugging Face (CC BY 4.0).</p>
       <p><b>Palmarès, présentations, niveaux de la Coupe de France</b> : <a href="https://fr.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipédia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>) et Wikidata.</p>
-      <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), intérêt des matchs (spectacle, scénario, niveau des équipes alignées, enjeu), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
+      <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), homme du match quand l'UEFA n'en désigne pas (meilleure note ; ex aequo : équipe gagnante, puis buts et passes décisives), intérêt des matchs (spectacle, scénario, niveau des équipes alignées, enjeu), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
       <p><b>xG</b> : buts attendus d'après la qualité des tirs · <b>xGOT</b> : xG des tirs cadrés · <b>xA</b> : passes décisives attendues · <b>PPDA</b> : passes laissées à l'adversaire par action défensive.</p>
       <p>Résumés des matchs rédigés et vérifiés par une IA (Gemini) ou, à défaut, générés à partir des données. Une donnée absente à la source n'est jamais inventée.</p></details>`;
     // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
@@ -4186,6 +4186,20 @@
       const t = mjTab(m);
       if (t) { const x = parseInt(t[0], 10), y = parseInt(t[1], 10); if (Number.isFinite(x) && Number.isFinite(y) && x !== y) return x > y ? 'home' : 'away'; }
       return m.tab_vainqueur === 'home' || m.tab_vainqueur === 'away' ? m.tab_vainqueur : null;
+    }
+    // Homme du match : celui de l'UEFA s'il existe, sinon la meilleure de NOS notes (match terminé, 14 joueurs notés au moins). Ex aequo :
+    // équipe gagnante, puis buts + passes décisives, buts, détail de la note (facteurs, plus fin que la note arrondie), temps de jeu, identifiant.
+    function hommeDuMatch(m) {
+      const tous = Object.entries((m && m.players) || {}).map(([id, p]) => ({ ...p, id: p.id || id }));
+      const uefa = tous.find(p => p.potm);
+      if (uefa) return { id: String(uefa.id), uefa: true };
+      const notes = tous.filter(p => Number.isFinite(p.rating));
+      if (m.en_cours || !(m.finished || m.status === 'Terminé') || notes.length < 14) return null;
+      const gagnant = vainqueurMatch(m), st = (p, k) => Number((p.stats || {})[k]) || 0;
+      const criteres = [p => p.rating, p => p.team === gagnant ? 1 : 0, p => st(p, 'goals') + st(p, 'assists'), p => st(p, 'goals'),
+        p => Math.round((p.factors || []).reduce((t, f) => t + (Number(f.value) || 0), 0) * 100), p => Number(p.minutes) || 0];
+      notes.sort((a, b) => { for (const c of criteres) { const d = c(b) - c(a); if (d) return d; } return String(a.id).localeCompare(String(b.id)); });
+      return { id: String(notes[0].id), uefa: false };
     }
     function mjEquipeHtml(t, k, res) {
       if (t.a_determiner) return `<span class="mj-eq"><span class="mj-nm"><i>${esc(t.name || 'À déterminer')}</i></span></span>`;
@@ -5922,7 +5936,8 @@
           return;
         }
         const hasPlayers = m.players && Object.keys(m.players).length > 0;
-        const subs = (list) => list.length ? list.map(p => `<span class="sub-j"><span class="sub-ph">${photoOuNumero(m, p)}</span> ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(nfx(p.rating, 1))}</span>` : ''}</span>`).join(', ') : '—';
+        const hdm = (hommeDuMatch(m) || {}).id;
+        const subs = (list) => list.length ? list.map(p => `<span class="sub-j"><span class="sub-ph">${photoOuNumero(m, p)}</span> ${String(p.id) === hdm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(nfx(p.rating, 1))}</span>` : ''}</span>`).join(', ') : '—';
         const valXiHtml = (tm && tm.valeur_xi)
           ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b>${xiEvalues(tm.valeur_xi)}</div>`
           : '';
@@ -5939,7 +5954,7 @@
           <div class="subs-list">
             <div><b style="color:var(--home-ink)">Entrés (${esc(m.home_team.short)})</b> : ${subs(L.home_subs || [])}</div>
             <div><b style="color:var(--away-ink)">Entrés (${esc(m.away_team.short)})</b> : ${subs(L.away_subs || [])}</div>
-            <div class="info-row">${infoBtn('<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie</p>', 'Légende des compositions')}</div>
+            <div class="info-row">${infoBtn('<p>© capitaine · ⭐ homme du match · ↓ minute de sortie</p>', 'Légende des compositions')}</div>
           </div>`;
         layoutPitch(document.getElementById('pitch'), m, hasPlayers);
         phHydrater(container);
@@ -6011,7 +6026,7 @@
         { side: 'home', rows: lineupRows(L.home || [], m.home_team.formation || L.home_formation, 'home') },
         { side: 'away', rows: lineupRows(L.away || [], m.away_team.formation || L.away_formation, 'away') },
       ];
-      const nodes = [];
+      const nodes = [], hdm = (hommeDuMatch(m) || {}).id;
       sides.forEach(S => S.rows.forEach((row, r) => row.forEach((p, i) => {
         const el = document.createElement('div');
         el.className = 'player-node';
@@ -6027,7 +6042,7 @@
       })));
       // noms : le plus long qui tient dans la place d'un joueur de sa ligne (nom, initiale + nom, ellipse en dernier recours)
       nodes.forEach(n => {
-        const pre = (n.p.captain ? '© ' : '') + (n.p.potm ? '⭐ ' : '');
+        const pre = (n.p.captain ? '© ' : '') + (String(n.p.id) === hdm ? '⭐ ' : '');
         const maxW = Math.min(96, (W - 4) / n.k - 6);
         const words = String(n.full).trim().split(/\s+/);
         const cands = [n.p.name];
@@ -9056,8 +9071,9 @@
         return cells ? `<div class="ps-section"><h4>${esc(title)}</h4><div class="ps-grid">${cells}</div></div>` : '';
       }).join('');
       const factors = (p.factors || []).map(f => `<div class="ps-factor"><span>${esc(f.label)}</span><span class="${f.value >= 0 ? 'pos' : 'neg'}">${f.value >= 0 ? '+' : '−'}${Math.abs(f.value).toFixed(2)}</span></div>`).join('');
+      const hdm = hommeDuMatch(m);
       const tags = [p.starter ? 'Titulaire' : (p.subbed_in ? `Entré à la ${p.subbed_in}` : 'Remplaçant'), p.subbed_out ? `Remplacé à la ${p.subbed_out}` : '', `${p.minutes || 0} min jouées`,
-        p.captain ? 'Capitaine' : '', p.potm ? '⭐ Homme du match UEFA' : ''].filter(Boolean).map(t => `<span class="ps-tag">${esc(t)}</span>`).join('');
+        p.captain ? 'Capitaine' : '', hdm && hdm.id === String(p.id || (M.ids || [])[0]) ? (hdm.uefa ? '⭐ Homme du match UEFA' : '⭐ Homme du match') : ''].filter(Boolean).map(t => `<span class="ps-tag">${esc(t)}</span>`).join('');
       const titre = `${esc(m.home_team.name)} ${esc(m.home_team.score ?? '')}-${esc(m.away_team.score ?? '')} ${esc(m.away_team.name)}`;
       return `<div class="ps-section pj-cematch"><h4>Ce match · ${titre}</h4><div class="ps-tags">${tags}</div></div>
         ${factors ? `<div class="ps-section"><h4>Ce qui fait la note</h4>${factors}</div>` : ''}
