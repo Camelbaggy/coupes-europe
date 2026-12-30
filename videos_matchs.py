@@ -199,15 +199,40 @@ LECTURE["UCXnPiEv1DoUCDAqDUXT9shQ"] = {"comps": {"ned"}, "preuve_fr": True, "nl"
 LECTURE["UC6UL29enLNe4mqwTfAyeNuw"] = {"comps": {"bl2"}, "preuve_fr": True}                      # Bundesliga (2. Bundesliga)
 
 
+# Clubs engagés en coupes d'Europe (`chaines_clubs.json` : [chaîne, nom, langue, nom de l'équipe dans nos données]), relevés le 31/12/2026.
+# Une chaîne n'est lue que si son club a un match européen récent sans résumé (`chaines_a_lire`) : quota de l'API.
+EURO = {"ucl", "uel", "uecl"}
+JOURS_CLUB = 6
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "chaines_clubs.json"), encoding="utf-8") as _f:
+    for _c, _n, _l, _e in json.load(_f):
+        if _c not in CHAINES:
+            CHAINES[_c] = (_n, _l, _c)
+            PAR_HANDLE[_c.casefold()] = _c
+            LECTURE[_c] = {"comps": EURO, "preuve_fr": True, "club": _e}
+
+
+def chaines_a_lire(matchs: List[Dict[str, Any]], publies: Set[Tuple[str, str]], auj: dt.date, reprise: bool) -> List[str]:
+    """Toutes les chaînes de `LECTURE`, sauf celles d'un club qui n'a pas de match européen récent sans résumé."""
+    voulus = {(m["m"].get(c) or {}).get("name") for m in matchs if m["comp"] in EURO and (m["comp"], m["id"]) not in publies
+              and (reprise or (auj - dt.date.fromisoformat(m["jour"])).days <= JOURS_CLUB) for c in ("home_team", "away_team")}
+    return [c for c, r in LECTURE.items() if "club" not in r or r["club"] in voulus]
+
+
+def fenetre(par_jour: Dict[str, List[Dict[str, Any]]], publiee: str, comps: Optional[Set[str]]) -> List[Dict[str, Any]]:
+    """Les seuls matchs qu'une vidéo publiée ce jour-là peut résumer (évite de comparer chaque vidéo à toute la saison)."""
+    p = dt.date.fromisoformat(publiee)
+    return [m for k in range(JOURS_PUBLICATION + 1) for m in par_jour.get((p - dt.timedelta(days=k)).isoformat(), []) if comps is None or m["comp"] in comps]
+
+
 # Indices d'un résumé : dans le titre, ou dans la partie de la description propre à la vidéo
-RESUME = re.compile(r"\b(resumes?|temps forts|meilleurs moments|faits marquants|highlights?|tous les buts|les buts d|resumen|samenvatting|zusammenfassung|ozet)")
+RESUME = re.compile(r"\b(resumo|sintesi|skrot|rezumat|sazetak|sestrih|resumes?|temps forts|meilleurs moments|faits marquants|highlights?|tous les buts|les buts d|resumen|samenvatting|zusammenfassung|ozet)")
 RESUME_DESC = re.compile(r"\b(le resume (du match|de la rencontre|de )|resume video|revivez (le match|la rencontre|les |tous les buts|l integralite des buts)|temps forts (du|de la) (match|rencontre)|meilleurs moments|faits marquants)")
 # Ce qui n'est jamais le résumé du match des équipes premières
 EXCLUS = re.compile(r"\b(samenvatting|debriefs?|debats?|reactions?|conf|conference|interviews?|entretien|notes|tirage|compos?|composition|avant match|pronostics?|prono|preview|avant gout|coulisses|inside|vestiaire|tunnel|"
                     r"replays?|en direct|live|watch along|ref cam|top (buts|arrets|\d+)|plus beaux?|le jour ou|retro|souvenir|histoire|legende|parcours|recap|bande annonce|resumes? des|journee en|"
-                    r"feminin\w*|feminines?|dames|vrouwen|jong|onder \d+|women s?|femmes|bleues|bleuets|bleuettes|espoirs|olympiques?|arkema|lyonnes|u ?(15|16|17|18|19|20|21|23)|moins de \d+|youth|primavera|futsal|beach soccer|"
+                    r"feminin\w*|feminines?|dames|vrouwen|jong|onder \d+|femminile|kobiet|uyl|women s?|femmes|bleues|bleuets|bleuettes|espoirs|olympiques?|arkema|lyonnes|u ?(15|16|17|18|19|20|21|23)|moins de \d+|youth|primavera|futsal|beach soccer|"
                     r"rugby|top 14|champions cup|basket\w*|betclic elite|euroleague|eurocup|nba|nfl|nhl|volley\w*|handball|starligue|hockey|tennis|flechettes|darts|mma|boxe|esports?|efootball|ea sports fc \d+)\b")
-EXCLUS_FEMININ = re.compile(r"\b(feminin\w*|femenin\w*|frauen|women s?|wsl|u ?(17|18|19|20|21|23)|youth|primavera|vrouwen|jong|onder \d+)\b")
+EXCLUS_FEMININ = re.compile(r"\b(feminin\w*|femenin\w*|frauen|women s?|wsl|u ?(17|18|19|20|21|23)|youth|primavera|vrouwen|jong|onder \d+|femminile|kobiet|uyl)\b")
 EXCLUS_SOUPLE = re.compile(r"\"|«|“")          # déclaration citée : une réaction, pas un résumé
 COMPS_TITRE = [(re.compile(r), set(c.split())) for r, c in (
     (r"\bligue des nations\b|\bnations league\b", "ldn cnl"), (r"\bcoupe du monde des clubs\b|\bclub world cup\b", "cdmc"), (r"\b(qualif\w*|eliminatoires|barrages?)\b.*\b(mondial|coupe du monde|euro)\b|\bcoupe du monde(?! des clubs)|\bmondial\b", "cdm euro"),
@@ -549,6 +574,7 @@ def _ecrire(chemin: str, d: Dict[str, Any], cles: Tuple[str, ...]) -> bool:
 def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, cle: str = "", maintenant: Optional[dt.datetime] = None) -> Dict[str, int]:
     maintenant = maintenant or dt.datetime.now(dt.timezone.utc)
     fin, auj = time.monotonic() + budget_min * 60, maintenant.date().isoformat()
+    reprise = bool(depuis)
     depuis = depuis or (maintenant.date() - dt.timedelta(days=JOURS_SUIVI)).isoformat()
     base = os.path.join(donnees, DOSSIER)
     etat = em._lire_json(os.path.join(base, "etat.json")) or {}
@@ -588,20 +614,29 @@ def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, 
     # 2. chaînes en français
     recents = [m for m in matchs if m["jour"] >= depuis]
     lues: List[Dict[str, Any]] = []
+    par_jour: Dict[str, List[Dict[str, Any]]] = {}
+    for m in recents:
+        par_jour.setdefault(m["jour"], []).append(m)
     with ThreadPoolExecutor(4) as pool:
-        for vs in pool.map(lambda c: videos_api(c, cle, depuis) if cle else videos_rss(c), LECTURE):
+        publies = {(c, i) for c in EURO for i in ((em._lire_json(os.path.join(base, c + ".json")) or {}).get("matchs") or {})}
+        chaines = chaines_a_lire(recents, publies, maintenant.date(), reprise)
+        for vs in pool.map(lambda c: videos_api(c, cle, depuis) if cle else videos_rss(c), chaines):
             description_propre(vs)
             lues += [v for v in vs if v["id"] and v["p"]]
     if cle:                                                                   # durée avant de juger ; seulement les vidéos qui citent un de nos matchs
-        possibles = [v for v in lues if v["id"] not in ev and any(cite(norm(v["t"] + " " + v.get("propre", "")), m["nh"]) or cite(norm(v["t"] + " " + v.get("propre", "")), m["na"]) for m in recents
-                                                                    if 0 <= (dt.date.fromisoformat(v["p"]) - dt.date.fromisoformat(m["jour"])).days <= JOURS_PUBLICATION)]
+        possibles = []
+        for v in lues:
+            if v["id"] not in ev:
+                t = norm(v["t"] + " " + v.get("propre", ""))
+                if any(cite(t, m["nh"]) or cite(t, m["na"]) for m in fenetre(par_jour, v["p"], LECTURE[v["c"]].get("comps"))):
+                    possibles.append(v)
         fiches = fiches_api([v["id"] for v in possibles], cle, auj)
     else:
         fiches = {}
     associees = 0
     for v in lues:
         f = fiches.get(v["id"]) or ev.get(v["id"]) or {}
-        m = associer({**v, "d": f.get("d")}, LECTURE[v["c"]], recents)
+        m = associer({**v, "d": f.get("d")}, LECTURE[v["c"]], fenetre(par_jour, v["p"], LECTURE[v["c"]].get("comps")))
         if m:
             l = fiche_m(m).setdefault("fr", [])
             if v["id"] not in l:
@@ -728,6 +763,14 @@ def _test() -> None:
     n1 = [M("15", "ned", "2026-12-20", "Go Ahead Eagles", "Ajax", 1, 2)]
     assert associer({"t": "Samenvatting Go Ahead Eagles - Ajax", "p": "2026-12-20", "propre": ""}, LECTURE[NL], n1)["id"] == "15"
     assert associer({"t": "Samenvatting Jong Ajax - Go Ahead Eagles", "p": "2026-12-20", "propre": ""}, LECTURE[NL], n1) is None
+    # chaînes de club : lues seulement si le club a un match européen récent sans résumé
+    club, r = next((c, r) for c, r in LECTURE.items() if "club" in r)
+    me = [{**M("20", "uel", "2026-12-17", r["club"], "Ajax", 1, 0), "m": {"home_team": {"name": r["club"]}, "away_team": {"name": "Ajax"}}}]
+    jour = dt.date(2026, 12, 20)
+    assert club in chaines_a_lire(me, set(), jour, False) and club not in chaines_a_lire(me, {("uel", "20")}, jour, False)
+    assert club not in chaines_a_lire(me, set(), dt.date(2027, 1, 20), False) and club in chaines_a_lire(me, set(), dt.date(2027, 1, 20), True)
+    assert set(x for x, y in LECTURE.items() if "club" not in y) <= set(chaines_a_lire([], set(), jour, False))
+    assert fenetre({"2026-12-17": me}, "2026-12-20", {"uel"}) == me and fenetre({"2026-12-17": me}, "2026-12-30", None) == []
     # reprises
     t0 = dt.datetime(2026, 12, 30, 18, 0, tzinfo=dt.timezone.utc)
     assert a_relire({}, "2026-09-01", t0) and not a_relire({"vu": "2026-12-01T10:00", "r": RAPPROCHEMENT}, "2026-09-01", t0) and a_relire({"vu": "2026-12-30T17:00"}, "2026-12-29", t0)

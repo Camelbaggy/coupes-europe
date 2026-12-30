@@ -24,6 +24,7 @@ Demande du propriétaire (30/12/2026) : un résumé vidéo sur chaque fiche de m
 - **Matchs « introuvables » chez FotMob** (586 au 30/12/2026) : ligues B à D de la Ligue des nations et coupes africaines / CONCACAF non déclarées, et surnoms (OB = Odense, Chivas = Guadalajara). `FM_IDS` complété ici ;
   `trouver_fotmob` accepte à défaut score + date + UNE équipe reconnue, un seul candidat. Toute évolution de ce rapprochement augmente `RAPPROCHEMENT` (les anciens sont repris).
 - **Pays-Bas** : clubs (`CLUBS_NL`), ESPN NL et la Bundesliga (2. Bundesliga) lus avec `preuve_fr` (les diffuseurs sont souvent bloqués en France). CBS Golazo et TUDN (coupes d'Europe) : États-Unis seulement, écartés.
+- **Clubs des coupes d'Europe** (31/12/2026) : `chaines_clubs.json`, lues avec `preuve_fr`, et seulement quand le club a un match européen de moins de 6 jours sans résumé (tout depuis `depuis` en reprise) pour tenir le quota.
 - « Manchester », « Paris », « Madrid », « Inter » seuls ne désignent personne (`COMMUNS`). DAZN France publie du basket avec des villes de foot. ZACK publie des réactions « Al Ahli vs Al-Nassr : … » sans résumé.
 - FFF, « French Cup : A - B I Round of 64 » : diffusion INTÉGRALE commentée en anglais (la description dit « Watch live coverage »), pas un résumé.
 - Pro League belge : chaque résumé existe en français et en néerlandais (« Samenvatting ») ; le français est retenu.
