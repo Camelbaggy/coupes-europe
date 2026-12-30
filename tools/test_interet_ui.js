@@ -31,7 +31,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'ECHEC ') + m); if (!c) echecs
       const attendus = [...document.querySelectorAll('#mj-liste .mj-comp .mj-int')].filter(e => parseFloat(e.textContent.replace(',', '.')) >= 7).length;
       return { v, attendus, premier: document.querySelector('#mj-liste > *') === document.querySelector('#mj-liste .mj-top'), deborde: L.filter(e => e.scrollWidth > e.clientWidth).length };
     });
-    ok(T.v.length === T.attendus && T.v.every((x, i) => x >= 7 && (!i || x <= T.v[i - 1])) && !T.deborde && (!T.v.length || T.premier), `${w} px : section « À voir » (${T.v.join(' ') || 'vide'})`);
+    ok(T.v.length === T.attendus && T.v.every((x, i) => x >= 7 && (!i || x <= T.v[i - 1])) && !T.deborde && (!T.v.length || T.premier), `${w} px : section « Matchs du jour » (${T.v.join(' ') || 'vide'})`);
     if (T.v.length) await p.locator('#mj-liste .mj-top').screenshot({ path: `${dossier}/avoir_${w}.png` });
     const note = await p.evaluate(() => { const e = document.querySelector('.mj-comp[data-k="fl1"] .mj-int'); const t = e.textContent; e.closest('button').click(); return t; });
     await p.waitForSelector('#match-modal.open .int-bloc');

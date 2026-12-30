@@ -40,5 +40,5 @@ Mesuré sur la première version (xG exigés) : 6 313 matchs notés, médiane 5,
 ## Page
 
 Bloc `INTÉRÊT DES MATCHS` d'`index.html` : badge à droite du score (liste du jour, matchs de la compétition) et bloc en tête du Déroulé (note + 4 composantes). Fichier absent ou match non noté = rien d'affiché. Caches dans `actuTable`.
-**Section « À voir »** (`mjAVoirHtml`, demande du propriétaire du 30/12/2026) : en tête de l'onglet Matchs, les matchs terminés du jour notés au moins `MJ_SEUIL_A_VOIR` = 7,0, toutes compétitions, du mieux noté au moins bien ; absente sans match au palier et sous le filtre « En direct ». Le propriétaire pensait à 7,5 « à voir si ça n'écrème pas trop » : 7,5 laissait 88 jours sur 151 sans rien.
+**Section « Matchs du jour »** (`mjAVoirHtml`, demande du propriétaire du 30/12/2026) : en tête de l'onglet Matchs, les matchs terminés du jour notés au moins `MJ_SEUIL_A_VOIR` = 7,0, toutes compétitions, du mieux noté au moins bien ; absente sans match au palier et sous le filtre « En direct ». Le propriétaire pensait à 7,5 « à voir si ça n'écrème pas trop » : 7,5 laissait 88 jours sur 151 sans rien.
 Couleurs : `intClasse` (médiane 5), différente de `ratingClass` (notes des joueurs, moyenne 6,9). Essais : `python interet.py --test` ; `node tools/test_interet_ui.js <url> <dossier> donnees/`.
