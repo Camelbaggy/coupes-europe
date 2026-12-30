@@ -60,6 +60,7 @@ except Exception:   # pragma: no cover : environnement sans base de fuseaux
 VERSION = 2
 FENETRE_AVANT = 3          # jours avant aujourd'hui (heure de Paris)
 FENETRE_APRES = 7          # jours après
+RESULTATS_AVANT = 90      # jours relus pour agenda/resultats.json (derniers résultats)
 URL_DONNEES = "https://camelbaggy.github.io/donnees-football/"
 URL_COUPES = "https://camelbaggy.github.io/coupes-europe/"
 COUPES_EUROPE = {"ucl": ("Ligue des Champions", "LDC", "uefa.champions"), "uel": ("Ligue Europa", "LE", "uefa.europa"),
@@ -515,11 +516,11 @@ def collecter_coupes_europe(coupes: Depot, du: str, au: str, classes: Classes) -
 
 
 def construire(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent: Optional[Dict[str, Any]] = None,
-               page: Optional[str] = None) -> Dict[str, Any]:
+               page: Optional[str] = None, avant_j: int = FENETRE_AVANT, apres_j: int = FENETRE_APRES) -> Dict[str, Any]:
     """Agenda complet. Une compétition dont une lecture est en PANNE garde ses matchs de l'agenda précédent (jamais une liste tronquée)."""
     auj = jour_paris(maintenant)
-    du = (dt.date.fromisoformat(auj) - dt.timedelta(days=FENETRE_AVANT)).isoformat()
-    au = (dt.date.fromisoformat(auj) + dt.timedelta(days=FENETRE_APRES)).isoformat()
+    du = (dt.date.fromisoformat(auj) - dt.timedelta(days=avant_j)).isoformat()
+    au = (dt.date.fromisoformat(auj) + dt.timedelta(days=apres_j)).isoformat()
     connues = competitions_connues()
     ligues_idx, _ = donnees.lire("championnats/clubs/index.json")
     corr, _ = donnees.lire("internationales/fiches/clubs/correspondances.json")
@@ -594,9 +595,48 @@ def construire(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent
             if du <= jour <= au:
                 liste.append(x)
     liste.sort(key=lambda x: (x["d"], x["k"], x["id"]))
+    noter(liste, donnees)
     return {"version": VERSION, "maj": maintenant.strftime("%Y-%m-%dT%H:%M:%SZ"), "du": du, "au": au,
             "competitions": dict(sorted(connues.items())),
             "matchs": liste}
+
+
+def noter(matchs: List[Dict[str, Any]], donnees: Depot) -> None:
+    """Sur un match terminé : `n` (note d'intérêt publiée, championnats/interet/) et `v` (résumé vidéo publié, championnats/videos/), en
+    place. Fichier absent ou illisible : rien."""
+    for k in sorted({x["k"] for x in matchs if x.get("s") == "F"}):
+        notes, videos = ((donnees.lire(f"championnats/{d}/{k}.json")[0] or {}).get("matchs") or {} for d in ("interet", "videos"))
+        for x in matchs:
+            if x["k"] != k or x.get("s") != "F":
+                continue
+            v = notes.get(x["id"])
+            if isinstance(v, list) and v and isinstance(v[0], (int, float)):
+                x["n"] = v[0]
+            if x["id"] in videos:
+                x["v"] = True
+
+
+def derniers_resultats(matchs: List[Dict[str, Any]], auj: str) -> List[Dict[str, Any]]:
+    """Parmi les matchs terminés AVANT aujourd'hui (triés par heure) : le dernier de chaque équipe et le dernier jour joué de chaque
+    compétition. Les widgets y trouvent les résultats précédents quand la fenêtre de l'agenda (J-3) ne suffit pas."""
+    finis = [(jour_paris(_parse_utc(x["d"])), x) for x in matchs if x.get("s") == "F"]
+    finis = [(j, x) for j, x in finis if j < auj]
+    dernier_comp: Dict[str, str] = {}
+    dernier_eq: Dict[str, str] = {}
+    for j, x in finis:
+        dernier_comp[x["k"]] = max(j, dernier_comp.get(x["k"], j))
+        for e in (x["h"], x["a"]):
+            for i in e.get("i") or []:
+                dernier_eq[i] = x["id"]
+    ids = set(dernier_eq.values())
+    return [x for j, x in finis if x["id"] in ids or j == dernier_comp[x["k"]]]
+
+
+def construire_resultats(donnees: Depot, coupes: Depot, maintenant: dt.datetime, precedent: Optional[Dict[str, Any]] = None,
+                         page: Optional[str] = None) -> Dict[str, Any]:
+    """`agenda/resultats.json` : mêmes entrées que l'agenda, lu par les seuls widgets."""
+    ag = construire(donnees, coupes, maintenant, precedent, page, avant_j=RESULTATS_AVANT, apres_j=0)
+    return {"version": VERSION, "maj": ag["maj"], "matchs": derniers_resultats(ag["matchs"], jour_paris(maintenant))}
 
 
 def sans_maj(a: Optional[Dict[str, Any]]) -> Any:
@@ -723,6 +763,19 @@ def _test() -> None:
         assert ecrire(ag, f) is True
         assert ecrire(dict(ag, maj="2027-01-01T00:00:00Z"), f) is False
         assert ecrire(dict(ag, du="2026-12-13"), f) is True
+    # notes et résumés : seulement sur un match terminé
+    class Faux:
+        def lire(self, chemin):
+            return ({"matchs": {"1": [7.5], "2": [6]}} if "interet" in chemin else {"matchs": {"1": ["yt"]}}), "ok"
+    ms = [{"id": i, "k": "fl1", "s": s} for i, s in (("1", "F"), ("2", "A"), ("3", "F"))]
+    noter(ms, Faux())
+    assert ms[0]["n"] == 7.5 and ms[0]["v"] is True and all("n" not in x and "v" not in x for x in ms[1:]), ms
+    # derniers résultats : dernier match de chaque équipe + dernier jour de la compétition, jamais aujourd'hui
+    def rm(i, d, h, a):
+        return {"id": i, "k": "fl1", "s": "F", "d": d, "h": {"i": [h]}, "a": {"i": [a]}}
+    der = derniers_resultats([rm("1", "2026-10-01T18:00Z", "a", "b"), rm("2", "2026-11-01T18:00Z", "a", "b"), rm("3", "2026-11-20T18:00Z", "c", "d"),
+                              rm("4", "2026-12-13T18:00Z", "a", "b")], "2026-12-13")
+    assert [x["id"] for x in der] == ["2", "3"], der
     # veille
     mini = {"matchs": [{"d": "2026-12-15T20:00Z", "s": "A"}]}
     assert fenetre_active(mini, dt.datetime(2026, 12, 15, 19, 15, tzinfo=u)) is True      # dans l'heure avant le coup d'envoi
@@ -801,6 +854,16 @@ def main() -> int:
     if a.sortie:
         ecrit = ecrire(ag, a.sortie)
         print(f"[AGENDA] {a.sortie} : {'écrit' if ecrit else 'inchangé'} ({os.path.getsize(a.sortie)} octets)")
+        sortie_res = os.path.join(os.path.dirname(os.path.abspath(a.sortie)), "resultats.json")
+        avant_res = None
+        try:
+            with open(sortie_res, encoding="utf-8") as f:
+                avant_res = json.load(f)
+        except (OSError, ValueError):
+            pass
+        res = construire_resultats(donnees, coupes, maintenant, avant_res)
+        ecrit = ecrire(res, sortie_res)
+        print(f"[AGENDA] {sortie_res} : {len(res['matchs'])} résultat(s), {'écrit' if ecrit else 'inchangé'} ({os.path.getsize(sortie_res)} octets)")
         if os.path.isdir(a.donnees):
             agrege_matchs.ecrire(a.donnees)   # filet : reconstruit après deux collectes simultanées (rebase -X theirs)
     else:

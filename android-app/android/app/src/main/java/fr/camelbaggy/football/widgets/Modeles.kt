@@ -42,6 +42,9 @@ data class MatchAgenda(
     val ext: Equipe,
     /** `league` / `qualifying` / `knockout` quand la source le donne (agenda v2). */
     val stage: String? = null,
+    /** Match terminé : note d'intérêt sur 10 et résumé vidéo, quand ils sont publiés. */
+    val note: Double? = null,
+    val resume: Boolean = false,
 )
 
 /** `logo` : adresse absolue publiée (celle de la page) ; `variante` = « detour » (image FIFA sur fond blanc) ; `drapeau` : pays d'une compétition nationale. */
@@ -55,7 +58,14 @@ data class CompAgenda(
     val drapeau: String? = null,
 )
 
-data class Agenda(val maj: String?, val competitions: Map<String, CompAgenda>, val matchs: List<MatchAgenda>)
+data class Agenda(val maj: String?, val competitions: Map<String, CompAgenda>, val matchs: List<MatchAgenda>) {
+    /** Ajoute les résultats plus anciens (`agenda/resultats.json`) ; un match déjà dans l'agenda garde l'entrée de l'agenda. */
+    fun avecResultats(anciens: Agenda?): Agenda {
+        if (anciens == null) return this
+        val vus = matchs.mapTo(HashSet()) { it.id }
+        return copy(matchs = matchs + anciens.matchs.filter { it.statut == Statut.TERMINE && it.id !in vus })
+    }
+}
 
 object AgendaJson {
     private fun texte(o: JSONObject, k: String): String? =
@@ -118,6 +128,8 @@ object AgendaJson {
                     MatchAgenda(
                         texte(o, "id") ?: continue, texte(o, "k") ?: continue, debut, statut, texte(o, "t"), texte(o, "e"), tab, dom, ext,
                         texte(o, "st"),
+                        note = if (o.has("n") && !o.isNull("n")) o.optDouble("n").takeIf { !it.isNaN() } else null,
+                        resume = o.optBoolean("v", false),
                     )
                 )
             }
