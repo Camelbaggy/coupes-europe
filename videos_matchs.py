@@ -41,7 +41,7 @@ VERSION = 1
 DOSSIER = os.path.join("championnats", "videos")
 JOURS_SUIVI = 10            # un match est relu pendant 10 jours (à chaque passage les 2 premiers, puis une fois par jour)
 JOURS_PUBLICATION = 5       # une vidéo est publiée entre le jour du match et J + 5
-JOURS_VERIF = 25            # sans clé ; avec la clé, chaque vidéo est revérifiée chaque jour (les conditions de l'API imposent moins de 30 jours)
+JOURS_VERIF = 25            # données YouTube relues avant 30 jours (conditions de l'API)
 DUREE_MIN, DUREE_MAX = 60, 30 * 60
 FM_IDS: Dict[str, List[int]] = {}
 for _fam in em.COMPETITIONS.values():
@@ -531,11 +531,11 @@ def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, 
             if fiches.get(v["id"]):
                 ev[v["id"]] = fiches[v["id"]]
 
-    # 3. fiches des vidéos : nouvelles, jamais vues avec la clé, ou pas encore vérifiées aujourd'hui
+    # 3. fiches des vidéos : nouvelles, jamais vues avec la clé, ou relues avant 30 jours
     utiles = {x for e in em_.values() for x in [e.get("fmv"), *(e.get("fr") or [])] if x}
     limite = (maintenant.date() - dt.timedelta(days=JOURS_VERIF)).isoformat()
     if cle:
-        voulues = [x for x in utiles if x not in ev or ev[x].get("fr") is None or ev[x]["v"] < auj]
+        voulues = [x for x in utiles if x not in ev or ev[x].get("fr") is None or ev[x]["v"] < limite]
         for x, f in fiches_api(voulues, cle, auj).items():
             ev[x] = f or {**(ev.get(x) or {"c": "", "n": "", "t": "", "i": 0}), "x": 1, "v": auj, "fr": 0}
     else:
