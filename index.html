@@ -431,6 +431,14 @@
     .mj-eq.is-fr { color: var(--french-accent); font-weight: 700; }
     .mj-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mj-scs { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+    .mj-m.note { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+    .mj-int { min-width: 30px; padding: 3px 5px; border-radius: 7px; text-align: center; font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0b0f17; }
+    .int-bloc { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
+    .int-tot { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--text-muted); }
+    .int-tot b { min-width: 46px; padding: 6px 8px; border-radius: 10px; text-align: center; font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0b0f17; }
+    .int-det { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 0.74rem; color: var(--text-muted); }
+    .int-det span { display: flex; justify-content: space-between; gap: 6px; }
+    .int-det b { color: var(--text-main); font-variant-numeric: tabular-nums; }
     .mj-sc { height: 20px; line-height: 20px; }
     .mj-sc small { color: var(--text-muted); font-weight: 600; margin-right: 4px; font-size: 0.72rem; }
     .mj-m.live .mj-sc { color: #fca5a5; }
@@ -2729,7 +2737,7 @@
       <p><b>Courses cyclistes du jour</b> : UCI ; maillots : PCM Mod.</p>
       <p><b>Joueurs, transferts et photos</b> : Transfermarkt, FotMob, UEFA, ESPN, LFP, Premier League, LaLiga, Lega Serie A, CONCACAF, Wikimedia Commons (auteur et licence sous la photo) ; valeurs historiques : Transfermarkt et jeu minmaxxxer sur Hugging Face (CC BY 4.0).</p>
       <p><b>Palmarès, présentations, niveaux de la Coupe de France</b> : <a href="https://fr.wikipedia.org/" target="_blank" rel="noopener noreferrer">Wikipédia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>) et Wikidata.</p>
-      <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
+      <p><b>Calculés par ce site</b> : notes des joueurs (d'après leurs statistiques, dès 10 minutes jouées), intérêt des matchs (spectacle, scénario, niveau des équipes alignées, enjeu), momentum, équipes types (meilleure moyenne de notes), valeurs estimées (modèle entraîné sur les transferts payés), Soulier d'or de la saison (barème de l'ESM), classements marqués « calculé ».</p>
       <p><b>xG</b> : buts attendus d'après la qualité des tirs · <b>xGOT</b> : xG des tirs cadrés · <b>xA</b> : passes décisives attendues · <b>PPDA</b> : passes laissées à l'adversaire par action défensive.</p>
       <p>Résumés des matchs rédigés et vérifiés par une IA (Gemini) ou, à défaut, générés à partir des données. Une donnée absente à la source n'est jamais inventée.</p></details>`;
     // Favoris : tableau ordonné de clés dans localStorage `favoris-competitions` (try/catch ; valeurs inconnues ignorées) ; copie en mémoire si le stockage est indisponible
@@ -4162,6 +4170,26 @@
       if (t.a_determiner) return `<span class="mj-eq"><span class="mj-nm"><i>${esc(t.name || 'À déterminer')}</i></span></span>`;
       return `<span class="mj-eq${!estLigue(k) && t.is_french ? ' is-fr' : ''}${res ? ' ' + res : ''}">${flag(t)}<span class="mj-nm">${esc(t.name)}</span>${niv(t)}</span>`;
     }
+    // ===== INTÉRÊT DES MATCHS : début =====
+    // Notes calculées par interet.py : championnats/interet/<comp>.json (donnees-football), {id: [note, spectacle, scénario, niveau, enjeu]} sur 10 ; match absent = non noté, rien n'est affiché.
+    const interetCache = new Map(), interetNotes = new Map();
+    function chargerInteret(k) {
+      return cachePromesses(interetCache, k, () => fetchJsonBrut(`${DONNEES}championnats/interet/${k}.json`).then(d => {
+        const n = (d && d.matchs) || null;
+        if (n) interetNotes.set(k, n); else interetNotes.delete(k);
+        return n;
+      }));
+    }
+    const interetDe = (k, id) => { const n = (interetNotes.get(k) || {})[id]; return Array.isArray(n) && Number.isFinite(n[0]) ? n : null; };
+    const intClasse = (v) => v >= 8 ? 'r-top' : v >= 6.5 ? 'r-good' : v >= 5 ? 'r-mid' : v >= 3.5 ? 'r-low' : 'r-bad';
+    const intTexte = (v) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    function interetHtml(m) {
+      const n = m.direct ? null : interetDe(ctxComp, m.match_id);
+      if (!n) return '';
+      return `<div class="int-bloc" role="group" aria-label="Intérêt du match : ${intTexte(n[0])} sur 10"><div class="int-tot"><b class="${intClasse(n[0])}">${intTexte(n[0])}</b>Intérêt</div>
+        <div class="int-det">${['Spectacle', 'Scénario', 'Niveau', 'Enjeu'].map((t, i) => `<span>${t}<b>${intTexte(n[i + 1])}</b></span>`).join('')}</div></div>`;
+    }
+    // ===== INTÉRÊT DES MATCHS : fin =====
     function mjLigneHtml(r, k, jour) {
       const it = r.it, x = r.live, m = it && it.m;
       const H = it ? m.home_team : x.home, A = it ? m.away_team : x.away;
@@ -4187,7 +4215,8 @@
       const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k, res(0))}${mjEquipeHtml(A, k, res(1))}</span>`
         + `<span class="mj-scs">${sh !== '' ? sc(sh, 0) + sc(sa, 1) : ''}</span>`;
       if (!clic) return `<div class="mj-m ${etat}">${corps}</div>`;
-      return `<button type="button" class="mj-m ${etat}" aria-label="${esc(resume)}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}</button>`;
+      const nt = etat === 'fini' ? interetDe(k, m.match_id) : null;
+      return `<button type="button" class="mj-m ${etat}${nt ? ' note' : ''}" aria-label="${esc(resume + (nt ? `, intérêt ${intTexte(nt[0])} sur 10` : ''))}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}${nt ? `<span class="mj-int ${intClasse(nt[0])}">${intTexte(nt[0])}</span>` : ''}</button>`;
     }
     const CHEVRON_MJ = '<svg class="mj-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function mjSectionHtml(g, rows, jour, filtre) {
@@ -4367,6 +4396,8 @@
       liste.removeAttribute('aria-busy');
       mjDonnees = data;
       mjDessiner();
+      // notes d'intérêt : après l'affichage, sans le retarder ; redessiné une fois si le jour n'a pas changé
+      Promise.all(data.groupes.map(g => chargerInteret(g.k))).then(() => { if (mjDonnees === data) mjDessiner(); });
       mjSportsPret = mjSportsCharger(data);   // après le football, sans le retarder
       if (slide) slideIn(liste, slide);
       if (!feuilleOuverte()) majGlobale();
@@ -5714,6 +5745,9 @@
       bringToFront(document.getElementById('match-modal'));
       syncBodyLock();
       switchModalView('events');
+      if (!found.direct && !interetNotes.has(ctxComp)) {
+        chargerInteret(ctxComp).then(n => { if (n && n[found.match_id] && activeMatch === found && currentModalView === 'events') renderModalContent(); });
+      }
       const tok = ++matchTmToken;
       if (!found._tm && !found.direct) {
         tmMatch(found, ctxComp).then(tm => {
@@ -5778,7 +5812,7 @@
         // Flux réduit sans déroulé (coupes nationales : ESPN ne publie souvent que le score) : on le dit, sans rien inventer
         const manque = estNat(ctxComp) && m.flux === 'reduit' && m.finished && (m.buts_incomplets || !evs.length) && (Number(m.home_team.score) || 0) + (Number(m.away_team.score) || 0) > 0;
         const noteManque = manque && evs.length ? `<p class="momentum-note" style="margin:0 0 10px">ESPN ne publie pas le détail de tous les buts de ce match : la liste ci-dessous est incomplète.</p>` : '';
-        const resume = resumeMatchHtml();
+        const resume = interetHtml(m) + resumeMatchHtml();
         if (evs.length === 0 && tmEvs.length === 0) {
           container.innerHTML = resume + (info ? `<p class="momentum-note" style="margin:0 0 10px">${info}</p>` : '') + noteManque + `<div class="empty-state">${estNat(ctxComp) && m.detail === 'resultat' ? "Résultat seul : " + esc(m.source || 'la source') + " ne publie ni le déroulé, ni les compositions, ni les statistiques de ce match." : estNat(ctxComp) && m.flux === 'reduit' ? "ESPN ne publie pas le déroulé de ce match (buts, cartons, remplacements)." : m.detail === 'resultat' ? "Résultat seul : la FIFA ne publie ni le déroulé, ni les compositions, ni les statistiques de cette compétition." : 'Aucun événement enregistré.'}</div>`;
           return;
@@ -6559,7 +6593,7 @@
     }
     // Appelée par showTour une fois le tour de référence chargé : stats.json + historique en parallèle, puis barre d'onglets et onglet initial
     async function ficheOuvrir(k, token) {
-      const [S, histo] = await Promise.all([chargerStats(k), histoDispo(k)]);
+      const [S, histo] = await Promise.all([chargerStats(k), histoDispo(k), chargerInteret(k)]);
       if (token !== tourToken || ficheEtat.k !== k) return;
       const E = ficheEtat;
       E.S = S;
@@ -9872,7 +9906,7 @@
       const objet = (x) => ({ s: () => Object.assign({}, x), v: () => { Object.keys(x).forEach(k => delete x[k]); }, r: (c) => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, c); } });
       const cellule = (lire, ecrire, vide) => ({ s: lire, v: () => ecrire(vide), r: ecrire });
       return [
-        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
+        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(interetCache), carte(interetNotes), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
         carte(intlClassCache), carte(intlFinaleCache), carte(histLigueCache), carte(histNatIdx), carte(histIntlCache), carte(natClubsCache), carte(histoCache), carte(palmaresCache),
         carte(veloJoursCache), carte(veloMaillotsCache), carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
         objet(ligueIndex), objet(programmeLigue), objet(intlEds), objet(intlComplet), objet(dCache), objet(clCache), objet(FINALES), objet(saisonDe),
@@ -9950,7 +9984,7 @@
       if (f === 'comp') {   // données du tour, stats et historique préchargés : la feuille ne se vide que le temps d'un redessin
         const k = currentComp, t = (toursByComp[k] || []).find(x => x.id === tourChoice[k]) || defaultTour(k);
         if (t) { const hit = await loadTour(t); if (!hit) throw new Error('tour indisponible'); }
-        await Promise.all([chargerStats(k), histoDispo(k)]);
+        await Promise.all([chargerStats(k), histoDispo(k), chargerInteret(k)]);
         const corps = document.getElementById('comp-body'), h = corps.scrollTop;
         ongletDemande = compOnglet;
         await showTour(k, t ? t.id : null);

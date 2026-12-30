@@ -1,0 +1,34 @@
+# Note d'intérêt des matchs (`interet.py`)
+
+Demande du propriétaire (30/12/2026), à partir d'un rapport de recherche : une note de 0 à 10 qui dit **l'intérêt que mérite un match**, donc ce qu'il a donné ET
+l'importance de l'affiche, par degrés. Ses exemples (0-0 en finale de LDC, 5-4 en fond de Süper Lig, 5-0 à sens unique) illustrent l'idée : ce ne sont PAS des cibles à caler.
+Critères mesurables et poids du rapport autant que possible.
+
+## Calcul
+
+`note = 5 + 1,25 × (brut − 4,4)`, bornée à 0-10 ; `brut = 60 % match + 40 % affiche`. Constantes en tête de `interet.py` ; changer l'une d'elles = augmenter `VERSION` (tout est recalculé).
+- **Match** = moyenne quadratique de deux composantes (un seul moteur suffit : un festival de buts sans suspense n'est pas écrasé, contrairement au terme géométrique du rapport).
+  - *Spectacle* : buts, xG, tirs cadrés, grosses occasions, saturations et poids du rapport ; temps de jeu effectif absent des données, son poids est réparti.
+  - *Scénario* : probabilités minute par minute (Poisson), GEI, surprise, suspense (pondéré par les xG : un 0-0 sans occasion n'en a presque pas), égalisations / renversements / buts tardifs, rouges, tirs au but ; élimination
+    directe = probabilité de QUALIFICATION, avance de l'aller comprise. Puis *ampleur inattendue* : une large victoire compte selon son improbabilité vu l'écart de niveau (5-0 entre égaux : fort ; contre bien plus faible : peu).
+- **Affiche** = 60 % niveau + 40 % √niveau × enjeu.
+  - *Niveau* : valeur moyenne des titulaires à la date du match (NOTRE modèle, échelle logarithmique 0,3 à 60 M€), corrigée de l'équilibre (proportion 50 / 20 du rapport).
+    Moins de 4 titulaires évalués : médiane des autres matchs de l'équipe ; équipe amateur de coupe (champ `niveau`) : bas de l'échelle ; sinon pas de note.
+  - *Enjeu* : 0,65 importance + 0,25 élimination directe (rapport), rapporté à 1. Importance = P(objectif | victoire) − P(objectif | défaite) d'après le classement au matin du match et les coupures de zones publiées (approximation normale,
+    pas de Monte-Carlo) ; à élimination directe, part du titre en jeu (finale 1, demie 1/2, quart 1/4…). Multiplié par le poids de la compétition : sélections = coefficients officiels du classement FIFA (15 à 60) ;
+    clubs = échelle ÉDITORIALE `CLUBS` (LDC 1, championnat 0,9, LE 0,7, coupe nationale 0,55, supercoupe 0,3…), à ajuster si le propriétaire le demande.
+- **Choix du projet, hors rapport** : 40 % pour l'affiche (le rapport : 30 %), échelle `CLUBS`, étalonnage (match médian = 5), moyenne quadratique.
+- Jamais utilisés : cotes, notes des joueurs. Pas de rivalités (aucune liste sourcée).
+
+## Données
+
+Pas de note si le déroulé des buts ne redonne pas le score, si les xG ou tirs cadrés manquent, ou si une équipe n'a pas de valeur. Mesuré le 30/12/2026 : 6 313 matchs notés sur 11 532, médiane 5,0, 5 % sous 3,1 et 5 % au-dessus de 7,1, maximum 9,3
+(Paris 4-2 Barcelone) ; écart de buts = 3,2 × écart de niveau + 0,3 (régression, r = 0,36).
+- Sortie `championnats/interet/<comp>.json` (donnees-football, coupes d'Europe comprises) `{version, matchs: {id: [note, spectacle, scénario, niveau, enjeu]}}` + `etat.json` (empreinte des fichiers lus, valeurs FIGÉES des équipes : un modèle de valeur réappris ne change pas une note publiée).
+- `interet.ecrire` : fin de `run_ligues`, `run_internationales`, `coupes_nationales`, jamais bloquant ; ~13 s si un fichier de jour a changé, < 1 s sinon. Il lui faut `soirees/` (copie partielle du dépôt = rien) : les notes d'une soirée d'Europe
+  arrivent donc au passage suivant d'une collecte de championnats, pas au passage du soir.
+
+## Page
+
+Bloc `INTÉRÊT DES MATCHS` d'`index.html` : badge à droite du score (liste du jour, matchs de la compétition) et bloc en tête du Déroulé (note + 4 composantes). Fichier absent ou match non noté = rien d'affiché. Caches dans `actuTable`.
+Couleurs : `intClasse` (médiane 5), différente de `ratingClass` (notes des joueurs, moyenne 6,9). Essais : `python interet.py --test` ; `node tools/test_interet_ui.js <url> <dossier> donnees/`.

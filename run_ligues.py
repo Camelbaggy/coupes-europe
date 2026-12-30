@@ -30,6 +30,7 @@ import journees_wiki
 import ligues
 import ratings
 import agrege_matchs
+import interet
 
 _SAISONS: Dict[str, Any] = {}      # ligue -> matchs de la saison (ligues.saison), lus une fois par processus
 _SAISONS_ANNEE: Dict[str, int] = {}
@@ -769,6 +770,7 @@ if __name__ == "__main__":
     if a.reconstituer:
         reconstituer(a.donnees, a.ligues.split(","), a.budget_min)
         agrege_matchs.ecrire(a.donnees)
+        interet.ecrire(a.donnees)   # notes d'intérêt des matchs : jamais bloquant
         raise SystemExit(0)
     if a.alerte:
         e = os.environ
@@ -789,3 +791,4 @@ if __name__ == "__main__":
         if a.etat:
             ecrire_etat(a.donnees, j, b, datetime.now(timezone.utc))
     agrege_matchs.ecrire(a.donnees)   # fichier de l'onglet Matchs : jamais bloquant
+    interet.ecrire(a.donnees)   # notes d'intérêt des matchs : jamais bloquant
