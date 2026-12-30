@@ -431,7 +431,9 @@
     .mj-eq.is-fr { color: var(--french-accent); font-weight: 700; }
     .mj-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .mj-scs { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
-    .mj-m.note { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+    .mj-m.note, .mj-m.video { grid-template-columns: 52px minmax(0, 1fr) auto auto; }
+    .mj-m.note.video { grid-template-columns: 52px minmax(0, 1fr) auto auto auto; }
+    .mj-tv { width: 18px; height: 18px; margin-right: 6px; color: var(--text-muted); }
     .mj-int { min-width: 30px; padding: 3px 5px; border-radius: 7px; text-align: center; font-size: 0.74rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0b0f17; }
     .int-bloc { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
     .int-tot { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.7rem; color: var(--text-muted); }
@@ -4210,13 +4212,20 @@
     // ===== RÉSUMÉS VIDÉO : début =====
     // Résumé officiel choisi par videos_matchs.py : championnats/videos/<comp>.json (donnees-football), {id: [vidéo YouTube, chaîne, langue, lisible dans la page 1/0]} ; match absent = rien d'affiché.
     // Le lecteur n'est chargé qu'au toucher ; tant qu'il est ouvert, un complément qui arrive ne redessine pas le Déroulé (la lecture serait coupée).
-    const videosCache = new Map();
-    const chargerVideos = (k) => cachePromesses(videosCache, k, () => fetchJsonBrut(`${DONNEES}championnats/videos/${k}.json`).then(d => (d && d.matchs) || null));
+    const videosCache = new Map(), videosPretes = new Map();
+    const chargerVideos = (k) => cachePromesses(videosCache, k, () => fetchJsonBrut(`${DONNEES}championnats/videos/${k}.json`).then(d => {
+      const n = (d && d.matchs) || null;
+      if (n) videosPretes.set(k, n); else videosPretes.delete(k);
+      return n;
+    }));
+    const videoValide = (v) => Array.isArray(v) && /^[\w-]{11}$/.test(v[0]);
+    const videoDispo = (k, id) => videoValide((videosPretes.get(k) || {})[id]);      // petite télé des listes de matchs
+    const TELE = '<svg class="mj-tv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="13" rx="2.5"/><path d="M8 2.5l4 4.5 4-4.5"/><path d="M10.3 10.8l4.4 2.7-4.4 2.7z" fill="currentColor" stroke-width="1"/></svg>';
     const VID_LANGUES = { en: 'en anglais', es: 'en espagnol', de: 'en allemand', it: 'en italien', pt: 'en portugais', nl: 'en néerlandais', tr: 'en turc', pl: 'en polonais', el: 'en grec', ar: 'en arabe', ko: 'en coréen', da: 'en danois', no: 'en norvégien', cs: 'en tchèque' };
     const videoEnLecture = () => currentModalView === 'events' && !!document.querySelector('#modal-body-content .vid-ecran iframe');
     function videoHtml(m) {
       const v = m.direct ? null : m._video;
-      if (!Array.isArray(v) || !/^[\w-]{11}$/.test(v[0])) return '';
+      if (!videoValide(v)) return '';
       const url = 'https://www.youtube.com/watch?v=' + v[0], titre = `Résumé vidéo de ${m.home_team.name} - ${m.away_team.name}`;
       const image = `<img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="vid-jouer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span>`;
       return `<div class="vid-bloc">${v[3] ? `<button type="button" class="vid-ecran" data-v="${v[0]}" aria-label="Lire : ${esc(titre)}" onclick="lireVideo(this)">${image}</button>`
@@ -4258,11 +4267,12 @@
       const res = (i) => gagnant ? ((gagnant === 'home') === (i === 0) ? 'gagne' : 'perd') : '';
       const tabv = (i) => !tab && etat === 'fini' && m.tab_vainqueur === (i ? 'away' : 'home') ? '<small title="Qualifié aux tirs au but (score des tirs au but non publié)">(t.a.b.)</small>' : '';
       const sc = (v, i) => `<span class="mj-sc${res(i) ? ' ' + res(i) : ''}">${tab ? `<small>(${esc(tab[i])})</small>` : tabv(i)}${esc(v)}</span>`;
+      const tv = etat === 'fini' && videoDispo(k, m.match_id);
       const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k, res(0))}${mjEquipeHtml(A, k, res(1))}</span>`
-        + `<span class="mj-scs">${sh !== '' ? sc(sh, 0) + sc(sa, 1) : ''}</span>`;
+        + (tv ? TELE : '') + `<span class="mj-scs">${sh !== '' ? sc(sh, 0) + sc(sa, 1) : ''}</span>`;
       if (!clic) return `<div class="mj-m ${etat}">${corps}</div>`;
       const nt = etat === 'fini' ? interetDe(k, m.match_id) : null;
-      return `<button type="button" class="mj-m ${etat}${nt ? ' note' : ''}" aria-label="${esc(resume + (nt ? `, intérêt ${intTexte(nt[0])} sur 10` : ''))}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}${nt ? `<span class="mj-int ${intClasse(nt[0])}">${intTexte(nt[0])}</span>` : ''}</button>`;
+      return `<button type="button" class="mj-m ${etat}${nt ? ' note' : ''}${tv ? ' video' : ''}" aria-label="${esc(resume + (nt ? `, intérêt ${intTexte(nt[0])} sur 10` : '') + (tv ? ', résumé vidéo disponible' : ''))}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}${nt ? `<span class="mj-int ${intClasse(nt[0])}">${intTexte(nt[0])}</span>` : ''}</button>`;
     }
     const CHEVRON_MJ = '<svg class="mj-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function mjSectionHtml(g, rows, jour, filtre) {
@@ -4442,8 +4452,8 @@
       liste.removeAttribute('aria-busy');
       mjDonnees = data;
       mjDessiner();
-      // notes d'intérêt : après l'affichage, sans le retarder ; redessiné une fois si le jour n'a pas changé
-      Promise.all(data.groupes.map(g => chargerInteret(g.k))).then(() => { if (mjDonnees === data) mjDessiner(); });
+      // notes d'intérêt et résumés vidéo : après l'affichage, sans le retarder ; redessiné une fois si le jour n'a pas changé
+      Promise.all(data.groupes.flatMap(g => [chargerInteret(g.k), chargerVideos(g.k)])).then(() => { if (mjDonnees === data) mjDessiner(); });
       mjSportsPret = mjSportsCharger(data);   // après le football, sans le retarder
       if (slide) slideIn(liste, slide);
       if (!feuilleOuverte()) majGlobale();
@@ -6651,7 +6661,7 @@
     }
     // Appelée par showTour une fois le tour de référence chargé : stats.json + historique en parallèle, puis barre d'onglets et onglet initial
     async function ficheOuvrir(k, token) {
-      const [S, histo] = await Promise.all([chargerStats(k), histoDispo(k), chargerInteret(k)]);
+      const [S, histo] = await Promise.all([chargerStats(k), histoDispo(k), chargerInteret(k), chargerVideos(k)]);
       if (token !== tourToken || ficheEtat.k !== k) return;
       const E = ficheEtat;
       E.S = S;
@@ -9964,7 +9974,7 @@
       const objet = (x) => ({ s: () => Object.assign({}, x), v: () => { Object.keys(x).forEach(k => delete x[k]); }, r: (c) => { Object.keys(x).forEach(k => delete x[k]); Object.assign(x, c); } });
       const cellule = (lire, ecrire, vide) => ({ s: lire, v: () => ecrire(vide), r: ecrire });
       return [
-        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(interetCache), carte(interetNotes), carte(videosCache), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
+        carte(soireeCache), carte(tourCache), carte(mjCache), carte(statsCache), carte(interetCache), carte(interetNotes), carte(videosCache), carte(videosPretes), carte(frCache), carte(clubCache), carte(rjCache), carte(derniersJ),
         carte(intlClassCache), carte(intlFinaleCache), carte(histLigueCache), carte(histNatIdx), carte(histIntlCache), carte(natClubsCache), carte(histoCache), carte(palmaresCache),
         carte(veloJoursCache), carte(veloMaillotsCache), carte(tmRecordsCache), carte(tmRecordsProm), carte(tmMatchsCache), carte(trParts), carte(corrIntl), carte(fifaEspn), carte(espnFifa),
         objet(ligueIndex), objet(programmeLigue), objet(intlEds), objet(intlComplet), objet(dCache), objet(clCache), objet(FINALES), objet(saisonDe),
@@ -10042,7 +10052,7 @@
       if (f === 'comp') {   // données du tour, stats et historique préchargés : la feuille ne se vide que le temps d'un redessin
         const k = currentComp, t = (toursByComp[k] || []).find(x => x.id === tourChoice[k]) || defaultTour(k);
         if (t) { const hit = await loadTour(t); if (!hit) throw new Error('tour indisponible'); }
-        await Promise.all([chargerStats(k), histoDispo(k), chargerInteret(k)]);
+        await Promise.all([chargerStats(k), histoDispo(k), chargerInteret(k), chargerVideos(k)]);
         const corps = document.getElementById('comp-body'), h = corps.scrollTop;
         ongletDemande = compOnglet;
         await showTour(k, t ? t.id : null);

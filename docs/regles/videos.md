@@ -37,5 +37,6 @@ CANAL+ Sport Afrique (`preuve_fr`) est ignorée tant que la lecture en France n'
 ## Page
 
 Bloc `RÉSUMÉS VIDÉO` d'`index.html`, dans le Déroulé entre l'intérêt et le résumé écrit. Aperçu `i.ytimg.com` ; lecteur `youtube-nocookie.com` créé au toucher seulement, sans rien par-dessus (conditions de YouTube), avec `referrerPolicy` (erreur 153 sinon).
+**Petite télé `.mj-tv`** (demande du propriétaire, 30/12/2026) : dans les listes de matchs (vue du jour, onglet Matchs), à gauche du score, sur chaque match terminé qui a un résumé (`videoDispo`), même quand la lecture se fait dans YouTube.
 Lecture refusée : le bloc ouvre YouTube. Langue écrite si ce n'est pas le français. **Pendant la lecture, un complément qui arrive ne redessine pas le Déroulé** (`videoEnLecture`). Cache dans `actuTable`.
 Essais : `python videos_matchs.py --test` ; `node tools/test_videos_ui.js <url> <dossier> donnees/`.
