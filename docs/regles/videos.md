@@ -25,7 +25,7 @@ Demande du propriétaire (30/12/2026) : un résumé vidéo sur chaque fiche de m
 ## Clé YouTube (facultative)
 
 Secret `YOUTUBE_API_KEY` de donnees-football (YouTube Data API v3, 10 000 unités par jour ; `videos` et `playlistItems` coûtent 1, `search` n'est jamais appelé). Jamais dans un fichier, une adresse affichée ou un journal.
-Apporte : pays bloqués, durée, chaîne des vidéos à lecture refusée, retrait des vidéos supprimées, relecture tous les 25 jours (les conditions imposent moins de 30). Sans elle, tout fonctionne mais le blocage en France n'est PAS contrôlé ;
+Apporte : pays bloqués, durée, chaîne des vidéos à lecture refusée, retrait des vidéos supprimées, relecture de chaque vidéo une fois par jour (au premier passage du jour, 1 unité pour 50 vidéos ; demande du 30/12/2026). Sans elle, tout fonctionne mais le blocage en France n'est PAS contrôlé ;
 CANAL+ Sport Afrique (`preuve_fr`) est ignorée tant que la lecture en France n'est pas prouvée.
 
 ## Données et workflow
