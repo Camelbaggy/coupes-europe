@@ -26,6 +26,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @RunWith(AndroidJUnit4::class)
+@org.junit.FixMethodOrder(org.junit.runners.MethodSorters.NAME_ASCENDING)
 class WidgetTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val c: Context get() = inst.targetContext
@@ -80,28 +81,40 @@ class WidgetTest {
                 a.setContentView(FrameLayout(a).apply { addView(h, FrameLayout.LayoutParams((360 * d).toInt(), (320 * d).toInt())) })
                 vue = h
             }
-            agenda(hier, jour, demain)
-            runBlocking { MesMatchsWidget().update(c, GlanceAppWidgetManager(c).getGlanceIdBy(id)) }
-            Thread.sleep(12_000)
-            shell("screencap -p /data/local/tmp/$nom.png")
-            scenario.onActivity {
-                val liste = chercher(vue!!, ListView::class.java, ArrayList()).first()
-                val textes = chercher(liste, TextView::class.java, ArrayList()).filter { it.isShown }
-                val pos = IntArray(2).also { liste.getLocationOnScreen(it) }
-                val titre = textes.firstOrNull { it.text.toString() == "Aujourd'hui" }
-                val y = titre?.let { t -> IntArray(2).also { t.getLocationOnScreen(it) }[1] - pos[1] }
-                val d = it.resources.displayMetrics.density
-                println("ESSAI $nom : premier=${liste.firstVisiblePosition} total=${liste.count} hauteurListe=${liste.height / d} aujourdhui=${y?.div(d)}")
-                android.util.Log.i("ESSAI", "$nom premier=${liste.firstVisiblePosition} total=${liste.count} hauteurListe=${liste.height / d} aujourdhui=${y?.div(d)}")
+            fun mesure(etape: String) {
+                Thread.sleep(8_000)
+                shell("screencap -p /data/local/tmp/$nom-$etape.png")
+                scenario.onActivity {
+                    val liste = chercher(vue!!, ListView::class.java, ArrayList()).firstOrNull()
+                    if (liste == null) { println("ESSAI $nom $etape : pas de liste"); return@onActivity }
+                    val textes = chercher(liste, TextView::class.java, ArrayList()).filter { it.isShown }
+                    val pos = IntArray(2).also { liste.getLocationOnScreen(it) }
+                    val titre = textes.firstOrNull { it.text.toString() == "Aujourd'hui" }
+                    val y = titre?.let { t -> IntArray(2).also { t.getLocationOnScreen(it) }[1] - pos[1] }
+                    val d = it.resources.displayMetrics.density
+                    println("ESSAI $nom $etape : vue=${System.identityHashCode(liste)} premier=${liste.firstVisiblePosition} total=${liste.count} aujourdhui=${y?.div(d)}")
+                }
             }
+            fun maj() = runBlocking { MesMatchsWidget().update(c, GlanceAppWidgetManager(c).getGlanceIdBy(id)) }
+            mesure("pose")
+            agenda(hier, jour, demain)
+            maj()
+            mesure("maj1")
+            // Nicolas fait défiler jusqu'en haut, puis le widget se rafraîchit
+            scenario.onActivity { chercher(vue!!, ListView::class.java, ArrayList()).firstOrNull()?.setSelection(0) }
+            agenda(hier + 1, jour, demain)
+            maj()
+            mesure("maj2")
             host.stopListening()
             host.deleteAppWidgetId(id)
         }
     }
 
-    @Test fun beaucoupDeMatchsApres() = essai("plein", 8, 4, 8)
+    @Test fun a_plein() = essai("plein", 8, 4, 8)
 
-    @Test fun peuDeMatchsApres() = essai("court", 8, 1, 0)
+    @Test fun b_court() = essai("court", 8, 1, 0)
 
-    @Test fun beaucoupLaVeille() = essai("veille", 20, 6, 0)
+    @Test fun c_veille() = essai("veille", 20, 6, 0)
+
+    @Test fun d_court() = essai("court2", 8, 1, 0)
 }
