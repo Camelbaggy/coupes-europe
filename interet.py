@@ -9,7 +9,8 @@ Demande du propriétaire du 30/12/2026, d'après son rapport de recherche. Méth
   niveau     valeur moyenne des titulaires à la date du match (NOTRE modèle, `championnats/valeurs/`), équilibre des deux équipes
   enjeu      ce que le résultat change au classement (titre, places européennes, qualification, maintien) et tour à élimination directe
 
-Règle cardinale : calcul déterministe sur les fichiers publiés ; une donnée indispensable absente (déroulé des buts, tirs) = PAS de note.
+Règle cardinale : calcul déterministe sur les fichiers publiés ; une donnée indispensable absente (déroulé des buts) = PAS de note.
+Tirs absents : occasions et tirs cadrés estimés d'après les buts et penalties, pour le calcul seulement.
 Équipe que le modèle de valeur n'évalue pas : niveau plancher de sa compétition (`PLANCHERS`).
 xG absents : `volume_occasions` les remplace DANS LE CALCUL seulement (jamais publié ni affiché comme un xG).
 Les cotes des bookmakers et les notes des joueurs ne sont pas utilisées.
@@ -38,7 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from historique import stage_du_match
 
-VERSION = 3
+VERSION = 4
 DOSSIER = os.path.join("championnats", "interet")
 ICI = os.path.dirname(os.path.abspath(__file__))
 JOUR = re.compile(r"^\d{4}-\d{2}-\d{2}\.json$")
@@ -59,6 +60,9 @@ PLANCHERS = {v: c.split() for v, c in {
     0.3: "cdf nzl ofccl ofcn ofcpl"}.items()}
 PLANCHERS = {c: v for v, l in PLANCHERS.items() for c in l}
 PLANCHER_DEFAUT = 0.35
+VOLUME_BUTS = (1.884, 0.312, 0.484)      # sans tirs : xG estimés = constante, puis par but et par penalty marqué (mesuré, docs)
+CADRES_BUTS = (6.055, 1.013)             # sans tirs : tirs cadrés estimés = constante, puis par but
+BIAIS_SANS_TIRS = 0.1                    # la note estimée d'après les buts sortait en moyenne 0,12 point trop haut
 BUTS_MOYENS, AVANTAGE, PENTE = 2.9, 0.30, 3.2   # buts par match ; écart attendu à domicile ; écart de buts attendu par unité de niveau (mesuré, docs)
 
 
@@ -332,29 +336,39 @@ def _total(m: Dict[str, Any], cle: str) -> Optional[float]:
     return sum(x) if x and None not in x else None
 
 
-def volume_occasions(m: Dict[str, Any]) -> Optional[float]:
-    """xG du match ; à défaut, volume d'occasions d'après tirs, tirs cadrés, buts et penalties marqués (régression sur les matchs qui ont des xG, docs).
+def volume_occasions(m: Dict[str, Any]) -> float:
+    """xG du match ; à défaut, volume d'occasions d'après tirs, tirs cadrés, buts et penalties marqués ; sans tirs, d'après les buts seuls (régressions sur les matchs qui ont des xG, docs).
     Intermédiaire de calcul : ce n'est PAS un xG, il n'est ni publié ni affiché."""
     x, t, c = _total(m, "xg"), _total(m, "attempts"), _total(m, "attempts_on_target")
     if x:
         return x
+    buts, pens = m["sh"] + m["sa"], sum(1 for g in m["buts"] if g.get("kind") == "pen")
     if not t or c is None:
-        return None
+        a, b, p = VOLUME_BUTS
+        return a + b * buts + p * pens
     a, *k = VOLUME
-    return max(0.1, a + sum(p * q for p, q in zip(k, (c, t, m["sh"] + m["sa"], sum(1 for g in m["buts"] if g.get("kind") == "pen")))))
+    return max(0.1, a + sum(p * q for p, q in zip(k, (c, t, buts, pens))))
+
+
+def tirs_connus(m: Dict[str, Any]) -> bool:
+    """Des xG, ou des tirs et tirs cadrés : sinon tout est estimé d'après les buts."""
+    return _total(m, "attempts_on_target") is not None and bool(_total(m, "xg") or _total(m, "attempts"))
 
 
 def _ok(m: Dict[str, Any]) -> bool:
-    """Déroulé des buts complet, tirs cadrés publiés, et xG ou tirs."""
+    """Déroulé des buts complet (il doit redonner le score)."""
     gh = sum(1 for g in m["buts"] if g["team"] == "home")
-    return (isinstance(m["sh"], int) and gh == m["sh"] and len(m["buts"]) - gh == m["sa"] and _total(m, "attempts_on_target") is not None and bool(volume_occasions(m)))
+    return isinstance(m["sh"], int) and gh == m["sh"] and len(m["buts"]) - gh == m["sa"]
 
 
 def noter(m: Dict[str, Any], vh: float, va: float, enjeu: float, avance: int = 0, sec: bool = False, neutre: bool = False) -> Optional[List[float]]:
     h, a = echelle(vh), echelle(va)
     lh, la = buts_forfaits(h, a, neutre)
     xg = volume_occasions(m)
-    sp = spectacle(m["sh"] + m["sa"], xg, _total(m, "attempts_on_target"), _total(m, "big_chances"))
+    cadres = _total(m, "attempts_on_target")
+    if cadres is None:
+        cadres = CADRES_BUTS[0] + CADRES_BUTS[1] * (m["sh"] + m["sa"])
+    sp = spectacle(m["sh"] + m["sa"], xg, cadres, _total(m, "big_chances"))
     sc = scenario(m["buts"], lh, la, xg, m["rouges"], sec, avance, m["tab"])
     if sc is None:
         return None
@@ -362,7 +376,7 @@ def noter(m: Dict[str, Any], vh: float, va: float, enjeu: float, avance: int = 0
     n = niveau(h, a)
     affiche = 0.6 * n + 0.4 * math.sqrt(n) * enjeu                  # l'enjeu vaut selon le niveau des équipes qui se le disputent
     brut = 10 * (POIDS_MATCH * match + (1 - POIDS_MATCH) * affiche)
-    note = min(10.0, max(0.0, 5 + (brut - MEDIANE) * ETALEMENT))
+    note = min(10.0, max(0.0, 5 + (brut - MEDIANE) * ETALEMENT - (0 if tirs_connus(m) else BIAIS_SANS_TIRS)))
     return [round(note, 1)] + [round(10 * x, 1) for x in (sp, sc, n, enjeu)]
 
 
@@ -553,20 +567,21 @@ def _tests() -> None:
         sans_xg["stats"]["all"][0].update(home=0, away=0)
         sans_tirs = json.loads(json.dumps(dict(sans_xg, match_id="7")))
         sans_xg["stats"]["all"].append({"key": "attempts", "home": 14, "away": 9})
+        sans_tirs["stats"] = {"all": []}
         incomplet = match("4", "P", "Q", 2, 0)
         incomplet["goals"].pop()
         poser("championnats/fl1/2026-27/2026-11-01.json", {"competitions": {"fl1": {"type": "championnat", "matches": [match("1", "P", "Q", 2, 1), match("2", "P", "R", 2, 1), sans_xg, sans_tirs, incomplet, match("5", "P", "X", 2, 1)]}}})
         assert ecrire(d, os.path.join(d, "sans")) is False                                     # sans les soirées : rien
         assert ecrire(d, os.path.join(d, "code")) is True and ecrire(d, os.path.join(d, "code")) is False
         n = lire("championnats/interet/fl1.json")["matchs"]
-        assert set(n) == {"1", "2", "3", "5"} and n["5"][3] < n["1"][3] and n["1"][0] > n["2"][0] and all(0 <= x <= 10 for v in n.values() for x in v)   # sans xG mais avec les tirs : noté ; équipe inconnue : plancher ; ni xG ni tirs, buts incomplets : pas de note
+        assert set(n) == {"1", "2", "3", "5", "7"} and n["5"][3] < n["1"][3] and n["1"][0] > n["2"][0] and all(0 <= x <= 10 for v in n.values() for x in v)   # sans xG mais avec les tirs : noté ; équipe inconnue : plancher ; sans aucune statistique : noté d'après les buts ; buts incomplets : pas de note
         assert set(lire("championnats/interet/ucl.json")["matchs"]) == {"9"}
         # modèle de valeur réappris : les notes déjà publiées ne bougent pas
         poser("championnats/valeurs/0.json", vals(0.1))
         poser("championnats/fl1/2026-27/2026-11-08.json", {"competitions": {"fl1": {"type": "championnat", "matches": [dict(match("6", "Q", "P", 0, 0), date="2026-11-08")]}}})
         assert ecrire(d, os.path.join(d, "code")) is True
         n2 = lire("championnats/interet/fl1.json")["matchs"]
-        assert set(n2) == {"1", "2", "3", "5", "6"} and all(n2[i][3] == n[i][3] for i in n)
+        assert set(n2) == {"1", "2", "3", "5", "6", "7"} and all(n2[i][3] == n[i][3] for i in n)
     print("[OK] interet.py : essais réussis")
 
 
