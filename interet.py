@@ -9,7 +9,8 @@ Demande du propriétaire du 30/12/2026, d'après son rapport de recherche. Méth
   niveau     valeur moyenne des titulaires à la date du match (NOTRE modèle, `championnats/valeurs/`), équilibre des deux équipes
   enjeu      ce que le résultat change au classement (titre, places européennes, qualification, maintien) et tour à élimination directe
 
-Règle cardinale : calcul déterministe sur les fichiers publiés ; une donnée indispensable absente (déroulé des buts, tirs, valeur d'une équipe) = PAS de note.
+Règle cardinale : calcul déterministe sur les fichiers publiés ; une donnée indispensable absente (déroulé des buts, tirs) = PAS de note.
+Équipe que le modèle de valeur n'évalue pas : niveau plancher de sa compétition (`PLANCHERS`).
 xG absents : `volume_occasions` les remplace DANS LE CALCUL seulement (jamais publié ni affiché comme un xG).
 Les cotes des bookmakers et les notes des joueurs ne sont pas utilisées.
 
@@ -37,7 +38,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from historique import stage_du_match
 
-VERSION = 2
+VERSION = 3
 DOSSIER = os.path.join("championnats", "interet")
 ICI = os.path.dirname(os.path.abspath(__file__))
 JOUR = re.compile(r"^\d{4}-\d{2}-\d{2}\.json$")
@@ -46,6 +47,18 @@ MEDIANE, ETALEMENT = 4.4, 1.25           # étalonnage : le match médian des ma
 V_MIN, V_MAX = 0.3, 60.0                 # valeur moyenne d'un titulaire (M€) : bornes de l'échelle logarithmique du niveau
 TITULAIRES_MIN = 4                       # titulaires évalués sans lesquels le niveau d'une équipe n'est pas mesuré
 VOLUME = (-0.191, 0.047, 0.074, 0.186, 0.489)  # sans xG : constante, puis par tir cadré, tir, but, penalty marqué (mesuré, docs)
+# Équipe jamais évaluée = niveau faible (décision du propriétaire, 30/12/2026) : plancher en M€ par titulaire selon l'importance de la compétition (choix éditorial,
+# calé sur le bas des valeurs connues, docs). Un championnat de D1 reste au-dessus des amateurs (V_MIN = 0,3).
+PLANCHERS = {v: c.split() for v, c in {
+    3.0: "pl bl sa fl1 liga tdc",
+    1.5: "copa",
+    0.8: "eng2 bel ned por tur bra mex den ksa sui ucl cdm euro ldn can",
+    0.6: "mls arg aut bl2 sb ll2 nor cze gre pol jpn col ecu uru uel lib acle",
+    0.45: "fl2 uae qat egy kor cyp rsa mar alg tun sud ccc acl2 cafcl ci cdmc gold cit",
+    0.35: "fl3 crc hon gua uecl cafcc cnl dfb cdr",
+    0.3: "cdf nzl ofccl ofcn ofcpl"}.items()}
+PLANCHERS = {c: v for v, l in PLANCHERS.items() for c in l}
+PLANCHER_DEFAUT = 0.35
 BUTS_MOYENS, AVANTAGE, PENTE = 2.9, 0.30, 3.2   # buts par match ; écart attendu à domicile ; écart de buts attendu par unité de niveau (mesuré, docs)
 
 
@@ -426,9 +439,13 @@ def construire(donnees: str, coupes: str) -> Dict[str, Dict[str, List[float]]]:
                     parequipe[m[c]].append(m["v" + c])
     mediane = {e: round(statistics.median(v), 3) for e, v in parequipe.items()}
 
-    def valeur(m: Dict[str, Any], c: str) -> Optional[float]:
+    def connue(m: Dict[str, Any], c: str) -> Optional[float]:
         v = m["v" + c] or mediane.get(m[c])                         # compo trop peu évaluée : médiane des autres matchs de la même équipe
         return v if v is not None else V_MIN if m["n" + c] else None      # équipe de coupe d'une division amateur (champ `niveau`) : bas de l'échelle
+
+    def valeur(m: Dict[str, Any], c: str) -> float:
+        v = connue(m, c)
+        return v if v is not None else PLANCHERS.get(m["comp"], PLANCHER_DEFAUT)
 
     res: Dict[str, Dict[str, List[float]]] = defaultdict(dict)
     nouveau: Dict[str, List[Optional[float]]] = {}
@@ -447,7 +464,7 @@ def construire(donnees: str, coupes: str) -> Dict[str, Dict[str, List[float]]]:
         notes = noter_edition(list(vus.values()), (zones.get(k) or ("", None))[1], avenir, valeur)
         res[comp].update(notes)
         for i in notes:
-            nouveau[i] = [valeur(vus[i], "h"), valeur(vus[i], "a")]
+            nouveau[i] = [connue(vus[i], "h"), connue(vus[i], "a")]   # un plancher n'est jamais figé : la vraie valeur le remplacera
     res["_valeurs"] = nouveau                                       # type: ignore[assignment]
     return res
 
@@ -542,14 +559,14 @@ def _tests() -> None:
         assert ecrire(d, os.path.join(d, "sans")) is False                                     # sans les soirées : rien
         assert ecrire(d, os.path.join(d, "code")) is True and ecrire(d, os.path.join(d, "code")) is False
         n = lire("championnats/interet/fl1.json")["matchs"]
-        assert set(n) == {"1", "2", "3"} and n["1"][0] > n["2"][0] and all(0 <= x <= 10 for v in n.values() for x in v)   # sans xG mais avec les tirs : noté ; ni xG ni tirs, buts incomplets, équipe inconnue : pas de note
+        assert set(n) == {"1", "2", "3", "5"} and n["5"][3] < n["1"][3] and n["1"][0] > n["2"][0] and all(0 <= x <= 10 for v in n.values() for x in v)   # sans xG mais avec les tirs : noté ; équipe inconnue : plancher ; ni xG ni tirs, buts incomplets : pas de note
         assert set(lire("championnats/interet/ucl.json")["matchs"]) == {"9"}
         # modèle de valeur réappris : les notes déjà publiées ne bougent pas
         poser("championnats/valeurs/0.json", vals(0.1))
         poser("championnats/fl1/2026-27/2026-11-08.json", {"competitions": {"fl1": {"type": "championnat", "matches": [dict(match("6", "Q", "P", 0, 0), date="2026-11-08")]}}})
         assert ecrire(d, os.path.join(d, "code")) is True
         n2 = lire("championnats/interet/fl1.json")["matchs"]
-        assert set(n2) == {"1", "2", "3", "6"} and all(n2[i][3] == n[i][3] for i in n)
+        assert set(n2) == {"1", "2", "3", "5", "6"} and all(n2[i][3] == n[i][3] for i in n)
     print("[OK] interet.py : essais réussis")
 
 
