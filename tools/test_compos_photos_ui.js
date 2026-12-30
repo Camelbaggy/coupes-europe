@@ -80,7 +80,7 @@ const mesurer = () => {
       const j = (id, team, rating, x) => ({ id, team, rating, minutes: 90, stats: {}, factors: [], ...x });
       const match = (liste) => ({ finished: true, home_team: { score: 2 }, away_team: { score: 1 }, players: Object.fromEntries([...liste, ...Array.from({ length: 14 }, (_, i) => j('z' + i, 'home', 5))].map(x => [x.id, x])) });
       const id = (l, plus) => (hommeDuMatch({ ...match(l), ...plus }) || {}).id || null;
-      return [id([j('a', 'away', 8), j('b', 'home', 8)]), id([j('a', 'home', 8), j('b', 'home', 8, { stats: { goals: 1 } })]),
+      return [id([j('a', 'away', 8), j('b', 'home', 8)]), id([j('a', 'home', 8, { minutes: 70, stats: { goals: 1 } }), j('b', 'home', 8)]),
         id([j('a', 'home', 8, { factors: [{ value: 0.4 }] }), j('b', 'home', 8, { factors: [{ value: 0.9 }] })]), id([j('a', 'away', 9), j('b', 'home', 8)]),
         id([j('a', 'home', 9), j('b', 'away', 6, { potm: true })]), id([j('a', 'home', 9)], { finished: false, status: 'En direct' })];
     });

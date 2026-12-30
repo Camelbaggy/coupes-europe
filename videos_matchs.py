@@ -97,13 +97,34 @@ CHAINES: Dict[str, Tuple[str, str, str]] = {
     "UC0jQd1_qQAT4an-dDaG1Sww": ("AUF TV", "es", "AUFoficial"),
     "UCF8Fpc7bPHC8Jrflci-mUiQ": ("Abu Dhabi Sports", "ar", "adsportstv"),
     "UCAb1ZnVRP06U1iNEgN4POXw": ("FUTV", "es", "futvcr"),
-    "@CAF_TV": ("CAF TV", "en", "CAF_TV"),                  # identifiant de chaîne non relevé : reconnue par son adresse
     "UCSZbXT5TLLW_i-5W8FZpFsg": ("MLS", "en", "mls"),
     "UCq8BPLXtFeiSFOvmJrknWGg": ("Liga MX", "es", "LIGABBVAMX"),
     "UCfMo0xj-sbdzHuzxvKdu1hw": ("DFB", "de", "DFB"),
     "UCUnVodBnteAdGONNcUpS_kw": ("FIGC", "it", "nazionaledicalcio"),
     "UCsaS5aZjlJPJCzNwjEc3waw": ("Équipe d'Écosse", "en", "ScotlandNationalTeam"),
     "UCcz1Tizq8IFdEguy3smvnhA": ("Łączy nas piłka", "pl", "LaczynaspikaTV"),
+    "UCJmCVoUfCBQb9lcfXIS8nXQ": ("Liga Profesional", "es", "LigaProfesional"),
+    "UCZjpA3YBPXvJv3pg4SPEjfw": ("Win Sports", "es", "winsportstv"),
+    "UC9QZZRUajPEoo1Q-V3MfvnQ": ("TV 2 Sport", "no", "TV2Sport_no"),
+    "UC88hh03v2urBaf6caOnh6Bw": ("Chance Liga", "cs", "ChanceLiga-c3y"),
+    "UCrfu1VaYOZ_-FBGQMzKFfMA": ("K League", "en", "KLeagueintl"),
+    "UC7am34-1rGU_ky1vWYnoOJQ": ("DFB", "en", "UC7am34-1rGU_ky1vWYnoOJQ"),
+    "UC4f_is0qbF8WTiJlPWqn8Rw": ("Deportes TVC", "es", "deportestvchn"),
+    "UCr5K057x3mHroPHsNk9OiwA": ("CAF TV", "en", "CAF_TV"),
+    "UCvEJrtUk0C2wh3P-9DOdblA": ("Fanatiz", "es", "Fanatiz"),
+    "UCXnPiEv1DoUCDAqDUXT9shQ": ("ESPN NL", "nl", "ESPNnl"),
+    "UCINrlkmrXi4a-kOl6unb51A": ("sport tv", "pt", "UCINrlkmrXi4a-kOl6unb51A"),
+    "UCgCKagVhzGnZcuP9bSMgMCg": ("ge tv", "pt", "getv"),
+    "UCFHE5FRBeksxt7YoFPGeKPw": ("CONMEBOL Sudamericana", "pt", "SudamericanaBR"),
+    "UCCmo_NIuQR5eU4AvBa6sEQQ": ("EFL", "en", "theEFL"),
+    "UCQ2Nj3zHw3ajTMgO7T4ABLw": ("FOX Deportes", "es", "Foxdeportes_CAM"),
+    "UCEIbXco8hU9oDHXGo1kwIlA": ("Novasports", "el", "UCEIbXco8hU9oDHXGo1kwIlA"),
+    "UCqfCJBfrFSO4tZM1LNZTBFQ": ("Claro Sports", "es", "clarosports"),
+    "UCyuLjFPzlkMSYJpIpY8M6qA": ("CONMEBOL Libertadores", "pt", "LibertadoresBR"),
+    "UCbFLOf9Un_x4KRIrJbj7DjA": ("NI Football League", "en", "OfficialNIFL"),
+    "UCjuyq44hUUh0BKa7y4r5OiQ": ("Prima Sport", "ro", "PrimaSportTV"),
+    "UCdZuGHA8fV0oKQRCE4AYV0A": ("MAXSport", "hr", "max-sport"),
+    "UC3PLCyEg6eElkWF-aLDL5Rw": ("M4 Sport", "hu", "M4Sport-Hivatalos"),
 }
 PAR_HANDLE = {v[2].casefold(): k for k, v in CHAINES.items()}
 
@@ -112,6 +133,9 @@ PAR_HANDLE = {v[2].casefold(): k for k, v in CHAINES.items()}
 SELECTIONS = {"ldn", "euro", "cdm", "cnl", "can", "copa", "gold", "acup", "ofcn", "sud_q"}
 ETRANGER = {"liga", "ll2", "por", "bl", "bl2", "sa", "tur", "pl", "eng2", "cdr", "dfb", "cit", "fac"}
 LECTURE: Dict[str, Dict[str, Any]] = {
+    # Ligue 1 et Ligue 2 : la version française de chaque match (l'anglaise, donnée par FotMob, est bloquée en France pour la Ligue 1)
+    "UCQsH5XtIc9hONE1BQjucM0g": {"comps": {"fl1"}, "comp_citee": True, "preuve_fr": True, "affiche": True},
+    "UCvahPKdJhfMHDN0PbJ3nSNg": {"comps": {"fl2"}, "comp_citee": True, "preuve_fr": True, "affiche": True},
     "UCHWBv7p6AuGUM29HQv6FD0w": {"comps": {"fl3", "cdf"}},
     "UCfj4kQ6_mYO5r4hzX5KloVw": {"comps": ETRANGER | SELECTIONS},
     "UC8ggH3zU61XO0nMskSQwZdA": {"comps": {"pl", "ucl", "uel", "uecl"}},
@@ -142,6 +166,10 @@ COMMUNS = set("""fc afc cf sc ac as us rc sco cd ud sv vfl vfb tsv fk sk nk bk i
 olympic stade etoile star red stars royal inter milan madrid manchester paris sheffield bristol lisbonne lisbon belgrade london londres dynamo dinamo spartak lokomotiv partizan rovers wanderers
 county albion hotspur forest north south west east nord sud ouest est al el the de la le les du des republique pays bas ile iles equipe national nacional sport sports bayern munich munchen
 borussia bayer arabie saoudite coree congo guinee irlande new york los angeles san santa santos antwerp football ii iii b""".split()) - {"bayern"}
+
+# « Revivez les meilleurs moments de STADE RENNAIS - AS MONACO (4-2) » : l'affiche et le score que la ligue écrit dans la description
+AFFICHE = re.compile(r"meilleurs moments de ([^\n(]+?) - ([^\n(]+?) \((\d+) ?- ?(\d+)\)", re.I)
+
 
 # Indices d'un résumé : dans le titre, ou dans la partie de la description propre à la vidéo
 RESUME = re.compile(r"\b(resumes?|temps forts|meilleurs moments|faits marquants|highlights?|tous les buts|les buts d|resumen|samenvatting|zusammenfassung|ozet)")
@@ -352,6 +380,9 @@ def associer(v: Dict[str, Any], regle: Dict[str, Any], matchs: List[Dict[str, An
     if annees and int(v["p"][:4]) not in annees:
         return None                                   # archive : « Résumé Ligue Europa 2017-2018 »
     citees, scores = comps_citees(t), scores_du_titre(v["t"])
+    affiche = AFFICHE.search(v.get("propre") or "") if regle.get("affiche") else None
+    if affiche:                                   # le titre ne nomme parfois qu'un surnom : la description donne les deux clubs et le score
+        t, scores = f"{t} {norm(affiche[1])} {norm(affiche[2])}", [(int(affiche[3]), int(affiche[4]))]
     if regle.get("comp_citee") and not citees:
         return None
     tout = t + " " + norm(v.get("propre") or "")
@@ -514,7 +545,7 @@ def passer(donnees: str, coupes: str, depuis: str = "", budget_min: float = 12, 
             description_propre(vs)
             lues += [v for v in vs if v["id"] and v["p"]]
     if cle:                                                                   # durée avant de juger ; seulement les vidéos qui citent un de nos matchs
-        possibles = [v for v in lues if v["id"] not in ev and any(cite(norm(v["t"]), m["nh"]) or cite(norm(v["t"]), m["na"]) for m in recents
+        possibles = [v for v in lues if v["id"] not in ev and any(cite(norm(v["t"] + " " + v.get("propre", "")), m["nh"]) or cite(norm(v["t"] + " " + v.get("propre", "")), m["na"]) for m in recents
                                                                     if 0 <= (dt.date.fromisoformat(v["p"]) - dt.date.fromisoformat(m["jour"])).days <= JOURS_PUBLICATION)]
         fiches = fiches_api([v["id"] for v in possibles], cle, auj)
     else:
@@ -619,6 +650,12 @@ def _test() -> None:
     vs = [{"desc": f"Le but {i}\nTous les résumés et temps forts du match sur l'application"} for i in range(4)]
     description_propre(vs)
     assert [v["propre"] for v in vs] == [f"Le but {i}" for i in range(4)]
+    L1 = "UCQsH5XtIc9hONE1BQjucM0g"                                                               # titre réel, envoyé par le propriétaire
+    r = [M("13", "fl1", "2026-12-13", "Rennes", "AS Monaco", 4, 2)]
+    v = {"t": "Nagida DISTRIBUE, JOLI COUP de Rennes qui SURCLASSE l'ASM | 14ème journée - Ligue 1 McDonald's 26/27", "p": "2026-12-14", "d": 260,
+         "propre": "Revivez les meilleurs moments de STADE RENNAIS - AS MONACO (4-2)"}
+    assert associer(v, LECTURE[L1], r)["id"] == "13" and associer({**v, "propre": v["propre"].replace("4-2", "0-1")}, LECTURE[L1], r) is None
+    assert associer({**v, "t": "Résumé 14ème journée | Ligue 1 McDonald's 26/27", "propre": ""}, LECTURE[L1], r) is None
     assert scores_du_titre("Betclic 26-27 : 2-1, J15") == [(2, 1)] and scores_du_titre("Serie A 2026 - 2027") == []
     # noms : « Manchester » ou « Paris » seuls ne désignent personne
     assert cite("manchester city everton", noms({"name": "Manchester United"})) == 0 and cite("paris saint germain", noms({"name": "Paris FC"})) == 0
