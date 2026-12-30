@@ -51,7 +51,10 @@ const { chromium, devices } = require('playwright');
   const toastTexte = (page) => page.evaluate(() => { const t = document.getElementById('toast'); return t && !t.hidden ? t.textContent : ''; });
   const attendreToast = (page, texte, ms = 15000) => page.waitForFunction((t) => { const e = document.getElementById('toast'); return !!e && !e.hidden && e.textContent === t; }, texte, { timeout: ms }).then(() => true, () => false);
   const ouvrirFl1 = async (page) => {
-    if (await page.$eval('#mj-liste .mj-comp-h[data-k="fl1"]', e => e.getAttribute('aria-expanded')) !== 'true') await page.click('#mj-liste .mj-comp-h[data-k="fl1"]');
+    if (await page.$eval('#mj-liste .mj-comp-h[data-k="fl1"]', e => e.getAttribute('aria-expanded')) !== 'true') {
+      await page.click('#mj-liste .mj-comp-h[data-k="fl1"]');
+      await page.evaluate(() => window.scrollTo(0, 0));   // le clic a pu faire défiler (section « À voir » au-dessus) : le tirage ne part que du haut
+    }
     await sleep(200);
   };
   const labelFl1 = async (page) => { await ouvrirFl1(page).catch(() => {}); return page.$eval('#mj-liste .mj-m[data-id="espn-401876372"]', e => e.getAttribute('aria-label')).catch(() => ''); };
@@ -166,6 +169,8 @@ const { chromium, devices } = require('playwright');
   // ---------------------------------------------------------------- B. Panne réseau : contenu conservé
   A.panne = true; A.score = 99; await effacerToast(A);
   const nB = nb(A, FL1K);
+  await A.evaluate(() => window.scrollTo(0, 0));   // la section « À voir » a pu faire défiler au clic précédent : le tirage ne part que du haut
+  await sleep(2000);   // laisser finir le redessin du tour précédent : un doigt posé sur une ligne remplacée ne remonte plus jusqu'au document
   await geste(A, tirage(130));
   ok(await attendreToast(A, 'Actualisation impossible'), 'panne : « Actualisation impossible »');
   ok(/Lorient 3 - 0 Lille/.test(await labelFl1(A)) && nb(A, FL1K) === nB, 'panne : ancien contenu conservé (' + await labelFl1(A) + '), aucun cache vidé / rechargé');
@@ -402,6 +407,7 @@ const { chromium, devices } = require('playwright');
   // G3. aucune feuille : rechargement, même URL, une seule fois
   const url0 = V.url();
   const nav = V.waitForNavigation({ timeout: 15000 }).then(() => true, () => false);
+  await V.evaluate(() => window.scrollTo(0, 0));   // la section « À voir » a pu faire défiler au clic précédent : le tirage ne part que du haut
   await geste(V, tirage(130));
   ok(await nav, 'nouvelle version, aucune feuille : la page se recharge');
   await V.waitForSelector('#mj-liste .mj-comp', { timeout: 40000 }); await sleep(900);

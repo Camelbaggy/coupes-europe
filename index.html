@@ -411,6 +411,9 @@
     .mj-input { position: absolute; left: 44px; right: 44px; top: 0; width: calc(100% - 88px); height: 100%; opacity: 0; pointer-events: none; border: 0; padding: 0; }
     .mj-comp { background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--c-accent, var(--accent-ucl)); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
     .mj-comp > h2 { font: inherit; margin: 0; }
+    .mj-top { background: var(--bg-card); border: 1px solid var(--accent-ucl); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+    .mj-top > h2 { margin: 0; padding: 10px 12px; font-size: 0.92rem; }
+    .mj-top .mj-h { display: flex; justify-content: center; }
     .mj-comp-h { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; background: none; border: none; color: var(--text-main); font: inherit; text-align: left; cursor: pointer; }
     .mj-marque { flex: none; display: inline-flex; align-items: center; min-width: 22px; }
     .mj-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -4262,7 +4265,8 @@
       f.focus();
     }
     // ===== RÉSUMÉS VIDÉO : fin =====
-    function mjLigneHtml(r, k, jour) {
+    // « marque » : ligne de la section « À voir », le logo de la compétition prend la place de « Terminé »
+    function mjLigneHtml(r, k, jour, marque) {
       const it = r.it, x = r.live, m = it && it.m;
       const H = it ? m.home_team : x.home, A = it ? m.away_team : x.away;
       let etat, label, sh = '', sa = '', tab = null, clic = null;
@@ -4285,11 +4289,11 @@
       const tabv = (i) => !tab && etat === 'fini' && m.tab_vainqueur === (i ? 'away' : 'home') ? '<small title="Qualifié aux tirs au but (score des tirs au but non publié)">(t.a.b.)</small>' : '';
       const sc = (v, i) => `<span class="mj-sc${res(i) ? ' ' + res(i) : ''}">${tab ? `<small>(${esc(tab[i])})</small>` : tabv(i)}${esc(v)}</span>`;
       const tv = etat === 'fini' && videoDispo(k, m.match_id);
-      const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k, res(0))}${mjEquipeHtml(A, k, res(1))}</span>`
+      const corps = `<span class="mj-h${etat === 'live' ? ' live' : ''}">${marque ? marqueComp(k) : esc(label)}</span><span class="mj-eqs">${mjEquipeHtml(H, k, res(0))}${mjEquipeHtml(A, k, res(1))}</span>`
         + (tv ? TELE : '') + `<span class="mj-scs">${sh !== '' ? sc(sh, 0) + sc(sa, 1) : ''}</span>`;
       if (!clic) return `<div class="mj-m ${etat}">${corps}</div>`;
       const nt = etat === 'fini' ? interetDe(k, m.match_id) : null;
-      return `<button type="button" class="mj-m ${etat}${nt ? ' note' : ''}${tv ? ' video' : ''}" aria-label="${esc(resume + (nt ? `, intérêt ${intTexte(nt[0])} sur 10` : '') + (tv ? ', résumé vidéo disponible' : ''))}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}${nt ? `<span class="mj-int ${intClasse(nt[0])}">${intTexte(nt[0])}</span>` : ''}</button>`;
+      return `<button type="button" class="mj-m ${etat}${nt ? ' note' : ''}${tv ? ' video' : ''}" aria-label="${esc(resume + (marque ? `, ${nomCompetition(k)}` : '') + (nt ? `, intérêt ${intTexte(nt[0])} sur 10` : '') + (tv ? ', résumé vidéo disponible' : ''))}" data-t="${clic.t}" data-k="${esc(k)}" data-id="${esc(clic.id)}" data-ed="${esc(clic.ed || '')}" data-date="${esc(jour)}" onclick="mjClic(this)">${corps}${nt ? `<span class="mj-int ${intClasse(nt[0])}">${intTexte(nt[0])}</span>` : ''}</button>`;
     }
     const CHEVRON_MJ = '<svg class="mj-chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     function mjSectionHtml(g, rows, jour, filtre) {
@@ -4424,6 +4428,19 @@
       document.getElementById('mj-lib').setAttribute('aria-label', 'Choisir une date. Jour affiché : ' + jourLong(jour));
       document.getElementById('mj-input').value = jour;
     }
+    // Meilleurs matchs terminés du jour, toutes compétitions, au-dessus des sections (demande du propriétaire du 30/12/2026).
+    // Palier 7,0 : à 7,5, 88 jours sur 151 n'en avaient aucun (mesuré du 01/08 au 30/12/2026) ; à 7,0, 49 jours, médiane 1 par jour.
+    const MJ_SEUIL_A_VOIR = 7;
+    function mjAVoirHtml(d, auj) {
+      const L = [];
+      d.groupes.forEach(g => mjLignes(g, auj).forEach(r => {
+        const n = !r.live && r.it && mjFini(r.it) ? interetDe(g.k, r.it.m.match_id) : null;
+        if (n && n[0] >= MJ_SEUIL_A_VOIR) L.push({ r, k: g.k, v: n[0] });
+      }));
+      if (!L.length) return '';
+      L.sort((a, b) => b.v - a.v);
+      return `<section class="mj-top" aria-labelledby="mj-top-t"><h2 id="mj-top-t">À voir</h2>${L.map(x => mjLigneHtml(x.r, x.k, d.jour, true)).join('')}</section>`;
+    }
     function mjDessiner() {
       const d = mjDonnees, liste = document.getElementById('mj-liste');
       if (!d || !liste || vue !== 'accueil' || d.jour !== mjJour()) return;
@@ -4439,15 +4456,16 @@
         });
         if (!filtre) mjInsererSports(blocs, d);
         html = (d.erreurs ? '<div class="acc-note" role="status">Certaines données du jour n\'ont pas pu être chargées.</div>' : '')
+          + (filtre ? '' : mjAVoirHtml(d, auj))
           + (blocs.map(b => b.html).join('') || `<div class="empty-state" role="status">${filtre ? 'Aucun match en cours' : 'Aucun match ce jour-là'}</div>`);
       }
       if (html === mjHtml) return;
       mjHtml = html;
-      const f = document.activeElement, cle = f && liste.contains(f) ? (f.matches('.mj-comp-h') ? 'h:' + f.dataset.k : f.matches('.mj-voir') ? 'v:' + f.closest('.mj-comp').dataset.k : f.dataset.id ? (f.matches('.mj-v') ? 'c:' : 'm:') + f.dataset.k + ':' + f.dataset.id : '') : '';
+      const f = document.activeElement, cle = f && liste.contains(f) ? (f.matches('.mj-comp-h') ? 'h:' + f.dataset.k : f.matches('.mj-voir') ? 'v:' + f.closest('.mj-comp').dataset.k : f.dataset.id ? (f.matches('.mj-v') ? 'c:' : f.closest('.mj-top') ? 't:' : 'm:') + f.dataset.k + ':' + f.dataset.id : '') : '';
       liste.innerHTML = html;
       if (cle) {
         const [t, k, id] = cle.split(':');
-        const n = t === 'h' ? liste.querySelector(`.mj-comp-h[data-k="${k}"]`) : t === 'v' ? liste.querySelector(`.mj-comp[data-k="${k}"] .mj-voir`) : liste.querySelector(`.mj-${t === 'c' ? 'v' : 'm'}[data-k="${k}"][data-id="${id}"]`);
+        const n = t === 'h' ? liste.querySelector(`.mj-comp-h[data-k="${k}"]`) : t === 'v' ? liste.querySelector(`.mj-comp[data-k="${k}"] .mj-voir`) : liste.querySelector(`${t === 't' ? '.mj-top ' : t === 'm' ? '.mj-comp ' : ''}.mj-${t === 'c' ? 'v' : 'm'}[data-k="${k}"][data-id="${id}"]`);
         if (n) n.focus({ preventScroll: true });
       }
     }
