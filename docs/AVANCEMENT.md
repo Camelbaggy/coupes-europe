@@ -7,7 +7,8 @@ Dernière mise à jour : 30 décembre 2026 (**valeurs des joueurs calculées par
 ## Photos dans les compos de match (30/12/2026)
 
 Pastilles des titulaires et liste des entrés : photo du joueur à la place du numéro, numéro en repli. Règle : `docs/regles/interface.md` (§ Compos).
-- **À vérifier** : cadrage des vraies photos sur un téléphone (essais faits avec des portraits simulés).
+- Alignement refait le même jour (rangées droites et centrées). Cause des pires cas : `usualPlayingPositionId` de FotMob lu avec un cran de décalage (défenseur = « gardien »), corrigé dans `enrichir_matchs.py`.
+- **Reste à faire** : dans les championnats FotMob (kor, pol, cze, egy, sui, cyp, mar, uae, ofcpl, qat, tun), les matchs déjà publiés gardent les postes faux dans `players` (fiche joueur, notes calculées, équipes types) ; la page ne corrige que le terrain. Il faut réparer ou relire ces fichiers.
 
 ## Documentation découpée (26/12/2026)
 
