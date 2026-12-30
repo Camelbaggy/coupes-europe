@@ -30,7 +30,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 import encyclo_joueurs
 import espn
@@ -1407,6 +1407,7 @@ def _construire_compos_fotmob(match: Dict[str, Any], content: Dict[str, Any]) ->
         return False
     match["players"] = players
     match["lineups"] = out
+    match["postes_v"] = POSTES_V
     if not match.get("goals") and goals_list:
         match["goals"] = goals_list
     if not match.get("events") and evs_list:
@@ -2172,6 +2173,114 @@ def nettoyer_xg_donnees(donnees: str, famille: str = "tous", cibles: Optional[Se
             "coupes_modifiees": any(d[0] == "coupes" for d in dossiers)}
 
 
+# Postes FotMob publiés avant la correction du 30/12/2026 (PR 208) : `usualPlayingPositionId` était lu avec un cran de décalage
+# (défenseur -> « gardien », milieu -> « défenseur », attaquant -> « milieu »). `postes_v` = 2 sur les matchs construits ou réparés depuis.
+POSTES_V = 2
+POSTES_CORRIGES_LE = "2026-12-30T17:36:00Z"   # mise en ligne : avant cette heure, un fichier n'a pu être écrit qu'avec l'ancienne lecture
+POSTE_REEL = {"GOALKEEPER": "DEFENDER", "DEFENDER": "MIDFIELDER", "MIDFIELDER": "FORWARD", "FORWARD": "FORWARD"}
+
+
+def _compo_fotmob(m: Dict[str, Any]) -> bool:
+    """Compos construites par `_construire_compos_fotmob` (la Ligue 3 a ensuite les postes de la LFP : `compos_note`)."""
+    j = m.get("players") or {}
+    return bool(j) and "compos_note" not in m and all(str(i).startswith("fm-") for i in j)
+
+
+def _postes_decales(m: Dict[str, Any], ecrit_le: str) -> bool:
+    """Vrai si le match porte encore les postes décalés : fichier écrit avant la correction, ou plusieurs « gardiens » titulaires d'un côté."""
+    if not _compo_fotmob(m) or m.get("postes_v") == POSTES_V:
+        return False
+    lu = m.get("lineups") or {}
+    return ("" < ecrit_le < POSTES_CORRIGES_LE
+            or any(sum(1 for t in lu.get(c) or [] if t.get("pos") == "GOALKEEPER") > 1 for c in ("home", "away")))
+
+
+def _gardiens_surs(matchs: List[Dict[str, Any]], effectifs: Iterable[str] = ()) -> Set[str]:
+    """Gardiens PROUVÉS : premier titulaire d'un onze complet, arrêts dans ses statistiques, ou poste de l'effectif FotMob du club."""
+    out = set(effectifs)
+    for m in matchs:
+        if not _compo_fotmob(m):
+            continue
+        for c in ("home", "away"):
+            tit = (m.get("lineups") or {}).get(c) or []
+            if len(tit) == 11:
+                out.add(tit[0].get("id"))
+        out.update(i for i, p in m["players"].items() if (p.get("stats") or {}).get("saves"))
+    return out
+
+
+def reparer_postes_match(m: Dict[str, Any], gardiens: Set[str]) -> None:
+    """Rend à chaque joueur son poste, et aux titulaires leur place dans la formation. Ne change ni statistique, ni ordre, ni identité."""
+    for i, p in m["players"].items():
+        pos = "GOALKEEPER" if i in gardiens else POSTE_REEL.get(p.get("pos") or "", p.get("pos") or "")
+        p.update(pos=pos, pos_fr=uefa.POSITION_FR.get(pos, ""), poste_opta=_poste_opta(pos))
+    lu = m.get("lineups") or {}
+    for c in ("home", "away"):
+        tit = lu.get(c) or []
+        place = _placer_formation(len(tit), lu.get(f"{c}_formation") or "", c) or ligues.placer(
+            [{"_abbr": m["players"][t["id"]]["poste_opta"]} for t in tit], c)
+        for t, (x, y) in zip(tit, place):
+            t.update(pos=m["players"][t["id"]]["pos"], x=x, y=y)
+    m["postes_v"] = POSTES_V
+
+
+def reparer_postes_donnees(donnees: str, famille: str = "tous", cibles: Optional[Set[str]] = None) -> Dict[str, Any]:
+    """Répare les postes décalés des matchs FotMob déjà publiés, recalcule les notes internes des jours touchés (elles dépendent du poste)
+    puis `stats.json`. Sans réseau, idempotent. Lancé au début de `enrichir_donnees`."""
+    fams = ["championnats", "coupes", "internationales"] if famille == "tous" else [
+        {"championnat": "championnats", "coupe": "coupes", "internationale": "internationales"}.get(famille, famille)]
+    a_faire: List[Tuple[str, str, str, str, Dict[str, Any]]] = []
+    tous: List[Dict[str, Any]] = []
+    for fam in fams:
+        racine = os.path.join(donnees, fam)
+        for comp in sorted(os.listdir(racine)) if os.path.isdir(racine) else []:
+            if (cibles and comp not in cibles) or not os.path.isdir(os.path.join(racine, comp)):
+                continue
+            for ed in sorted(os.listdir(os.path.join(racine, comp))):
+                ed_dir = os.path.join(racine, comp, ed)
+                for fn in sorted(os.listdir(ed_dir)) if os.path.isdir(ed_dir) else []:
+                    if not re.match(r"^\d{4}-\d{2}-\d{2}\.json$", fn):
+                        continue
+                    doc = _lire_json(os.path.join(ed_dir, fn))
+                    if not isinstance(doc, dict):
+                        continue
+                    ms = [m for c in (doc.get("competitions") or {}).values() if isinstance(c, dict) for m in c.get("matches") or []]
+                    tous += [m for m in ms if _compo_fotmob(m)]
+                    if any(_postes_decales(m, str(doc.get("last_updated") or "")) for m in ms):
+                        a_faire.append((fam, comp, ed, os.path.join(ed_dir, fn), doc))
+    matchs = 0
+    dossiers: Set[Tuple[str, str, str]] = set()
+    if a_faire:
+        effectifs: Set[str] = set()
+        rep = os.path.join(donnees, "championnats", "clubs")
+        for fn in os.listdir(rep) if os.path.isdir(rep) else []:
+            if fn.startswith("fm-") and fn.endswith(".json"):
+                # `naissance` : joueur lu dans l'effectif FotMob (un joueur vu seulement en match a le poste, faux, de ce match)
+                effectifs.update(j["id"] for j in (_lire_json(os.path.join(rep, fn)) or {}).get("effectif") or []
+                                 if j.get("poste") == "GOALKEEPER" and j.get("naissance"))
+        gardiens = _gardiens_surs(tous, effectifs)
+        for fam, comp, ed, chemin, doc in a_faire:
+            for c in (doc.get("competitions") or {}).values():
+                ms = (c.get("matches") or []) if isinstance(c, dict) else []
+                lot = [m for m in ms if _postes_decales(m, str(doc.get("last_updated") or ""))]
+                for m in lot:
+                    reparer_postes_match(m, gardiens)
+                matchs += len(lot)
+                if any(p.get("rating") is not None for m in lot for p in m["players"].values()):
+                    c["notes"] = _recalculer_notes_liste(fam, ms, c.get("notes") if isinstance(c.get("notes"), dict) else None)
+            _ecrire_json(chemin, doc)
+            dossiers.add((fam, comp, ed))
+        import stats_competition
+        for fam, comp, ed in sorted(dossiers):
+            ed_dir = os.path.join(donnees, fam, comp, ed)
+            stats_competition.mettre_a_jour_dossier(
+                ed_dir, comp, "ligue" if fam == "championnats" else "nat" if fam == "coupes" else "intl", ed, avec_journees=(fam == "championnats"),
+                source=(_lire_json(os.path.join(ed_dir, "stats.json")) or {}).get("source") or "FotMob")
+    print(f"[POSTES] {matchs} match(s) FotMob réparé(s) dans {len(a_faire)} fichier(s) jour, {len(dossiers)} dossier(s) de stats recalculé(s)")
+    return {"matchs": matchs, "fichiers": len(a_faire), "championnats_modifies": any(d[0] == "championnats" for d in dossiers),
+            "coupes_modifiees": any(d[0] == "coupes" for d in dossiers)}
+
+
 def enrichir_donnees(
     donnees: str,
     famille: str = "tous",
@@ -2191,6 +2300,7 @@ def enrichir_donnees(
 
     # xG 0 / 0 déjà publiés : retirés d'abord (sans réseau) ; ces matchs sont ensuite retentés comme les autres (besoin « xg »)
     nett = nettoyer_xg_donnees(donnees, famille, cibles)
+    rep = reparer_postes_donnees(donnees, famille, cibles)
 
     dossiers: List[Tuple[str, str, str, str]] = []
     for f in fams:
@@ -2228,8 +2338,8 @@ def enrichir_donnees(
     traites = 0
     matchs_modifies = 0
     dossiers_modifies: Dict[Tuple[str, str, str, str], bool] = {}
-    champ_mod = bool(nett["championnats_modifies"])   # déclenche aussi la mise à jour des fiches (cumuls d'xG)
-    coupes_mod = bool(nett["coupes_modifiees"])
+    champ_mod = bool(nett["championnats_modifies"] or rep["championnats_modifies"])   # déclenche aussi la mise à jour des fiches (cumuls d'xG)
+    coupes_mod = bool(nett["coupes_modifiees"] or rep["coupes_modifiees"])
     arret_sources = False
 
     for idx_t, (fam, comp, ed, ed_dir, fn) in enumerate(taches):
@@ -2712,6 +2822,28 @@ def _test() -> None:
         assert "xg" in besoins_match("championnats", "ecu", ms_["a"]) and not _a_vrai_xg(ms_["a"])    # un vrai xG d'une autre source peut le remplacer
         assert _injecter_xg(ms_["a"], [{"key": "xg", "home": 0.9, "away": 0.1}], SOURCE_FOTMOB) and ms_["a"]["xg_source"] == SOURCE_FOTMOB and "xg_statut" not in ms_["a"]
         assert nettoyer_xg_donnees(tmp)["matchs"] == 0 and os.path.exists(os.path.join(ed, "stats.json"))   # idempotent ; stats.json recalculé
+
+    # Réparation des postes FotMob décalés : onze complet, remplaçants (gardien connu / attaquant), idempotence, match récent intact
+    def _faux(mid: str) -> Dict[str, Any]:
+        pos = ["GOALKEEPER"] * 5 + ["DEFENDER"] * 3 + ["MIDFIELDER"] * 3
+        j = {f"fm-{i}": {"id": f"fm-{i}", "pos": pos[i], "team": "home", "starter": True, "stats": {}, "minutes": 90, "rating": None} for i in range(11)}
+        j["fm-50"] = {"id": "fm-50", "pos": "MIDFIELDER", "team": "home", "starter": False, "stats": {}, "minutes": 5, "rating": None}
+        j["fm-51"] = {"id": "fm-51", "pos": "MIDFIELDER", "team": "home", "starter": False, "stats": {"saves": 2}, "minutes": 30, "rating": None}
+        return {"match_id": mid, "players": j, "lineups": {"home": [{"id": f"fm-{i}", "pos": pos[i], "x": 0, "y": 0} for i in range(11)], "away": [],
+                                                           "home_formation": "4-3-3", "away_formation": ""}}
+    with tempfile.TemporaryDirectory() as tmp:
+        ed = os.path.join(tmp, "championnats", "uae", "2026-27")
+        ch = os.path.join(ed, "2026-12-29.json")
+        _ecrire_json(ch, {"last_updated": "2026-12-29T22:00:00Z", "competitions": {"uae": {"matches": [_faux("a")]}}})
+        assert reparer_postes_donnees(tmp)["matchs"] == 1
+        m_r = _lire_json(ch)["competitions"]["uae"]["matches"][0]
+        assert [t["pos"][0] for t in m_r["lineups"]["home"]] == list("GDDDDMMMFFF"), m_r["lineups"]["home"]
+        assert [m_r["players"][i]["pos"] for i in ("fm-50", "fm-51")] == ["FORWARD", "GOALKEEPER"]
+        assert m_r["lineups"]["home"][0]["x"] == 50.0 and m_r["players"]["fm-1"]["pos_fr"] == uefa.POSITION_FR["DEFENDER"]
+        assert reparer_postes_donnees(tmp)["matchs"] == 0
+        sain = {"match_id": "b", "players": {"fm-1": {"pos": "DEFENDER"}}, "lineups": {"home": [{"id": "fm-1", "pos": "DEFENDER"}], "away": []}}
+        assert not _postes_decales(sain, "2026-12-30T20:00:00Z") and _postes_decales(sain, "2026-12-29T20:00:00Z")
+        assert not _postes_decales({**sain, "compos_note": "LFP"}, "2026-12-29T20:00:00Z")
     print("[OK] enrichir_matchs : tests passés")
 
 
@@ -2728,9 +2860,12 @@ if __name__ == "__main__":
     ap.add_argument("--forcer", action="store_true")
     ap.add_argument("--nettoyer-xg", action="store_true",
                     help="sans réseau : retire seulement les xG 0 / 0 (= absents) de --donnees, recalcule stats.json, rien d'autre")
+    ap.add_argument("--reparer-postes", action="store_true", help="sans réseau : répare seulement les postes décalés des compos FotMob de --donnees")
     args = ap.parse_args()
     if args.test:
         _test()
+    elif args.reparer_postes and args.donnees:
+        reparer_postes_donnees(args.donnees, args.famille, {c.strip() for c in args.cibles.split(",") if c.strip()} or None)
     elif args.nettoyer_xg and args.donnees:
         nettoyer_xg_donnees(args.donnees, args.famille, {c.strip() for c in args.cibles.split(",") if c.strip()} or None)
     elif args.donnees:

@@ -8,7 +8,7 @@ Dernière mise à jour : 30 décembre 2026 (**valeurs des joueurs calculées par
 
 Pastilles des titulaires et liste des entrés : photo du joueur à la place du numéro, numéro en repli. Règle : `docs/regles/interface.md` (§ Compos).
 - Alignement refait le même jour (rangées droites et centrées). Cause des pires cas : `usualPlayingPositionId` de FotMob lu avec un cran de décalage (défenseur = « gardien »), corrigé dans `enrichir_matchs.py`.
-- **Reste à faire** : dans les championnats FotMob (kor, pol, cze, egy, sui, cyp, mar, uae, ofcpl, qat, tun), les matchs déjà publiés gardent les postes faux dans `players` (fiche joueur, notes calculées, équipes types) ; la page ne corrige que le terrain. Il faut réparer ou relire ces fichiers.
+- Postes des matchs FotMob déjà publiés : réparés par `enrichir_matchs.reparer_postes_donnees` (1 250 matchs, 12 championnats et la LDC de l'AFC 2), notes et équipes types recalculées. Règle : `docs/regles/championnats.md`.
 
 ## Documentation découpée (26/12/2026)
 
