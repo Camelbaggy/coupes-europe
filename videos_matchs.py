@@ -408,14 +408,27 @@ def description_propre(videos: List[Dict[str, Any]]) -> None:
         v["propre"] = " ".join(lignes[:3])[:500]
 
 
+# Chaînes de club : elles publient surtout autre chose (conférences, réactions, compilations). Le titre doit annoncer le résumé ou porter le score, sans citation.
+EXCLUS_CLUB = re.compile(r"\b(pressekonferenz|presskonferens|preses|konferencija za medije|konferencia prasowa|tiskov\w*|press conference|conferin\w*|conferenza|rueda de prensa|flash interview|best\b.*\bgoals|goals under|all goals against)\b")
+# « résumé » que `norm` ne garde pas ou que les chaînes de compétition n'emploient pas
+RESUME_CLUB = re.compile(r"zostrih|santrauka|osszefoglalo|огляд|обзор|резюме", re.I)
+
+
+def titre_de_club(titre: str) -> bool:
+    t = norm(titre)
+    return not re.search(r"[\"«“„]", titre) and not EXCLUS_CLUB.search(t) and bool(RESUME.search(t) or RESUME_CLUB.search(titre) or RESUME_CLUB.search(t) or scores_du_titre(titre))
+
+
 def est_resume(v: Dict[str, Any], regle: Dict[str, Any]) -> bool:
     """Faisceau d'indices : rien d'exclu, durée plausible (si connue), et le résumé annoncé par le titre ou la description, ou la forme propre à la chaîne."""
     t, d = norm(v["t"]), norm(v.get("propre") or "")
     if EXCLUS.search(t.replace("samenvatting", "") if regle.get("nl") else t) or re.search(r"\b(live coverage|en direct|en replay|watch live|english commentary)\b", d) or "#shorts" in v["t"].lower():
         return False
+    if "club" in regle and not titre_de_club(v["t"]):
+        return False
     if v.get("d") is not None and not DUREE_MIN <= v["d"] <= DUREE_MAX:
         return False
-    if RESUME.search(t) or RESUME_DESC.search(d):
+    if RESUME.search(t) or RESUME_DESC.search(d) or "club" in regle and RESUME_CLUB.search(v["t"]):
         return True
     if EXCLUS_SOUPLE.search(v["t"]):
         return False
@@ -483,6 +496,8 @@ def presenter(vid: str, f: Dict[str, Any], m: Dict[str, Any], avec_cle: bool) ->
     elif f.get("fr") == 1 and f["n"].strip():      # autre chaîne, en repli : le lien vient de FotMob, qui l'a rattaché à ce match
         nom, langue = f["n"].strip(), LANGUE_COMP.get(m["comp"], "")
     else:
+        return None
+    if "club" in LECTURE.get(f["c"], {}) and not titre_de_club(f["t"]):     # aussi les vidéos déjà rattachées
         return None
     if EXCLUS_FEMININ.search(norm(f["t"])) or f.get("d") is not None and not 30 <= f["d"] <= DUREE_LONG:
         return None
@@ -771,6 +786,10 @@ def _test() -> None:
     assert club not in chaines_a_lire(me, set(), dt.date(2027, 1, 20), False) and club in chaines_a_lire(me, set(), dt.date(2027, 1, 20), True)
     assert set(x for x, y in LECTURE.items() if "club" not in y) <= set(chaines_a_lire([], set(), jour, False))
     assert fenetre({"2026-12-17": me}, "2026-12-20", {"uel"}) == me and fenetre({"2026-12-17": me}, "2026-12-30", None) == []
+    for t in ("ARSENAL’S BEST CHAMPIONS LEAGUE GOALS UNDER MIKEL ARTETA", "VIKTORS MOROZS | FC RFS 2:0 GLENTORAN FC | PRESES KONFERENCE", "Tromsø IL - CFR Cluj 2-1 | Rus: „Sunt mulți factori”"):
+        assert not titre_de_club(t), t
+    for t in ("Highlights: FC Nordsjælland 1 - 0 St. Gallen", "Petrocub - FK Borac 3-3", "ZOSTRIH | ŠK Slovan Bratislava – VfB Stuttgart", "ДИНАМО - ПАОК | Огляд матчу", "Konferencijska liga: Rijeka - Ilves 1:0"):
+        assert titre_de_club(t), t
     # reprises
     t0 = dt.datetime(2026, 12, 30, 18, 0, tzinfo=dt.timezone.utc)
     assert a_relire({}, "2026-09-01", t0) and not a_relire({"vu": "2026-12-01T10:00", "r": RAPPROCHEMENT}, "2026-09-01", t0) and a_relire({"vu": "2026-12-30T17:00"}, "2026-12-29", t0)
