@@ -105,6 +105,19 @@ class WidgetTest {
             agenda(hier + 1, jour, demain)
             maj()
             mesure("maj2")
+            if (nom == "court2") {
+                val suivi = inst.addMonitor(fr.camelbaggy.football.MainActivity::class.java.name, null, false)
+                scenario.onActivity {
+                    val liste = chercher(vue!!, ListView::class.java, ArrayList()).first()
+                    val t = chercher(liste, TextView::class.java, ArrayList()).first { it.isShown && it.text.toString().startsWith("Jour dom") }
+                    var v: View = t
+                    while (!v.hasOnClickListeners() && v.parent is View) v = v.parent as View
+                    println("ESSAI toucher : cible=${v.javaClass.simpleName} ${v.performClick()}")
+                }
+                val a = inst.waitForMonitorWithTimeout(suivi, 8_000)
+                println("ESSAI toucher : ouvert=${a != null} url=${a?.intent?.dataString}")
+                a?.finish()
+            }
             host.stopListening()
             host.deleteAppWidgetId(id)
         }
