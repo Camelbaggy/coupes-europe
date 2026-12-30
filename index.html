@@ -1090,6 +1090,8 @@
     .pe-n { display: flex; align-items: center; max-width: 100%; font-weight: 700; color: #fff; }
     .pe-n .club-link { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pe-f { font-variant-numeric: tabular-nums; }
+    /* Contour blanc (et fin liseré sombre) : lisible sur le vert quelle que soit la couleur du maillot, comme les pastilles des joueurs */
+    .pitch-eq .sw-eq { width: 14px; height: 14px; box-sizing: border-box; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
     .player-node {
       position: absolute;
       transform: translateX(-50%);
