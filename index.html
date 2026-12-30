@@ -1090,6 +1090,13 @@
     }
     .player-dot.home { background: var(--home-color); color: var(--home-on); }
     .player-dot.away { background: var(--away-color); color: var(--away-on); }
+    /* Photo du joueur dans la pastille : numéro dessous (visible sans photo ou si l'image échoue), contour à la couleur de l'équipe dès qu'une photo est là */
+    .pn-ph { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: inherit; }
+    .pn-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #cbd5e1; }
+    .player-dot.player-dot.home:has(img) { border-color: var(--home-color); } .player-dot.player-dot.away:has(img) { border-color: var(--away-color); }
+    .player-dot:has(img) { box-shadow: 0 0 0 1px rgba(255,255,255,0.75), 0 2px 6px rgba(0,0,0,0.45); }
+    .sub-j { white-space: nowrap; }
+    .sub-ph { position: relative; display: inline-grid; width: 24px; height: 24px; vertical-align: middle; border-radius: 50%; font-size: 0.66rem; font-weight: 800; color: var(--text-main); background: var(--bg-elevated); }
     .player-dot.home.lis { border-color: var(--home-bord); } .player-dot.away.lis { border-color: var(--away-bord); }
     /* Pastille / bandeau d'équipe : aplat de la couleur d'équipe, liseré 1 px si quasi blanc ou quasi noir */
     .sw-eq { margin-right: 6px; display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; vertical-align: baseline; }
@@ -5815,7 +5822,7 @@
           return;
         }
         const hasPlayers = m.players && Object.keys(m.players).length > 0;
-        const subs = (list) => list.length ? list.map(p => `${esc(p.number)} ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(nfx(p.rating, 1))}</span>` : ''}`).join(', ') : '—';
+        const subs = (list) => list.length ? list.map(p => `<span class="sub-j"><span class="sub-ph">${photoOuNumero(m, p)}</span> ${p.potm ? '⭐ ' : ''}${plink(p.id, p.name)}${p.minute ? ' (' + esc(p.minute) + ')' : ''}${p.rating ? ` <span class="rating-badge ${ratingClass(p.rating)}" style="font-size:0.68rem">${esc(nfx(p.rating, 1))}</span>` : ''}</span>`).join(', ') : '—';
         const valXiHtml = (tm && tm.valeur_xi)
           ? `<div style="margin:6px 0;font-size:0.78rem;color:var(--text-muted)">Valeur des XI titulaires : <b style="color:var(--home-ink)">${esc(euros(tm.valeur_xi[0]))}</b> vs <b style="color:var(--away-ink)">${esc(euros(tm.valeur_xi[1]))}</b>${xiEvalues(tm.valeur_xi)}</div>`
           : '';
@@ -5835,6 +5842,7 @@
             <div class="info-row">${infoBtn('<p>© capitaine · ⭐ homme du match UEFA · ↓ minute de sortie</p>', 'Légende des compositions')}</div>
           </div>`;
         layoutPitch(document.getElementById('pitch'), m, hasPlayers);
+        phHydrater(container);
       }
 
       else if (currentModalView === 'stats') {
@@ -5869,9 +5877,15 @@
       return gk ? [[gk], ...rows] : rows;
     }
 
+    // Photo d'un joueur de la compo (même choix que partout : phUrl), par-dessus son numéro qui reste seul sans photo ou si l'image échoue
+    function photoOuNumero(m, p) {
+      const pl = (m.players && m.players[p.id]) || {}, ids = phIdsStr({ id: p.id, ids: pl.ids }), u = phUrl(ids, pl.photo);
+      return `<span class="pn-ph"${(!u || !phMap) && ids ? ` data-ph-id="${esc(ids)}" data-ph-kind="ap"` : ''}>${esc(p.number)}${u ? `<img src="${esc(u)}" alt="" onerror="this.remove()">` : ''}</span>`;
+    }
+
     function layoutPitch(pitch, m, hasPlayers) {
       const W = pitch.clientWidth - 4;           // bordure de 2 px
-      const dot = W < 360 ? 24 : 26;
+      const dot = W < 340 ? 34 : 36;
       pitch.style.setProperty('--dot', dot + 'px');
       const L = m.lineups || {};
       const coul = couleursMatch(m);
@@ -5886,7 +5900,7 @@
         if (hasPlayers && p.id) { el.setAttribute('onclick', `openPlayer('${esc(p.id)}')`); el.setAttribute('role', 'button'); }
         const full = (hasPlayers && m.players[p.id] && m.players[p.id].name) || p.name;
         el.title = full;
-        el.innerHTML = `<div class="player-dot ${S.side}${coul[S.side].bord ? ' lis' : ''}">${esc(p.number)}`
+        el.innerHTML = `<div class="player-dot ${S.side}${coul[S.side].bord ? ' lis' : ''}">${photoOuNumero(m, p)}`
           + (p.rating ? `<span class="pn-rating rating-badge ${ratingClass(p.rating)}">${esc(nfx(p.rating, 1))}</span>` : '')
           + `</div><span class="player-label"></span>`
           + (p.subbed_out ? `<span class="pn-out">↓${esc(p.subbed_out)}</span>` : '');
@@ -9889,7 +9903,7 @@
     }
     // Photos (gros fichier) : rechargées seulement si la vue ou une feuille ouverte s'en sert ; l'ancienne table reste en place jusqu'à l'arrivée de la nouvelle
     const actuOuverte = (id) => { const e = document.getElementById(id); return !!e && e.classList.contains('open'); };
-    const actuPhotosUtiles = () => vue === 'joueurs' || vue === 'transferts' || vue === 'equipes' || actuOuverte('club-modal') || actuOuverte('nation-modal') || actuOuverte('player-modal');
+    const actuPhotosUtiles = () => vue === 'joueurs' || vue === 'transferts' || vue === 'equipes' || actuOuverte('match-modal') || actuOuverte('club-modal') || actuOuverte('nation-modal') || actuOuverte('player-modal');
     async function actuPhotos() {
       if (!phMap || !actuPhotosUtiles()) return;
       const vieux = { phMap, phBases, phSuffixes, phSources, phOrdre, phProm };
