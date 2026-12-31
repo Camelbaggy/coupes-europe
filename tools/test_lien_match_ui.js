@@ -57,6 +57,22 @@ const ouverte = (p, id) => p.evaluate((i) => document.getElementById(i).classLis
   ok(await ouverte(p, 'comp-modal'), 'espn-1 inexistant : feuille de compétition seule');
   ok(err.length === 0, 'aucune erreur console : ' + err.join(' | '));
   await p.close();
+  // 4. lien d'un widget (&jour=) : fiche d'un match de championnat, puis d'une coupe nationale ou d'un tournoi, par window.ouvrirLien
+  ({ p, err } = await nouvelle());
+  await p.goto(`${base}/index.html?donnees=donnees/`); await p.waitForTimeout(3000);
+  const agenda = await p.evaluate(async () => (await (await fetch('donnees/agenda/agenda.json')).json()).matchs);
+  for (const famille of [['fl1', 'pl', 'liga', 'sa', 'bl', 'por', 'ned'], ['cdf', 'can', 'afc', 'cdr', 'fac', 'cit', 'mls', 'arg', 'ksa']]) {
+    const m = agenda.find(x => x.s === 'F' && famille.includes(x.k));
+    if (!m) { console.log('     (aucun match terminé pour ' + famille[0] + ')'); continue; }
+    const jour = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(new Date(m.d));
+    await p.evaluate(() => { while (document.getElementById('match-modal').classList.contains('open')) { closeTopSheet(); break; } });
+    await p.waitForTimeout(500);
+    await p.evaluate((u) => window.ouvrirLien(u), `https://camelbaggy.github.io/coupes-europe/?donnees=donnees/&c=${m.k}&match=${m.id}&jour=${jour}&e=${m.e || ''}`);
+    ok(await att(p), `lien de widget : fiche ouverte (${m.k} ${m.h.n} - ${m.a.n}, ${jour})`);
+    ok(!/match=|jour=/.test(p.url()), 'paramètres retirés de l\'URL');
+  }
+  ok(err.length === 0, 'aucune erreur console : ' + err.join(' | '));
+  await p.close();
   await b.close();
   console.log(echecs ? echecs + ' échec(s)' : 'tout est bon'); process.exit(echecs ? 1 : 0);
 })();

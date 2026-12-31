@@ -120,6 +120,10 @@ object Selection {
     fun urlJour(d: LocalDate): String = "$BASE?j=$d"
     fun urlCompetition(k: String): String = "$BASE?c=$k"
 
+    /** Fiche d'un match (la page l'ouvre par-dessus la feuille de sa compétition). */
+    fun urlMatch(m: MatchAgenda, jour: LocalDate): String =
+        "$BASE?c=${m.cle}&match=${java.net.URLEncoder.encode(m.id, "UTF-8")}&jour=$jour" + (m.espn?.let { "&e=$it" } ?: "")
+
     /** Événement ESPN du match : par id d'événement, sinon les DEUX équipes reconnues par un identifiant de fiche `c:espn-…`. */
     fun directDe(m: MatchAgenda, directs: List<DirectEvent>): DirectEvent? {
         m.espn?.let { e -> directs.firstOrNull { it.espnId == e }?.let { return it } }
@@ -190,7 +194,7 @@ object Selection {
 
     /**
      * Liste d'un widget pour UN jour (heure de Paris), présentée comme l'onglet Matchs de la page. Widget « Mes favoris » (`cle` null) : le bloc
-     * « Matchs du jour » (terminés notés 7 ou plus, toutes compétitions, du mieux noté au moins bien), puis les matchs des favoris par compétition
+     * « Matchs du jour » (terminés notés 7 ou plus HORS favoris, du mieux noté au moins bien), puis les matchs des favoris par compétition
      * (groupes avec une équipe française d'abord). Widget d'une compétition : ses seuls matchs. Un direct commencé la veille reste à aujourd'hui.
      */
     fun jour(
@@ -204,11 +208,17 @@ object Selection {
                 val j = l.match.debut.atZone(zone).toLocalDate()
                 date == if (l.etat == EtatAffiche.DIRECT && j.isBefore(aujourdhui)) aujourdhui else j
             }
+            // Toucher un résultat ou un match en cours ouvre sa fiche
+            .map { l ->
+                if (l.etat != EtatAffiche.TERMINE && l.etat != EtatAffiche.DIRECT) l
+                else l.copy(url = urlMatch(l.match, l.match.debut.atZone(zone).toLocalDate()))
+            }
         val res = ArrayList<ItemWidget>()
         if (cle != null) {
             duJour.filter { it.match.cle == cle }.sortedBy { it.match.debut }.forEach { res.add(ItemWidget.Match(it)) }
         } else {
-            val hauts = duJour.filter { it.etat == EtatAffiche.TERMINE && (it.match.note ?: 0.0) >= SEUIL_MATCHS_DU_JOUR }
+            // Seulement les matchs que les favoris ne montrent pas déjà
+            val hauts = duJour.filter { !pertinent(it.match, f) && it.etat == EtatAffiche.TERMINE && (it.match.note ?: 0.0) >= SEUIL_MATCHS_DU_JOUR }
                 .sortedByDescending { it.match.note }
             if (hauts.isNotEmpty()) {
                 res.add(ItemWidget.Jour(date, "Matchs du jour", urlJour(date)))

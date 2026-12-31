@@ -3821,6 +3821,10 @@
       if (!id) return;
       try { const n = new URL(location.href); n.searchParams.delete('match'); history.replaceState(history.state, '', n); } catch (e) { /* aperçu hors page */ }   // un retour arrière ne rouvre pas la fiche
       if (!k || !/^[A-Za-z0-9_.:-]{1,80}$/.test(id) || !(COMP_KEYS.includes(k) || estLigue(k) || estIntl(k))) return;
+      // lien d'un widget : `jour` (AAAA-MM-JJ) et `e` (identifiant ESPN) en plus
+      const jour = p.get('jour'), espn = p.get('e');
+      if (jour) { try { const n = new URL(location.href); n.searchParams.delete('jour'); n.searchParams.delete('e'); history.replaceState(history.state, '', n); } catch (e) { /* aperçu hors page */ } }
+      if (jourValide(jour)) { await ouvrirMatchDate(k, id, jour, /^\d{1,12}$/.test(espn || '') ? espn : ''); return; }
       try {
         const comp = appData && appData.competitions && appData.competitions[k];
         const trouve = comp && (comp.matches || []).find(m => String(m.match_id) === id);
@@ -3828,6 +3832,25 @@
         const e = /^espn-(\d+)$/.exec(id);
         if (e && SLUG_ESPN[k]) await ouvrirDirect(k, e[1]);   // sinon : la feuille de compétition reste seule
       } catch (err) { /* lien sans effet : la feuille de compétition reste ouverte */ }
+    }
+    // Fiche d'un match d'un jour donné : le fichier du jour (ou du jour voisin, un match de nuit peut y être rangé), sinon le direct ESPN
+    async function ouvrirMatchDate(k, id, jour, espn) {
+      try {
+        if (estNat(k)) await mjEditionsNat(k); else if (estLigue(k)) await loadLigueIndex(k); else if (estIntl(k)) await chargerIntl(k, true);
+        let secours = null;
+        for (const d of [jour, ajouterJours(jour, -1), ajouterJours(jour, 1)]) {
+          for (const s of mjSources(k, d)) {
+            const data = await s.lire().catch(() => null);
+            const m = ((((data || {}).competitions || {})[k] || {}).matches || []).find(x => String(x.match_id) === id);
+            if (!m) continue;
+            if (mjFini({ fichier: true, m })) { openMatchModal(m.match_id, data, k); return; }
+            secours = secours || { m, data };
+          }
+        }
+        if (espn && SLUG_ESPN[k]) { await ouvrirDirect(k, espn); return; }
+        if (secours) { openMatchModal(secours.m.match_id, secours.data, k); return; }
+      } catch (err) { /* source injoignable : message ci-dessous */ }
+      toast('Fiche du match indisponible pour le moment.');
     }
     // Applique une adresse de NOTRE page sans recharger (notification touchée, widget : appli Android, `NotifsPlugin.lienEnAttente` / `window.ouvrirLien`)
     async function ouvrirLien(url) {

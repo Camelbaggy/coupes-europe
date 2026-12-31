@@ -105,9 +105,11 @@ class SelectionTest {
     fun matchsDuJourEnTeteDeToutesCompetitions() {
         fun note(id: String, cle: String, n: Double?) =
             match(id, cle, "2026-12-12T18:00Z", Statut.TERMINE, psg.copy(score = 1), lens.copy(score = 0)).copy(note = n)
-        val ag = agenda.copy(matchs = listOf(note("a", "pl", 7.0), note("b", "pl", 8.5), note("c", "pl", 6.9), note("d", "fl1", null)))
+        // « f » (compétition favorite) est noté 9 mais déjà montré dessous : il n'entre pas dans le bloc
+        val ag = agenda.copy(matchs = listOf(note("a", "pl", 7.0), note("b", "pl", 8.5), note("c", "pl", 6.9), note("d", "fl1", null), note("f", "fl1", 9.0)))
         val items = liste(favoris("""["fl1"]"""), auj.minusDays(1), ag = ag)
-        assertEquals(listOf("Matchs du jour", "^b", "^a", "cfl1", "d"), resume(items))
+        assertEquals(listOf("Matchs du jour", "^b", "^a", "cfl1", "d", "f"), resume(items))
+        assertEquals("https://camelbaggy.github.io/coupes-europe/?c=pl&match=b&jour=2026-12-12", matchsDe(items)[0].url)
         assertEquals(items.size, items.map { it.cle }.toSet().size)
     }
 
